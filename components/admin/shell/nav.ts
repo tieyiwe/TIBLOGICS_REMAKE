@@ -240,7 +240,10 @@ export const NAV_SECTIONS: NavSection[] = [
   {
     id: "settings",
     label: "Settings",
-    items: [{ label: "Settings", href: "/admin_pro/settings", icon: Settings, keywords: "booking notifications integrations password" }],
+    items: [
+      { label: "Settings", href: "/admin_pro/settings", icon: Settings, keywords: "booking notifications integrations password" },
+      { label: "Hosting usage", href: "/admin_pro/settings/usage", icon: Gauge, keywords: "replit credits database storage cron jobs cost" },
+    ],
   },
 ];
 
@@ -306,6 +309,7 @@ export const NAV_PERMISSION_MAP: Record<string, string> = {
   "/admin_pro/agents/rex": "agents", // (inherited)
   "/admin_pro/agents/nova": "agents", // (inherited)
   "/admin_pro/settings": "settings",
+  "/admin_pro/settings/usage": "__admin__",
   "/admin_pro/ai-usage": "ai_usage",
   // Team & Roles (lib/admin/permissions.ts "team").
   "/admin_pro/team": "team",

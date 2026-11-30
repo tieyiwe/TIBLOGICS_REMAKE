@@ -1081,7 +1081,9 @@ export default function TrainingLandingPage({
           <div className="hero-visual" style={{ display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", gap: "28px" }}>
             {/* ARFA — AI Readiness For All banner */}
             <img
-              src="/arfa-banner.png"
+              src="/arfa-banner-880.webp"
+              width={880}
+              height={587}
               alt="ARFA — AI Readiness For All · A TIBLOGICS Educational Branch"
               className="hero-1"
               style={{

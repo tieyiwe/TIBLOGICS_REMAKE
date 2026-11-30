@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { hrefKey, isTrackablePath, normalizePath, safeLabel } from "@/lib/analytics/paths";
 import { FIRST_TOUCH_COOKIE, FIRST_TOUCH_DAYS, LAST_TOUCH_COOKIE, cleanTag, type TouchCookie } from "@/lib/analytics/sources";
+import { isAway, watchActivity } from "@/lib/client/activity";
 
 // First-party analytics for the whole platform (mounted once, in the root
 // layout):
@@ -252,8 +253,11 @@ export default function AnalyticsTracker() {
   useEffect(() => {
     if (!trackable) return;
     const sessionId = getSessionId();
+    watchActivity();
     const heartbeat = () => {
-      if (typeof document !== "undefined" && document.hidden) return;
+      // Hidden, or nobody there for 10 minutes: no heartbeat (the visitor
+      // drops off "online now", and the database can sleep).
+      if (isAway()) return;
       fetch("/api/analytics/track", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

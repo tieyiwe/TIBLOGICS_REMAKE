@@ -29,6 +29,10 @@
 //
 // Exits non-zero if any job fails, so a Replit Scheduled Deployment reports the
 // failure rather than looking successful.
+//
+// Cheaper on Replit: set the Secret CRON_IN_PROCESS=1 and the server runs all
+// of these itself, batched once an hour (lib/cron/in-process.ts), and delete
+// the Scheduled Deployments. This script stays for running a job by hand.
 
 const JOBS = {
   // The route itself only publishes every other day (AI_TIMES_REFRESH_HOURS) unless a
@@ -94,6 +98,9 @@ const JOBS = {
   // a daily email digest per assignee (opt-out in My work; at most one per
   // person per day, claimed before sending). Idempotent.
   pm: { path: "/api/cron/pm", suggested: "hourly" },
+  // Storage clean-up: trims logs that only grow (AI usage, logins, unbought
+  // AI Agent Readiness checks...). Daily.
+  maintenance: { path: "/api/cron/maintenance", suggested: "daily" },
   // One-off, not scheduled: creates every runtime table/column/index so the
   // development database matches production before publishing on Replit.
   dbprep: { path: "/api/cron/db-prepare", suggested: "manually, before publishing" },

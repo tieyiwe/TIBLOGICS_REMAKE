@@ -87,6 +87,8 @@ export const PAGE_RULES: AccessRule[] = [
   { path: "/admin_pro/partnerships", key: "service_requests" },
   { path: "/admin_pro/waitlist", key: "service_requests" },
   { path: "/admin_pro/settings", key: "settings" },
+  // Hosting usage: database sizes and the job schedule, owner and admins only.
+  { path: "/admin_pro/settings/usage", key: "__admin__" },
 ];
 
 const W = ["POST", "PUT", "PATCH", "DELETE"];

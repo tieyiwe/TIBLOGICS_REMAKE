@@ -2,7 +2,7 @@ import { NextRequest, NextResponse, after } from "next/server";
 import { randomUUID } from "crypto";
 import { z } from "zod";
 import prisma from "@/lib/prisma";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkMemoryRateLimit } from "@/lib/rate-limit";
 import { parseUserAgent } from "@/lib/learn/logins";
 import { clientIp, fillGeo, geoFromHeaders } from "@/lib/geo";
 import { analyticsReady } from "@/lib/analytics/db";
@@ -32,7 +32,7 @@ const HREF = /^(\/[\w\-.~:/]*|external:[a-z0-9.-]{1,80}|mailto|tel)$/i;
 
 export async function POST(req: NextRequest) {
   const ip = clientIp(req.headers) ?? "unknown";
-  if (!(await checkRateLimit(`analytics-clicks:${ip}`, ip === "unknown" ? 3000 : 120, 10 * 60_000))) {
+  if (!(checkMemoryRateLimit(`analytics-clicks:${ip}`, ip === "unknown" ? 3000 : 120, 10 * 60_000))) {
     return NextResponse.json({ error: "Too many requests" }, { status: 429 });
   }
   const text = await req.text().catch(() => "");

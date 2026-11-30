@@ -159,8 +159,11 @@ const nextConfig = {
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
       {
-        source: "/:path*\\.{jpg,jpeg,png,gif,svg,ico,webp,avif}",
-        headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=3600" }],
+        // Images in public/. (The earlier pattern "/:path*\\.{jpg,...}" never
+        // matched: braces are an optional group here, not a list. Without
+        // this, browsers re-checked every image on every page view.)
+        source: "/:path*/:file([^/]+\\.(?:jpg|jpeg|png|gif|svg|ico|webp|avif))",
+        headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" }],
       },
       {
         source: "/:path*",

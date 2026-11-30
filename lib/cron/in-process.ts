@@ -1,0 +1,114 @@
+// The scheduled jobs, run inside the always-on server (Reserved VM) instead
+// of separate Replit Scheduled Deployments.
+//
+// Why: each Scheduled Deployment run is billed compute of its own, and jobs
+// every 15 minutes at different times kept the production database awake
+// almost all day (Replit bills the database for every hour it is awake; it
+// sleeps after 5 idle minutes). Here every job due runs in ONE batch at
+// minute 7 of each hour, so the database wakes once an hour for jobs, and the
+// server it runs in is already paid for.
+//
+// On only when CRON_IN_PROCESS=1 (a Replit Secret), so it never doubles up
+// with Scheduled Deployments still running: turn this on and delete those.
+// Each job is the same HTTP endpoint scripts/cron.mjs calls, with the same
+// CRON_SECRET, so a job behaves exactly as before. Every job is idempotent.
+
+type Cadence = { hourly: true } | { everyHours: number; offset?: number } | { dailyAt: number };
+
+/** Job name, endpoint, cadence (UTC). */
+export const PLAN: Array<[string, string, Cadence]> = [
+  // Every hour (were every 15 minutes: an hour's delay is fine for each).
+  ["exams", "/api/cron/exam-sweep", { hourly: true }],
+  ["blueprints", "/api/cron/blueprints", { hourly: true }],
+  ["live", "/api/cron/live", { hourly: true }],
+  ["growth", "/api/cron/growth", { hourly: true }],
+  ["outreach", "/api/cron/outreach", { hourly: true }],
+  ["comms", "/api/cron/comms", { hourly: true }],
+  ["videos", "/api/cron/videos", { hourly: true }],
+  ["carts", "/api/cron/cart-reminders", { hourly: true }],
+  ["monitor", "/api/cron/monitor-scans", { hourly: true }],
+  ["cohorts", "/api/cron/cohorts", { hourly: true }],
+  ["reminders", "/api/cron/reminders", { hourly: true }],
+  ["scanner", "/api/cron/scanner", { hourly: true }],
+  ["pm", "/api/cron/pm", { hourly: true }],
+  // Every 6 hours.
+  ["news", "/api/blog/auto-refresh", { everyHours: 6 }],
+  ["translate", "/api/cron/translate", { everyHours: 6, offset: 3 }],
+  // Daily, at 03:07 UTC (night in the Americas, early morning in Africa).
+  ["teams", "/api/cron/teams", { dailyAt: 3 }],
+  ["recaps", "/api/cron/recaps", { dailyAt: 3 }],
+  ["scholarship", "/api/cron/scholarship", { dailyAt: 3 }],
+  ["maintenance", "/api/cron/maintenance", { dailyAt: 3 }],
+];
+
+export const TICK_MINUTE = 7;
+
+export function dueAt(hourUtc: number, c: Cadence): boolean {
+  if ("hourly" in c) return true;
+  if ("everyHours" in c) return (hourUtc - (c.offset ?? 0) + 24) % c.everyHours === 0;
+  return hourUtc === c.dailyAt;
+}
+
+type CronState = { started: boolean; running: boolean; last: { at: string; results: string[] } | null };
+/** Runs every job due at `hourUtc`, one after another. Returns one line per job. */
+export async function runDueJobs(hourUtc: number, base: string, secret: string, fetchImpl: typeof fetch = fetch): Promise<string[]> {
+  const results: string[] = [];
+  for (const [name, path, cadence] of PLAN) {
+    if (!dueAt(hourUtc, cadence)) continue;
+    const t0 = Date.now();
+    try {
+      const res = await fetchImpl(base + path, { headers: { Authorization: `Bearer ${secret}` }, signal: AbortSignal.timeout(300_000) });
+      await res.arrayBuffer().catch(() => null);
+      results.push(`${name} ${res.status} ${Math.round((Date.now() - t0) / 1000)}s`);
+    } catch (err) {
+      results.push(`${name} FAILED ${err instanceof Error ? err.message.slice(0, 80) : String(err)}`);
+    }
+  }
+  return results;
+}
+
+const g = globalThis as unknown as { __tibCron?: CronState };
+
+/** For the admin (Hosting usage): whether the schedule runs here, and its last batch. */
+export function cronStatus(): { enabled: boolean; started: boolean; last: CronState["last"] } {
+  const s = g.__tibCron;
+  return { enabled: process.env.CRON_IN_PROCESS === "1", started: !!s?.started, last: s?.last ?? null };
+}
+
+export function startInProcessCron(): void {
+  if (process.env.CRON_IN_PROCESS !== "1") return;
+  const secret = process.env.CRON_SECRET;
+  if (!secret) {
+    console.error("[cron] CRON_IN_PROCESS=1 but CRON_SECRET is not set: scheduled jobs are off");
+    return;
+  }
+  const state = (g.__tibCron ??= { started: false, running: false, last: null });
+  if (state.started) return;
+  state.started = true;
+  const base = `http://127.0.0.1:${Number(process.env.SERVE_PORT) || 5000}`;
+
+  const run = async () => {
+    if (state.running) return;
+    state.running = true;
+    try {
+      const results = await runDueJobs(new Date().getUTCHours(), base, secret);
+      state.last = { at: new Date().toISOString(), results };
+      console.log(`[cron] ${new Date().toISOString().slice(0, 16)}Z ${results.join(" · ")}`);
+    } finally {
+      state.running = false;
+    }
+  };
+
+  const schedule = () => {
+    const now = new Date();
+    const next = new Date(now);
+    next.setUTCMinutes(TICK_MINUTE, 0, 0);
+    if (next <= now) next.setUTCHours(next.getUTCHours() + 1);
+    setTimeout(() => {
+      void run();
+      schedule();
+    }, next.getTime() - now.getTime()).unref();
+  };
+  schedule();
+  console.log(`[cron] in-process schedule on: jobs run at minute ${TICK_MINUTE} of each hour (UTC)`);
+}

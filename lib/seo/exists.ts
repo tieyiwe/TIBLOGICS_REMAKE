@@ -50,10 +50,11 @@ const ROUTES: Array<{ re: RegExp; check: Check }> = [
   },
 ];
 
-// A found item is re-checked after a minute; a missing one sooner, so a
-// product or article published a moment ago is not 404ed for long.
-const TTL_FOUND_MS = 60_000;
-const TTL_MISSING_MS = 10_000;
+// Publishing or unpublishing clears these at once (below), so the ages only
+// bound changes made outside this process. Long, because each re-check wakes
+// the database (billed by the hour it is awake), and crawlers ask a lot.
+const TTL_FOUND_MS = 6 * 3_600_000;
+const TTL_MISSING_MS = 30 * 60_000;
 const MAX_ENTRIES = 2_000;
 const cache = new Map<string, { exists: boolean; at: number }>();
 

@@ -3,7 +3,7 @@ import { randomUUID } from "crypto";
 import prisma from "@/lib/prisma";
 import { classify } from "@/lib/analytics/sources";
 import { anonymiseIp } from "@/lib/require-admin";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkMemoryRateLimit } from "@/lib/rate-limit";
 import { isTrackablePath, normalizePath } from "@/lib/analytics/paths";
 import { analyticsReady } from "@/lib/analytics/db";
 import { clientIp, fillGeo } from "@/lib/geo";
@@ -61,7 +61,7 @@ function detectCountry(req: NextRequest): string | null {
 export async function POST(req: NextRequest) {
   // Public heartbeat; a generous cap so it cannot be used to flood the table.
   const ip = clientIp(req.headers) ?? "unknown";
-  if (!(await checkRateLimit(`analytics-track:${ip}`, ip === "unknown" ? 6000 : 600, 10 * 60_000))) {
+  if (!(checkMemoryRateLimit(`analytics-track:${ip}`, ip === "unknown" ? 6000 : 600, 10 * 60_000))) {
     return NextResponse.json({ error: "Too many requests" }, { status: 429 });
   }
 

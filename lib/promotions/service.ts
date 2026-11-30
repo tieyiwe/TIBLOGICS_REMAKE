@@ -89,7 +89,9 @@ async function redemptionCounts(ids?: string[]): Promise<Map<string, number>> {
   return new Map(rows.map((r) => [r.promotionId, r._count._all]));
 }
 
-const CACHE_MS = 10_000;
+// Saving a promotion clears this at once; start and end dates are checked at
+// read time. Long, because every page asks for the banner.
+const CACHE_MS = 10 * 60_000;
 // On globalThis, not module variables: the admin API routes and the pages
 // are separate server bundles, each with its own copy of this module, so a
 // save cleared only the API's copy and pages kept old prices for CACHE_MS.

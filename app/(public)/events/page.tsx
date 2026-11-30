@@ -4,6 +4,7 @@ import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { Calendar, MapPin, Users, Clock, ArrowRight, Bell, X, ExternalLink } from "lucide-react";
 import { useLocale, useT } from "@/lib/i18n/client";
+import { isAway, watchActivity } from "@/lib/client/activity";
 
 interface EventItem {
   id: string;
@@ -690,8 +691,12 @@ export default function EventsPage() {
       }
     }
     load();
-    // Re-fetch every 60 s so spotsLeft stays current as people register
-    const interval = setInterval(load, 60_000);
+    watchActivity();
+    // Re-fetch every 60 s so spotsLeft stays current as people register,
+    // but not while the tab is hidden or nobody is there.
+    const interval = setInterval(() => {
+      if (!isAway()) load();
+    }, 60_000);
     return () => clearInterval(interval);
   }, []);
 

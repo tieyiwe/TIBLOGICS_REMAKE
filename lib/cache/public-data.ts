@@ -56,7 +56,10 @@ function onlyCounters(table: string, sql: string): boolean {
   return assigned.length > 0 && assigned.every((c) => cols.includes(c));
 }
 
-const MAX_AGE_MS = 5 * 60_000;
+// Writes in this process clear their tag at once, so the age limit only
+// bounds what another process wrote (a seed, a script). Each re-read wakes
+// the database, which Replit bills by the hour it is awake.
+const MAX_AGE_MS = 30 * 60_000;
 // How often other instances' invalidations are picked up. Local ones are
 // immediate; production runs one instance, so this only needs to be prompt.
 const CHECK_MS = 15_000;
@@ -115,7 +118,16 @@ export function ensureTable(): Promise<boolean> {
   return S.tableReady;
 }
 
+/**
+ * Several server instances (Autoscale) need each other's invalidations; one
+ * Reserved VM does not, and the shared versions cost a query every CHECK_MS of
+ * traffic plus a write per change, which keeps the billed database awake. Set
+ * CACHE_SHARED_INSTANCES=1 when running more than one instance.
+ */
+const SHARED = process.env.CACHE_SHARED_INSTANCES === "1";
+
 async function bumpShared(tag: CacheTag) {
+  if (!SHARED) return;
   if (!(await ensureTable())) return;
   try {
     const rows = await prisma.$queryRawUnsafe<{ version: number }[]>(
@@ -162,6 +174,7 @@ wire();
 
 /** Pick up invalidations made by other instances (one query per CHECK_MS). */
 async function syncShared(): Promise<void> {
+  if (!SHARED) return;
   if (Date.now() - S.checkedAt < CHECK_MS) return;
   S.checking ??= (async () => {
     try {

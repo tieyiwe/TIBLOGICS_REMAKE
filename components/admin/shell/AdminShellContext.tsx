@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { rememberRecent } from "./CommandPalette";
+import { isAway, watchActivity } from "@/lib/client/activity";
 
 export type NotifType = "appointment" | "contact" | "service_request" | "partnership" | "waitlist" | "task" | "finance";
 export type NotifItem = { id: string; type: NotifType; title: string; subtitle: string; href: string; createdAt: string };
@@ -70,10 +71,21 @@ export function AdminShellProvider({ children }: { children: ReactNode }) {
       } catch {}
     }
     load();
-    const t = setInterval(load, 60000);
+    watchActivity();
+    // Not while the tab is hidden or nobody has touched it for 15 minutes (an
+    // admin tab left open kept the database awake all night); at once when
+    // they come back.
+    const t = setInterval(() => {
+      if (!isAway(15 * 60_000)) void load();
+    }, 60000);
+    const onVisible = () => {
+      if (!document.hidden) void load();
+    };
+    document.addEventListener("visibilitychange", onVisible);
     return () => {
       alive = false;
       clearInterval(t);
+      document.removeEventListener("visibilitychange", onVisible);
     };
   }, []);
 

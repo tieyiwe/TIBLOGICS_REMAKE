@@ -9,4 +9,7 @@ export async function register() {
   // them for learners already on the all-tracks plan. Before any new sale.
   const { ensureTrackSubscriptionTables } = await import("./lib/learn/track-subscriptions");
   void ensureTrackSubscriptionTables().catch((err) => console.error("[startup] track subscriptions", err));
+  // Scheduled jobs inside this server when CRON_IN_PROCESS=1 (lib/cron/in-process.ts).
+  const { startInProcessCron } = await import("./lib/cron/in-process");
+  startInProcessCron();
 }

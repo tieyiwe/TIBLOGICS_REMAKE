@@ -177,6 +177,17 @@ export async function checkRateLimit(
 }
 
 /**
+ * The same limit kept in this process only, for high-volume, low-stakes
+ * beacons (analytics). One Reserved VM runs one process, and a restart only
+ * resets a page-view counter; in exchange the database is not written on
+ * every page view and heartbeat (Replit bills database storage on its peak
+ * including write history, and every write keeps it awake).
+ */
+export function checkMemoryRateLimit(key: string, max: number, windowMs: number): boolean {
+  return memoryAllows(storageKey(key), max, windowMs);
+}
+
+/**
  * Read a key's state without consuming anything.
  *
  * Used where a caller wants to report "try again in N seconds" rather than
