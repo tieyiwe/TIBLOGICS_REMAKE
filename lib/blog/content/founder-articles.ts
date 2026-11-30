@@ -20,7 +20,9 @@ export const FOUNDER_ARTICLES: CuratedArticle[] = [
       "While the world debates large language models and autonomous agents, a quieter gold rush is happening in the physical world. All it takes to enter is a mop, a HEPA vacuum, and the right knowledge.",
     category: "ai-business",
     tags: ["data centers", "ai economy", "entrepreneurship", "dmv", "business opportunity", "data center cleaning", "skilled trades"],
-    author: "Tieyiwe Bass · Founder, TIBLOGICS",
+    author: "Tieyiwe Bass · Co-Founder, TIBLOGICS",
+    // Bylines this article carried before, corrected on the live copy by the news job.
+    formerAuthors: ["Tieyiwe Bass · Founder, TIBLOGICS"],
     aiGenerated: false,
     // Drawn cover with his portrait (lib/og/covers/founder.tsx). "Use my
     // photo" in Admin > AI Times switches to the plain photo.

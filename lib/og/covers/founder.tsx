@@ -61,8 +61,8 @@ export async function datacenterCleaningCover() {
             <path key={i} d={`M${x} ${y - s} L ${x + s * 0.28} ${y - s * 0.28} L ${x + s} ${y} L ${x + s * 0.28} ${y + s * 0.28} L ${x} ${y + s} L ${x - s * 0.28} ${y + s * 0.28} L ${x - s} ${y} L ${x - s * 0.28} ${y - s * 0.28} Z`} fill="#FFFFFF" opacity={0.95 - i * 0.2} />
           ))}
         </svg>
-        {words("AI TIMES · FOUNDER'S TAKE", "The people cleaning the AI machines", accent("A quiet |gold rush| in the physical side of AI"), ["Data centers", "DMV", "Opportunity"], { width: 760, size: 78 })}
-        {byline("Tieyiwe Bass", "Founder, TIBLOGICS")}
+        {words("AI TIMES · CO-FOUNDER'S TAKE", "The people cleaning the AI machines", accent("A quiet |gold rush| in the physical side of AI"), ["Data centers", "DMV", "Opportunity"], { width: 760, size: 78 })}
+        {byline("Tieyiwe Bass", "Co-Founder, TIBLOGICS")}
       </div>
     ),
     { width: W, height: H, fonts, headers: { "Cache-Control": "public, max-age=3600, s-maxage=86400" } },

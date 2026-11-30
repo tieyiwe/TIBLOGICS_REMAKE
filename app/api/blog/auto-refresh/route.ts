@@ -875,6 +875,9 @@ async function settleCurated(): Promise<void> {
         a.slug,
         `/ai-times/${a.slug}`,
       );
+      if (a.formerAuthors?.length) {
+        await prisma.blogPost.updateMany({ where: { slug: a.slug, author: { in: a.formerAuthors } }, data: { author: a.author } });
+      }
       if (a.earlierReads) {
         await prisma.$executeRawUnsafe(
           `UPDATE "BlogPost" b SET "viewCount" = $3 + v.n

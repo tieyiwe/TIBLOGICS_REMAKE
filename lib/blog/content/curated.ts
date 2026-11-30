@@ -48,6 +48,8 @@ export interface CuratedArticle {
    * for a piece that was published before and came back.
    */
   publishedAt?: string;
+  /** Earlier bylines: a live copy still showing one of these gets `author` (a title change). */
+  formerAuthors?: string[];
   /**
    * Reads an earlier copy had that the visit log never recorded (the copy was
    * lost before PageView existed), and when the current copy went up (ISO).
