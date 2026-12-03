@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import AgentHeroScanner from "./AgentHeroScanner";
+import HeroScanner from "./HeroScanner";
 import { formatMoney } from "@/lib/blueprint/config";
 import { reportCents } from "@/lib/agent-ready/prices";
 import { getLocale, getT } from "@/lib/i18n/server";
@@ -40,21 +41,16 @@ export default async function Hero() {
       />
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-[1.1fr_1fr] gap-12 lg:gap-16 lg:items-start">
-          {/* Top-aligned, not centred: the scanner card grows when a result
-              comes back, and centring made the headline jump down ~190px
-              while the visitor was reading their score. */}
-          <div className="flex flex-col gap-6 lg:pt-6">
+        {/* Headline left, the promise and the two buttons right; below, the two
+            scanners side by side (stacked on phones, AI Agent Readiness first). */}
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.15fr_1fr] lg:items-end lg:gap-14">
+          <div className="flex flex-col gap-5">
             <p className="anim-fade-in inline-flex items-center gap-2 self-start rounded-full border border-[#D2DCE8] bg-white/80 px-3 py-1.5 font-dm text-xs font-semibold tracking-wide text-[#3A4A5C] backdrop-blur">
               <span className="h-1.5 w-1.5 rounded-full bg-[#F47C20]" />
               {t("home.hero.badge")}
             </p>
-
-            {/* One accent, three lines. The previous headline ran to seven lines
-                on desktop with three competing type treatments and two orphaned
-                words; it was a third of the first screen by itself. */}
             <h1
-              className="anim-fade-up font-syne font-extrabold tracking-tight text-[#0D1B2A] text-[2.4rem] leading-[1.08] [text-wrap:balance] sm:text-5xl lg:text-[3.6rem]"
+              className="anim-fade-up font-syne font-extrabold tracking-tight text-[#0D1B2A] text-[2.2rem] leading-[1.08] [text-wrap:balance] sm:text-5xl lg:text-[3.3rem]"
               style={{ animationDelay: "0.08s" }}
             >
               {accent(t("home.hero.title"), (words, i) => (
@@ -63,14 +59,12 @@ export default async function Hero() {
                 </span>
               ))}
             </h1>
+          </div>
 
-            <p
-              className="anim-fade-up max-w-xl font-dm text-lg leading-relaxed text-[#3A4A5C]"
-              style={{ animationDelay: "0.16s" }}
-            >
+          <div className="flex flex-col gap-5 lg:pb-2">
+            <p className="anim-fade-up max-w-xl font-dm text-lg leading-relaxed text-[#3A4A5C]" style={{ animationDelay: "0.16s" }}>
               {t("home.hero.subtitle")}
             </p>
-
             <div className="anim-fade-up flex flex-col gap-3 sm:flex-row sm:flex-wrap" style={{ animationDelay: "0.24s" }}>
               <Link href="/book" className="btn-primary justify-center" data-track="cta-book-call-hero">
                 {t("home.hero.ctaBook")} <ArrowRight size={16} aria-hidden="true" />
@@ -80,12 +74,13 @@ export default async function Hero() {
               </Link>
             </div>
           </div>
+        </div>
 
-          <div className="anim-fade-up" style={{ animationDelay: "0.2s" }}>
-            {/* AI Agent Readiness leads the home page. The website scanner sits
-                just below the hero (app/(public)/page.tsx). */}
-            <AgentHeroScanner reportPrice={report ? formatMoney(report, locale) : null} />
-          </div>
+        {/* The two scanners: AI Agent Readiness (navy) and the live website
+            scan (royal blue), equal height side by side from md up. */}
+        <div className="anim-fade-up mt-10 grid grid-cols-1 items-stretch gap-5 md:grid-cols-2 lg:mt-12 lg:gap-6" style={{ animationDelay: "0.2s" }} data-testid="home-scanners">
+          <AgentHeroScanner reportPrice={report ? formatMoney(report, locale) : null} />
+          <HeroScanner compact />
         </div>
 
         {/* Proof strip */}

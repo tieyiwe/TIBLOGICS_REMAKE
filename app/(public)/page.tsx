@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Hero from "@/components/public/Hero";
-import HeroScanner from "@/components/public/HeroScanner";
 import AiVsHumans from "@/components/public/AiVsHumans";
 import { trafficEntries } from "@/lib/ai-traffic";
 import AIBanner from "@/components/public/AIBanner";
@@ -73,13 +72,6 @@ export default async function HomePage() {
       <section className="bg-white py-14" data-testid="home-aivh">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
           <AiVsHumans entry={traffic} />
-        </div>
-      </section>
-
-      {/* The website scanner (moved from the hero, which now leads with AI Agent Readiness). */}
-      <section className="overflow-hidden bg-[#F4F7FB] py-14" data-testid="home-website-scanner">
-        <div className="mx-auto max-w-xl px-4 sm:px-6 lg:px-8">
-          <HeroScanner />
         </div>
       </section>
 

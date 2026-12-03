@@ -48,7 +48,11 @@ function verdict(score: number) {
   return "home.scan.verdict.weak";
 }
 
-export default function HeroScanner() {
+/**
+ * `compact`: the home page shows it beside AI Agent Readiness, on a royal-blue
+ * card (that one is navy) with less padding, so the two read as two tools.
+ */
+export default function HeroScanner({ compact = false }: { compact?: boolean }) {
   const t = useT();
   const locale = useLocale();
   const [url, setUrl] = useState("");
@@ -109,15 +113,23 @@ export default function HeroScanner() {
   const fullReport = result?.token ? `/tools/scanner/report/${result.token}` : "/tools/scanner";
 
   return (
-    <div className="relative">
+    <div className={compact ? "relative h-full" : "relative"} data-testid="home-website-scanner">
       {/* Soft glow behind the card — depth without a stock image. */}
-      <div
-        aria-hidden
-        className="absolute -inset-6 rounded-[2rem] opacity-60 blur-2xl"
-        style={{ background: "radial-gradient(60% 60% at 70% 30%, rgba(244,124,32,0.25), transparent 70%), radial-gradient(60% 60% at 20% 80%, rgba(34,81,163,0.35), transparent 70%)" }}
-      />
+      {!compact && (
+        <div
+          aria-hidden
+          className="absolute -inset-6 rounded-[2rem] opacity-60 blur-2xl"
+          style={{ background: "radial-gradient(60% 60% at 70% 30%, rgba(244,124,32,0.25), transparent 70%), radial-gradient(60% 60% at 20% 80%, rgba(34,81,163,0.35), transparent 70%)" }}
+        />
+      )}
 
-      <div className="relative overflow-hidden rounded-3xl bg-[#0D1B2A] p-6 sm:p-8 text-white shadow-[0_24px_80px_-20px_rgba(13,27,42,0.55)] ring-1 ring-white/10">
+      <div
+        className={
+          compact
+            ? "relative h-full overflow-hidden rounded-3xl bg-gradient-to-br from-[#1E4FA0] to-[#163A78] p-5 text-white shadow-[0_18px_50px_-20px_rgba(30,79,160,0.6)] ring-1 ring-white/10 sm:p-6"
+            : "relative overflow-hidden rounded-3xl bg-[#0D1B2A] p-6 sm:p-8 text-white shadow-[0_24px_80px_-20px_rgba(13,27,42,0.55)] ring-1 ring-white/10"
+        }
+      >
         {/* Fine grid texture */}
         <div
           aria-hidden
@@ -140,7 +152,7 @@ export default function HeroScanner() {
             {t("home.scan.live")}
           </div>
 
-          <h2 className="mt-3 font-syne text-2xl sm:text-[1.7rem] font-bold leading-tight">
+          <h2 className={`mt-3 font-syne font-bold leading-tight ${compact ? "text-xl sm:text-2xl" : "text-2xl sm:text-[1.7rem]"}`}>
             {t("home.scan.title")}
           </h2>
           <p className="mt-2 font-dm text-sm text-white/60 leading-relaxed">
@@ -148,7 +160,7 @@ export default function HeroScanner() {
           </p>
 
           {state !== "done" && (
-            <form onSubmit={scan} className="mt-6 flex flex-col gap-2 sm:flex-row" noValidate>
+            <form onSubmit={scan} className={`${compact ? "mt-4 lg:flex-row" : "mt-6 sm:flex-row"} flex flex-col gap-2`} noValidate>
               <label htmlFor="hero-scan-url" className="sr-only">{t("home.scan.urlLabel")}</label>
               <input
                 ref={inputRef}
@@ -177,11 +189,11 @@ export default function HeroScanner() {
             </form>
           )}
 
-          <div aria-live="polite" className="mt-6">
+          <div aria-live="polite" className={compact ? "mt-4" : "mt-6"}>
             {state === "idle" && (
               <ul className="grid grid-cols-2 gap-2">
                 {AREAS.map((a) => (
-                  <li key={a.key} className="rounded-xl border border-white/10 bg-white/[0.03] px-3 py-3">
+                  <li key={a.key} className={`rounded-xl border border-white/10 bg-white/[0.04] px-3 ${compact ? "py-2" : "py-3"}`}>
                     <p className="font-dm text-xs text-white/50">{t(`home.scan.area.${a.label}`)}</p>
                     <div className="mt-2 h-1.5 rounded-full bg-white/10" />
                   </li>
