@@ -71,12 +71,14 @@ export async function awardPoints(
 ): Promise<number> {
   const points = overrideAmount ?? POINT_VALUES[source];
   try {
-    await prisma.pointsLedger.create({
-      data: { studentId, source, refId, points },
+    // skipDuplicates: an award already made inserts nothing (no error, and no
+    // "Unique constraint failed" in the server log hiding real errors).
+    const { count } = await prisma.pointsLedger.createMany({
+      data: [{ studentId, source, refId, points }],
+      skipDuplicates: true,
     });
-    return points;
+    return count > 0 ? points : 0;
   } catch {
-    // Unique violation → already awarded. Idempotent by design.
     return 0;
   }
 }

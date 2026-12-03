@@ -46,8 +46,9 @@ deploymentTarget = "gce"
 run = ["sh", "-c", "npm run start"]
 # The build caches (.next/cache, several GB, and the dev server's .next/dev)
 # are not used by the running site; left in, they push the published image
-# over Replit's 8 GiB limit ("image size is over the limit").
-build = ["sh", "-c", "npm run build && rm -rf .next/cache .next/dev"]
+# over Replit's 8 GiB limit ("image size is over the limit"). node_modules/.cache
+# and .cache (tool caches left by repeated workspace builds) are dropped too.
+build = ["sh", "-c", "rm -rf .next/cache .next/dev node_modules/.cache .cache && npm run build && rm -rf .next/cache .next/dev node_modules/.cache"]
 
 [postMerge]
 path = "scripts/post-merge.sh"
