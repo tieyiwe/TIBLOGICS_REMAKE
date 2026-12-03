@@ -43,7 +43,28 @@ const ready = app
     process.exit(1);
   });
 
+// Request size caps, checked before the app reads anything. Every public form
+// and API takes far less (learner drafts, the largest, are 200 KB); a huge body
+// only costs memory, and the validation library (zod 3) can be made to use a
+// lot of it on oversized lists. Admin uploads (receipts, covers) get more room.
+const MAX_BODY_PUBLIC = 2 * 1024 * 1024;
+const MAX_BODY_ADMIN = 30 * 1024 * 1024;
+
+function tooLarge(req) {
+  const len = Number(req.headers["content-length"]);
+  if (!Number.isFinite(len) || len <= 0) return false;
+  const path = (req.url || "/").split("?")[0];
+  const admin = path.startsWith("/api/admin/") || path.startsWith("/admin_pro");
+  return len > (admin ? MAX_BODY_ADMIN : MAX_BODY_PUBLIC);
+}
+
 const server = http.createServer(async (req, res) => {
+  if (tooLarge(req)) {
+    res.writeHead(413, { "Content-Type": "application/json", Connection: "close" });
+    res.end(JSON.stringify({ error: "Request too large" }));
+    req.resume();
+    return;
+  }
   if (!handle) {
     let timedOut = false;
     const timer = setTimeout(() => {

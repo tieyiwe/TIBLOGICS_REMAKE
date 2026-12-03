@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, ArrowRight, EyeOff, Loader2, Search } from "lucide-react";
+import { AlertTriangle, ArrowRight, Loader2, Radar, Search } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 
 // The home page's flagship: AI Agent Readiness, minimal. One fact, one fear,
@@ -87,7 +87,7 @@ export default function AgentHeroScanner({ reportPrice }: { reportPrice: string 
               </>
             ) : (
               <>
-                <EyeOff size={18} aria-hidden /> {t("home.agent.button")} <ArrowRight size={18} className="transition group-hover:translate-x-0.5" aria-hidden />
+                <Radar size={18} aria-hidden /> {t("home.agent.button")} <ArrowRight size={18} className="transition group-hover:translate-x-0.5" aria-hidden />
               </>
             )}
           </button>
