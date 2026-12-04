@@ -155,6 +155,12 @@ export const ROUTES: Record<AiTask, Route> = {
   "youth-explain": { tier: "haiku", maxTokens: 800 },
   // Game Forge (youth Studio): a few JSON operations on a game config, or one adventure character.
   "game-forge": { tier: "haiku", maxTokens: 1800 },
+  // Appointments: the private pre-session brief and the session-notes analysis
+  // (a structured summary for the owner; Haiku is plenty).
+  brief: { tier: "haiku", maxTokens: 1500 },
+  // Long translations (lessons, articles) into French and Swahili. Back to
+  // Sonnet without a deploy: Secret CLAUDE_MODEL_TRANSLATE_LONG=claude-sonnet-5-5.
+  "translate-long": { tier: "haiku", maxTokens: 16000 },
 
   "code-assist": { tier: "sonnet", maxTokens: 8000, thinking: "adaptive", effort: "medium", cacheSystem: true },
   "grade-code": { tier: "sonnet", maxTokens: 4000, thinking: "adaptive", effort: "medium" },
@@ -168,8 +174,6 @@ export const ROUTES: Record<AiTask, Route> = {
   article: { tier: "sonnet", maxTokens: 4000, thinking: "off", effort: "low" },
   "article-admin": { tier: "sonnet", maxTokens: 3000, thinking: "off", effort: "low" },
   "admin-chat": { tier: "sonnet", maxTokens: 2500, thinking: "off", effort: "low" },
-  brief: { tier: "sonnet", maxTokens: 1500, thinking: "off", effort: "low" },
-  "translate-long": { tier: "sonnet", maxTokens: 16000, thinking: "off" },
   tutor: { tier: "sonnet", maxTokens: 700, thinking: "off", effort: "low", cacheSystem: true, cacheHistory: true },
   "video-script": { tier: "sonnet", maxTokens: 6000, thinking: "off", effort: "low" },
   // Narrated lesson videos: the scene script (narration + slide content) as JSON.
