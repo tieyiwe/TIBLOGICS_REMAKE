@@ -8,7 +8,7 @@ import { authOptions } from "@/lib/auth";
 import { canCyber } from "@/lib/cyber/access";
 import { formatMoney } from "@/lib/blueprint/config";
 import { ensureAgentReadyTables } from "@/lib/agent-ready/db";
-import { freeFirstScan, kitCents, reportCents, reuseHours, scanCents } from "@/lib/agent-ready/prices";
+import { freeFirstScan, helpEmail, helpPhone, kitCents, reportCents, reuseHours, scanCents } from "@/lib/agent-ready/prices";
 import AgentSettingsForm from "./AgentSettingsForm";
 import { isOwnHost } from "@/lib/agent-ready/service";
 import RowActions from "./RowActions";
@@ -98,6 +98,8 @@ export default async function AgentReadyAdminPage({ searchParams }: Props) {
             scanCents: scanCents() ?? 0,
             reuseHours: reuseHours(),
             freeFirstScan: freeFirstScan(),
+            helpEmail: helpEmail(),
+            helpPhone: helpPhone(),
           }}
         />
       ) : (

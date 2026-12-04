@@ -7,6 +7,7 @@ import { AGENT_PATH, type Buy } from "./service";
 import type { AgentScan } from "./scan";
 import { fixGuide, kitFile, KIT_FILES } from "./kit";
 import { agentPdf, agentPdfName } from "./pdf";
+import { helpEmail, helpPhone } from "./prices";
 
 // The buyer's delivery email, sent once per payment (markPaid):
 //   report  the results as a branded PDF, and the link to the live report
@@ -47,6 +48,15 @@ export async function sendAgentReceipt(row: AgentReadyScan, buy: Buy): Promise<v
     }
   }
 
+  const helpTo = helpEmail();
+  const phone = helpPhone();
+  const digits = phone.replace(/[^0-9+]/g, "");
+  const helpMsg = t("tools.agent.pdf.helpMessage", { host: row.host });
+  const contactLinks = [
+    `<a href="${esc(`${SITE}/book?topic=ai-agent-readiness`)}" style="display:inline-block;margin:12px 16px 0 0;color:#F9A96B;font-weight:700;font-size:14px;text-decoration:none;">${esc(t("tools.agent.email.book"))} &rarr;</a>`,
+    `<a href="${esc(`mailto:${helpTo}?subject=${encodeURIComponent(helpMsg)}&body=${encodeURIComponent(`${helpMsg}\n${link}\n\n`)}`)}" style="display:inline-block;margin:12px 16px 0 0;color:#F9A96B;font-weight:700;font-size:14px;text-decoration:none;">${esc(t("tools.agent.pdf.helpEmail"))} &rarr;</a>`,
+    ...(digits ? [`<a href="${esc(`sms:${digits}?&body=${encodeURIComponent(helpMsg)}`)}" style="display:inline-block;margin:12px 16px 0 0;color:#F9A96B;font-weight:700;font-size:14px;text-decoration:none;">${esc(t("tools.agent.pdf.helpText"))} &rarr;</a>`] : []),
+  ].join("");
   const li = (s: string) => `<li style="margin:0 0 8px;">${s}</li>`;
   const inside = (kit ? [1, 2, 3, 4] : [1, 2, 3]).map((n) => li(esc(t(`tools.agent.email.${kit ? "kitInside" : "reportInside"}${n}`)))).join("");
   const html = `
@@ -86,12 +96,13 @@ export async function sendAgentReceipt(row: AgentReadyScan, buy: Buy): Promise<v
       <div style="margin:26px 32px 0;padding:20px;border-radius:14px;background:#0D1B2A;color:#ffffff;">
         <div style="font-size:15px;font-weight:700;">${esc(t("tools.agent.help.title"))}</div>
         <div style="margin-top:6px;font-size:13px;line-height:1.55;color:rgba(255,255,255,.75);">${esc(t("tools.agent.help.body"))}</div>
-        <a href="${esc(`${SITE}/book?topic=ai-agent-readiness`)}" style="display:inline-block;margin-top:12px;color:#F9A96B;font-weight:700;font-size:14px;text-decoration:none;">${esc(t("tools.agent.email.book"))} &rarr;</a>
+        <div>${contactLinks}</div>
+        <div style="margin-top:8px;font-size:12px;color:rgba(255,255,255,.6);">${esc(t("tools.agent.pdf.helpOr", { email: helpTo }))}${digits ? ` &middot; ${esc(t("tools.agent.pdf.helpOrText", { phone }))}` : ""}</div>
       </div>
       <p style="margin:22px 32px 26px;font-size:12px;line-height:1.5;color:#7A8FA6;">${esc(t("tools.agent.email.keep"))}</p>
     </div>
   </div>`;
-  const text = [title, "", body, "", `${scan.score}/100 · ${t(`tools.agent.verdict.${scan.verdict}`)}`, "", link, "", `${t("tools.agent.email.help")} ${SITE}/book`, "", t("tools.agent.email.keep")].join("\n");
+  const text = [title, "", body, "", `${scan.score}/100 · ${t(`tools.agent.verdict.${scan.verdict}`)}`, "", link, "", `${t("tools.agent.email.help")} ${SITE}/book`, t("tools.agent.pdf.helpOr", { email: helpTo }), ...(digits ? [t("tools.agent.pdf.helpOrText", { phone })] : []), "", t("tools.agent.email.keep")].join("\n");
   await mailTransport().sendMail({
     from: MAIL_FROM,
     to: row.email,

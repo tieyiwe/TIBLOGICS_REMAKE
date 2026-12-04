@@ -14,6 +14,9 @@ export const AgentSettingsInput = z.object({
   scanCents: z.number().int().refine((n) => n === 0 || (n >= 100 && n <= 1_000_000)),
   reuseHours: z.number().int().min(0).max(720),
   freeFirstScan: z.boolean(),
+  helpEmail: z.union([z.literal(""), z.string().trim().email().max(120)]).optional(),
+  /** Digits, spaces, + ( ) - only: it goes into an sms: link. */
+  helpPhone: z.string().trim().regex(/^\+?[0-9 ()-]{0,24}$/).optional(),
 });
 
 export async function loadAgentSettings(): Promise<AgentSettings> {

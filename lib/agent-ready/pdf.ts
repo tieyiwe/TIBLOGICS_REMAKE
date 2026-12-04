@@ -1,4 +1,4 @@
-import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
+import { PDFDocument, PDFString, StandardFonts, rgb, type PDFFont } from "pdf-lib";
 import type { AgentReadyScan } from "@prisma/client";
 import type { Locale } from "@/lib/i18n/config";
 import { translatorFor } from "@/lib/i18n/server";
@@ -6,6 +6,8 @@ import { BLUE, GREEN, H, INK, M, MUTED, NAVY, ORANGE, RED, W, Writer, safe, scor
 import type { AgentScan, Area, Status } from "./scan";
 import { fixGuide, guidePlatform, KIT_FILES } from "./kit";
 import { checkText, friendlyVars } from "./text";
+import { helpEmail, helpPhone } from "./prices";
+import { AGENT_PATH } from "./service";
 
 // The buyer's document, branded like the website scanner's report:
 //   report  results of every check and AI agent
@@ -21,6 +23,88 @@ const MARK: Record<Status, { label: string; color: ReturnType<typeof rgb> }> = {
   fail: { label: "X", color: RED },
   info: { label: "i", color: BLUE },
 };
+
+const SITE = (process.env.NEXT_PUBLIC_APP_URL ?? process.env.NEXTAUTH_URL ?? "https://tiblogics.com").replace(/\/$/, "");
+
+/** A clickable area on the page (opens a web page, an email or a text message). */
+function link(doc: PDFDocument, w: Writer, x: number, y: number, width: number, height: number, url: string) {
+  const annot = doc.context.obj({
+    Type: "Annot",
+    Subtype: "Link",
+    Rect: [x, y, x + width, y + height],
+    Border: [0, 0, 0],
+    A: { Type: "Action", S: "URI", URI: PDFString.of(url) },
+  });
+  w.page.node.addAnnot(doc.context.register(annot));
+}
+
+/**
+ * "No tech team? We'll do it for you": a navy box with buttons to book a
+ * call, email us or text us, each with the message already written.
+ */
+function helpBox(doc: PDFDocument, w: Writer, font: PDFFont, bold: PDFFont, row: AgentReadyScan, t: (k: string, v?: Record<string, string | number>) => string) {
+  const email = helpEmail();
+  const phone = helpPhone();
+  const digits = phone.replace(/[^0-9+]/g, "");
+  const message = t("tools.agent.pdf.helpMessage", { host: row.host });
+  const report = `${SITE}${AGENT_PATH}/r/${row.token}`;
+  const buttons = [
+    { label: t("tools.agent.pdf.helpBook"), url: `${SITE}/book?topic=ai-agent-readiness` },
+    { label: t("tools.agent.pdf.helpEmail"), url: `mailto:${email}?subject=${encodeURIComponent(message)}&body=${encodeURIComponent(`${message}\n${report}\n\n`)}` },
+    ...(digits ? [{ label: t("tools.agent.pdf.helpText"), url: `sms:${digits}?&body=${encodeURIComponent(message)}` }] : []),
+  ];
+  const pad = 20;
+  const inner = W - 2 * M - 2 * pad;
+  const titleLines = w.lines(t("tools.agent.pdf.helpTitle"), 15, inner, bold);
+  const bodyLines = w.lines(t("tools.agent.pdf.helpBody"), 10.5, inner);
+  const alt = [t("tools.agent.pdf.helpOr", { email }), ...(digits ? [t("tools.agent.pdf.helpOrText", { phone })] : [])];
+  // Buttons in rows that fit the box
+  const bh = 30;
+  const widths = buttons.map((b) => bold.widthOfTextAtSize(safe(b.label), 11) + 32);
+  const rows: number[][] = [[]];
+  let used = 0;
+  widths.forEach((bw, i) => {
+    if (used && used + 10 + bw > inner) {
+      rows.push([]);
+      used = 0;
+    }
+    rows[rows.length - 1].push(i);
+    used += (used ? 10 : 0) + bw;
+  });
+  const height = pad + titleLines.length * 20 + 6 + bodyLines.length * 15 + 12 + rows.length * (bh + 10) + alt.length * 13 + pad;
+  w.need(height + 16);
+  w.y -= 10;
+  const top = w.y;
+  w.page.drawRectangle({ x: M, y: top - height, width: W - 2 * M, height, color: NAVY });
+  w.page.drawRectangle({ x: M, y: top - 4, width: W - 2 * M, height: 4, color: ORANGE });
+  let y = top - pad;
+  for (const l of titleLines) {
+    w.page.drawText(l, { x: M + pad, y: y - 15, size: 15, font: bold, color: rgb(1, 1, 1) });
+    y -= 20;
+  }
+  y -= 6;
+  for (const l of bodyLines) {
+    w.page.drawText(l, { x: M + pad, y: y - 10.5, size: 10.5, font, color: rgb(0.85, 0.89, 0.94) });
+    y -= 15;
+  }
+  y -= 12;
+  for (const r of rows) {
+    let x = M + pad;
+    for (const i of r) {
+      const bw = widths[i];
+      w.page.drawRectangle({ x, y: y - bh, width: bw, height: bh, color: ORANGE });
+      w.page.drawText(safe(buttons[i].label), { x: x + 16, y: y - bh / 2 - 4, size: 11, font: bold, color: rgb(1, 1, 1) });
+      link(doc, w, x, y - bh, bw, bh, buttons[i].url);
+      x += bw + 10;
+    }
+    y -= bh + 10;
+  }
+  for (const l of alt) {
+    w.page.drawText(safe(l), { x: M + pad, y: y - 9.5, size: 9.5, font, color: rgb(0.98, 0.66, 0.42) });
+    y -= 13;
+  }
+  w.y = top - height - 12;
+}
 
 export function agentPdfName(row: Pick<AgentReadyScan, "host">, kit: boolean): string {
   return `TIBLOGICS-AI-agent-${kit ? "fix-guide" : "report"}-${row.host.replace(/[^a-z0-9.-]/gi, "-")}.pdf`;
@@ -103,16 +187,15 @@ export async function agentPdf(row: AgentReadyScan, opts: { kit: boolean; locale
     });
 
     w.heading(t("tools.agent.kit.files"));
+    w.text(t("tools.agent.pdf.filesIntro"), { size: 10.5, gap: 8 });
     for (const f of KIT_FILES) {
       w.text(t(`tools.agent.kit.file.${f}`), { size: 10.5, bold: true, color: NAVY, gap: 1 });
       w.text(t(`tools.agent.kit.file.${f}.body`), { size: 9.5, gap: 6 });
     }
   }
 
-  // Help
-  w.heading(t("tools.agent.help.title"));
-  w.text(t("tools.agent.help.body"), { size: 10.5, gap: 4 });
-  w.text("tiblogics.com/book  ·  tiblogics.com/contact", { size: 10.5, bold: true, color: ORANGE });
+  // Help: book, email or text us
+  helpBox(doc, w, font, bold, row, t);
 
   return Buffer.from(await doc.save());
 }

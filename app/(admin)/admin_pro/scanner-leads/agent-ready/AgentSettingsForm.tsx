@@ -7,7 +7,7 @@ import { Loader2 } from "lucide-react";
 // Prices (in dollars here, cents on the server), the free first scan and the
 // reuse window. 0 takes an option off sale. Takes effect at once.
 
-type S = { reportCents: number; kitCents: number; scanCents: number; reuseHours: number; freeFirstScan: boolean };
+type S = { reportCents: number; kitCents: number; scanCents: number; reuseHours: number; freeFirstScan: boolean; helpEmail: string; helpPhone: string };
 const input = "w-full rounded-lg border border-[var(--a-border)] bg-[var(--a-surface)] px-3 py-2 font-dm text-sm text-[var(--a-ink)]";
 
 export default function AgentSettingsForm({ initial }: { initial: S }) {
@@ -18,6 +18,8 @@ export default function AgentSettingsForm({ initial }: { initial: S }) {
     scan: String(initial.scanCents / 100),
     reuse: String(initial.reuseHours),
     free: initial.freeFirstScan,
+    email: initial.helpEmail,
+    phone: initial.helpPhone,
   });
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -33,7 +35,7 @@ export default function AgentSettingsForm({ initial }: { initial: S }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           action: "settings",
-          settings: { reportCents: cents(f.report), kitCents: cents(f.kit), scanCents: cents(f.scan), reuseHours: Math.round(Number(f.reuse)), freeFirstScan: f.free },
+          settings: { reportCents: cents(f.report), kitCents: cents(f.kit), scanCents: cents(f.scan), reuseHours: Math.round(Number(f.reuse)), freeFirstScan: f.free, helpEmail: f.email.trim(), helpPhone: f.phone.trim() },
         }),
       });
       const data = (await res.json().catch(() => ({}))) as { error?: string };
@@ -72,6 +74,16 @@ export default function AgentSettingsForm({ initial }: { initial: S }) {
         <input type="checkbox" name="free" checked={f.free} onChange={(e) => setF({ ...f, free: e.target.checked })} />
         The first scan of a site is free (shown on the home page and the AI Agent Readiness page)
       </label>
+      <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <label className="block font-dm text-xs font-semibold text-[var(--a-ink-3)]">
+          Help email (the &ldquo;Email us&rdquo; button in the buyer&rsquo;s PDF)
+          <input name="helpEmail" type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} className={`${input} mt-1`} />
+        </label>
+        <label className="block font-dm text-xs font-semibold text-[var(--a-ink-3)]">
+          Help number for texts (the &ldquo;Text us&rdquo; button; empty hides it)
+          <input name="helpPhone" type="tel" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} className={`${input} mt-1`} />
+        </label>
+      </div>
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <button type="submit" disabled={busy} className="inline-flex items-center gap-2 rounded-xl bg-[var(--a-blue)] px-4 py-2.5 font-dm text-sm font-semibold text-white disabled:opacity-60" data-testid="agent-settings-save">
           {busy && <Loader2 size={15} className="animate-spin" aria-hidden />} Save

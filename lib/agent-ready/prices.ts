@@ -18,6 +18,10 @@ export interface AgentSettings {
   reuseHours?: number;
   /** false: every scan is paid, including the first. */
   freeFirstScan?: boolean;
+  /** Where buyers write for help (the PDF's "Email us" button). */
+  helpEmail?: string;
+  /** The number buyers can text for help (the PDF's "Text us" button); empty hides it. */
+  helpPhone?: string;
 }
 const g = globalThis as unknown as { __agentReadySettings?: AgentSettings };
 export function setAgentSettingsCache(s: AgentSettings): void {
@@ -45,6 +49,15 @@ export function reuseHours(): number {
   if (typeof v === "number" && v >= 0 && v <= 24 * 30) return v;
   const n = Number(process.env.AGENT_READY_REUSE_HOURS);
   return Number.isFinite(n) && n >= 0 && n <= 24 * 30 ? n : 24;
+}
+
+/** The address behind "Email us" in the buyer's PDF and email. */
+export const helpEmail = () => saved().helpEmail || process.env.AGENT_READY_HELP_EMAIL || "info@tiblogics.com";
+/** The number behind "Text us"; "" when none is set (the button is then left out). */
+export function helpPhone(): string {
+  const v = saved().helpPhone;
+  if (typeof v === "string") return v;
+  return process.env.AGENT_READY_HELP_PHONE ?? "+1 301 842 7136";
 }
 
 /** What a buyer pays now for `buy`, given what they already have. null: not on sale or nothing to buy. */
