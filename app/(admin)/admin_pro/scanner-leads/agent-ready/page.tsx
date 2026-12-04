@@ -12,6 +12,7 @@ import { freeFirstScan, helpEmail, helpPhone, kitCents, reportCents, reuseHours,
 import AgentSettingsForm from "./AgentSettingsForm";
 import { isOwnHost } from "@/lib/agent-ready/service";
 import RowActions from "./RowActions";
+import AdminScanTool from "./AdminScanTool";
 
 // AI Agent Readiness: settings (prices, the free first scan, the reuse
 // window), every check and sale, whether each purchase email went out, and
@@ -46,7 +47,7 @@ export default async function AgentReadyAdminPage({ searchParams }: Props) {
   const where =
     filter === "paid" ? { amountPaid: { gt: 0 } }
     : filter === "kit" ? { tier: "kit" }
-    : filter === "undelivered" ? { tier: { not: "free" }, emailedAt: null, OR: [{ amountPaid: { gt: 0 } }, { grantedBy: { not: null } }] }
+    : filter === "undelivered" ? { tier: { not: "free" }, staff: false, emailedAt: null, OR: [{ amountPaid: { gt: 0 } }, { grantedBy: { not: null } }] }
     : filter === "free" ? { tier: "free", amountPaid: 0 }
     : {};
   const since = new Date(Date.now() - 30 * 86_400_000);
@@ -64,7 +65,7 @@ export default async function AgentReadyAdminPage({ searchParams }: Props) {
     prisma.agentReadyScan.count({ where: { createdAt: { gte: since }, staff: false, reusedFrom: null } }),
     prisma.agentReadyScan.count({ where: { amountPaid: { gt: 0 } } }),
     prisma.agentReadyScan.aggregate({ _sum: { amountPaid: true }, where: { amountPaid: { gt: 0 } } }),
-    prisma.agentReadyScan.count({ where: { tier: { not: "free" }, emailedAt: null, OR: [{ amountPaid: { gt: 0 } }, { grantedBy: { not: null } }] } }),
+    prisma.agentReadyScan.count({ where: { tier: { not: "free" }, staff: false, emailedAt: null, OR: [{ amountPaid: { gt: 0 } }, { grantedBy: { not: null } }] } }),
   ]);
   const money = (c: number | null) => (c ? formatMoney(c) : "off sale");
 
@@ -79,7 +80,7 @@ export default async function AgentReadyAdminPage({ searchParams }: Props) {
           </p>
         </div>
         <Link href="/tools/ai-agent-ready" target="_blank" className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl bg-[var(--a-blue)] px-4 py-2.5 font-dm text-sm font-semibold text-white">
-          <Bot size={16} aria-hidden /> Run a check
+          <ExternalLink size={16} aria-hidden /> Open the public page
         </Link>
       </div>
 
@@ -89,6 +90,8 @@ export default async function AgentReadyAdminPage({ searchParams }: Props) {
         <MetricCard label="Revenue (less refunds)" value={formatMoney(revenue._sum.amountPaid ?? 0)} icon={DollarSign} iconColor="#F47C20" />
         <MetricCard label="Purchase emails not delivered" value={undelivered} icon={Mail} iconColor={undelivered ? "#ef4444" : "#16a34a"} />
       </div>
+
+      {manage && <AdminScanTool />}
 
       {manage ? (
         <AgentSettingsForm
@@ -151,7 +154,9 @@ export default async function AgentReadyAdminPage({ searchParams }: Props) {
                     <span className="font-bold" style={{ color: v.color }}>{r.score}</span> <span className="text-[var(--a-ink-3)]">{v.label}</span>
                   </td>
                   <td className="px-5 py-3 font-dm text-sm">
-                    {isOwnHost(r.host) && r.tier !== "free" && !r.grantedBy && r.amountPaid === 0 ? (
+                    {r.staff && r.grantedBy?.startsWith("admin scan:") ? (
+                      <span className="rounded-full bg-[var(--a-info-bg)] px-2 py-0.5 text-xs font-semibold text-[var(--a-info)]">Team kit (admin scan)</span>
+                    ) : isOwnHost(r.host) && r.tier !== "free" && !r.grantedBy && r.amountPaid === 0 ? (
                       <span className="rounded-full bg-[var(--a-surface-2)] px-2 py-0.5 text-xs font-semibold text-[var(--a-ink-3)]">Showcase (our site)</span>
                     ) : r.tier !== "free" ? (
                       <span className="rounded-full bg-green-100 px-2 py-0.5 text-xs font-semibold text-green-700">
@@ -162,12 +167,12 @@ export default async function AgentReadyAdminPage({ searchParams }: Props) {
                     ) : (
                       <span className="text-[var(--a-ink-3)]">Free</span>
                     )}
-                    {r.tier === "kit" && <p className="mt-0.5 text-[11px] text-[var(--a-ink-3)]">{r.rescans} re-scans used</p>}
+                    {r.tier === "kit" && !r.staff && <p className="mt-0.5 text-[11px] text-[var(--a-ink-3)]">{r.rescans} re-scans used</p>}
                     {r.grantedBy && <p className="mt-0.5 break-all text-[11px] text-[var(--a-ink-3)]">given by {r.grantedBy}</p>}
                   </td>
                   <td className="px-5 py-3 font-dm text-sm">
                     {r.email ? <a href={`mailto:${r.email}`} className="break-all text-[var(--a-blue)] hover:underline">{r.email}</a> : <span className="text-[var(--a-ink-3)]">—</span>}
-                    {r.tier !== "free" && (r.amountPaid > 0 || r.grantedBy) && (
+                    {r.tier !== "free" && !r.staff && (r.amountPaid > 0 || r.grantedBy) && (
                       <p className="mt-0.5 text-[11px]">
                         {r.emailedAt ? (
                           <span className="text-green-700">Delivered {r.emailedAt.toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}</span>
@@ -187,7 +192,7 @@ export default async function AgentReadyAdminPage({ searchParams }: Props) {
                       <a href={`/api/tools/agent-ready/${r.token}/pdf`} className="inline-flex items-center gap-1 whitespace-nowrap font-dm text-sm text-[var(--a-blue)] hover:underline">
                         PDF
                       </a>
-                      {manage && !(isOwnHost(r.host) && r.amountPaid === 0 && !r.grantedBy && r.tier !== "free") && <RowActions id={r.id} tier={r.tier} email={r.email} />}
+                      {manage && !r.staff && !(isOwnHost(r.host) && r.amountPaid === 0 && !r.grantedBy && r.tier !== "free") && <RowActions id={r.id} tier={r.tier} email={r.email} />}
                     </div>
                   </td>
                 </tr>

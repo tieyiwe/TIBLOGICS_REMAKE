@@ -157,6 +157,55 @@ export async function runScan(url: string, opts: { locale: Locale; ip: string; s
   return { ok: true, token: await saveScanRow(out.scan, opts), reused: false };
 }
 
+/** Admin scans reuse a check of the same site from this many days back. */
+export const ADMIN_REUSE_DAYS = 7;
+
+const ADMIN_SCAN_ERR: Record<string, string> = {
+  invalid: "That is not a website address",
+  private: "That address cannot be scanned (private or internal network)",
+  unreachable: "The site did not answer",
+  refused: "The site refused the connection",
+  timeout: "The site took too long to answer. Try again.",
+};
+
+export type AdminScanResult =
+  | { ok: true; token: string; host: string; score: number; verdict: string; reused: boolean; scannedAt: string }
+  | { ok: false; error: string };
+
+/**
+ * Admin > AI Agent Readiness > Scan a site: a full kit for the team to
+ * implement for a client. A check of the same site in the last
+ * ADMIN_REUSE_DAYS (by a customer or the team) is reused unless `fresh`; the
+ * result goes on its own staff row with the kit, so the customer's row and
+ * what they paid for are untouched.
+ */
+export async function adminScan(url: string, opts: { fresh: boolean; by: string; ip: string }): Promise<AdminScanResult> {
+  await ensureAgentReadyTables();
+  const host = hostOf(url);
+  if (!host) return { ok: false, error: "That is not a website address" };
+  let scan: AgentScan;
+  let reusedFrom: string | undefined;
+  let updatedAt: Date | undefined;
+  const recent = opts.fresh
+    ? null
+    : await prisma.agentReadyScan.findFirst({
+        where: { host, updatedAt: { gte: new Date(Date.now() - ADMIN_REUSE_DAYS * 86_400_000) } },
+        orderBy: { updatedAt: "desc" },
+      });
+  if (recent) {
+    scan = recent.result as unknown as AgentScan;
+    reusedFrom = recent.reusedFrom ?? recent.id;
+    updatedAt = recent.updatedAt;
+  } else {
+    const out = await scanAgentReady(url);
+    if (!out.ok) return { ok: false, error: ADMIN_SCAN_ERR[out.error] ?? "The scan did not finish. Try again." };
+    scan = out.scan;
+  }
+  const token = await saveScanRow(scan, { locale: "en", ip: opts.ip, staff: true }, { reusedFrom, updatedAt });
+  await prisma.agentReadyScan.update({ where: { token }, data: { tier: "kit", grantedBy: `admin scan: ${opts.by}`.slice(0, 200), ...(updatedAt ? { updatedAt } : {}) } });
+  return { ok: true, token, host: scan.host, score: scan.score, verdict: scan.verdict, reused: !!recent, scannedAt: (updatedAt ?? new Date()).toISOString() };
+}
+
 /** Stripe checkout for a new scan of a site already checked once. */
 export async function startScanCheckout(
   url: string,
