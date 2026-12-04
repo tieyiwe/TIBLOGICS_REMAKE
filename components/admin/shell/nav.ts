@@ -1,6 +1,7 @@
 import type { ElementType } from "react";
 import { can } from "@/lib/admin/permissions";
 import {
+  BookCheck,
   LayoutDashboard,
   Rocket,
   BarChart2,
@@ -173,6 +174,26 @@ export const NAV_SECTIONS: NavSection[] = [
       { label: "Toolkit Live", href: "/admin_pro/toolkit", icon: Wand2, keywords: "tool" },
       { label: "Blueprints", href: "/admin_pro/blueprints", icon: FileText, keywords: "automation blueprints tool" },
       { label: "Test access", href: "/admin_pro/test-access", icon: KeyRound, keywords: "tool access" },
+    ],
+  },
+  {
+    id: "sops",
+    label: "SOPs",
+    items: [
+      {
+        label: "SOPs",
+        href: "/admin_pro/sops",
+        icon: BookCheck,
+        keywords: "procedures playbook checklist how to process standard operating",
+        subItems: [
+          { label: "All SOPs", href: "/admin_pro/sops", icon: BookCheck },
+          { label: "Client services", href: "/admin_pro/sops/area/client", icon: Briefcase },
+          { label: "Scanners & tools", href: "/admin_pro/sops/area/tools", icon: Search },
+          { label: "Sales & growth", href: "/admin_pro/sops/area/sales", icon: TrendingUp },
+          { label: "ARFA · AI Academy", href: "/admin_pro/sops/area/academy", icon: GraduationCap },
+          { label: "Operations", href: "/admin_pro/sops/area/ops", icon: Settings },
+        ],
+      },
     ],
   },
   {

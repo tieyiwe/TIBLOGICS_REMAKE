@@ -1,3 +1,5 @@
+import { SOPS } from "@/lib/sops/data";
+
 // Project templates: "New project from template" creates the project with
 // these task lists and milestones. Due dates are offsets in days from the
 // project's start date. Plain data: shown in the client, applied on the server.
@@ -106,5 +108,32 @@ export const PROJECT_TEMPLATES: ProjectTemplate[] = [
     ],
   },
 ];
+
+// Every SOP that offers "Start a client project" is also a template: its
+// steps become tasks (their checks become subtasks), due on the step's day.
+for (const sop of SOPS) {
+  if (!sop.project) continue;
+  const last = Math.max(sop.project.days, ...sop.steps.map((x) => x.due ?? 0));
+  PROJECT_TEMPLATES.push({
+    key: `sop_${sop.key}`.slice(0, 40),
+    name: `SOP: ${sop.title}`,
+    description: sop.summary,
+    category: sop.project.category,
+    color: sop.project.color,
+    goals: sop.quality.map((q) => `- ${q}`).join("\n"),
+    days: last,
+    milestones: [
+      { title: "Kickoff", due: 0 },
+      { title: "Delivered", due: last },
+    ],
+    tasks: sop.steps.map((st) => ({
+      title: st.title,
+      due: st.due,
+      priority: "medium" as const,
+      labels: ["sop"],
+      subtasks: st.checks,
+    })),
+  });
+}
 
 export const templateByKey = (key: string | null | undefined) => PROJECT_TEMPLATES.find((t) => t.key === key) ?? null;

@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { sopForPath } from "@/lib/sops/paths";
 import { signOut, useSession } from "next-auth/react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   Bell,
+  BookCheck,
   Briefcase,
   Calendar,
   ChevronDown,
@@ -101,6 +103,7 @@ const menuItemCls =
 
 export default function AdminHeader() {
   const pathname = usePathname();
+  const sopKey = sopForPath(pathname);
   const router = useRouter();
   const { data: session } = useSession();
   const { notifications: items, paletteOpen, setPaletteOpen, setMobileNavOpen } = useAdminShell();
@@ -185,6 +188,18 @@ export default function AdminHeader() {
             )}
           </p>
         </div>
+
+        {/* The SOP for this page, when there is one */}
+        {sopKey ? (
+          <Link
+            href={`/admin_pro/sops/${sopKey}`}
+            title="How we do this: the SOP for this page"
+            data-testid="header-sop"
+            className="flex h-11 shrink-0 items-center gap-1.5 rounded-[var(--a-radius-control)] border border-[var(--a-border)] px-3 font-dm text-[13px] font-semibold text-[var(--a-ink-2)] hover:bg-[var(--a-surface-2)] sm:h-9"
+          >
+            <BookCheck size={16} aria-hidden /> SOP
+          </Link>
+        ) : null}
 
         {/* Search / command palette */}
         <button

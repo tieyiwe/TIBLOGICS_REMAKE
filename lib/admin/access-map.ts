@@ -33,6 +33,9 @@ export const PAGE_RULES: AccessRule[] = [
   { path: "/admin_pro/login", key: "__pass__" },
   { path: "/admin_pro/accept-invite", key: "__pass__" },
   { path: "/admin_pro/no-access", key: "__staff__" },
+  // SOPs: every staff member may read them (starting a project from one is
+  // checked by the Command Center API).
+  { path: "/admin_pro/sops", key: "__staff__" },
   { path: "/admin_pro/team", key: "team" },
   { path: "/admin_pro/command-center", key: "command_center" },
   { path: "/admin_pro/command-center/finance", key: "finance" },
