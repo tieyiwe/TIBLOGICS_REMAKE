@@ -46,6 +46,7 @@ export function FaqBlock({
   path,
   className = "",
   withJsonLd = true,
+  bare = false,
 }: {
   title: string;
   items: QA[];
@@ -54,19 +55,21 @@ export function FaqBlock({
   className?: string;
   /** false when the page already emits FAQPage for these questions. */
   withJsonLd?: boolean;
+  /** No box and no visible title: the page shows its own heading beside it (the home page). */
+  bare?: boolean;
 }) {
   if (!items.length) return null;
   return (
-    <section aria-labelledby="faq-title" className={`rounded-2xl border border-[#D2DCE8] bg-white p-6 sm:p-7 ${className}`}>
-      <h2 id="faq-title" className="font-syne text-xl font-bold text-[#0D1B2A]">
+    <section aria-labelledby="faq-title" className={bare ? className : `rounded-2xl border border-[#D2DCE8] bg-white p-6 sm:p-7 ${className}`}>
+      <h2 id="faq-title" className={bare ? "sr-only" : "font-syne text-xl font-bold text-[#0D1B2A]"}>
         {title}
       </h2>
       {/* Collapsed: the questions show, a tap opens an answer. The answers
           stay in the page (search engines and the FAQPage data read them). */}
-      <div className="mt-4 divide-y divide-[#E8EFF8]" data-testid="faq-list">
+      <div className={bare ? "divide-y divide-[#E3E9F2] border-y border-[#E3E9F2]" : "mt-4 divide-y divide-[#E8EFF8]"} data-testid="faq-list">
         {items.map((f) => (
           <details key={f.q} className="group" data-testid="faq-item">
-            <summary className="flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-4 py-3 font-dm text-[15px] font-semibold text-[#0D1B2A] [&::-webkit-details-marker]:hidden">
+            <summary className={`flex cursor-pointer list-none items-center justify-between gap-4 font-dm font-semibold text-[#0D1B2A] [&::-webkit-details-marker]:hidden ${bare ? "min-h-[64px] py-4 text-base sm:text-[17px]" : "min-h-[52px] py-3 text-[15px]"}`}>
               {f.q}
               <span
                 aria-hidden="true"

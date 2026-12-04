@@ -96,6 +96,11 @@ const messages: Messages = {
     "home.products.tag.logistics": "Logistics",
 
     // Closing call to action
+    "home.faq.tag": "Questions",
+    "home.faq.intro": "Straight answers to what business owners ask us before we start working together.",
+    "home.faq.contact": "Still have a question? Talk to us",
+    "home.services.more": "Learn more",
+    "home.products.more": "Discover",
     "home.cta.tag": "Work With Us",
     "home.cta.title": "Ready to move fast?",
     "home.cta.body": "Book a free 30-minute discovery meeting. We'll listen to your challenges and tell you exactly what we'd recommend.",
@@ -258,6 +263,11 @@ const messages: Messages = {
     "home.products.tag.healthtech": "HealthTech",
     "home.products.tag.logistics": "Logistique",
 
+    "home.faq.tag": "Questions",
+    "home.faq.intro": "Des réponses claires aux questions que nous posent les dirigeants avant de travailler avec nous.",
+    "home.faq.contact": "Une autre question ? Parlez-nous",
+    "home.services.more": "En savoir plus",
+    "home.products.more": "Découvrir",
     "home.cta.tag": "Travaillons ensemble",
     "home.cta.title": "Envie d'avancer vite ?",
     "home.cta.body": "Réservez un rendez-vous découverte gratuit de 30 minutes. Nous écouterons vos enjeux et vous dirons précisément ce que nous recommandons.",
@@ -415,6 +425,11 @@ const messages: Messages = {
     "home.products.tag.healthtech": "HealthTech",
     "home.products.tag.logistics": "Usafirishaji",
 
+    "home.faq.tag": "Maswali",
+    "home.faq.intro": "Majibu ya moja kwa moja kwa maswali ambayo wamiliki wa biashara hutuuliza kabla hatujaanza kufanya kazi pamoja.",
+    "home.faq.contact": "Bado una swali? Zungumza nasi",
+    "home.services.more": "Jifunze zaidi",
+    "home.products.more": "Gundua",
     "home.cta.tag": "Fanya kazi nasi",
     "home.cta.title": "Uko tayari kwenda kasi?",
     "home.cta.body": "Weka miadi ya mkutano wa utambulisho wa dakika 30 bila malipo. Tutasikiliza changamoto zako na kukueleza hasa tunachopendekeza.",

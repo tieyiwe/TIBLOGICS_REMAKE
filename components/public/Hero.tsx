@@ -27,16 +27,24 @@ export default async function Hero() {
   const report = reportCents();
   return (
     <section className="relative overflow-hidden bg-white pt-28 sm:pt-36 lg:pt-40 pb-14 sm:pb-20">
-      {/* Quiet backdrop: a faint dot field fading out from the top right, so the
-          white has some depth without competing with the headline. */}
+      {/* Backdrop: a warm glow top right, a cool one left, and a faint dot
+          field fading out, so the white has depth without competing. */}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0"
         style={{
-          backgroundImage: "radial-gradient(rgba(27,58,107,0.10) 1px, transparent 1px)",
-          backgroundSize: "22px 22px",
-          maskImage: "radial-gradient(70% 60% at 85% 20%, black, transparent 75%)",
-          WebkitMaskImage: "radial-gradient(70% 60% at 85% 20%, black, transparent 75%)",
+          background:
+            "radial-gradient(40% 45% at 88% 8%, rgba(244,124,32,0.10), transparent 70%), radial-gradient(35% 40% at 0% 40%, rgba(34,81,163,0.08), transparent 70%), linear-gradient(180deg, #FFFFFF 0%, #FBFCFE 100%)",
+        }}
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0"
+        style={{
+          backgroundImage: "radial-gradient(rgba(27,58,107,0.09) 1px, transparent 1px)",
+          backgroundSize: "24px 24px",
+          maskImage: "radial-gradient(60% 50% at 80% 15%, black, transparent 75%)",
+          WebkitMaskImage: "radial-gradient(60% 50% at 80% 15%, black, transparent 75%)",
         }}
       />
 
@@ -45,8 +53,11 @@ export default async function Hero() {
             scanners side by side (stacked on phones, AI Agent Readiness first). */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.15fr_1fr] lg:items-end lg:gap-14">
           <div className="flex flex-col gap-5">
-            <p className="anim-fade-in inline-flex items-center gap-2 self-start rounded-full border border-[#D2DCE8] bg-white/80 px-3 py-1.5 font-dm text-xs font-semibold tracking-wide text-[#3A4A5C] backdrop-blur">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#F47C20]" />
+            <p className="anim-fade-in inline-flex items-center gap-2 self-start rounded-full border border-[#E3E9F2] bg-white/90 px-3.5 py-1.5 font-dm text-xs font-semibold tracking-wide text-[#3A4A5C] shadow-[0_1px_2px_rgba(13,27,42,0.06)] backdrop-blur">
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full rounded-full bg-[#F47C20] opacity-40 motion-safe:animate-ping" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-[#F47C20]" />
+              </span>
               {t("home.hero.badge")}
             </p>
             <h1
@@ -84,13 +95,15 @@ export default async function Hero() {
         </div>
 
         {/* Proof strip */}
-        <div className="mt-16 sm:mt-20 border-t border-[#E8EFF8] pt-8">
-          <p className="text-center font-dm text-xs font-semibold uppercase tracking-[0.18em] text-[#7A8FA6]">
-            {t("home.hero.built")}
-          </p>
-          <ul className="mt-5 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 sm:gap-x-12">
+        <div className="mt-16 sm:mt-20">
+          <div className="flex items-center gap-4">
+            <span aria-hidden className="h-px flex-1 bg-gradient-to-r from-transparent to-[#E3E9F2]" />
+            <p className="font-dm text-[11px] font-bold uppercase tracking-[0.22em] text-[#7A8FA6]">{t("home.hero.built")}</p>
+            <span aria-hidden className="h-px flex-1 bg-gradient-to-l from-transparent to-[#E3E9F2]" />
+          </div>
+          <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 sm:gap-x-12">
             {BUILT.map(({ name, href }) => (
-              <li key={name} className="font-syne text-lg font-bold tracking-tight text-[#0D1B2A]/40">
+              <li key={name} className="font-syne text-lg font-bold tracking-tight text-[#0D1B2A]/35 transition-colors hover:text-[#0D1B2A]/70">
                 {href ? (
                   <a href={href} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-[#0D1B2A]">
                     {name}
@@ -100,7 +113,7 @@ export default async function Hero() {
                 )}
               </li>
             ))}
-            <li className="font-syne text-lg font-bold tracking-tight text-[#0D1B2A]/40">{t("home.hero.builtMore")}</li>
+            <li className="font-dm text-sm font-medium italic text-[#7A8FA6]">{t("home.hero.builtMore")}</li>
           </ul>
         </div>
       </div>

@@ -63,7 +63,11 @@ export default function AiVsHumans({ entry, variant = "home" }: { entry: MeterEn
   const big = variant === "page";
 
   return (
-    <div ref={ref} className={`overflow-hidden rounded-3xl bg-[#0D1B2A] text-white ${big ? "p-6 sm:p-10" : "p-6 sm:p-8"}`} data-testid="ai-vs-humans">
+    <div
+      ref={ref}
+      className={`overflow-hidden rounded-3xl text-white ${big ? "bg-[#0D1B2A] p-6 sm:p-10" : "bg-white/[0.04] p-6 ring-1 ring-white/10 backdrop-blur-sm sm:p-10"}`}
+      data-testid="ai-vs-humans"
+    >
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="font-dm text-[11px] font-bold uppercase tracking-[0.16em] text-[#F47C20]">{t("aivh.tag")}</p>
