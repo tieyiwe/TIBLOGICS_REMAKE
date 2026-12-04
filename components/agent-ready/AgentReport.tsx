@@ -7,7 +7,7 @@ import type { AgentView } from "@/lib/agent-ready/service";
 import type { Area, CheckId, Status } from "@/lib/agent-ready/scan";
 import HelpBox from "./HelpBox";
 import PurchaseDialog from "./PurchaseDialog";
-import { checkText } from "@/lib/agent-ready/text";
+import { checkText, friendlyVars } from "@/lib/agent-ready/text";
 import { startPaidScan } from "@/lib/agent-ready/client";
 
 // The AI Agent Readiness report. The server decides what this visitor may
@@ -205,9 +205,12 @@ export default function AgentReport({
                   <span className="mr-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#F47C20] font-dm text-xs text-white">{i + 1}</span>
                   {t(`tools.agent.check.${f.check}.name`)}
                 </p>
+                <p className="mt-1.5 rounded-lg bg-[#F6F8FB] px-3 py-2 pl-8 font-dm text-sm italic leading-relaxed text-[#5A6E84]" data-testid="fix-plain">
+                  {t(`tools.agent.plain.${f.check}`)}
+                </p>
                 <ul className="mt-2 space-y-2 pl-8">
                   {f.steps.map((st, j) => (
-                    <li key={j} className="list-disc font-dm text-sm leading-relaxed text-[#3A4A5C]">{t(st.key, st.vars ?? {})}</li>
+                    <li key={j} className="list-disc font-dm text-sm leading-relaxed text-[#3A4A5C]">{t(st.key, friendlyVars(st.vars, t))}</li>
                   ))}
                   {f.file && (
                     <li className="list-none">

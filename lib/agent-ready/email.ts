@@ -75,7 +75,7 @@ export async function sendAgentReceipt(row: AgentReadyScan, buy: Buy): Promise<v
         ${
           fixes.length
             ? `<h2 style="margin:26px 0 10px;font-size:16px;color:#0D1B2A;">${esc(t("tools.agent.email.startHere"))}</h2>
-        <ol style="margin:0;padding-left:20px;font-size:14px;line-height:1.5;color:#3A4A5C;">${fixes.map((f) => li(`<strong style="color:#0D1B2A;">${esc(t(`tools.agent.check.${f.check}.name`))}</strong>`)).join("")}</ol>`
+        <ol style="margin:0;padding-left:20px;font-size:14px;line-height:1.5;color:#3A4A5C;">${fixes.map((f) => li(`<strong style="color:#0D1B2A;">${esc(t(`tools.agent.check.${f.check}.name`))}</strong><br><span style="font-size:13px;color:#5A6E84;">${esc(t(`tools.agent.plain.${f.check}`))}</span>`)).join("")}</ol>`
             : ""
         }
         <div style="margin:28px 0 8px;text-align:center;">

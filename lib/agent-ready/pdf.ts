@@ -5,7 +5,7 @@ import { translatorFor } from "@/lib/i18n/server";
 import { BLUE, GREEN, H, INK, M, MUTED, NAVY, ORANGE, RED, W, Writer, safe, scoreColor } from "@/lib/scanner/pdf";
 import type { AgentScan, Area, Status } from "./scan";
 import { fixGuide, guidePlatform, KIT_FILES } from "./kit";
-import { checkText } from "./text";
+import { checkText, friendlyVars } from "./text";
 
 // The buyer's document, branded like the website scanner's report:
 //   report  results of every check and AI agent
@@ -96,7 +96,8 @@ export async function agentPdf(row: AgentReadyScan, opts: { kit: boolean; locale
     fixes.forEach((f, i) => {
       w.need(50);
       w.text(`${t("tools.agent.kit.step", { n: i + 1 })} · ${t(`tools.agent.check.${f.check}.name`)}`, { size: 12, bold: true, color: BLUE, gap: 2 });
-      for (const st of f.steps) w.text(`- ${t(st.key, st.vars ?? {})}`, { size: 10, indent: 10, gap: 2 });
+      w.text(t(`tools.agent.plain.${f.check}`), { size: 9.5, color: MUTED, indent: 10, gap: 4 });
+      for (const st of f.steps) w.text(`- ${t(st.key, friendlyVars(st.vars, t))}`, { size: 10, indent: 10, gap: 2 });
       if (f.file) w.text(`> ${t("tools.agent.pdf.attached", { file: t(`tools.agent.kit.file.${f.file}`) })}`, { size: 9.5, bold: true, color: ORANGE, indent: 10, gap: 8 });
       else w.y -= 6;
     });
