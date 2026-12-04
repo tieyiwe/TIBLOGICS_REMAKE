@@ -1,12 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Activity, CirclePlay, Clock, Megaphone, Plus, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Avatar, Badge, Button, Card, EmptyState, StatCard, useConfirm, useToast } from "@/components/admin/ui";
 import type { ProjectBundle } from "@/lib/admin/command-center/pm";
-import { HEALTH, categoryLabel } from "@/lib/admin/command-center/constants";
+import { HEALTH, PROJECT_STATUSES, categoryLabel } from "@/lib/admin/command-center/constants";
 import { fmtDay, fmtMinutes, localTodayKey, parseDuration, relativeDay } from "@/lib/admin/command-center/dates";
 import { fmtMoney, fmtUsd } from "@/lib/admin/command-center/money";
 import { api, errMsg } from "../../_components/api";
@@ -32,6 +32,8 @@ export function UpdatesTab({ b, today, reload }: { b: ProjectBundle; today: stri
     .map((t) => `- ${t.title} (${relativeDay(t.dueKey, today)})`)
     .join("\n");
   const [health, setHealth] = useState(p.health);
+  const [status, setStatus] = useState(p.status);
+  useEffect(() => setStatus(p.status), [p.status]);
   const [progress, setProgress] = useState(p.progress);
   const [done, setDone] = useState(suggestedDone);
   const [next, setNext] = useState(suggestedNext);
@@ -48,7 +50,7 @@ export function UpdatesTab({ b, today, reload }: { b: ProjectBundle; today: stri
             e.preventDefault();
             setBusy(true);
             try {
-              await api("/api/admin/pm/updates", { body: { projectId: p.id, health, progress, doneMd: done, nextMd: next, blockersMd: blockers } });
+              await api("/api/admin/pm/updates", { body: { projectId: p.id, health, progress, doneMd: done, nextMd: next, blockersMd: blockers, ...(status !== p.status ? { status } : {}) } });
               toast.success("Update posted");
               setBlockers("");
               await reload();
@@ -60,7 +62,16 @@ export function UpdatesTab({ b, today, reload }: { b: ProjectBundle; today: stri
             }
           }}
         >
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <Field label="Status" htmlFor="up-status">
+              <SelectInput id="up-status" value={status} onChange={(e) => setStatus(e.target.value)}>
+                {PROJECT_STATUSES.map((s) => (
+                  <option key={s.value} value={s.value}>
+                    {s.label}
+                  </option>
+                ))}
+              </SelectInput>
+            </Field>
             <Field label="Health" htmlFor="up-health">
               <SelectInput id="up-health" value={health} onChange={(e) => setHealth(e.target.value)}>
                 {HEALTH.map((h) => (

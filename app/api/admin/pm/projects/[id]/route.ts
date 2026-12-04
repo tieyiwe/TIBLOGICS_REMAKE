@@ -54,6 +54,8 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
   if (deadlineKey !== undefined) data.deadline = deadlineKey ? dayToDate(deadlineKey) : null;
   if (links !== undefined) data.links = links as unknown as Prisma.InputJsonValue;
   if (rest.status === "COMPLETED" && before.status !== "COMPLETED") data.completedAt = new Date();
+  // Reopened: it is no longer completed.
+  if (rest.status && rest.status !== "COMPLETED" && before.status === "COMPLETED") data.completedAt = null;
 
   try {
     const project = await prisma.project.update({ where: { id }, data });

@@ -32,10 +32,12 @@ export async function POST(req: NextRequest) {
   const parsed = updateCreateSchema.safeParse(await jsonBody(req));
   if (!parsed.success) return badRequest(zodMessage(parsed.error));
   const u = parsed.data;
-  if (!u.doneMd.trim() && !u.nextMd.trim() && !u.blockersMd.trim()) return badRequest("Write at least one of done, next or blockers");
+  const statusChange = u.status !== undefined;
+  if (!u.doneMd.trim() && !u.nextMd.trim() && !u.blockersMd.trim() && !statusChange) return badRequest("Write at least one of done, next or blockers, or change the status");
   await ensurePmTables();
   const project = await prisma.project.findUnique({ where: { id: u.projectId } });
   if (!project) return NextResponse.json({ error: "Project not found" }, { status: 404 });
+  const newStatus = u.status && u.status !== project.status ? u.status : undefined;
   const progress = project.progressMode === "manual" && u.progress !== undefined ? u.progress : project.progress;
   const [update] = await prisma.$transaction([
     prisma.pmUpdate.create({
@@ -57,11 +59,12 @@ export async function POST(req: NextRequest) {
         healthNote: u.blockersMd.trim() ? u.blockersMd.trim().slice(0, 1000) : null,
         lastUpdateAt: new Date(),
         progress,
+        ...(newStatus ? { status: newStatus, completedAt: newStatus === "COMPLETED" ? new Date() : null } : {}),
       },
     }),
   ]);
   const label = HEALTH.find((h) => h.value === u.health)?.label ?? u.health;
-  await logActivity(u.projectId, staff, "update", `posted a status update (${label.toLowerCase()}, ${progress}%)`);
+  await logActivity(u.projectId, staff, "update", `posted a status update (${label.toLowerCase()}, ${progress}%${newStatus ? `, status ${newStatus.toLowerCase()}` : ""})`);
   if (project.ownerId && project.ownerId !== staff.id) {
     await notify([project.ownerId], { kind: "update", title: `${staff.name} posted an update on ${project.name}`, body: label, href: `${projectHref(project.id)}?tab=updates` }, staff.id);
   }

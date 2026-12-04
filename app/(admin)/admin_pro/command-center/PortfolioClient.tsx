@@ -20,6 +20,7 @@ import type { PortfolioProject } from "@/lib/admin/command-center/pm";
 import { HEALTH, PROJECT_CATEGORIES, PROJECT_COLORS, PROJECT_PRIORITIES, PROJECT_STATUSES } from "@/lib/admin/command-center/constants";
 import { addDays, diffDays, fmtDay, localTodayKey, relativeDay } from "@/lib/admin/command-center/dates";
 import { fmtUsd } from "@/lib/admin/command-center/money";
+import { StatusMenu } from "./_components/StatusMenu";
 import { api, errMsg } from "./_components/api";
 import { CcShell, useOnCcChange, type ProjectLite } from "./_components/CcShell";
 import { AssigneeChip, Field, HealthBadge, Progress, SelectInput, SmartDateInput, staffName, TextInput, type StaffLite } from "./_components/fields";
@@ -128,6 +129,7 @@ export default function PortfolioClient({
   const pipeline = live.reduce((n, p) => n + p.revenuePotential * 100, 0);
   const earned = live.reduce((n, p) => n + p.revenueEarned * 100 + (p.ledgerIncomeCents ?? 0), 0);
 
+  const setStatus = (id: string, status: string) => void patchProject(id, { status }, `Status: ${statusMeta(status).label}`);
   const patchProject = async (id: string, body: Record<string, unknown>, msg?: string) => {
     setProjects((ps) => ps.map((p) => (p.id === id ? ({ ...p, ...body } as PortfolioProject) : p)));
     try {
@@ -291,15 +293,15 @@ export default function PortfolioClient({
           }
         />
       ) : filters.view === "board" ? (
-        <Board projects={visible} staff={shell.staff} today={today} onMove={(id, status) => void patchProject(id, { status }, `Moved to ${statusMeta(status).label}`)} />
+        <Board projects={visible} staff={shell.staff} today={today} onMove={setStatus} />
       ) : filters.view === "table" ? (
-        <ProjectTable projects={visible} staff={shell.staff} today={today} canFinance={shell.canFinance} />
+        <ProjectTable projects={visible} staff={shell.staff} today={today} canFinance={shell.canFinance} onStatus={setStatus} />
       ) : filters.view === "timeline" ? (
         <PortfolioTimeline projects={visible} today={today} />
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {visible.map((p) => (
-            <ProjectCard key={p.id} p={p} staff={shell.staff} today={today} canFinance={shell.canFinance} onStar={() => void patchProject(p.id, { starred: !p.starred })} />
+            <ProjectCard key={p.id} p={p} staff={shell.staff} today={today} canFinance={shell.canFinance} onStar={() => void patchProject(p.id, { starred: !p.starred })} onStatus={(st) => setStatus(p.id, st)} />
           ))}
         </div>
       )}
@@ -342,17 +344,17 @@ function revenueOf(p: PortfolioProject) {
   return p.revenueEarned * 100 + (p.ledgerIncomeCents ?? 0);
 }
 
-function ProjectCard({ p, staff, today, canFinance, onStar }: { p: PortfolioProject; staff: StaffLite[]; today: string; canFinance: boolean; onStar: () => void }) {
+function ProjectCard({ p, staff, today, canFinance, onStar, onStatus }: { p: PortfolioProject; staff: StaffLite[]; today: string; canFinance: boolean; onStar: () => void; onStatus: (status: string) => void }) {
   const earned = revenueOf(p);
   const potential = p.revenuePotential * 100;
   const st = statusMeta(p.status);
   return (
-    <article className="a-lift group relative flex min-w-0 flex-col overflow-hidden rounded-[var(--a-radius-card)] border border-[var(--a-border)] bg-[var(--a-surface)] shadow-[var(--a-shadow-card)] hover:border-[var(--a-border-strong)]">
-      <span className="absolute inset-x-0 top-0 h-[3px]" style={{ background: p.color }} aria-hidden />
+    <article className="a-lift group relative flex min-w-0 flex-col rounded-[var(--a-radius-card)] border border-[var(--a-border)] bg-[var(--a-surface)] shadow-[var(--a-shadow-card)] hover:border-[var(--a-border-strong)]">
+      <span className="absolute inset-x-0 top-0 h-[3px] rounded-t-[var(--a-radius-card)]" style={{ background: p.color }} aria-hidden />
       <div className="flex items-start gap-3 px-5 pb-3 pt-5">
         <div className="min-w-0 flex-1">
           <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
-            <Badge tone={st.tone as BadgeTone}>{p.archived ? "Archived" : st.label}</Badge>
+            {p.archived ? <Badge tone={st.tone as BadgeTone}>Archived</Badge> : <StatusMenu name={p.name} status={p.status} onChange={onStatus} />}
             <HealthBadge health={p.health} />
             <span className="font-dm text-[11.5px] font-semibold uppercase tracking-[.08em] text-[var(--a-ink-3)]">{PROJECT_CATEGORIES.find((c) => c.value === p.category)?.label}</span>
           </div>
@@ -412,7 +414,7 @@ function ProjectCard({ p, staff, today, canFinance, onStar }: { p: PortfolioProj
         </dl>
       </div>
       {p.signals.length || p.deadlineKey ? (
-        <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-[var(--a-border)] bg-[var(--a-surface-2)]/60 px-5 py-2.5 font-dm text-[12px]">
+        <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 rounded-b-[var(--a-radius-card)] border-t border-[var(--a-border)] bg-[var(--a-surface-2)]/60 px-5 py-2.5 font-dm text-[12px]">
           {p.signals.map((s) => (
             <span key={s.kind} className={cn("inline-flex items-center gap-1 font-semibold", s.kind === "stale" ? "text-[var(--a-warn)]" : "text-[var(--a-danger)]")}>
               <AlertTriangle size={12} aria-hidden /> {s.text}
@@ -490,21 +492,10 @@ function Board({ projects, staff, today, onMove }: { projects: PortfolioProject[
                     {p.overdueCount ? <span className="font-semibold text-[var(--a-danger)]">{p.overdueCount} overdue</span> : null}
                     {p.deadlineKey ? <span className="ml-auto">{relativeDay(p.deadlineKey, today)}</span> : null}
                   </div>
-                  <label className="sr-only" htmlFor={`mv-${p.id}`}>
-                    Move {p.name}
-                  </label>
-                  <select
-                    id={`mv-${p.id}`}
-                    value={p.status}
-                    onChange={(e) => onMove(p.id, e.target.value)}
-                    className="sr-only focus:not-sr-only focus:mt-2 focus:block focus:w-full focus:rounded focus:border focus:p-1 focus:text-[12px]"
-                  >
-                    {cols.map((x) => (
-                      <option key={x.value} value={x.value}>
-                        {x.label}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="mt-2 flex items-center gap-1.5 font-dm text-[11.5px] text-[var(--a-ink-3)]">
+                    <span>Move to</span>
+                    <StatusMenu name={p.name} status={p.status} onChange={(st) => onMove(p.id, st)} />
+                  </div>
                 </div>
               ))}
             </div>
@@ -517,7 +508,7 @@ function Board({ projects, staff, today, onMove }: { projects: PortfolioProject[
 
 // ── Table ────────────────────────────────────────────────────────────────────
 
-function ProjectTable({ projects, staff, today, canFinance }: { projects: PortfolioProject[]; staff: StaffLite[]; today: string; canFinance: boolean }) {
+function ProjectTable({ projects, staff, today, canFinance, onStatus }: { projects: PortfolioProject[]; staff: StaffLite[]; today: string; canFinance: boolean; onStatus: (id: string, status: string) => void }) {
   const [sort, setSort] = useState<{ key: string; dir: 1 | -1 }>({ key: "name", dir: 1 });
   const rows = [...projects].sort((a, b) => {
     const v = (p: PortfolioProject): string | number =>
@@ -568,7 +559,7 @@ function ProjectTable({ projects, staff, today, canFinance }: { projects: Portfo
                 </td>
                 <td className="px-4 py-3">
                   <div className="flex flex-wrap gap-1">
-                    <Badge tone={statusMeta(p.status).tone as BadgeTone}>{statusMeta(p.status).label}</Badge>
+                    {p.archived ? <Badge tone="neutral">Archived</Badge> : <StatusMenu name={p.name} status={p.status} onChange={(st) => onStatus(p.id, st)} />}
                     <HealthBadge health={p.health} />
                   </div>
                 </td>
@@ -607,6 +598,7 @@ function ProjectTable({ projects, staff, today, canFinance }: { projects: Portfo
               <span className="font-dm text-[12.5px] tabular-nums text-[var(--a-ink-2)]">{p.progress}%</span>
             </div>
             <div className="mt-2 flex flex-wrap items-center gap-1.5 font-dm text-[12px] text-[var(--a-ink-3)]">
+              {p.archived ? <Badge tone="neutral">Archived</Badge> : <StatusMenu name={p.name} status={p.status} onChange={(st) => onStatus(p.id, st)} />}
               <HealthBadge health={p.health} />
               <span>{staffName(staff, p.ownerId) ?? "No owner"}</span>
               <span>· {p.openCount} open</span>

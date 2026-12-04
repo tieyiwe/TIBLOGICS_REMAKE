@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { AlertTriangle, Archive, ArchiveRestore, Check, Flag, Link2, MoreHorizontal, Plus, Star, Trash2, X } from "lucide-react";
+import { AlertTriangle, Archive, ArchiveRestore, Check, Flag, Link2, Megaphone, MoreHorizontal, Plus, Star, Trash2, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Badge, Button, Card, Menu, Tabs, useConfirm, useToast, type BadgeTone } from "@/components/admin/ui";
 import type { ProjectBundle } from "@/lib/admin/command-center/pm";
@@ -15,6 +15,7 @@ import { api, errMsg } from "../../_components/api";
 import { CcShell, emitChanged, useOnCcChange, type ProjectLite } from "../../_components/CcShell";
 import { Field, HealthBadge, inputCls, Progress, SelectInput, SmartDateInput, TextArea, TextInput, type StaffLite } from "../../_components/fields";
 import { Markdown } from "../../_components/Markdown";
+import { StatusMenu } from "../../_components/StatusMenu";
 import { MarkdownEditor } from "../../_components/MarkdownEditor";
 import { TasksTab } from "./TasksTab";
 import { TimelineTab } from "./TimelineTab";
@@ -153,7 +154,7 @@ export default function ProjectClient({
       }
       meta={
         <>
-          <Badge tone={st.tone as BadgeTone}>{p.archived ? "Archived" : st.label}</Badge>
+          {p.archived ? <Badge tone={st.tone as BadgeTone}>Archived</Badge> : <StatusMenu name={p.name} status={p.status} onChange={(v) => void patch({ status: v }, `Status: ${PROJECT_STATUSES.find((x) => x.value === v)?.label ?? v}`)} />}
           <HealthBadge health={p.health} />
           {signals.map((s) => (
             <Badge key={s.kind} tone={s.kind === "stale" ? "warn" : "danger"}>
@@ -167,6 +168,10 @@ export default function ProjectClient({
         </>
       }
       actions={
+        <span className="flex items-center gap-2">
+        <Button size="sm" icon={Megaphone} onClick={() => switchTab("updates")} data-testid="post-update">
+          Post update
+        </Button>
         <Menu
           label="Project actions"
           items={menu}
@@ -176,6 +181,7 @@ export default function ProjectClient({
             </button>
           )}
         />
+        </span>
       }
     >
       <Tabs items={tabs} active={tab} onChange={switchTab} ariaLabel="Project sections" className="mb-5" />

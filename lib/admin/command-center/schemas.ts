@@ -166,6 +166,8 @@ export const updateCreateSchema = z
   .object({
     projectId: id,
     health: z.enum(HEALTH_VALUES),
+    /** Optional: change the project's status with the update. */
+    status: z.enum(PROJECT_STATUS_VALUES).optional(),
     progress: z.number().int().min(0).max(100).optional(),
     doneMd: text(8000).default(""),
     nextMd: text(8000).default(""),
