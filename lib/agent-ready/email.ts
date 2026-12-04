@@ -1,4 +1,5 @@
 import type { AgentReadyScan } from "@prisma/client";
+import { SITE_URL } from "@/lib/seo/site";
 import { mailTransport, MAIL_FROM } from "@/lib/resend";
 import { escapeHtml } from "@/lib/require-admin";
 import type { Locale } from "@/lib/i18n/config";
@@ -53,7 +54,7 @@ export async function sendAgentReceipt(row: AgentReadyScan, buy: Buy): Promise<v
   const digits = phone.replace(/[^0-9+]/g, "");
   const helpMsg = t("tools.agent.pdf.helpMessage", { host: row.host });
   const contactLinks = [
-    `<a href="${esc(`${SITE}/book?topic=ai-agent-readiness`)}" style="display:inline-block;margin:12px 16px 0 0;color:#F9A96B;font-weight:700;font-size:14px;text-decoration:none;">${esc(t("tools.agent.email.book"))} &rarr;</a>`,
+    `<a href="${esc(`${SITE_URL}/book?topic=ai-agent-readiness`)}" style="display:inline-block;margin:12px 16px 0 0;color:#F9A96B;font-weight:700;font-size:14px;text-decoration:none;">${esc(t("tools.agent.email.book"))} &rarr;</a>`,
     `<a href="${esc(`mailto:${helpTo}?subject=${encodeURIComponent(helpMsg)}&body=${encodeURIComponent(`${helpMsg}\n${link}\n\n`)}`)}" style="display:inline-block;margin:12px 16px 0 0;color:#F9A96B;font-weight:700;font-size:14px;text-decoration:none;">${esc(t("tools.agent.pdf.helpEmail"))} &rarr;</a>`,
     ...(digits ? [`<a href="${esc(`sms:${digits}?&body=${encodeURIComponent(helpMsg)}`)}" style="display:inline-block;margin:12px 16px 0 0;color:#F9A96B;font-weight:700;font-size:14px;text-decoration:none;">${esc(t("tools.agent.pdf.helpText"))} &rarr;</a>`] : []),
   ].join("");
@@ -102,7 +103,7 @@ export async function sendAgentReceipt(row: AgentReadyScan, buy: Buy): Promise<v
       <p style="margin:22px 32px 26px;font-size:12px;line-height:1.5;color:#7A8FA6;">${esc(t("tools.agent.email.keep"))}</p>
     </div>
   </div>`;
-  const text = [title, "", body, "", `${scan.score}/100 · ${t(`tools.agent.verdict.${scan.verdict}`)}`, "", link, "", `${t("tools.agent.email.help")} ${SITE}/book`, t("tools.agent.pdf.helpOr", { email: helpTo }), ...(digits ? [t("tools.agent.pdf.helpOrText", { phone })] : []), "", t("tools.agent.email.keep")].join("\n");
+  const text = [title, "", body, "", `${scan.score}/100 · ${t(`tools.agent.verdict.${scan.verdict}`)}`, "", link, "", `${t("tools.agent.email.help")} ${SITE_URL}/book`, t("tools.agent.pdf.helpOr", { email: helpTo }), ...(digits ? [t("tools.agent.pdf.helpOrText", { phone })] : []), "", t("tools.agent.email.keep")].join("\n");
   await mailTransport().sendMail({
     from: MAIL_FROM,
     to: row.email,

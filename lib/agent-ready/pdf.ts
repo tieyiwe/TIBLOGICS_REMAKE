@@ -1,5 +1,6 @@
 import { PDFDocument, PDFString, StandardFonts, rgb, type PDFFont } from "pdf-lib";
 import type { AgentReadyScan } from "@prisma/client";
+import { SITE_URL } from "@/lib/seo/site";
 import type { Locale } from "@/lib/i18n/config";
 import { translatorFor } from "@/lib/i18n/server";
 import { BLUE, GREEN, H, INK, M, MUTED, NAVY, ORANGE, RED, W, Writer, safe, scoreColor } from "@/lib/scanner/pdf";
@@ -49,7 +50,7 @@ function helpBox(doc: PDFDocument, w: Writer, font: PDFFont, bold: PDFFont, row:
   const message = t("tools.agent.pdf.helpMessage", { host: row.host });
   const report = `${SITE}${AGENT_PATH}/r/${row.token}`;
   const buttons = [
-    { label: t("tools.agent.pdf.helpBook"), url: `${SITE}/book?topic=ai-agent-readiness` },
+    { label: t("tools.agent.pdf.helpBook"), url: `${SITE_URL}/book?topic=ai-agent-readiness` },
     { label: t("tools.agent.pdf.helpEmail"), url: `mailto:${email}?subject=${encodeURIComponent(message)}&body=${encodeURIComponent(`${message}\n${report}\n\n`)}` },
     ...(digits ? [{ label: t("tools.agent.pdf.helpText"), url: `sms:${digits}?&body=${encodeURIComponent(message)}` }] : []),
   ];
