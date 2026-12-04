@@ -55,7 +55,7 @@ export default async function AgentReportPage({ params, searchParams }: Props) {
         <h1 className="mb-6 break-words font-syne text-2xl font-extrabold text-[#0D1B2A] sm:text-4xl">{t("tools.agent.r.title", { host: view.host })}</h1>
         <AgentReport
           initial={view}
-          prices={{ report: money(view.prices.report), kit: money(view.prices.kit) }}
+          prices={{ report: money(view.prices.report), kit: money(view.prices.kit), scan: money(view.prices.scan) }}
           rescansTotal={KIT_RESCANS}
           paidReturn={sp.paid === "1"}
           canceled={sp.canceled === "1"}

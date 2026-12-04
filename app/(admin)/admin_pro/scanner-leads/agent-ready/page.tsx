@@ -5,7 +5,7 @@ import { requireAdminPage } from "../../_lib/admin-page-auth";
 import prisma from "@/lib/prisma";
 import { formatMoney } from "@/lib/blueprint/config";
 import { ensureAgentReadyTables } from "@/lib/agent-ready/db";
-import { freePerDay, kitCents, reportCents } from "@/lib/agent-ready/prices";
+import { kitCents, reportCents, reuseHours, scanCents } from "@/lib/agent-ready/prices";
 
 // AI Agent Readiness scans: who checked, what they scored, what they bought.
 // Staff open any report in full (no purchase needed) and can run a check from
@@ -28,11 +28,11 @@ export default async function AgentReadyAdminPage() {
     prisma.agentReadyScan.findMany({
       orderBy: { createdAt: "desc" },
       take: 200,
-      select: { id: true, token: true, createdAt: true, host: true, url: true, score: true, verdict: true, tier: true, email: true, amountPaid: true, paidAt: true, rescans: true, staff: true },
+      select: { id: true, token: true, createdAt: true, host: true, url: true, score: true, verdict: true, tier: true, email: true, amountPaid: true, paidAt: true, rescans: true, staff: true, scanSessionId: true, reusedFrom: true },
     }),
     prisma.agentReadyScan.count({ where: { createdAt: { gte: since }, staff: false } }),
-    prisma.agentReadyScan.count({ where: { tier: { not: "free" } } }),
-    prisma.agentReadyScan.aggregate({ _sum: { amountPaid: true }, where: { tier: { not: "free" } } }),
+    prisma.agentReadyScan.count({ where: { amountPaid: { gt: 0 } } }),
+    prisma.agentReadyScan.aggregate({ _sum: { amountPaid: true }, where: { amountPaid: { gt: 0 } } }),
   ]);
 
   return (
@@ -41,8 +41,8 @@ export default async function AgentReadyAdminPage() {
         <div>
           <h1 className="font-syne text-2xl font-bold text-[var(--a-ink)]">AI Agent Readiness</h1>
           <p className="mt-1 font-dm text-sm text-[var(--a-ink-3)]">
-            Instant score included, report {reportCents() ? formatMoney(reportCents()!) : "off sale"}, fix kit {kitCents() ? formatMoney(kitCents()!) : "off sale"}
-            {" "}({freePerDay()} checks of one site a day). Buyers who still need help are your best service leads.
+            First scan of a site free, new scans {scanCents() ? formatMoney(scanCents()!) : "off"}, report {reportCents() ? formatMoney(reportCents()!) : "off sale"}, fix kit {kitCents() ? formatMoney(kitCents()!) : "off sale"}
+            {" "}(the same site within {reuseHours()} h shows the last result again). Buyers who still need help are your best service leads.
           </p>
         </div>
         <Link href="/tools/ai-agent-ready" target="_blank" className="inline-flex items-center gap-2 rounded-xl bg-[var(--a-blue)] px-4 py-2.5 font-dm text-sm font-semibold text-white">
@@ -56,7 +56,7 @@ export default async function AgentReadyAdminPage() {
         <MetricCard label="Revenue" value={formatMoney(revenue._sum.amountPaid ?? 0)} icon={DollarSign} iconColor="#F47C20" />
       </div>
       <p className="font-dm text-xs text-[var(--a-ink-3)]">
-        Prices are set in Replit Secrets: AGENT_READY_REPORT_CENTS, AGENT_READY_KIT_CENTS (0 takes an option off sale) and AGENT_READY_FREE_PER_DAY.
+        Prices are set in Replit Secrets: AGENT_READY_REPORT_CENTS, AGENT_READY_KIT_CENTS, AGENT_READY_SCAN_CENTS (0 takes an option off sale) and AGENT_READY_REUSE_HOURS.
         The home page figure on AI agents vs people is edited in <Link href="/admin_pro/blog/ai-traffic" className="text-[var(--a-blue)] hover:underline">AI Times &gt; AI vs Humans</Link>.
       </p>
 
@@ -89,7 +89,11 @@ export default async function AgentReadyAdminPage() {
                   </td>
                   <td className="px-5 py-3 font-dm text-sm">
                     {r.tier === "free" ? (
-                      <span className="text-[var(--a-ink-3)]">Free</span>
+                      r.scanSessionId ? (
+                        <span className="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-semibold text-blue-700">Paid scan · {formatMoney(r.amountPaid)}</span>
+                      ) : (
+                        <span className="text-[var(--a-ink-3)]">{r.reusedFrom ? "Free (recent result shown again)" : "Free"}</span>
+                      )
                     ) : (
                       <span className="rounded-full bg-green-100 px-2 py-0.5 text-xs font-semibold text-green-700">
                         {r.tier === "kit" ? "Fix kit" : "Report"} · {formatMoney(r.amountPaid)}

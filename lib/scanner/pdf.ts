@@ -10,19 +10,19 @@ import { allFindings, readExtra, AREAS, type Area, type CompareRow } from "./vie
 // competitor comparison. Standard Helvetica (no font files), so text is
 // reduced to the characters it can draw (French and Swahili are fine).
 
-const NAVY = rgb(0.051, 0.106, 0.165);
-const BLUE = rgb(0.106, 0.227, 0.42);
-const ORANGE = rgb(0.957, 0.486, 0.125);
-const INK = rgb(0.227, 0.29, 0.361);
-const MUTED = rgb(0.478, 0.561, 0.651);
-const GREEN = rgb(0.086, 0.639, 0.29);
-const RED = rgb(0.863, 0.149, 0.149);
-const W = 595.28;
-const H = 841.89;
-const M = 48;
+export const NAVY = rgb(0.051, 0.106, 0.165);
+export const BLUE = rgb(0.106, 0.227, 0.42);
+export const ORANGE = rgb(0.957, 0.486, 0.125);
+export const INK = rgb(0.227, 0.29, 0.361);
+export const MUTED = rgb(0.478, 0.561, 0.651);
+export const GREEN = rgb(0.086, 0.639, 0.29);
+export const RED = rgb(0.863, 0.149, 0.149);
+export const W = 595.28;
+export const H = 841.89;
+export const M = 48;
 
 /** Characters Helvetica (WinAnsi) can draw; anything else becomes a close ASCII or is dropped. */
-function safe(s: string): string {
+export function safe(s: string): string {
   return s
     .replace(/[‘’]/g, "'")
     .replace(/[“”]/g, '"')
@@ -33,9 +33,9 @@ function safe(s: string): string {
     .replace(/[^\x20-\x7E¡-ÿŒœŠšŸŽž€]/g, "");
 }
 
-const scoreColor = (n: number) => (n >= 70 ? GREEN : n >= 50 ? ORANGE : RED);
+export const scoreColor = (n: number) => (n >= 70 ? GREEN : n >= 50 ? ORANGE : RED);
 
-class Writer {
+export class Writer {
   page!: PDFPage;
   y = 0;
   constructor(private doc: PDFDocument, private font: PDFFont, private bold: PDFFont, private footer: string) {

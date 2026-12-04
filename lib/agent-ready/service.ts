@@ -11,9 +11,9 @@ import { translatorFor } from "@/lib/i18n/server";
 import { ensureAgentReadyTables } from "./db";
 import { scanAgentReady, type AgentScan, type CheckId, type Area, type Status } from "./scan";
 import { fixGuide, guidePlatform, KIT_FILES, type Fix, type KitFileName } from "./kit";
-import { freePerDay, kitCents, priceFor, reportCents, type Buy, type Tier } from "./prices";
+import { kitCents, priceFor, reportCents, reuseHours, scanCents, type Buy, type Tier } from "./prices";
 
-export { freePerDay, kitCents, priceFor, reportCents };
+export { kitCents, priceFor, reportCents, reuseHours, scanCents };
 export type { Buy, Tier };
 
 // AI Agent Readiness: the product.
@@ -32,7 +32,8 @@ export type { Buy, Tier };
 //
 //   AGENT_READY_REPORT_CENTS  default 2500 ("0" takes the tier off sale)
 //   AGENT_READY_KIT_CENTS     default 5000
-//   AGENT_READY_FREE_PER_DAY  free scans of one site per day (default 5)
+//   AGENT_READY_SCAN_CENTS    a new scan of a site already checked, default 500 (the first is free)
+//   AGENT_READY_REUSE_HOURS   the same site within this many hours shows the last result (default 24)
 
 export const AGENT_PRODUCT = "agent-ready";
 export { KIT_RESCANS } from "./limits";
@@ -41,6 +42,13 @@ import { KIT_RESCANS } from "./limits";
 
 const SITE = (process.env.NEXT_PUBLIC_APP_URL ?? process.env.NEXTAUTH_URL ?? "https://tiblogics.com").replace(/\/$/, "");
 export const AGENT_PATH = "/tools/ai-agent-ready";
+
+const LOCKED_CODE: Record<CheckId, string> = {
+  assistants: "a1", search: "a2", firewall: "a3",
+  rendered: "r1", basics: "r2", noBlockTags: "r3", speed: "r4", https: "r5",
+  org: "d1", product: "d2", content: "d3", social: "d4",
+  sitemap: "g1", llms: "g2", robotsFile: "g3", training: "t1",
+};
 
 export const TOKEN_RE = /^[A-Za-z0-9_-]{24,64}$/;
 const newToken = () => randomBytes(24).toString("base64url");
@@ -53,11 +61,6 @@ export async function scanByToken(token: string): Promise<AgentReadyScan | null>
   return prisma.agentReadyScan.findUnique({ where: { token } });
 }
 
-/** Free scans of this site today (customers only), for the daily limit. */
-export async function freeScansToday(host: string): Promise<number> {
-  await ensureAgentReadyTables();
-  return prisma.agentReadyScan.count({ where: { host, staff: false, createdAt: { gte: new Date(Date.now() - 86_400_000) } } });
-}
 
 export function hostOf(raw: string): string | null {
   let v = raw.trim();
@@ -71,26 +74,137 @@ export function hostOf(raw: string): string | null {
   }
 }
 
-export async function runScan(url: string, opts: { locale: Locale; ip: string; staff: boolean }): Promise<{ ok: true; token: string } | { ok: false; error: string }> {
-  const out = await scanAgentReady(url);
-  if (!out.ok) return { ok: false, error: out.error };
-  await ensureAgentReadyTables();
+export type RunScanResult = { ok: true; token: string; reused: boolean } | { ok: false; error: string; host?: string };
+
+async function saveScanRow(
+  scan: AgentScan,
+  opts: { locale: Locale; ip: string; staff: boolean },
+  extra: { scanSessionId?: string; amountPaid?: number; email?: string | null; reusedFrom?: string; updatedAt?: Date } = {},
+): Promise<string> {
   const token = newToken();
   await prisma.agentReadyScan.create({
     data: {
       id: newId(),
       token,
-      url: out.scan.url.slice(0, 500),
-      host: out.scan.host.slice(0, 253),
+      url: scan.url.slice(0, 500),
+      host: scan.host.slice(0, 253),
       locale: opts.locale,
       ipHash: hashIp(opts.ip),
-      score: out.scan.score,
-      verdict: out.scan.verdict,
-      result: out.scan as unknown as object,
+      score: scan.score,
+      verdict: scan.verdict,
+      result: scan as unknown as object,
       staff: opts.staff,
+      ...(extra.scanSessionId ? { scanSessionId: extra.scanSessionId, amountPaid: extra.amountPaid ?? 0, paidAt: new Date(), email: extra.email ?? null } : {}),
+      ...(extra.reusedFrom ? { reusedFrom: extra.reusedFrom } : {}),
+      ...(extra.updatedAt ? { updatedAt: extra.updatedAt } : {}),
     },
   });
-  return { ok: true, token };
+  return token;
+}
+
+/**
+ * A check from the home page or the landing page.
+ *
+ *   - The same site checked within reuseHours(): that result again, as a new
+ *     free report for this visitor (a copy: never another visitor's report,
+ *     which may be paid). Nothing is fetched, so it costs nothing to run.
+ *   - Otherwise the first check of a site is free; after that a new scan is
+ *     paid (scanCents, through startScanCheckout). Staff are never charged.
+ */
+export async function runScan(url: string, opts: { locale: Locale; ip: string; staff: boolean }): Promise<RunScanResult> {
+  await ensureAgentReadyTables();
+  const host = hostOf(url);
+  if (!host) return { ok: false, error: "invalid" };
+  const hours = reuseHours();
+  if (hours > 0) {
+    const recent = await prisma.agentReadyScan.findFirst({
+      where: { host, updatedAt: { gte: new Date(Date.now() - hours * 3_600_000) } },
+      orderBy: { updatedAt: "desc" },
+    });
+    if (recent) {
+      // The copy keeps the original's time, so the next paid scan opens when it would have.
+      const token = await saveScanRow(recent.result as unknown as AgentScan, opts, { reusedFrom: recent.id, updatedAt: recent.updatedAt });
+      return { ok: true, token, reused: true };
+    }
+  }
+  if (!opts.staff && scanCents()) {
+    const before = await prisma.agentReadyScan.count({ where: { host, staff: false } });
+    if (before > 0) return { ok: false, error: "paidScan", host };
+  }
+  const out = await scanAgentReady(url);
+  if (!out.ok) return { ok: false, error: out.error };
+  return { ok: true, token: await saveScanRow(out.scan, opts), reused: false };
+}
+
+/** Stripe checkout for a new scan of a site already checked once. */
+export async function startScanCheckout(
+  url: string,
+  locale: Locale,
+  cookieHeader: string | null,
+): Promise<{ ok: true; url: string } | { ok: false; error: "notOnSale" | "paymentsOff" | "failed" | "invalid" }> {
+  const host = hostOf(url);
+  if (!host) return { ok: false, error: "invalid" };
+  const price = scanCents();
+  if (!price) return { ok: false, error: "notOnSale" };
+  if (!process.env.STRIPE_SECRET_KEY) return { ok: false, error: "paymentsOff" };
+  const t = translatorFor(locale);
+  const metadata = { product: AGENT_PRODUCT, buy: "scan", host, url: url.trim().slice(0, 450) };
+  try {
+    const session = await stripe.checkout.sessions.create({
+      mode: "payment",
+      line_items: [
+        {
+          quantity: 1,
+          price_data: {
+            currency: "usd",
+            unit_amount: price,
+            product_data: { name: t("tools.agent.buy.scanName"), description: t("tools.agent.buy.scanDesc", { host }).slice(0, 300) },
+          },
+        },
+      ],
+      locale: locale === "fr" ? "fr" : "auto",
+      success_url: `${SITE}${AGENT_PATH}/paid?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${SITE}${AGENT_PATH}?canceled=1`,
+      metadata,
+      payment_intent_data: { metadata },
+    });
+    if (!session.url) throw new Error("Stripe did not return a checkout URL");
+    await recordAttribution({ kind: "agent-ready", refId: session.id, cookieHeader, amountCents: price }).catch(() => {});
+    return { ok: true, url: session.url };
+  } catch (err) {
+    console.error("[agent-ready/scan-checkout]", err instanceof Error ? err.message : err);
+    return { ok: false, error: "failed" };
+  }
+}
+
+/**
+ * A paid scan (the buyer's return, or the webhook): runs it once per payment
+ * and returns its report. A site that does not answer leaves nothing saved,
+ * so the same payment can be tried again.
+ */
+export async function runPaidScan(session: Stripe.Checkout.Session): Promise<{ ok: true; token: string } | { ok: false; error: string; host?: string }> {
+  const m = session.metadata ?? {};
+  if (m.product !== AGENT_PRODUCT || m.buy !== "scan" || session.mode !== "payment" || !m.url) return { ok: false, error: "invalid" };
+  const paid = session.payment_status === "paid" || (session.status === "complete" && session.payment_status === "no_payment_required");
+  if (!paid) return { ok: false, error: "unpaid" };
+  await ensureAgentReadyTables();
+  const existing = await prisma.agentReadyScan.findUnique({ where: { scanSessionId: session.id }, select: { token: true } });
+  if (existing) return { ok: true, token: existing.token };
+  const out = await scanAgentReady(m.url);
+  if (!out.ok) return { ok: false, error: out.error, host: m.host };
+  const locale = (session.locale === "fr" ? "fr" : "en") as Locale;
+  try {
+    const token = await saveScanRow(out.scan, { locale, ip: "stripe", staff: false }, {
+      scanSessionId: session.id,
+      amountPaid: session.amount_total ?? 0,
+      email: normEmail(session.customer_details?.email ?? session.customer_email ?? null),
+    });
+    return { ok: true, token };
+  } catch {
+    // The webhook and the return page ran it at the same time: one row won.
+    const won = await prisma.agentReadyScan.findUnique({ where: { scanSessionId: session.id }, select: { token: true } });
+    return won ? { ok: true, token: won.token } : { ok: false, error: "unreachable" };
+  }
 }
 
 /** The kit's re-scan: the same report, measured again (to check the fixes). */
@@ -139,9 +253,15 @@ export interface AgentView {
     firewallRefused: number;
     problems: number;
     byArea: Record<Area, number>;
-    checks: Array<{ id: CheckId; area: Area }>;
+    /** The locked list: a neutral code per check (not its name), so the free
+     *  view does not reveal which files or settings need fixing. */
+    checks: Array<{ code: string; area: Area }>;
   };
-  prices: { report: number | null; kit: number | null };
+  prices: { report: number | null; kit: number | null; scan: number | null };
+  /** This report shows a recent check of the same site again (not a new scan). */
+  reused: boolean;
+  /** When a new (paid) scan of this site can be run (ISO); before that, a check shows this result. */
+  scanAgainAt: string;
   // report and kit
   checks?: Array<{ id: CheckId; area: Area; status: Status; points: number; max: number; facts: AgentScan["checks"][number]["facts"] }>;
   agents?: AgentScan["agents"];
@@ -182,9 +302,11 @@ export function viewOf(row: AgentReadyScan, staff: boolean): AgentView {
       firewallRefused: len(c("firewall")?.facts.refusedUseful),
       problems: counted.length,
       byArea,
-      checks: scan.checks.filter((x) => x.id !== "training").map((x) => ({ id: x.id, area: x.area })),
+      checks: scan.checks.filter((x) => x.id !== "training").map((x) => ({ code: LOCKED_CODE[x.id], area: x.area })),
     },
-    prices: { report: priceFor(row.tier as Tier, "report"), kit: priceFor(row.tier as Tier, "kit") },
+    prices: { report: priceFor(row.tier as Tier, "report"), kit: priceFor(row.tier as Tier, "kit"), scan: scanCents() },
+    reused: !!row.reusedFrom,
+    scanAgainAt: new Date(row.updatedAt.getTime() + reuseHours() * 3_600_000).toISOString(),
   };
   if (tier === "free") return view;
   view.checks = scan.checks.map((x) => ({ id: x.id, area: x.area, status: x.status, points: x.points, max: x.max, facts: x.facts }));
@@ -208,8 +330,14 @@ export async function startCheckout(
   buy: Buy,
   locale: Locale,
   cookieHeader: string | null,
+  email?: string | null,
 ): Promise<{ ok: true; url: string } | { ok: false; error: "notOnSale" | "paymentsOff" | "failed" | "owned" }> {
   const tier = row.tier as Tier;
+  // The delivery address, given before payment (Stripe pre-fills it).
+  if (email) {
+    await prisma.agentReadyScan.update({ where: { id: row.id }, data: { email } });
+    row = { ...row, email };
+  }
   if ((buy === "report" && tier !== "free") || tier === "kit") return { ok: false, error: "owned" };
   const price = priceFor(tier, buy);
   if (!price) return { ok: false, error: "notOnSale" };
@@ -291,9 +419,19 @@ export async function markPaid(session: Stripe.Checkout.Session): Promise<boolea
   return buy === "kit" ? row.tier === "kit" : row.tier !== "free";
 }
 
-/** A refunded or disputed checkout takes back what it bought. Returns a note for the refund email, or null. */
-export async function refundAgentSession(sessionId: string): Promise<string | null> {
+/**
+ * A refunded or disputed checkout takes back what it bought, and the amount
+ * comes off the scan's revenue. Returns a note for the refund email, or null.
+ */
+export async function refundAgentSession(sessionId: string, amountCents = 0): Promise<string | null> {
   await ensureAgentReadyTables();
+  const less = (where: string) =>
+    prisma.$executeRawUnsafe(`UPDATE "AgentReadyScan" SET "amountPaid" = GREATEST(0, "amountPaid" - $2) WHERE ${where} = $1`, sessionId, amountCents);
+  const scan = await prisma.agentReadyScan.findUnique({ where: { scanSessionId: sessionId }, select: { id: true } }).catch(() => null);
+  if (scan) {
+    await less(`"scanSessionId"`);
+    return "AI Agent Readiness scan refunded (its report stays available).";
+  }
   const kit = await prisma.agentReadyScan.updateMany({
     where: { kitSessionId: sessionId, tier: "kit" },
     data: { tier: "report" },
@@ -301,9 +439,11 @@ export async function refundAgentSession(sessionId: string): Promise<string | nu
   // A kit bought straight away (no report session) goes back to free.
   if (kit.count) {
     await prisma.agentReadyScan.updateMany({ where: { kitSessionId: sessionId, reportSessionId: null }, data: { tier: "free" } });
+    await less(`"kitSessionId"`);
     return "AI Agent Readiness kit taken back.";
   }
   // The report refunded: the kit upgrade was priced on top of it, so both go.
   const report = await prisma.agentReadyScan.updateMany({ where: { reportSessionId: sessionId, tier: { not: "free" } }, data: { tier: "free" } });
+  if (report.count) await less(`"reportSessionId"`);
   return report.count ? "AI Agent Readiness report locked again." : null;
 }

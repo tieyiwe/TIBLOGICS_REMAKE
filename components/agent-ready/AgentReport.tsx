@@ -6,6 +6,9 @@ import { useLocale, useT } from "@/lib/i18n/client";
 import type { AgentView } from "@/lib/agent-ready/service";
 import type { Area, CheckId, Status } from "@/lib/agent-ready/scan";
 import HelpBox from "./HelpBox";
+import PurchaseDialog from "./PurchaseDialog";
+import { checkText } from "@/lib/agent-ready/text";
+import { startPaidScan } from "@/lib/agent-ready/client";
 
 // The AI Agent Readiness report. The server decides what this visitor may
 // see (lib/agent-ready/service.ts viewOf): free shows the score and the
@@ -40,7 +43,7 @@ export default function AgentReport({
   canceled,
 }: {
   initial: AgentView;
-  prices: { report: string | null; kit: string | null };
+  prices: { report: string | null; kit: string | null; scan: string | null };
   rescansTotal: number;
   paidReturn: boolean;
   canceled: boolean;
@@ -71,21 +74,28 @@ export default function AgentReport({
     return () => clearInterval(id);
   }, [waiting, view.token]);
 
-  async function buy(kind: "report" | "kit") {
+  // The buy buttons open the purchase step (what is included, where it is
+  // sent); its "Continue to secure payment" opens Stripe.
+  const [choosing, setChoosing] = useState<"report" | "kit" | null>(null);
+  function buy(kind: "report" | "kit") {
+    setError(null);
+    setChoosing(kind);
+  }
+  async function checkout(kind: "report" | "kit", email: string) {
     setBuying(kind);
     setError(null);
     try {
       const res = await fetch(`/api/tools/agent-ready/${view.token}/checkout`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ buy: kind }),
+        body: JSON.stringify({ buy: kind, email }),
       });
       const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
       if (!res.ok || !data.url) throw new Error(data.error || t("tools.agent.err.failed"));
       window.location.href = data.url;
     } catch (err) {
-      setError(err instanceof Error ? err.message : t("tools.agent.err.failed"));
       setBuying(null);
+      throw err;
     }
   }
 
@@ -121,6 +131,7 @@ export default function AgentReport({
       {paidReturn && !waiting && view.tier !== "free" && <Notice tone="ok">{t("tools.agent.paid.thanks")}</Notice>}
       {error && <Notice tone="error">{error}</Notice>}
       {rescanned && <Notice tone="ok">{t("tools.agent.kit.rescanDone")}</Notice>}
+      {view.reused && <Notice tone="info">{t("tools.agent.reused", { date })}</Notice>}
 
       {/* Score and verdict */}
       <section className="rounded-2xl border border-[#D2DCE8] bg-white p-5 sm:p-7">
@@ -160,8 +171,8 @@ export default function AgentReport({
                 </div>
                 <ul className="mt-2 space-y-1">
                   {s.checks.filter((c) => c.area === area).map((c) => (
-                    <li key={c.id} className="flex items-center gap-2 font-dm text-sm text-[#7A8FA6]">
-                      <Lock size={13} aria-hidden /> {t(`tools.agent.check.${c.id}.name`)}
+                    <li key={c.code} className="flex items-center gap-2 font-dm text-sm text-[#7A8FA6]">
+                      <Lock size={13} aria-hidden /> {t(`tools.agent.locked.check.${c.code}`)}
                     </li>
                   ))}
                 </ul>
@@ -238,7 +249,12 @@ export default function AgentReport({
 
       {view.checks && (
         <section className="rounded-2xl border border-[#D2DCE8] bg-white p-5 sm:p-7" data-testid="agent-checks">
-          <h2 className="font-syne text-xl font-bold text-[#0D1B2A]">{t("tools.agent.r.checks")}</h2>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="font-syne text-xl font-bold text-[#0D1B2A]">{t("tools.agent.r.checks")}</h2>
+            <a href={`/api/tools/agent-ready/${view.token}/pdf`} className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#D2DCE8] px-3 py-2 font-dm text-sm font-semibold text-[#1B3A6B] hover:border-[#1B3A6B]" data-testid="agent-pdf">
+              <Download size={14} aria-hidden /> {t(view.tier === "kit" ? "tools.agent.r.pdfKit" : "tools.agent.r.pdf")}
+            </a>
+          </div>
           {AREAS.map((area) => (
             <div key={area} className="mt-5">
               <h3 className="font-dm text-xs font-bold uppercase tracking-wider text-[#7A8FA6]">{t(`tools.agent.area.${area}`)}</h3>
@@ -328,8 +344,72 @@ export default function AgentReport({
         </section>
       )}
 
+      <ScanAgain view={view} price={prices.scan} />
+
       <HelpBox />
+
+      {choosing && (
+        <PurchaseDialog
+          kind={choosing}
+          upgrade={choosing === "kit" && view.tier === "report"}
+          price={(choosing === "kit" ? prices.kit : prices.report) ?? ""}
+          host={view.host}
+          rescans={rescansTotal}
+          busy={buying === choosing}
+          onClose={() => setChoosing(null)}
+          onContinue={(email) => checkout(choosing, email)}
+        />
+      )}
     </div>
+  );
+}
+
+/**
+ * A new scan of this site: the kit's re-scans first (above); otherwise a paid
+ * scan once the last result is a day old (before that, a check shows it again).
+ */
+function ScanAgain({ view, price }: { view: AgentView; price: string | null }) {
+  const t = useT();
+  const locale = useLocale();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  if (view.staff || !price) return null;
+  if (view.tier === "kit" && (view.rescansLeft ?? 0) > 0) return null;
+  const at = new Date(view.scanAgainAt);
+  const open = at.getTime() <= Date.now();
+  async function go() {
+    setBusy(true);
+    setError(null);
+    try {
+      await startPaidScan(view.url, t("agentScan.failed"));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t("agentScan.failed"));
+      setBusy(false);
+    }
+  }
+  return (
+    <section className="flex flex-col gap-3 rounded-2xl border border-[#D2DCE8] bg-white p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6" data-testid="scan-again">
+      <div>
+        <p className="font-syne text-base font-bold text-[#0D1B2A]">{t("tools.agent.scanAgain.title")}</p>
+        <p className="mt-1 font-dm text-sm text-[#5A6E84]">
+          {open
+            ? t("tools.agent.scanAgain.body", { price })
+            : t("tools.agent.scanAgain.later", { date: new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(at), price })}
+        </p>
+        {error && <p className="mt-1 font-dm text-sm text-red-600" role="alert">{error}</p>}
+      </div>
+      {open && (
+        <button
+          type="button"
+          onClick={go}
+          disabled={busy}
+          data-testid="scan-again-buy"
+          className="inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-[#1B3A6B] px-5 py-3 font-dm text-sm font-semibold text-[#1B3A6B] hover:bg-[#EBF0FA] disabled:opacity-60"
+        >
+          {busy ? <Loader2 size={15} className="animate-spin" aria-hidden /> : <RefreshCw size={15} aria-hidden />} {t("agentScan.paid.button", { price })}
+        </button>
+      )}
+    </section>
   );
 }
 
@@ -364,47 +444,6 @@ function BuyButtons({ view, prices, rescansTotal, buying, onBuy, platformName }:
       <p className="font-dm text-xs text-[#7A8FA6] md:col-span-2">{t("tools.agent.buy.secure")}</p>
     </div>
   );
-}
-
-type T = (k: string, v?: Record<string, string | number>) => string;
-const join = (v: unknown) => (Array.isArray(v) ? (v as string[]).join(", ") : "");
-
-function checkText(c: Check, t: T): string {
-  const f = c.facts;
-  const k = `tools.agent.check.${c.id}`;
-  const ok = c.status === "pass";
-  switch (c.id as CheckId) {
-    case "assistants":
-    case "search":
-      return ok ? t(`${k}.pass`, { total: Number(f.total) }) : t(`${k}.issue`, { agents: [join(f.blocked), join(f.partial)].filter(Boolean).join(", ") });
-    case "firewall":
-      if (f.inconclusive) return t(`${k}.inconclusive`);
-      if (c.status === "info") return t(`${k}.info`, { agents: join(f.refused) });
-      return ok ? t(`${k}.pass`) : t(`${k}.issue`, { agents: join(f.refusedUseful) });
-    case "training":
-      return join(f.blocked) ? t(`${k}.some`, { agents: join(f.blocked) }) : t(`${k}.none`);
-    case "rendered":
-      return t(ok ? `${k}.pass` : `${k}.issue`, { words: Number(f.words) });
-    case "speed":
-      return t(ok ? `${k}.pass` : `${k}.issue`, { ms: Number(f.ms) });
-    case "basics":
-    case "social":
-      return ok ? t(`${k}.pass`) : t(`${k}.issue`, { missing: join(f.missing) });
-    case "noBlockTags":
-      return ok ? t(`${k}.pass`) : t(`${k}.issue`, { tags: join(f.tags) });
-    case "org":
-      return ok ? t(`${k}.pass`, { type: String(f.type ?? "") }) : f.type ? t(`${k}.issuePartial`, { type: String(f.type), missing: join(f.missing) }) : t(`${k}.issue`);
-    case "product":
-      return ok ? t(`${k}.pass`) : t(`${k}.issue`, { url: String(f.url ?? ""), missing: join(f.missing) });
-    case "content":
-      return ok ? t(`${k}.pass`, { types: join(f.types) }) : t(`${k}.issue`, { types: join(f.types) ? ` (${join(f.types)})` : "" });
-    case "sitemap":
-      return ok ? t(`${k}.pass`) : f.found ? t(`${k}.issueDeclare`) : t(`${k}.issue`);
-    case "robotsFile":
-      return !f.found ? t(`${k}.missing`) : ok ? t(`${k}.pass`) : t(`${k}.issue`, { lines: join(f.typos) });
-    default:
-      return t(ok ? `${k}.pass` : `${k}.issue`);
-  }
 }
 
 function ScoreRing({ score, color, label }: { score: number; color: string; label: string }) {

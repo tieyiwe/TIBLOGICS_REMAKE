@@ -307,6 +307,13 @@ export async function POST(req: Request) {
         const { markPaid } = await import("@/lib/agent-ready/service");
         await markPaid(session);
       }
+      // A paid new scan: run it now too, so the report exists even if the
+      // buyer never comes back from Stripe (once per payment).
+      if (session.metadata?.product === "agent-ready" && session.metadata.buy === "scan" && session.mode === "payment") {
+        // Not awaited: a scan takes up to 25 s and Stripe wants a prompt answer.
+        const { runPaidScan } = await import("@/lib/agent-ready/service");
+        void runPaidScan(session).catch((err) => console.error("[stripe/webhook] agent-ready scan", err instanceof Error ? err.message : err));
+      }
 
       // ── Toolkit Live / Compliance Guard checkout ─────────────────────────
       if (session.metadata?.product === TOOLKIT_PRODUCT && session.mode === "subscription") {

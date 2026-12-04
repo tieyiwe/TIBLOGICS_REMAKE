@@ -285,6 +285,10 @@ model AgentReadyScan {
   email           String?
   reportSessionId String?   @unique
   kitSessionId    String?   @unique
+  /// A $5 scan of a site already checked once: its Stripe session (one scan per payment)
+  scanSessionId   String?   @unique
+  /// A copy of a recent check of the same site (shown again, not scanned again)
+  reusedFrom      String?
   amountPaid      Int       @default(0)
   paidAt          DateTime?
   /// Re-scans used (the kit includes some, to check the fixes)

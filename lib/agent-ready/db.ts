@@ -32,6 +32,11 @@ const STATEMENTS = [
   `CREATE INDEX IF NOT EXISTS "AgentReadyScan_host_idx" ON "AgentReadyScan"("host")`,
   `CREATE INDEX IF NOT EXISTS "AgentReadyScan_tier_idx" ON "AgentReadyScan"("tier")`,
   `CREATE INDEX IF NOT EXISTS "AgentReadyScan_createdAt_idx" ON "AgentReadyScan"("createdAt")`,
+  // A $5 scan of a site already checked once (its Stripe session: one scan per payment).
+  `ALTER TABLE "AgentReadyScan" ADD COLUMN IF NOT EXISTS "scanSessionId" TEXT`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS "AgentReadyScan_scanSessionId_key" ON "AgentReadyScan"("scanSessionId")`,
+  // A copy of a recent check of the same site (shown again, not scanned again).
+  `ALTER TABLE "AgentReadyScan" ADD COLUMN IF NOT EXISTS "reusedFrom" TEXT`,
 ];
 
 let ready: Promise<void> | null = null;

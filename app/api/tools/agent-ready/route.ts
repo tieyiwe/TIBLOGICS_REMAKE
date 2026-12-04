@@ -5,12 +5,14 @@ import { checkRateLimit } from "@/lib/rate-limit";
 import { getLocale, translatorFor } from "@/lib/i18n/server";
 import { csrfGuard } from "@/lib/learn/account-status/admin-auth";
 import { isScannerStaff } from "@/lib/scanner/staff";
-import { freePerDay, freeScansToday, hostOf, runScan } from "@/lib/agent-ready/service";
+import { hostOf, runScan, scanCents } from "@/lib/agent-ready/service";
+import { formatMoney } from "@/lib/blueprint/config";
 
-// AI Agent Readiness: POST { url } scans a site and answers the report token.
-// About a dozen requests to the site per scan, so: 8 scans an hour per
-// visitor address, and a few free scans of one site a day. Staff: no limits
-// beyond the per-address one.
+// AI Agent Readiness: POST { url } checks a site and answers the report token.
+// The first check of a site is free; the same site within a day shows that
+// result again (no new scan); after that a new scan is paid (402 with the
+// price; POST /api/tools/agent-ready/scan-checkout). 8 checks an hour per
+// visitor address. Staff are never charged.
 
 export const maxDuration = 60;
 
@@ -30,17 +32,22 @@ export async function POST(req: NextRequest) {
   if (!parsed.success) return NextResponse.json({ error: t("tools.agent.err.invalid") }, { status: 400 });
   const host = hostOf(parsed.data.url);
   if (!host) return NextResponse.json({ error: t("tools.agent.err.invalid") }, { status: 400 });
-  if (!staff && (await freeScansToday(host)) >= freePerDay()) {
-    return NextResponse.json({ error: t("tools.agent.err.siteLimit") }, { status: 429 });
-  }
   // Scans in flight across the site: each holds a dozen connections.
   if (!(await checkRateLimit("agent-ready:global", 120, 600_000))) {
     return NextResponse.json({ error: t("tools.agent.err.busy") }, { status: 503 });
   }
   const out = await runScan(parsed.data.url, { locale, ip, staff });
+  if (!out.ok && out.error === "paidScan") {
+    // The free scan of this site is used: a new one is paid.
+    const price = formatMoney(scanCents() ?? 0, locale);
+    return NextResponse.json(
+      { code: "paid_scan", host: out.host ?? host, price, error: t("tools.agent.paidScan.title", { host: out.host ?? host }) },
+      { status: 402 },
+    );
+  }
   if (!out.ok) {
     const key = ["invalid", "private", "unreachable", "refused", "timeout"].includes(out.error) ? out.error : "unreachable";
     return NextResponse.json({ error: t(`tools.agent.err.${key}`), code: key }, { status: key === "invalid" || key === "private" ? 400 : 502 });
   }
-  return NextResponse.json({ token: out.token });
+  return NextResponse.json({ token: out.token, reused: out.reused });
 }

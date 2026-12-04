@@ -75,7 +75,7 @@ function revSql(has: Record<string, boolean>): string {
   if (has.CalculatorPass)
     parts.push(`SELECT 'calculator_plans', cp."paidAt", cp."amountPaid"::bigint, lower(cp."email"), 'calculator_plan', cp."id", 'AI Product Cost Calculator Full Plan' FROM "CalculatorPass" cp WHERE cp."status" = 'paid' AND cp."paidAt" IS NOT NULL`);
   if (has.AgentReadyScan)
-    parts.push(`SELECT 'agent_ready', ar."paidAt", ar."amountPaid"::bigint, lower(ar."email"), 'agent-ready', ar."id", CASE WHEN ar."tier" = 'kit' THEN 'AI Agent Readiness fix kit' ELSE 'AI Agent Readiness report' END FROM "AgentReadyScan" ar WHERE ar."tier" <> 'free' AND ar."paidAt" IS NOT NULL`);
+    parts.push(`SELECT 'agent_ready', ar."paidAt", ar."amountPaid"::bigint, lower(ar."email"), 'agent-ready', ar."id", CASE WHEN ar."scanSessionId" IS NOT NULL THEN 'AI Agent Readiness scan' WHEN ar."tier" = 'kit' THEN 'AI Agent Readiness fix kit' ELSE 'AI Agent Readiness report' END FROM "AgentReadyScan" ar WHERE ar."amountPaid" > 0 AND ar."paidAt" IS NOT NULL`);
   return parts.join("\n UNION ALL ");
 }
 

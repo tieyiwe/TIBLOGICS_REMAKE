@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, ArrowRight, Loader2, Radar, Search } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
+import PaidScanOffer from "@/components/agent-ready/PaidScanOffer";
+import type { PaidScanOffer as Offer } from "@/lib/agent-ready/client";
 
 // The home page's flagship: AI Agent Readiness, minimal. One fact, one fear,
 // one field. The check runs on the server (/api/tools/agent-ready) and the
@@ -17,6 +19,7 @@ export default function AgentHeroScanner({ reportPrice }: { reportPrice: string 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const [offer, setOffer] = useState<Offer | null>(null);
 
   async function run(e: React.FormEvent) {
     e.preventDefault();
@@ -28,13 +31,19 @@ export default function AgentHeroScanner({ reportPrice }: { reportPrice: string 
     }
     setBusy(true);
     setError(null);
+    setOffer(null);
     try {
       const res = await fetch("/api/tools/agent-ready", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ url: target }),
       });
-      const data = (await res.json().catch(() => ({}))) as { token?: string; error?: string };
+      const data = (await res.json().catch(() => ({}))) as { token?: string; error?: string; code?: string; host?: string; price?: string };
+      if (res.status === 402 && data.code === "paid_scan") {
+        setOffer({ host: data.host ?? target, price: data.price ?? "", message: data.error ?? "", url: target });
+        setBusy(false);
+        return;
+      }
       if (!res.ok || !data.token) throw new Error(data.error || t("home.agent.error"));
       router.push(`/tools/ai-agent-ready/r/${data.token}`);
     } catch (err) {
@@ -46,7 +55,12 @@ export default function AgentHeroScanner({ reportPrice }: { reportPrice: string 
   return (
     <div className="relative h-full" data-testid="home-agent">
       <div className="relative flex h-full flex-col overflow-hidden rounded-3xl bg-[#0D1B2A] p-5 text-white shadow-[0_18px_50px_-20px_rgba(13,27,42,0.6)] ring-1 ring-white/10 sm:p-6">
-        <p className="font-dm text-[11px] font-bold uppercase tracking-[0.16em] text-[#F47C20]">{t("home.agent.tag")}</p>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="font-dm text-[11px] font-bold uppercase tracking-[0.16em] text-[#F47C20]">{t("home.agent.tag")}</p>
+          <span className="rounded-full bg-[#22C55E]/15 px-2.5 py-1 font-dm text-[11px] font-bold text-[#86EFAC] ring-1 ring-[#22C55E]/30" data-testid="home-agent-free">
+            {t("agentScan.free")}
+          </span>
+        </div>
 
         <div className="mt-3 flex items-start gap-2.5 rounded-xl border border-[#F47C20]/30 bg-[#F47C20]/10 p-3">
           <AlertTriangle size={18} className="mt-0.5 shrink-0 text-[#F47C20]" aria-hidden />
@@ -92,6 +106,7 @@ export default function AgentHeroScanner({ reportPrice }: { reportPrice: string 
             )}
           </button>
         </form>
+        {offer && <PaidScanOffer offer={offer} dark />}
         {error && (
           <p role="alert" className="mt-3 rounded-xl bg-red-500/15 px-3 py-2 font-dm text-sm text-red-200" data-testid="home-agent-error">
             {error}

@@ -2,7 +2,8 @@
 //
 //   AGENT_READY_REPORT_CENTS  full report, default 2500 ($25; "0" takes it off sale)
 //   AGENT_READY_KIT_CENTS     fix kit, default 5000 ($50); after the report, the difference
-//   AGENT_READY_FREE_PER_DAY  free scans of one site per day (default 5)
+//   AGENT_READY_SCAN_CENTS    a new scan of a site already checked, default 500 ($5; the first is free)
+//   AGENT_READY_REUSE_HOURS   the same site again within this many hours shows the last result (default 24)
 
 export type Tier = "free" | "report" | "kit";
 export type Buy = "report" | "kit";
@@ -15,9 +16,12 @@ function cents(name: string, fallback: number): number | null {
 }
 export const reportCents = () => cents("AGENT_READY_REPORT_CENTS", 2500);
 export const kitCents = () => cents("AGENT_READY_KIT_CENTS", 5000);
-export function freePerDay(): number {
-  const n = Number(process.env.AGENT_READY_FREE_PER_DAY);
-  return Number.isInteger(n) && n >= 1 ? n : 5;
+/** A new scan of a site that was already checked (the first one is free). */
+export const scanCents = () => cents("AGENT_READY_SCAN_CENTS", 500);
+/** A site checked again within this many hours gets the last result again, not a new scan. */
+export function reuseHours(): number {
+  const n = Number(process.env.AGENT_READY_REUSE_HOURS);
+  return Number.isFinite(n) && n >= 0 && n <= 24 * 30 ? n : 24;
 }
 
 /** What a buyer pays now for `buy`, given what they already have. null: not on sale or nothing to buy. */

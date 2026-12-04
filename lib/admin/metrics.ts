@@ -64,7 +64,7 @@ async function paidRevenueBetween(
     // AI Product Cost Calculator Full Plans (refunded ones excluded).
     sumSql(`SELECT sum("amountPaid")::bigint AS c FROM "CalculatorPass" WHERE "status" = 'paid' AND "paidAt" >= $1 AND "paidAt" < $2`),
     // AI Agent Readiness reports and kits (refunds put the tier back to free).
-    sumSql(`SELECT sum("amountPaid")::bigint AS c FROM "AgentReadyScan" WHERE "tier" <> 'free' AND "paidAt" >= $1 AND "paidAt" < $2`),
+    sumSql(`SELECT sum("amountPaid")::bigint AS c FROM "AgentReadyScan" WHERE "amountPaid" > 0 AND "paidAt" >= $1 AND "paidAt" < $2`),
   ]);
   const store = orders._sum.total ?? 0;
   const ev = events._sum.price ?? 0;
@@ -236,7 +236,7 @@ export async function getToolUsage() {
     prisma
       .$queryRawUnsafe<Array<{ total: bigint; paid: bigint; kits: bigint; avg: number | null; revenue: bigint | null }>>(
         `SELECT count(*) AS total, count(*) FILTER (WHERE "tier" <> 'free') AS paid, count(*) FILTER (WHERE "tier" = 'kit') AS kits,
-                avg("score")::float AS avg, sum("amountPaid") FILTER (WHERE "tier" <> 'free') AS revenue
+                avg("score")::float AS avg, sum("amountPaid") AS revenue
          FROM "AgentReadyScan" WHERE "staff" = false`,
       )
       .then((r) => r[0])
