@@ -3,7 +3,7 @@ import { ArrowRight } from "lucide-react";
 import AgentHeroScanner from "./AgentHeroScanner";
 import HeroScanner from "./HeroScanner";
 import { formatMoney } from "@/lib/blueprint/config";
-import { reportCents } from "@/lib/agent-ready/prices";
+import { freeFirstScan, reportCents } from "@/lib/agent-ready/prices";
 import { getLocale, getT } from "@/lib/i18n/server";
 import { accent } from "./accent";
 
@@ -90,7 +90,7 @@ export default async function Hero() {
         {/* The two scanners: AI Agent Readiness (navy) and the live website
             scan (royal blue), equal height side by side from md up. */}
         <div className="anim-fade-up mt-10 grid grid-cols-1 items-stretch gap-5 md:grid-cols-2 lg:mt-12 lg:gap-6" style={{ animationDelay: "0.2s" }} data-testid="home-scanners">
-          <AgentHeroScanner reportPrice={report ? formatMoney(report, locale) : null} />
+          <AgentHeroScanner reportPrice={report ? formatMoney(report, locale) : null} freeFirst={freeFirstScan()} />
           <HeroScanner compact />
         </div>
 

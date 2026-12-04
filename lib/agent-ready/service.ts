@@ -11,7 +11,7 @@ import { translatorFor } from "@/lib/i18n/server";
 import { ensureAgentReadyTables } from "./db";
 import { scanAgentReady, type AgentScan, type CheckId, type Area, type Status } from "./scan";
 import { fixGuide, guidePlatform, KIT_FILES, type Fix, type KitFileName } from "./kit";
-import { kitCents, priceFor, reportCents, reuseHours, scanCents, type Buy, type Tier } from "./prices";
+import { freeFirstScan, kitCents, priceFor, reportCents, reuseHours, scanCents, type Buy, type Tier } from "./prices";
 
 export { kitCents, priceFor, reportCents, reuseHours, scanCents };
 export type { Buy, Tier };
@@ -49,6 +49,12 @@ const LOCKED_CODE: Record<CheckId, string> = {
   org: "d1", product: "d2", content: "d3", social: "d4",
   sitemap: "g1", llms: "g2", robotsFile: "g3", training: "t1",
 };
+
+/** TIBLOGICS's own sites (AGENT_READY_OWN_HOSTS adds more, comma-separated). */
+export function isOwnHost(host: string): boolean {
+  const extra = (process.env.AGENT_READY_OWN_HOSTS ?? "").split(",").map((h) => h.trim().toLowerCase().replace(/^www\./, "")).filter(Boolean);
+  return ["tiblogics.com", ...extra].includes(host);
+}
 
 export const TOKEN_RE = /^[A-Za-z0-9_-]{24,64}$/;
 const newToken = () => randomBytes(24).toString("base64url");
@@ -115,6 +121,20 @@ export async function runScan(url: string, opts: { locale: Locale; ip: string; s
   await ensureAgentReadyTables();
   const host = hostOf(url);
   if (!host) return { ok: false, error: "invalid" };
+  // Our own site: never charged and never scanned again for a visitor. They
+  // see the last stored result, in full (a showcase); only a staff check
+  // (from admin) measures it afresh. The first one ever is scanned once.
+  if (isOwnHost(host) && !opts.staff) {
+    const last = await prisma.agentReadyScan.findFirst({ where: { host, reusedFrom: null }, orderBy: { updatedAt: "desc" } });
+    if (last) {
+      const token = await saveScanRow(last.result as unknown as AgentScan, opts, { reusedFrom: last.id, updatedAt: last.updatedAt });
+      await prisma.agentReadyScan.update({ where: { token }, data: { tier: "report" } });
+      return { ok: true, token, reused: true };
+    }
+    const out = await scanAgentReady(url);
+    if (!out.ok) return { ok: false, error: out.error };
+    return { ok: true, token: await saveScanRow(out.scan, opts), reused: false };
+  }
   const hours = reuseHours();
   if (hours > 0) {
     const recent = await prisma.agentReadyScan.findFirst({
@@ -128,7 +148,8 @@ export async function runScan(url: string, opts: { locale: Locale; ip: string; s
     }
   }
   if (!opts.staff && scanCents()) {
-    const before = await prisma.agentReadyScan.count({ where: { host, staff: false } });
+    // The first check of a site is free unless admin turned that off.
+    const before = freeFirstScan() ? await prisma.agentReadyScan.count({ where: { host, staff: false } }) : 1;
     if (before > 0) return { ok: false, error: "paidScan", host };
   }
   const out = await scanAgentReady(url);
@@ -304,7 +325,10 @@ export function viewOf(row: AgentReadyScan, staff: boolean): AgentView {
       byArea,
       checks: scan.checks.filter((x) => x.id !== "training").map((x) => ({ code: LOCKED_CODE[x.id], area: x.area })),
     },
-    prices: { report: priceFor(row.tier as Tier, "report"), kit: priceFor(row.tier as Tier, "kit"), scan: scanCents() },
+    // Our own site is a showcase: no offers on it.
+    prices: isOwnHost(row.host)
+      ? { report: null, kit: null, scan: null }
+      : { report: priceFor(row.tier as Tier, "report"), kit: priceFor(row.tier as Tier, "kit"), scan: scanCents() },
     reused: !!row.reusedFrom,
     scanAgainAt: new Date(row.updatedAt.getTime() + reuseHours() * 3_600_000).toISOString(),
   };
@@ -413,10 +437,43 @@ export async function markPaid(session: Stripe.Checkout.Session): Promise<boolea
   const row = await prisma.agentReadyScan.findUnique({ where: { id } });
   if (!row) return false;
   if (n.count === 1) {
-    const { sendAgentReceipt } = await import("./email");
-    sendAgentReceipt(row, buy).catch((err) => console.error("[agent-ready] receipt", err instanceof Error ? err.message : err));
+    void deliverPurchase(row.id, buy);
   }
   return buy === "kit" ? row.tier === "kit" : row.tier !== "free";
+}
+
+/**
+ * Sends the purchase email (report or kit, with the PDF and files) and records
+ * the outcome on the row, so admin sees it and can send it again.
+ */
+export async function deliverPurchase(id: string, buy: Buy): Promise<{ ok: boolean; error?: string }> {
+  const row = await prisma.agentReadyScan.findUnique({ where: { id } });
+  if (!row) return { ok: false, error: "Not found" };
+  if (!row.email) {
+    await prisma.agentReadyScan.update({ where: { id }, data: { emailError: "No email address" } });
+    return { ok: false, error: "No email address" };
+  }
+  try {
+    const { sendAgentReceipt } = await import("./email");
+    await sendAgentReceipt(row, buy);
+    await prisma.agentReadyScan.update({ where: { id }, data: { emailedAt: new Date(), emailError: null } });
+    return { ok: true };
+  } catch (err) {
+    const msg = (err instanceof Error ? err.message : String(err)).slice(0, 300);
+    console.error("[agent-ready] receipt", msg);
+    await prisma.agentReadyScan.update({ where: { id }, data: { emailError: msg } }).catch(() => {});
+    return { ok: false, error: msg };
+  }
+}
+
+/** Staff give a report or the kit without payment (a client, a partner, a correction). */
+export async function grantTier(id: string, tier: "report" | "kit", by: string, email?: string | null): Promise<boolean> {
+  await ensureAgentReadyTables();
+  const n = await prisma.agentReadyScan.updateMany({
+    where: { id, ...(tier === "report" ? { tier: "free" } : { tier: { in: ["free", "report"] } }) },
+    data: { tier, grantedBy: by.slice(0, 200), ...(email ? { email } : {}) },
+  });
+  return n.count === 1;
 }
 
 /**

@@ -37,6 +37,11 @@ const STATEMENTS = [
   `CREATE UNIQUE INDEX IF NOT EXISTS "AgentReadyScan_scanSessionId_key" ON "AgentReadyScan"("scanSessionId")`,
   // A copy of a recent check of the same site (shown again, not scanned again).
   `ALTER TABLE "AgentReadyScan" ADD COLUMN IF NOT EXISTS "reusedFrom" TEXT`,
+  // Delivery of the purchase email (report or kit): when it went out, or why not.
+  `ALTER TABLE "AgentReadyScan" ADD COLUMN IF NOT EXISTS "emailedAt" TIMESTAMP(3)`,
+  `ALTER TABLE "AgentReadyScan" ADD COLUMN IF NOT EXISTS "emailError" TEXT`,
+  // Given by staff (no payment): who, for the admin list.
+  `ALTER TABLE "AgentReadyScan" ADD COLUMN IF NOT EXISTS "grantedBy" TEXT`,
 ];
 
 let ready: Promise<void> | null = null;

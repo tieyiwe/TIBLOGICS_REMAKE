@@ -9,7 +9,12 @@ export async function register() {
   // them for learners already on the all-tracks plan. Before any new sale.
   const { ensureTrackSubscriptionTables } = await import("./lib/learn/track-subscriptions");
   void ensureTrackSubscriptionTables().catch((err) => console.error("[startup] track subscriptions", err));
+  // Admin-edited AI Agent Readiness prices and rules (lib/agent-ready/settings.ts).
+  const { loadAgentSettings } = await import("./lib/agent-ready/settings");
+  void loadAgentSettings().catch(() => {});
   // Scheduled jobs inside this server when CRON_IN_PROCESS=1 (lib/cron/in-process.ts).
+  const { loadCronPlan } = await import("./lib/cron/plan-store");
+  await loadCronPlan().catch(() => {});
   const { startInProcessCron } = await import("./lib/cron/in-process");
   startInProcessCron();
 }

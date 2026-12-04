@@ -108,6 +108,8 @@ export const API_RULES: AccessRule[] = [
   { path: "/api/admin/team", key: "team", write: "team" },
   { path: "/api/admin/team/pageview", key: "__staff__", write: "__staff__" },
   { path: "/api/admin/collaborators", key: "__admin__" },
+  // Scheduled jobs: frequency and "run now" (Settings > Hosting usage).
+  { path: "/api/admin/cron", key: "__admin__" },
   { path: "/api/admin/sync-db", key: "__admin__" },
   { path: "/api/admin/sync-history", key: "command_center" },
   { path: "/api/admin/agents", key: "agents" },

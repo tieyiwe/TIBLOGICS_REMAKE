@@ -6,6 +6,7 @@ import { getLocale, translatorFor } from "@/lib/i18n/server";
 import { csrfGuard } from "@/lib/learn/account-status/admin-auth";
 import { isScannerStaff } from "@/lib/scanner/staff";
 import { hostOf, runScan, scanCents } from "@/lib/agent-ready/service";
+import { freeFirstScan } from "@/lib/agent-ready/prices";
 import { formatMoney } from "@/lib/blueprint/config";
 
 // AI Agent Readiness: POST { url } checks a site and answers the report token.
@@ -41,7 +42,7 @@ export async function POST(req: NextRequest) {
     // The free scan of this site is used: a new one is paid.
     const price = formatMoney(scanCents() ?? 0, locale);
     return NextResponse.json(
-      { code: "paid_scan", host: out.host ?? host, price, error: t("tools.agent.paidScan.title", { host: out.host ?? host }) },
+      { code: "paid_scan", host: out.host ?? host, price, error: t(freeFirstScan() ? "tools.agent.paidScan.title" : "tools.agent.paidScan.titleNoFree", { host: out.host ?? host, price }) },
       { status: 402 },
     );
   }

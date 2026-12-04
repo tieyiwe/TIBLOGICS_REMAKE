@@ -12,7 +12,7 @@ import { useT } from "@/lib/i18n/client";
 // ask us for help. The scan runs on the server (/api/tools/agent-ready) and
 // the report lives at /tools/ai-agent-ready/r/<token>.
 
-export default function AgentReadyLanding({ prices, rescans }: { prices: { report: string | null; kit: string | null; scan: string | null }; rescans: number }) {
+export default function AgentReadyLanding({ prices, rescans, freeFirst = true }: { prices: { report: string | null; kit: string | null; scan: string | null }; rescans: number; freeFirst?: boolean }) {
   const t = useT();
   const router = useRouter();
   const [url, setUrl] = useState("");
@@ -102,7 +102,7 @@ export default function AgentReadyLanding({ prices, rescans }: { prices: { repor
           </button>
         </form>
         <p className="mx-auto mt-4 flex max-w-2xl flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center font-dm text-xs text-[#5A6E84]">
-          <span className="rounded-full bg-[#E8F6EF] px-2.5 py-1 font-bold text-[#14603F]" data-testid="agent-free-badge">{t("agentScan.free")}</span>
+          {freeFirst && <span className="rounded-full bg-[#E8F6EF] px-2.5 py-1 font-bold text-[#14603F]" data-testid="agent-free-badge">{t("agentScan.free")}</span>}
           <span>{t("tools.agent.form.note", { report: prices.report ?? "", kit: prices.kit ?? "", scan: prices.scan ?? "" })}</span>
         </p>
         {offer && <PaidScanOffer offer={offer} />}
@@ -146,7 +146,7 @@ export default function AgentReadyLanding({ prices, rescans }: { prices: { repor
         <section className="mt-16" aria-labelledby="agent-plans">
           <h2 id="agent-plans" className="text-center font-syne text-2xl font-bold text-[#0D1B2A]">{t("tools.agent.plans.title")}</h2>
           <div className="mt-6 grid gap-4 md:grid-cols-3">
-            <Plan name={t("tools.agent.plans.free")} price={t("tools.agent.plans.freePrice")} items={[1, 2, 3].map((n) => t(`tools.agent.plans.free.${n}`, { scan: prices.scan ?? "" }))} />
+            <Plan name={t(freeFirst ? "tools.agent.plans.free" : "tools.agent.plans.scanPlan")} price={freeFirst ? t("tools.agent.plans.freePrice") : prices.scan ?? ""} items={[1, 2, 3].map((n) => t(`tools.agent.plans.free.${n}`, { scan: prices.scan ?? "" }))} />
             {prices.report && <Plan name={t("tools.agent.plans.report")} price={prices.report} note={t("tools.agent.plans.oneTime")} items={[1, 2, 3, 4].map((n) => t(`tools.agent.plans.report.${n}`))} />}
             {prices.kit && <Plan
               name={t("tools.agent.plans.kit")}

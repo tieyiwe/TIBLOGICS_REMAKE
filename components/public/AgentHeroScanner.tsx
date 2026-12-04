@@ -12,7 +12,7 @@ import type { PaidScanOffer as Offer } from "@/lib/agent-ready/client";
 // one field. The check runs on the server (/api/tools/agent-ready) and the
 // visitor lands on their report, where the full story and the offers are.
 
-export default function AgentHeroScanner({ reportPrice }: { reportPrice: string | null }) {
+export default function AgentHeroScanner({ reportPrice, freeFirst = true }: { reportPrice: string | null; freeFirst?: boolean }) {
   const t = useT();
   const router = useRouter();
   const [url, setUrl] = useState("");
@@ -57,9 +57,9 @@ export default function AgentHeroScanner({ reportPrice }: { reportPrice: string 
       <div className="relative flex h-full flex-col overflow-hidden rounded-3xl bg-[#0D1B2A] p-5 text-white shadow-[0_18px_50px_-20px_rgba(13,27,42,0.6)] ring-1 ring-white/10 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="font-dm text-[11px] font-bold uppercase tracking-[0.16em] text-[#F47C20]">{t("home.agent.tag")}</p>
-          <span className="rounded-full bg-[#22C55E]/15 px-2.5 py-1 font-dm text-[11px] font-bold text-[#86EFAC] ring-1 ring-[#22C55E]/30" data-testid="home-agent-free">
+          {freeFirst && <span className="rounded-full bg-[#22C55E]/15 px-2.5 py-1 font-dm text-[11px] font-bold text-[#86EFAC] ring-1 ring-[#22C55E]/30" data-testid="home-agent-free">
             {t("agentScan.free")}
-          </span>
+          </span>}
         </div>
 
         <div className="mt-3 flex items-start gap-2.5 rounded-xl border border-[#F47C20]/30 bg-[#F47C20]/10 p-3">
@@ -121,7 +121,7 @@ export default function AgentHeroScanner({ reportPrice }: { reportPrice: string 
         </ul>
         <div className="flex-1" aria-hidden />
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3">
-          {reportPrice && <p className="font-dm text-xs text-white/55">{t("home.agent.note", { report: reportPrice })}</p>}
+          {reportPrice && <p className="font-dm text-xs text-white/55">{t(freeFirst ? "home.agent.note" : "home.agent.notePaid", { report: reportPrice })}</p>}
           <Link href="/tools/ai-agent-ready" className="font-dm text-xs font-semibold text-[#F9A96B] hover:underline">
             {t("home.agent.more")} →
           </Link>

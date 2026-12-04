@@ -289,6 +289,11 @@ model AgentReadyScan {
   scanSessionId   String?   @unique
   /// A copy of a recent check of the same site (shown again, not scanned again)
   reusedFrom      String?
+  /// The purchase email (report or kit): when it went out, or why not
+  emailedAt       DateTime?
+  emailError      String?
+  /// Given by staff without payment (their email)
+  grantedBy       String?
   amountPaid      Int       @default(0)
   paidAt          DateTime?
   /// Re-scans used (the kit includes some, to check the fixes)

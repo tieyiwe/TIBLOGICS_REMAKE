@@ -1,6 +1,7 @@
 import { requireAdminPage } from "../../_lib/admin-page-auth";
 import prisma from "@/lib/prisma";
-import { cronStatus, PLAN, TICK_MINUTE } from "@/lib/cron/in-process";
+import { cronOverrides, cronStatus, defaultChoice, PLAN, TICK_MINUTE } from "@/lib/cron/in-process";
+import CronPlanEditor from "./CronPlanEditor";
 
 // Hosting usage: what drives the Replit bill that the site controls.
 //   - Database storage (billed on the month's peak, history included): the
@@ -59,16 +60,7 @@ export default async function HostingUsagePage() {
             Last batch {new Date(cron.last.at).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" })} UTC: {cron.last.results.join(" · ") || "nothing due"}
           </p>
         )}
-        <details className="mt-3">
-          <summary className="cursor-pointer font-dm text-xs font-semibold text-[var(--a-ink-3)]">Schedule</summary>
-          <ul className="mt-2 grid gap-1 font-dm text-xs text-[var(--a-ink-3)] sm:grid-cols-2">
-            {PLAN.map(([name, , c]) => (
-              <li key={name}>
-                {name}: {"hourly" in c ? "hourly" : "everyHours" in c ? `every ${c.everyHours} hours` : `daily at ${String(c.dailyAt).padStart(2, "0")}:${String(TICK_MINUTE).padStart(2, "0")} UTC`}
-              </li>
-            ))}
-          </ul>
-        </details>
+        <CronPlanEditor jobs={PLAN.map(([name, , c]) => ({ name, def: defaultChoice(c), choice: cronOverrides()[name] ?? defaultChoice(c) }))} />
       </section>
 
       <section className="rounded-2xl border border-[var(--a-border)] bg-[var(--a-surface)] p-5" data-testid="usage-db">

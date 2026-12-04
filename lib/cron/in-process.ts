@@ -43,6 +43,37 @@ export const PLAN: Array<[string, string, Cadence]> = [
 
 export const TICK_MINUTE = 7;
 
+// ── Admin control (Settings > Hosting usage) ────────────────────────────────
+// Each job can be set to run hourly, every 3 or 6 hours, daily or not at all.
+// Saved in AdminSettings ("cron_plan"), loaded once at start and on every save.
+
+export const CHOICES = ["hourly", "3h", "6h", "daily", "off"] as const;
+export type Choice = (typeof CHOICES)[number];
+export const CRON_PLAN_KEY = "cron_plan";
+const gc = globalThis as unknown as { __tibCronPlan?: Record<string, Choice> };
+export function setCronOverrides(o: Record<string, Choice>): void {
+  gc.__tibCronPlan = o;
+}
+export const cronOverrides = (): Record<string, Choice> => gc.__tibCronPlan ?? {};
+
+/** The default choice a job has (from PLAN). */
+export function defaultChoice(c: Cadence): Choice {
+  if ("hourly" in c) return "hourly";
+  if ("everyHours" in c) return c.everyHours === 3 ? "3h" : "6h";
+  return "daily";
+}
+
+/** The cadence a job runs at now: the admin's choice, else its default. null: off. */
+export function effectiveCadence(name: string, c: Cadence): Cadence | null {
+  const o = cronOverrides()[name];
+  if (!o) return c;
+  if (o === "off") return null;
+  if (o === "hourly") return { hourly: true };
+  if (o === "3h") return { everyHours: 3, offset: "everyHours" in c ? (c.offset ?? 0) % 3 : 0 };
+  if (o === "6h") return { everyHours: 6, offset: "everyHours" in c ? c.offset ?? 0 : 0 };
+  return { dailyAt: "dailyAt" in c ? c.dailyAt : 3 };
+}
+
 export function dueAt(hourUtc: number, c: Cadence): boolean {
   if ("hourly" in c) return true;
   if ("everyHours" in c) return (hourUtc - (c.offset ?? 0) + 24) % c.everyHours === 0;
@@ -51,10 +82,27 @@ export function dueAt(hourUtc: number, c: Cadence): boolean {
 
 type CronState = { started: boolean; running: boolean; last: { at: string; results: string[] } | null };
 /** Runs every job due at `hourUtc`, one after another. Returns one line per job. */
+/** Runs one job now (admin "Run now"). */
+export async function runJobNow(name: string): Promise<string> {
+  const job = PLAN.find((p) => p[0] === name);
+  const secret = process.env.CRON_SECRET;
+  if (!job) return `${name} unknown`;
+  if (!secret) return `${name} needs CRON_SECRET`;
+  const t0 = Date.now();
+  try {
+    const res = await fetch(`http://127.0.0.1:${Number(process.env.SERVE_PORT) || 5000}${job[1]}`, { headers: { Authorization: `Bearer ${secret}` }, signal: AbortSignal.timeout(300_000) });
+    const body = await res.text().catch(() => "");
+    return `${name} ${res.status} ${Math.round((Date.now() - t0) / 1000)}s ${body.slice(0, 160)}`;
+  } catch (err) {
+    return `${name} FAILED ${err instanceof Error ? err.message.slice(0, 80) : String(err)}`;
+  }
+}
+
 export async function runDueJobs(hourUtc: number, base: string, secret: string, fetchImpl: typeof fetch = fetch): Promise<string[]> {
   const results: string[] = [];
-  for (const [name, path, cadence] of PLAN) {
-    if (!dueAt(hourUtc, cadence)) continue;
+  for (const [name, path, base0] of PLAN) {
+    const cadence = effectiveCadence(name, base0);
+    if (!cadence || !dueAt(hourUtc, cadence)) continue;
     const t0 = Date.now();
     try {
       const res = await fetchImpl(base + path, { headers: { Authorization: `Bearer ${secret}` }, signal: AbortSignal.timeout(300_000) });
