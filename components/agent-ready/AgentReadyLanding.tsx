@@ -103,7 +103,7 @@ export default function AgentReadyLanding({ prices, rescans, freeFirst = true }:
         </form>
         <p className="mx-auto mt-4 flex max-w-2xl flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center font-dm text-xs text-[#5A6E84]">
           {freeFirst && <span className="rounded-full bg-[#E8F6EF] px-2.5 py-1 font-bold text-[#14603F]" data-testid="agent-free-badge">{t("agentScan.free")}</span>}
-          <span>{t("tools.agent.form.note", { report: prices.report ?? "", kit: prices.kit ?? "", scan: prices.scan ?? "" })}</span>
+          <span>{t("tools.agent.form.note")}</span>
         </p>
         {offer && <PaidScanOffer offer={offer} />}
         {error && (
@@ -146,12 +146,10 @@ export default function AgentReadyLanding({ prices, rescans, freeFirst = true }:
         <section className="mt-16" aria-labelledby="agent-plans">
           <h2 id="agent-plans" className="text-center font-syne text-2xl font-bold text-[#0D1B2A]">{t("tools.agent.plans.title")}</h2>
           <div className="mt-6 grid gap-4 md:grid-cols-3">
-            <Plan name={t(freeFirst ? "tools.agent.plans.free" : "tools.agent.plans.scanPlan")} price={freeFirst ? t("tools.agent.plans.freePrice") : prices.scan ?? ""} items={[1, 2, 3].map((n) => t(`tools.agent.plans.free.${n}`, { scan: prices.scan ?? "" }))} />
-            {prices.report && <Plan name={t("tools.agent.plans.report")} price={prices.report} note={t("tools.agent.plans.oneTime")} items={[1, 2, 3, 4].map((n) => t(`tools.agent.plans.report.${n}`))} />}
+            <Plan name={t(freeFirst ? "tools.agent.plans.free" : "tools.agent.plans.scanPlan")} price={freeFirst ? t("tools.agent.plans.freePrice") : prices.scan ?? ""} items={(freeFirst ? [1, 2] : [1, 2, 3]).map((n) => t(`tools.agent.plans.free.${n}`, { scan: prices.scan ?? "" }))} />
+            {prices.report && <Plan name={t("tools.agent.plans.report")} items={[1, 2, 3, 4].map((n) => t(`tools.agent.plans.report.${n}`))} />}
             {prices.kit && <Plan
               name={t("tools.agent.plans.kit")}
-              price={prices.kit}
-              note={t("tools.agent.plans.oneTime")}
               badge={t("tools.agent.plans.kitBadge")}
               highlight
               items={[1, 2, 3, 4, 5].map((n) => t(`tools.agent.plans.kit.${n}`, { n: rescans }))}
@@ -189,14 +187,16 @@ export default function AgentReadyLanding({ prices, rescans, freeFirst = true }:
   );
 }
 
-function Plan({ name, price, note, items, badge, highlight }: { name: string; price: string; note?: string; items: string[]; badge?: string; highlight?: boolean }) {
+function Plan({ name, price, note, items, badge, highlight }: { name: string; price?: string; note?: string; items: string[]; badge?: string; highlight?: boolean }) {
   return (
     <div className={`relative flex flex-col rounded-2xl border bg-white p-6 ${highlight ? "border-[#F47C20] shadow-lg shadow-[#F47C20]/10" : "border-[#D2DCE8]"}`}>
       {badge && <span className="absolute -top-3 left-6 rounded-full bg-[#F47C20] px-3 py-0.5 font-dm text-xs font-bold text-white">{badge}</span>}
       <h3 className="font-syne text-lg font-bold text-[#0D1B2A]">{name}</h3>
-      <p className="mt-1 font-syne text-3xl font-extrabold text-[#0D1B2A]">
-        {price} {note && <span className="font-dm text-sm font-normal text-[#7A8FA6]">{note}</span>}
-      </p>
+      {price ? (
+        <p className="mt-1 font-syne text-3xl font-extrabold text-[#0D1B2A]">
+          {price} {note && <span className="font-dm text-sm font-normal text-[#7A8FA6]">{note}</span>}
+        </p>
+      ) : null}
       <ul className="mt-4 space-y-2">
         {items.map((it) => (
           <li key={it} className="flex gap-2 font-dm text-sm text-[#3A4A5C]">
