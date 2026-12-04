@@ -148,8 +148,6 @@ export const NAV_SECTIONS: NavSection[] = [
           { label: "Availability", href: "/admin_pro/appointments/availability", icon: Settings },
         ],
       },
-      { label: "Scanner Leads", href: "/admin_pro/scanner-leads", icon: Search },
-      { label: "AI Agent Readiness", href: "/admin_pro/scanner-leads/agent-ready", icon: Bot, keywords: "robots llms ai agents crawler" },
       {
         label: "Agents",
         href: "/admin_pro/agents",
@@ -162,6 +160,19 @@ export const NAV_SECTIONS: NavSection[] = [
           { label: "Nova (Operations)", href: "/admin_pro/agents/nova", icon: Bot },
         ],
       },
+    ],
+  },
+  {
+    id: "tools",
+    label: "Tools",
+    items: [
+      { label: "Tool analytics", href: "/admin_pro/tools", icon: Activity, keywords: "tools usage" },
+      { label: "Scanner Leads", href: "/admin_pro/scanner-leads", icon: Search, keywords: "website scanner tool" },
+      { label: "AI Agent Readiness", href: "/admin_pro/scanner-leads/agent-ready", icon: Bot, keywords: "robots llms ai agents crawler tool" },
+      { label: "Readiness Monitor", href: "/admin_pro/monitor", icon: Radar, keywords: "readiness monitor tool" },
+      { label: "Toolkit Live", href: "/admin_pro/toolkit", icon: Wand2, keywords: "tool" },
+      { label: "Blueprints", href: "/admin_pro/blueprints", icon: FileText, keywords: "automation blueprints tool" },
+      { label: "Test access", href: "/admin_pro/test-access", icon: KeyRound, keywords: "tool access" },
     ],
   },
   {
@@ -217,9 +228,6 @@ export const NAV_SECTIONS: NavSection[] = [
       { label: "Store", href: "/admin_pro/shop", icon: ShoppingBag, keywords: "shop products orders" },
       { label: "Promotions", href: "/admin_pro/promotions", icon: TicketPercent, keywords: "discount sale coupon promo code referral" },
       { label: "Revenue", href: "/admin_pro/revenue", icon: DollarSign, keywords: "money sales" },
-      { label: "Toolkit Live", href: "/admin_pro/toolkit", icon: Wand2 },
-      { label: "Blueprints", href: "/admin_pro/blueprints", icon: FileText, keywords: "automation blueprints" },
-      { label: "Monitor", href: "/admin_pro/monitor", icon: Radar, keywords: "readiness monitor" },
     ],
   },
   {
@@ -227,11 +235,9 @@ export const NAV_SECTIONS: NavSection[] = [
     label: "Insights & Ops",
     items: [
       { label: "AI Usage", href: "/admin_pro/ai-usage", icon: Gauge, keywords: "tokens cost llm" },
-      { label: "Tool analytics", href: "/admin_pro/tools", icon: Activity },
       { label: "Visitor analytics", href: "/admin_pro/analytics/visitors", icon: Eye, keywords: "traffic" },
       { label: "Feature usage", href: "/admin_pro/analytics/usage", icon: MousePointerClick, keywords: "clicks buttons pages most used features" },
       { label: "Audit log", href: "/admin_pro/audit", icon: ScrollText, keywords: "activity history security" },
-      { label: "Test access", href: "/admin_pro/test-access", icon: KeyRound },
       { label: "Service requests", href: "/admin_pro/service-requests", icon: Briefcase },
       { label: "Partnerships", href: "/admin_pro/partnerships", icon: Handshake },
       { label: "Waitlist", href: "/admin_pro/waitlist", icon: Hourglass },
