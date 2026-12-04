@@ -44,38 +44,52 @@ function NavRow({
   const isSelf = current === item.href;
   const inBranch = isSelf || subs.some((s) => s.href === current);
   const Icon = item.icon;
+  // With its submenu showing, the name folds and unfolds it (its own page is
+  // the first sub-item). Icons-only sidebar: the name still opens the page.
+  const folds = hasSubs && !collapsed && subs.some((s) => s.href === item.href);
+  const rowCls = cn(
+    "relative flex min-h-[44px] flex-1 items-center gap-3 rounded-[8px] text-left lg:min-h-[36px] font-dm text-[13.5px] font-medium transition-colors duration-150",
+    collapsed ? "justify-center px-0" : "px-2.5",
+    inBranch ? "bg-white/[.09] text-white" : "text-white/70 hover:bg-white/[.06] hover:text-white",
+  );
+  const inner = (
+    <>
+      {inBranch ? <span className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r bg-[var(--a-orange)]" aria-hidden /> : null}
+      <Icon size={17} className={cn("shrink-0", inBranch ? "text-white" : "text-white/60 group-hover:text-white")} aria-hidden />
+      {!collapsed ? <span className="min-w-0 flex-1 truncate">{item.label}</span> : null}
+      {badge && badge > 0 ? (
+        collapsed ? (
+          <span className="absolute right-2 top-1.5 h-2 w-2 rounded-full bg-[var(--a-orange)]" aria-label={`${badge} new`} />
+        ) : (
+          <span className={cn("rounded-full bg-[var(--a-orange)] px-1.5 text-[11px] font-bold leading-[18px] text-[#0D1B2A] tabular-nums", hasSubs && !folds && "mr-10 lg:mr-7")}>
+            {badge > 99 ? "99+" : badge}
+          </span>
+        )
+      ) : null}
+      {folds ? <ChevronDown size={14} className={cn("mr-0.5 shrink-0 text-white/50 transition-transform duration-150", !expanded && "-rotate-90")} aria-hidden /> : null}
+    </>
+  );
 
   return (
     <li>
       <div className="group relative flex items-center">
-        <Link
-          href={item.href}
-          onClick={onNavigate}
-          aria-current={isSelf ? "page" : undefined}
-          aria-label={collapsed ? item.label : undefined}
-          title={collapsed ? item.label : undefined}
-          className={cn(
-            "relative flex min-h-[44px] flex-1 items-center gap-3 rounded-[8px] lg:min-h-[36px] font-dm text-[13.5px] font-medium transition-colors duration-150",
-            collapsed ? "justify-center px-0" : "px-2.5",
-            inBranch ? "bg-white/[.09] text-white" : "text-white/70 hover:bg-white/[.06] hover:text-white",
-          )}
-        >
-          {inBranch ? (
-            <span className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r bg-[var(--a-orange)]" aria-hidden />
-          ) : null}
-          <Icon size={17} className={cn("shrink-0", inBranch ? "text-white" : "text-white/60 group-hover:text-white")} aria-hidden />
-          {!collapsed ? <span className="min-w-0 flex-1 truncate">{item.label}</span> : null}
-          {badge && badge > 0 ? (
-            collapsed ? (
-              <span className="absolute right-2 top-1.5 h-2 w-2 rounded-full bg-[var(--a-orange)]" aria-label={`${badge} new`} />
-            ) : (
-              <span className={cn("rounded-full bg-[var(--a-orange)] px-1.5 text-[11px] font-bold leading-[18px] text-[#0D1B2A] tabular-nums", hasSubs && "mr-10 lg:mr-7")}>
-                {badge > 99 ? "99+" : badge}
-              </span>
-            )
-          ) : null}
-        </Link>
-        {hasSubs && !collapsed ? (
+        {folds ? (
+          <button type="button" onClick={onToggleExpand} aria-expanded={expanded} data-testid="nav-parent" className={rowCls}>
+            {inner}
+          </button>
+        ) : (
+          <Link
+            href={item.href}
+            onClick={onNavigate}
+            aria-current={isSelf ? "page" : undefined}
+            aria-label={collapsed ? item.label : undefined}
+            title={collapsed ? item.label : undefined}
+            className={rowCls}
+          >
+            {inner}
+          </Link>
+        )}
+        {hasSubs && !collapsed && !folds ? (
           <button
             type="button"
             onClick={onToggleExpand}
@@ -136,8 +150,26 @@ function SidebarBody({
 
   // Section collapse state (remembered) and per-item manual expansion.
   const [closedGroups, setClosedGroups] = useState<Record<string, boolean>>({});
-  const [openItems, setOpenItems] = useState<Record<string, boolean>>({});
+  // One menu open at a time: the one holding the current page, until another
+  // is opened or it is folded.
+  const branchOf = (href: string | null) =>
+    href ? sections.flatMap((x) => x.items).find((i) => (i.subItems?.length ?? 0) > 1 && (i.href === href || i.subItems!.some((x) => x.href === href)))?.href ?? null : null;
+  const [openItem, setOpenItem] = useState<string | null>(() => branchOf(current));
   useEffect(() => setClosedGroups(readGroups()), []);
+  useEffect(() => {
+    setOpenItem(branchOf(current));
+    // A page in a folded section opens that section.
+    const sec = sections.find((x) => x.items.some((i) => i.href === current || i.subItems?.some((y) => y.href === current)));
+    if (sec)
+      setClosedGroups((g) => {
+        if (!g[sec.id]) return g;
+        const next = { ...g, [sec.id]: false };
+        try {
+          window.localStorage.setItem(GROUPS_KEY, JSON.stringify(next));
+        } catch {}
+        return next;
+      });
+  }, [current]); // eslint-disable-line react-hooks/exhaustive-deps
   const toggleGroup = (id: string) =>
     setClosedGroups((g) => {
       const next = { ...g, [id]: !g[id] };
@@ -219,7 +251,7 @@ function SidebarBody({
       {/* Navigation */}
       <nav aria-label="Admin" className={cn("a-scroll-thin flex-1 overflow-y-auto py-3", collapsed ? "px-2" : "px-3")}>
         {sections.map((s, idx) => {
-          const closed = !collapsed && !mobile && !!closedGroups[s.id] && !s.items.some((i) => i.href === current || i.subItems?.some((x) => x.href === current));
+          const closed = !collapsed && !!closedGroups[s.id];
           const single = s.items.length === 1 && s.items[0].label === s.label;
           return (
             <div key={s.id} className={cn(idx > 0 && (collapsed ? "mt-2 border-t border-white/[.08] pt-2" : "mt-4"))}>
@@ -237,8 +269,7 @@ function SidebarBody({
               {!closed ? (
                 <ul className="flex flex-col gap-0.5">
                   {s.items.map((item) => {
-                    const inBranch = item.href === current || !!item.subItems?.some((x) => x.href === current);
-                    const expanded = openItems[item.href] ?? inBranch;
+                    const expanded = openItem === item.href;
                     return (
                       <NavRow
                         key={item.href}
@@ -247,7 +278,7 @@ function SidebarBody({
                         collapsed={collapsed}
                         badge={badgeFor(item.href)}
                         expanded={expanded}
-                        onToggleExpand={() => setOpenItems((o) => ({ ...o, [item.href]: !expanded }))}
+                        onToggleExpand={() => setOpenItem(expanded ? null : item.href)}
                         onNavigate={onNavigate}
                       />
                     );
