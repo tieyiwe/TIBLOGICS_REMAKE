@@ -190,24 +190,25 @@ export default function AgentReport({
               </div>
             ))}
           </div>
-          <BuyButtons view={view} prices={prices} rescansTotal={rescansTotal} buying={buying} onBuy={buy} platformName={platformName} />
+          <BuyButtons view={view} prices={perfect ? { ...prices, kit: null } : prices} rescansTotal={rescansTotal} buying={buying} onBuy={buy} platformName={platformName} />
         </section>
       )}
 
       {/* Report and kit: the fix guide first for kit owners */}
-      {view.tier === "kit" && view.fixes && (
+      {view.tier === "kit" && view.fixes && perfect && <AllInPlace view={view} />}
+      {view.tier === "kit" && view.fixes && !perfect && (
         <section className="rounded-2xl border border-[#F47C20]/40 bg-white p-5 sm:p-7" data-testid="agent-kit">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
               <h2 className="font-syne text-xl font-bold text-[#0D1B2A]">{t("tools.agent.kit.title")}</h2>
               <p className="mt-1 font-dm text-sm text-[#3A4A5C]">{view.fixes.length ? t("tools.agent.kit.body", { platform: platformName }) : t("tools.agent.kit.none")}</p>
             </div>
-            {!perfect && <div className="shrink-0 text-left sm:text-right">
+            <div className="shrink-0 text-left sm:text-right">
               <button type="button" onClick={rescan} disabled={rescanning || (view.rescansLeft ?? 0) <= 0} data-testid="agent-rescan" className="inline-flex items-center gap-2 rounded-xl border border-[#1B3A6B] px-4 py-2.5 font-dm text-sm font-semibold text-[#1B3A6B] hover:bg-[#EBF0FA] disabled:opacity-50">
                 {rescanning ? <Loader2 size={15} className="animate-spin" aria-hidden /> : <RefreshCw size={15} aria-hidden />} {rescanning ? t("tools.agent.kit.rescanning") : t("tools.agent.kit.rescan")}
               </button>
               {!view.staff && <p className="mt-1 font-dm text-xs text-[#7A8FA6]">{t("tools.agent.kit.rescansLeft", { n: view.rescansLeft ?? 0 })}</p>}
-            </div>}
+            </div>
           </div>
           <ol className="mt-5 space-y-4">
             {view.fixes.map((f, i) => (
@@ -266,7 +267,7 @@ export default function AgentReport({
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="font-syne text-xl font-bold text-[#0D1B2A]">{t("tools.agent.r.checks")}</h2>
             <a href={`/api/tools/agent-ready/${view.token}/pdf`} className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#D2DCE8] px-3 py-2 font-dm text-sm font-semibold text-[#1B3A6B] hover:border-[#1B3A6B]" data-testid="agent-pdf">
-              <Download size={14} aria-hidden /> {t(view.tier === "kit" ? "tools.agent.r.pdfKit" : "tools.agent.r.pdf")}
+              <Download size={14} aria-hidden /> {t(view.tier === "kit" && !perfect ? "tools.agent.r.pdfKit" : "tools.agent.r.pdf")}
             </a>
           </div>
           {AREAS.map((area) => (
@@ -343,7 +344,7 @@ export default function AgentReport({
         </section>
       )}
 
-      {view.tier === "report" && (
+      {view.tier === "report" && !perfect && (
         <section className="rounded-2xl border border-[#F47C20]/50 bg-[#FFF8F1] p-5 sm:p-7" data-testid="agent-upgrade">
           <h2 className="flex items-center gap-2 font-syne text-xl font-bold text-[#0D1B2A]">
             <ShieldCheck size={20} className="text-[#F47C20]" aria-hidden /> {t("tools.agent.plans.kit")}
@@ -380,6 +381,44 @@ export default function AgentReport({
         />
       )}
     </div>
+  );
+}
+
+/**
+ * 100/100 for a kit owner: no fix guide and no files to upload; what AI
+ * agents look for is listed as in place. Blocking AI training is a choice,
+ * shown on its own if they made it.
+ */
+function AllInPlace({ view }: { view: AgentView }) {
+  const t = useT();
+  const training = view.fixes?.find((f) => f.check === "training");
+  return (
+    <section className="rounded-2xl border border-[#1E9E6A]/40 bg-white p-5 sm:p-7" data-testid="agent-all-in-place">
+      <h2 className="flex items-center gap-2 font-syne text-xl font-bold text-[#0D1B2A]">
+        <CheckCircle2 size={22} className="text-[#1E9E6A]" aria-hidden /> {t("tools.agent.done.title")}
+      </h2>
+      <p className="mt-1 font-dm text-sm text-[#3A4A5C]">{t("tools.agent.done.body")}</p>
+      <ul className="mt-4 grid gap-3 sm:grid-cols-3">
+        {(["robots.txt", "llms.txt", "schema.html"] as const).map((f) => (
+          <li key={f} className="rounded-xl border border-[#CDEBDC] bg-[#F3FBF7] p-4" data-testid={`in-place-${f}`}>
+            <p className="flex items-center justify-between gap-2 font-dm font-semibold text-[#0D1B2A]">
+              <span className="flex items-center gap-2"><FileText size={16} className="text-[#1E9E6A]" aria-hidden /> {f === "schema.html" ? t("tools.agent.kit.file.schema.html") : f}</span>
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#E8F6EF] px-2 py-0.5 font-dm text-xs font-bold text-[#1E9E6A]">
+                <CheckCircle2 size={12} aria-hidden /> {t("tools.agent.done.inPlace")}
+              </span>
+            </p>
+            <p className="mt-1.5 font-dm text-xs leading-relaxed text-[#3A4A5C]">{t(`tools.agent.done.${f}`)}</p>
+          </li>
+        ))}
+      </ul>
+      {training && (
+        <p className="mt-4 rounded-lg bg-[#F6F8FB] px-3 py-2 font-dm text-sm text-[#3A4A5C]" data-testid="in-place-training">
+          <span className="font-semibold text-[#0D1B2A]">{t("tools.agent.done.optional")}: </span>
+          {training.steps.map((st) => t(st.key, friendlyVars(st.vars, t))).join(" ")}
+        </p>
+      )}
+      <p className="mt-4 font-dm text-xs text-[#7A8FA6]">{t("tools.agent.done.keep")}</p>
+    </section>
   );
 }
 

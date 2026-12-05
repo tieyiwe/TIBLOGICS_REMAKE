@@ -109,8 +109,8 @@ function helpBox(doc: PDFDocument, w: Writer, font: PDFFont, bold: PDFFont, row:
   w.text(t("tools.support.line", { email: PAID_SUPPORT_EMAIL }), { size: 9.5, color: MUTED });
 }
 
-export function agentPdfName(row: Pick<AgentReadyScan, "host">, kit: boolean): string {
-  return `TIBLOGICS-AI-agent-${kit ? "fix-guide" : "report"}-${row.host.replace(/[^a-z0-9.-]/gi, "-")}.pdf`;
+export function agentPdfName(row: Pick<AgentReadyScan, "host" | "score">, kit: boolean): string {
+  return `TIBLOGICS-AI-agent-${kit && row.score < 100 ? "fix-guide" : "report"}-${row.host.replace(/[^a-z0-9.-]/gi, "-")}.pdf`;
 }
 
 export async function agentPdf(row: AgentReadyScan, opts: { kit: boolean; locale: Locale }): Promise<Buffer> {
@@ -175,7 +175,19 @@ export async function agentPdf(row: AgentReadyScan, opts: { kit: boolean; locale
   }
   w.y -= 6;
 
-  if (opts.kit) {
+  if (opts.kit && scan.score >= 100) {
+    // 100/100: nothing to fix; what AI agents look for is in place.
+    w.heading(t("tools.agent.done.title"));
+    w.text(t("tools.agent.done.body"), { size: 10.5, gap: 8 });
+    for (const f of ["robots.txt", "llms.txt", "schema.html"] as const) {
+      w.need(30);
+      w.text(`${f === "schema.html" ? t("tools.agent.kit.file.schema.html") : f} · ${t("tools.agent.done.inPlace")}`, { size: 10.5, bold: true, color: NAVY, gap: 1 });
+      w.text(t(`tools.agent.done.${f}`), { size: 9.5, gap: 6 });
+    }
+    const training = fixGuide(scan).find((f) => f.check === "training");
+    if (training) w.text(`${t("tools.agent.done.optional")}: ${training.steps.map((st) => t(st.key, friendlyVars(st.vars, t))).join(" ")}`, { size: 9.5, gap: 6 });
+    w.text(t("tools.agent.done.keep"), { size: 9.5, color: MUTED, gap: 8 });
+  } else if (opts.kit) {
     const fixes = fixGuide(scan);
     const platform = t(`tools.agent.platform.${guidePlatform(scan.platform)}`);
     w.heading(t("tools.agent.kit.title"));

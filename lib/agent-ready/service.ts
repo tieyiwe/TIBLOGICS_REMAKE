@@ -417,7 +417,7 @@ export async function startCheckout(
   cookieHeader: string | null,
   email?: string | null,
   deliverLocale?: Locale,
-): Promise<{ ok: true; url: string } | { ok: false; error: "notOnSale" | "paymentsOff" | "failed" | "owned" }> {
+): Promise<{ ok: true; url: string } | { ok: false; error: "notOnSale" | "paymentsOff" | "failed" | "owned" | "nothingToFix" }> {
   const tier = row.tier as Tier;
   // The delivery address and language, given before payment (Stripe pre-fills the address).
   if (email || deliverLocale) {
@@ -426,6 +426,8 @@ export async function startCheckout(
     row = { ...row, ...data };
   }
   if ((buy === "report" && tier !== "free") || tier === "kit") return { ok: false, error: "owned" };
+  // 100/100: nothing to fix, so the fix kit is not sold for it.
+  if (buy === "kit" && row.score >= 100) return { ok: false, error: "nothingToFix" };
   const price = priceFor(tier, buy);
   if (!price) return { ok: false, error: "notOnSale" };
   if (!process.env.STRIPE_SECRET_KEY) return { ok: false, error: "paymentsOff" };

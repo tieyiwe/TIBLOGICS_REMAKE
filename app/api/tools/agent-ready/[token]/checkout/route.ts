@@ -29,6 +29,6 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ tok
   // The language the email and PDF are sent in (confirmed by non-English visitors).
   const deliver = isLocale(body?.locale) ? body.locale : locale;
   const out = await startCheckout(row, buy, locale, req.headers.get("cookie"), email, deliver);
-  if (!out.ok) return NextResponse.json({ error: t(`tools.agent.err.${out.error}`) }, { status: out.error === "owned" ? 409 : 502 });
+  if (!out.ok) return NextResponse.json({ error: t(`tools.agent.err.${out.error}`) }, { status: out.error === "owned" || out.error === "nothingToFix" ? 409 : 502 });
   return NextResponse.json({ url: out.url });
 }
