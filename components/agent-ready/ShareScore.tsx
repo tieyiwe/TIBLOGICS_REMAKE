@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, Copy, Download, Image as ImageIcon, Loader2, Mail, Share2, PartyPopper, Rocket } from "lucide-react";
+import { Check, Copy, Download, Facebook, Image as ImageIcon, Linkedin, Loader2, Mail, MessageCircle, Share2, PartyPopper, Rocket } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import { shareLinks } from "@/lib/learn/skill-badges/share";
 
@@ -9,6 +9,19 @@ import { shareLinks } from "@/lib/learn/skill-badges/share";
 // media (only the site and the score, never the report), the usual networks,
 // the image to post, and on phones the system share sheet. Every card
 // invites the people who see it to test their own site.
+
+const XLogo = (p: { "aria-hidden"?: boolean }) => (
+  <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" {...p}>
+    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+  </svg>
+);
+const icon = (I: typeof Linkedin) => (p: { "aria-hidden"?: boolean }) => <I size={16} {...p} />;
+const NETWORKS = [
+  { key: "linkedin", bg: "#0A66C2", Icon: icon(Linkedin) },
+  { key: "x", bg: "#0F1419", Icon: XLogo },
+  { key: "facebook", bg: "#1877F2", Icon: icon(Facebook) },
+  { key: "whatsapp", bg: "#1DA851", Icon: icon(MessageCircle) },
+] as const;
 
 interface Share {
   url: string;
@@ -46,7 +59,7 @@ export default function ShareScore({ token, score, host }: { token: string; scor
   const k = perfect ? "perfect" : "almost";
   const links = share ? shareLinks(share.url, share.post) : null;
   const pill =
-    "inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#D2DCE8] bg-white px-3.5 py-2.5 font-dm text-sm font-semibold text-[#0D1B2A] transition hover:border-[#1B3A6B] hover:bg-[#F4F7FB]";
+    "inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-[#D2DCE8] bg-white px-3 py-2 font-dm text-[13.5px] font-semibold text-[#0D1B2A] transition hover:border-[#1B3A6B] hover:bg-[#F4F7FB]";
 
   async function copy() {
     if (!share) return;
@@ -78,8 +91,8 @@ export default function ShareScore({ token, score, host }: { token: string; scor
           {perfect ? <PartyPopper size={20} /> : <Rocket size={20} />}
         </span>
         <div className="min-w-0">
-          <h2 className="font-syne text-xl font-bold text-[#0D1B2A]">{t(`tools.agent.share.${k}.section`)}</h2>
-          <p className="mt-1 font-dm text-sm text-[#3A4A5C]">{t(`tools.agent.share.${k}.sectionBody`)}</p>
+          <h2 className="font-syne text-xl font-bold leading-snug text-[#0D1B2A] sm:text-2xl">{t(`tools.agent.share.${k}.section`)}</h2>
+          <p className="mt-1 font-dm text-sm text-[#3A4A5C]">{t(`tools.agent.share.${k}.sectionBody`, { score })}</p>
         </div>
       </div>
 
@@ -101,24 +114,26 @@ export default function ShareScore({ token, score, host }: { token: string; scor
               <Share2 size={16} aria-hidden /> {t("tools.agent.share.native")}
             </button>
           )}
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" role="group" aria-label={t(`tools.agent.share.${k}.section`)}>
-            <a className={`${pill} ${share ? "" : "pointer-events-none opacity-50"}`} href={links?.linkedin ?? "#"} target="_blank" rel="noopener noreferrer" data-track="agent-share-linkedin" data-testid="agent-share-linkedin">
-              {t("tools.agent.share.linkedin")}
-            </a>
-            <a className={`${pill} ${share ? "" : "pointer-events-none opacity-50"}`} href={links?.x ?? "#"} target="_blank" rel="noopener noreferrer" data-track="agent-share-x" data-testid="agent-share-x">
-              {t("tools.agent.share.x")}
-            </a>
-            <a className={`${pill} ${share ? "" : "pointer-events-none opacity-50"}`} href={links?.facebook ?? "#"} target="_blank" rel="noopener noreferrer" data-track="agent-share-facebook" data-testid="agent-share-facebook">
-              {t("tools.agent.share.facebook")}
-            </a>
-            <a className={`${pill} ${share ? "" : "pointer-events-none opacity-50"}`} href={links?.whatsapp ?? "#"} target="_blank" rel="noopener noreferrer" data-track="agent-share-whatsapp" data-testid="agent-share-whatsapp">
-              {t("tools.agent.share.whatsapp")}
-            </a>
+          <div className="grid grid-cols-2 gap-2" role="group" aria-label={t(`tools.agent.share.${k}.section`)}>
+            {NETWORKS.map((n) => (
+              <a
+                key={n.key}
+                className={`inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl px-3 py-2 text-center font-dm text-[13.5px] font-bold leading-tight text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${share ? "" : "pointer-events-none opacity-50"}`}
+                style={{ background: n.bg }}
+                href={links?.[n.key] ?? "#"}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-track={`agent-share-${n.key}`}
+                data-testid={`agent-share-${n.key}`}
+              >
+                <n.Icon aria-hidden /> {t(`tools.agent.share.${n.key}`)}
+              </a>
+            ))}
             <a className={`${pill} ${share ? "" : "pointer-events-none opacity-50"}`} href={links?.email ?? "#"} data-track="agent-share-email">
-              <Mail size={14} aria-hidden /> {t("tools.agent.share.email")}
+              <Mail size={15} aria-hidden /> {t("tools.agent.share.email")}
             </a>
             <button type="button" className={pill} onClick={copy} disabled={!share} data-track="agent-share-copy" data-testid="agent-share-copy">
-              {copied ? <Check size={14} className="text-[#1E9E6A]" aria-hidden /> : <Copy size={14} aria-hidden />} {copied ? t("tools.agent.share.copied") : t("tools.agent.share.copy")}
+              {copied ? <Check size={15} className="text-[#1E9E6A]" aria-hidden /> : <Copy size={15} aria-hidden />} {copied ? t("tools.agent.share.copied") : t("tools.agent.share.copy")}
             </button>
           </div>
           <div className="flex flex-wrap gap-x-5 gap-y-2 pt-1">
