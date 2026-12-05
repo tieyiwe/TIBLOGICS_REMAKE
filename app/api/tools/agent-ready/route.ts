@@ -1,7 +1,8 @@
 import { clientIp } from "@/lib/client-ip";
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { z } from "zod";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { logAgentScan } from "@/lib/agent-ready/scan-log";
 import { getLocale, translatorFor } from "@/lib/i18n/server";
 import { csrfGuard } from "@/lib/learn/account-status/admin-auth";
 import { isScannerStaff } from "@/lib/scanner/staff";
@@ -38,6 +39,20 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: t("tools.agent.err.busy") }, { status: 503 });
   }
   const out = await runScan(parsed.data.url, { locale, ip, staff });
+  // Admin Scan log: every check, whatever happened.
+  const headers = req.headers;
+  after(() =>
+    logAgentScan({
+      url: parsed.data.url,
+      host: out.ok ? null : out.host ?? host,
+      outcome: out.ok ? (out.reused ? "reused" : "ok") : out.error === "paidScan" ? "limit" : out.error === "invalid" ? "invalid" : "error",
+      errorCode: out.ok ? null : out.error,
+      token: out.ok ? out.token : null,
+      staff,
+      locale,
+      headers,
+    }),
+  );
   if (!out.ok && out.error === "paidScan") {
     // The free scan of this site is used: a new one is paid.
     const price = formatMoney(scanCents() ?? 0, locale);

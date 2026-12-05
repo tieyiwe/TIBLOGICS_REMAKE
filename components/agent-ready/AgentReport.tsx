@@ -125,7 +125,6 @@ export default function AgentReport({
 
   return (
     <div className="space-y-6" data-testid="agent-report" data-tier={view.tier}>
-      {view.staff && <p className="rounded-xl bg-[#EBF0FA] px-4 py-2 font-dm text-sm text-[#1B3A6B]">{t("tools.agent.r.staff")}</p>}
       {canceled && <Notice tone="info">{t("tools.agent.paid.canceled")}</Notice>}
       {paidReturn && waiting && (
         <Notice tone="info">

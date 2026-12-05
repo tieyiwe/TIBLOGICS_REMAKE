@@ -1,3 +1,5 @@
+import { after } from "next/server";
+import { scanErrorCode, writeScanLog } from "@/lib/analytics/scan-log";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getServerSession } from "next-auth";
@@ -36,6 +38,21 @@ export async function POST(req: Request) {
   if (!body.success) return NextResponse.json({ error: "Enter a website address." }, { status: 400 });
   const locale = isLocale(body.data.locale) ? body.data.locale : "en";
   const result = await runPublicScan({ url: body.data.url, locale, staff: true });
+  // Admin Scan log: staff scans are listed too.
+  const headers = req.headers;
+  after(() =>
+    writeScanLog({
+      url: body.data.url,
+      domain: result.kind === "ok" ? result.lead.domain : null,
+      outcome: result.kind === "ok" ? "ok" : result.kind === "error" && result.error === "invalid" ? "invalid" : "error",
+      errorCode: result.kind === "error" ? scanErrorCode(result.error).code : null,
+      leadId: result.kind === "ok" ? result.lead.id : null,
+      staff: true,
+      locale,
+      from: "admin",
+      headers,
+    }),
+  );
   if (result.kind !== "ok") {
     const error = result.kind === "error" ? (result.error === "invalid" ? "That is not a website address." : scanErrorText(translatorFor("en"), result.error)) : "Could not scan.";
     return NextResponse.json({ error }, { status: result.kind === "error" ? result.status : 502 });

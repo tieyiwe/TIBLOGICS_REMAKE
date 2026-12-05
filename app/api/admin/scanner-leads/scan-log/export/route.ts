@@ -13,7 +13,8 @@ export async function GET(req: NextRequest) {
   if (denied) return denied;
   const f = parseFilters(req.nextUrl.searchParams);
   try {
-    const { rows } = await scanLogRows(f, 0, 5000);
+    const t = req.nextUrl.searchParams.get("tool");
+    const { rows } = await scanLogRows(f, 0, 5000, t);
     return csvResponse(scanLogCsvRows(rows), `tiblogics-scan-log-${f.from.toISOString().slice(0, 10)}`);
   } catch (err) {
     console.error("[GET /api/admin/scanner-leads/scan-log/export]", err);

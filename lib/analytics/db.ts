@@ -72,6 +72,9 @@ const STATEMENTS = [
   `CREATE INDEX IF NOT EXISTS "PageView_sessionId_createdAt_idx" ON "PageView"("sessionId", "createdAt")`,
   `ALTER TABLE "ScanLog" ADD COLUMN IF NOT EXISTS "source" TEXT`,
   `ALTER TABLE "ScanLog" ADD COLUMN IF NOT EXISTS "medium" TEXT`,
+  // Which scanner ran (every scanner writes here, so admin has every URL scanned).
+  `ALTER TABLE "ScanLog" ADD COLUMN IF NOT EXISTS "tool" TEXT NOT NULL DEFAULT 'website'`,
+  `CREATE INDEX IF NOT EXISTS "ScanLog_tool_createdAt_idx" ON "ScanLog"("tool", "createdAt")`,
   // First and last touch per converted record (lib/analytics/touch.ts).
   `CREATE TABLE IF NOT EXISTS "TouchAttribution" (
     "id" TEXT NOT NULL,

@@ -56,6 +56,23 @@ export async function GET() {
     ),
   ]);
 
+  // How often each page was viewed and each link clicked over the last 7 days
+  // (shown beside the recent visits and clicks).
+  const [pageCounts, clickCounts] = await Promise.all([
+    safe(
+      "page view counts",
+      prisma.pageView.groupBy({ by: ["page"], where: { createdAt: { gte: sevenDaysAgo }, page: { in: [...new Set(recentViews.map((v) => v.page))] } }, _count: { _all: true } }),
+      [],
+    ),
+    safe(
+      "click counts",
+      prisma.clickEvent.groupBy({ by: ["label", "href"], where: { createdAt: { gte: sevenDaysAgo }, label: { in: [...new Set(recentClicks.map((c) => c.label))] } }, _count: { _all: true } }),
+      [],
+    ),
+  ]);
+  const viewsByPage = new Map(pageCounts.map((r) => [r.page, r._count._all]));
+  const clicksByLink = new Map(clickCounts.map((r) => [`${r.label}\u0000${r.href ?? ""}`, r._count._all]));
+
   // Where each live visitor is: the city and region of their latest page view.
   const ids = liveSessions.map((s) => s.sessionId);
   const latest = ids.length
@@ -111,8 +128,8 @@ export async function GET() {
     liveByCountry,
     liveCount: live.length,
     liveSessions: live,
-    recentViews: recentViews.slice(0, 40).map(({ sessionId: _s, ...v }) => v),
-    recentClicks: recentClicks.map(({ sessionId: _s, ...c }) => c),
+    recentViews: recentViews.slice(0, 40).map(({ sessionId: _s, ...v }) => ({ ...v, views7d: viewsByPage.get(v.page) ?? 1 })),
+    recentClicks: recentClicks.map(({ sessionId: _s, ...c }) => ({ ...c, clicks7d: clicksByLink.get(`${c.label}\u0000${c.href ?? ""}`) ?? 1 })),
     topPages,
     topOrigins,
     topCountries,

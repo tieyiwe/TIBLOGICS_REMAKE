@@ -1,3 +1,4 @@
+import { writeScanLog } from "@/lib/analytics/scan-log";
 import { randomBytes } from "crypto";
 import prisma from "@/lib/prisma";
 import { checkTargetUrl, BLOCK_MESSAGES } from "@/lib/ssrf";
@@ -137,7 +138,10 @@ export type StartResult = { ok: true; id: string } | { ok: false; error: string;
 
 export async function startScan(o: { url: string; deep: boolean; engagementId: string | null; company?: string | null; contactName?: string | null; by: string }, ctx: CyberContext = liveContext()): Promise<StartResult> {
   const checked = await checkTargetUrl(o.url);
-  if (!checked.ok) return { ok: false, error: BLOCK_MESSAGES[checked.reason], status: 400 };
+  if (!checked.ok) {
+    void writeScanLog({ tool: "cyber", url: o.url, outcome: checked.reason === "scheme" || checked.reason === "unresolvable" ? "invalid" : "error", errorCode: checked.reason, staff: true, from: "admin" });
+    return { ok: false, error: BLOCK_MESSAGES[checked.reason], status: 400 };
+  }
   if (running >= MAX_RUNNING) return { ok: false, error: "Two scans are already running. Try again in a minute.", status: 429 };
   await ensureCyberTables();
   const id = newId();
@@ -161,11 +165,13 @@ export async function startScan(o: { url: string; deep: boolean; engagementId: s
         `UPDATE "CyberScan" SET "status"='done', "progress"=NULL, "score"=$2, "grade"=$3, "counts"=$4::jsonb, "result"=$5::jsonb, "finishedAt"=now(), "domain"=$6 WHERE "id"=$1`,
         id, result.score, result.grade, JSON.stringify(result.counts), JSON.stringify(result), result.domain,
       );
+      void writeScanLog({ tool: "cyber", url, domain: result.domain, outcome: "ok", leadId: id, staff: true, from: "admin" });
     } catch (err) {
       await prisma.$executeRawUnsafe(
         `UPDATE "CyberScan" SET "status"='failed', "progress"=NULL, "error"=$2, "finishedAt"=now() WHERE "id"=$1`,
         id, (err instanceof Error ? err.message : String(err)).slice(0, 400),
       ).catch(() => {});
+      void writeScanLog({ tool: "cyber", url, domain, outcome: "error", errorCode: "failed", leadId: id, staff: true, from: "admin" });
     } finally {
       running--;
     }

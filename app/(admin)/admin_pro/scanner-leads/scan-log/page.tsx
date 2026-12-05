@@ -6,7 +6,7 @@ import { can } from "@/lib/admin/permissions";
 import { Badge, PageHeader, type BadgeTone } from "@/components/admin/ui";
 import LocalTime from "@/components/admin/LocalTime";
 import { filterQuery, param, parseFilters } from "@/lib/analytics/filters";
-import { SCAN_OUTCOMES } from "@/lib/analytics/scan-log";
+import { SCAN_OUTCOMES, SCAN_TOOLS, SCAN_TOOL_LABEL, type ScanTool } from "@/lib/analytics/scan-log";
 import { scanLogRows, scanSummary } from "@/lib/analytics/scan-log-admin";
 import { countryName, flag } from "@/lib/geo";
 import { Bar, FilterBar, Panel, Tile, tdc, theadRow, thc } from "../../analytics/kit";
@@ -20,7 +20,7 @@ export const dynamic = "force-dynamic";
 
 const BASE = "/admin_pro/scanner-leads/scan-log";
 const int = (n: number) => n.toLocaleString("en-US");
-const TONE: Record<string, BadgeTone> = { ok: "success", rescan: "info", held: "orange", limit: "warn", error: "danger", invalid: "neutral" };
+const TONE: Record<string, BadgeTone> = { ok: "success", reused: "neutral", paid: "success", rescan: "info", held: "orange", limit: "warn", error: "danger", invalid: "neutral" };
 const DEVICE_ICON = { mobile: Smartphone, tablet: Tablet, desktop: Monitor, bot: Bot } as const;
 
 export default async function ScanLogPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -29,8 +29,11 @@ export default async function ScanLogPage({ searchParams }: { searchParams: Prom
   const sp = await searchParams;
   const f = parseFilters(sp);
   const page = Math.min(500, Math.max(0, Number(param(sp, "page")) || 0));
-  const [{ rows, total }, s] = await Promise.all([scanLogRows(f, page, 100), scanSummary(f)]);
-  const qs = filterQuery(f);
+  const rawTool = param(sp, "tool");
+  const tool = (SCAN_TOOLS as readonly string[]).includes(rawTool ?? "") ? (rawTool as ScanTool) : null;
+  const [{ rows, total }, s] = await Promise.all([scanLogRows(f, page, 100, tool), scanSummary(f, tool)]);
+  const withTool = (q: string) => (tool ? `${q}${q.includes("?") ? "&" : "?"}tool=${tool}` : q);
+  const qs = withTool(filterQuery(f));
   const devTotal = s.devices.reduce((n, d) => n + d.n, 0);
   const canExport = can(session.user, "data.export");
 
@@ -39,7 +42,7 @@ export default async function ScanLogPage({ searchParams }: { searchParams: Prom
       <PageHeader
         title="Scan log"
         breadcrumb={[{ label: "Scanner leads", href: "/admin_pro/scanner-leads" }, { label: "Scan log" }]}
-        subtitle="Every website scan, including errors and free-limit hits: the site, the time (your time zone), the outcome, the visitor's approximate location from their IP, and their device. Addresses are stored anonymised."
+        subtitle="Every URL scanned on any scanner (website, competitor comparison, AI Agent Readiness, cyber, Readiness Monitor), including errors and limit hits: the site, the time (your time zone), the outcome, the visitor's approximate location from their IP, and their device. Addresses are stored anonymised."
         tabs={[{ label: "Leads", href: "/admin_pro/scanner-leads" }, { label: "Scan a website", href: "/admin_pro/scanner-leads/new" }, { label: "Cyber scan", href: "/admin_pro/scanner-leads/cyber" }, { label: "Scan log", href: BASE }]}
         activeTab={BASE}
       />
@@ -51,6 +54,17 @@ export default async function ScanLogPage({ searchParams }: { searchParams: Prom
       </div>
 
       <FilterBar base={BASE} f={f} show={["custom", "outcome", "device", "country", "q"]} outcomes={SCAN_OUTCOMES} countries={s.countries.map((c) => c.key).filter((c) => c !== "??")} />
+      <nav className="flex flex-wrap gap-2" aria-label="Scanner" data-testid="scanlog-tools">
+        {[null, ...SCAN_TOOLS].map((k) => (
+          <Link
+            key={k ?? "all"}
+            href={`${BASE}${filterQuery(f)}${k ? `${filterQuery(f).includes("?") ? "&" : "?"}tool=${k}` : ""}`}
+            className={`rounded-full px-3 py-1.5 font-dm text-sm ${tool === k ? "bg-[var(--a-blue)] text-white" : "border border-[var(--a-border)] text-[var(--a-ink-2)] hover:bg-[var(--a-surface-2)]"}`}
+          >
+            {k ? SCAN_TOOL_LABEL[k] : "All scanners"}
+          </Link>
+        ))}
+      </nav>
 
       <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-3">
         <Panel title="Top sites" subtitle="In the filtered period.">
@@ -118,11 +132,19 @@ export default async function ScanLogPage({ searchParams }: { searchParams: Prom
                     <tr key={r.id} className="border-b border-[var(--a-border)] last:border-0" data-testid="scanlog-row">
                       <td className={tdc}><LocalTime iso={new Date(r.createdAt).toISOString()} /></td>
                       <td className={`${tdc} max-w-[280px]`}>
-                        {r.leadId ? (
-                          <Link href={`/admin_pro/scanner-leads/${r.leadId}`} className="font-medium text-[var(--a-blue)] hover:underline">{r.domain ?? r.url}</Link>
-                        ) : (
-                          <span className="font-medium text-[var(--a-ink)]">{r.domain ?? "—"}</span>
-                        )}
+                        {(() => {
+                          const href =
+                            r.tool === "agent-ready" && r.agentToken ? `/tools/ai-agent-ready/r/${r.agentToken}`
+                            : r.tool === "cyber" && r.leadId ? `/admin_pro/scanner-leads/cyber/${r.leadId}`
+                            : (r.tool === "website" || r.tool === "compare") && r.leadToken && r.leadId ? `/admin_pro/scanner-leads/${r.leadId}`
+                            : null;
+                          return href ? (
+                            <Link href={href} className="font-medium text-[var(--a-blue)] hover:underline">{r.domain ?? r.url}</Link>
+                          ) : (
+                            <span className="font-medium text-[var(--a-ink)]">{r.domain ?? "—"}</span>
+                          );
+                        })()}
+                        <span className="mt-0.5 block text-[11px] font-semibold text-[var(--a-ink-3)]" data-testid="scanlog-tool">{SCAN_TOOL_LABEL[(r.tool ?? "website") as ScanTool] ?? r.tool}</span>
                         <span className="block break-all text-[11px] text-[var(--a-ink-3)]">{r.url}</span>
                         {r.staff && <Badge tone="info" className="mt-1">staff</Badge>}
                       </td>
@@ -144,7 +166,7 @@ export default async function ScanLogPage({ searchParams }: { searchParams: Prom
                         <span className="inline-flex items-center gap-1.5 capitalize text-[var(--a-ink)]"><Icon size={14} aria-hidden /> {r.device ?? "—"}</span>
                         <span className="block text-[11px] text-[var(--a-ink-3)]">{[r.browser, r.os].filter(Boolean).join(" · ")}</span>
                       </td>
-                      <td className={`${tdc} text-xs`}>{r.fromPage === "/" ? "Home quick scan" : r.fromPage === "/tools/scanner" ? "Scanner page" : r.fromPage?.startsWith("/tools/scanner/report") ? "Report (re-scan)" : r.fromPage ?? "—"}{r.locale ? <span className="block text-[11px] text-[var(--a-ink-3)]">{r.locale.toUpperCase()}</span> : null}</td>
+                      <td className={`${tdc} text-xs`}>{r.fromPage === "/" ? "Home quick scan" : r.fromPage === "/tools/scanner" ? "Scanner page" : r.fromPage === "/tools/ai-agent-ready" ? "AI Agent Readiness page" : !r.fromPage && r.staff ? "Admin" : !r.fromPage && (r.tool === "monitor" || r.outcome === "paid") ? "Automatic"  : r.fromPage?.startsWith("/tools/scanner/report") ? "Report (re-scan)" : r.fromPage ?? "—"}{r.locale ? <span className="block text-[11px] text-[var(--a-ink-3)]">{r.locale.toUpperCase()}</span> : null}</td>
                     </tr>
                   );
                 })}

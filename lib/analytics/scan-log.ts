@@ -13,7 +13,18 @@ import { LAST_TOUCH_COOKIE, cookieValue, touchFromCookie } from "./sources";
 // city) and on what device. Written after the response; the location is filled
 // in after that (lib/geo.ts). The address is stored anonymised.
 
-export const SCAN_OUTCOMES = ["ok", "limit", "held", "error", "rescan", "invalid"] as const;
+export const SCAN_OUTCOMES = ["ok", "reused", "paid", "limit", "held", "error", "rescan", "invalid"] as const;
+
+/** The scanners that write here: every URL scanned anywhere is in the log. */
+export const SCAN_TOOLS = ["website", "compare", "agent-ready", "cyber", "monitor"] as const;
+export type ScanTool = (typeof SCAN_TOOLS)[number];
+export const SCAN_TOOL_LABEL: Record<ScanTool, string> = {
+  website: "Website scan",
+  compare: "Competitor comparison",
+  "agent-ready": "AI Agent Readiness",
+  cyber: "Cyber scan",
+  monitor: "Readiness Monitor",
+};
 export type ScanOutcome = (typeof SCAN_OUTCOMES)[number];
 
 export interface ScanLogInput {
@@ -27,7 +38,10 @@ export interface ScanLogInput {
   /** Where the scan was started (the page's path), from the client or the Referer. */
   from?: string | null;
   staff?: boolean;
-  headers: Headers;
+  /** The visitor's request; absent for scans that run in the background (paid scan webhook, monitor). */
+  headers?: Headers | null;
+  /** Which scanner ran (default: the website scanner). */
+  tool?: ScanTool;
 }
 
 /**
@@ -83,17 +97,18 @@ function fromPage(from: string | null | undefined, headers: Headers): string | n
 export async function writeScanLog(input: ScanLogInput): Promise<string | null> {
   try {
     await ensureAnalyticsTables();
-    const h = input.headers;
+    const h = input.headers ?? new Headers();
+    const background = !input.headers;
     const ua = parseUserAgent(h.get("user-agent"));
-    const device = ua.deviceType === "unknown" ? "desktop" : ua.deviceType;
-    const ip = clientIp(h);
-    const edge = geoFromHeaders(h);
+    const device = background ? null : ua.deviceType === "unknown" ? "desktop" : ua.deviceType;
+    const ip = background ? null : clientIp(h);
+    const edge = background ? null : geoFromHeaders(h);
     const id = randomUUID();
     // The visit's source (this session's last-touch cookie), for the scanner funnel by source.
-    const lt = touchFromCookie(cookieValue(h.get("cookie"), LAST_TOUCH_COOKIE));
+    const lt = background ? null : touchFromCookie(cookieValue(h.get("cookie"), LAST_TOUCH_COOKIE));
     await prisma.$executeRawUnsafe(
-      `INSERT INTO "ScanLog" ("id","url","domain","outcome","errorCode","leadId","ip","country","countryName","region","city","device","browser","os","locale","fromPage","staff","source","medium")
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19)`,
+      `INSERT INTO "ScanLog" ("id","url","domain","outcome","errorCode","leadId","ip","country","countryName","region","city","device","browser","os","locale","fromPage","staff","source","medium","tool")
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20)`,
       id,
       scanUrlForLog(input.url),
       input.domain ? input.domain.slice(0, 253) : null,
@@ -106,15 +121,16 @@ export async function writeScanLog(input: ScanLogInput): Promise<string | null> 
       edge?.region ?? null,
       edge?.city ?? null,
       device,
-      ua.browser.slice(0, 40),
-      ua.os.slice(0, 40),
+      background ? null : ua.browser.slice(0, 40),
+      background ? null : ua.os.slice(0, 40),
       input.locale ? input.locale.slice(0, 8) : null,
       fromPage(input.from, h),
       !!input.staff,
       lt?.source ?? null,
       lt?.medium ?? null,
+      input.tool ?? "website",
     );
-    await fillGeo("ScanLog", [id], ip, h);
+    if (!background) await fillGeo("ScanLog", [id], ip, h);
     return id;
   } catch (err) {
     console.error("[scan-log]", err instanceof Error ? err.message : err);

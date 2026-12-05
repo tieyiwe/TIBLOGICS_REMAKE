@@ -708,6 +708,8 @@ model ScanLog {
   /// The visit's source and medium (last-touch cookie).
   source      String?
   medium      String?
+  /// Which scanner ran: website | compare | agent-ready | cyber | monitor
+  tool        String   @default("website")
 
   @@index([createdAt])
   @@index([domain, createdAt])

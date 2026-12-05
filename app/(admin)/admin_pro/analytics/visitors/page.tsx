@@ -29,6 +29,8 @@ interface PageView {
   region: string | null;
   city: string | null;
   createdAt: string;
+  /** Views of this page over the last 7 days. */
+  views7d?: number;
 }
 
 interface Click {
@@ -40,6 +42,8 @@ interface Click {
   href: string | null;
   device: string | null;
   country: string | null;
+  /** Clicks on this link or button over the last 7 days. */
+  clicks7d?: number;
 }
 
 interface AnalyticsData {
@@ -85,6 +89,10 @@ const DEVICE_ICONS: Record<string, React.ElementType> = {
   mobile: Smartphone,
   tablet: Tablet,
 };
+
+// The live, visits and clicks lists: scroll inside, and drag the bottom-right
+// corner down to show more rows (the page itself keeps scrolling normally).
+const BOX = "divide-y divide-[var(--a-border)] h-72 min-h-[12rem] max-h-[85vh] overflow-y-auto resize-y";
 
 function timeAgo(dateStr: string) {
   const s = Math.floor((Date.now() - new Date(dateStr).getTime()) / 1000);
@@ -159,10 +167,12 @@ export default function AnalyticsPage() {
   // refresh on return so the numbers are still current when you look back.
   useEffect(() => {
     fetchData();
+    // Every minute while the tab is visible (paused in the background, so an
+    // open tab left all day costs nothing), and at once on coming back.
     const interval = setInterval(() => {
       if (typeof document !== "undefined" && document.hidden) return;
       fetchData();
-    }, 120_000);
+    }, 60_000);
 
     const onVisible = () => {
       if (!document.hidden) fetchData();
@@ -199,12 +209,14 @@ export default function AnalyticsPage() {
         <div>
           <h1 className="font-syne font-bold text-[24px] leading-tight text-[var(--a-ink)] sm:text-[26px]">Visitor Analytics</h1>
           <p className="font-dm text-sm text-[var(--a-ink-3)] mt-0.5">
-            Who is on the site now, recent visits and clicked links, with time and location · refreshes every 2 minutes
+            Who is on the site now, recent visits and clicked links, with time and location · updates every minute on its own
           </p>
         </div>
         <div className="flex items-center gap-2 text-xs font-dm text-[var(--a-ink-3)]">
-          <RefreshCw size={12} className="animate-spin" style={{ animationDuration: "5s" }} />
-          {lastUpdated ? `Updated ${timeAgo(lastUpdated.toISOString())}` : "Loading…"}
+          <span data-testid="visitors-updated">{lastUpdated ? `Updated ${lastUpdated.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", second: "2-digit" })}` : "Loading…"}</span>
+          <button type="button" onClick={() => void fetchData()} className="inline-flex items-center gap-1 rounded-lg border border-[var(--a-border)] px-2 py-1 font-semibold text-[var(--a-ink-2)] hover:bg-[var(--a-surface-2)]" data-testid="visitors-refresh">
+            <RefreshCw size={12} aria-hidden /> Refresh
+          </button>
         </div>
       </div>
 
@@ -410,6 +422,7 @@ export default function AnalyticsPage() {
         </div>
       </div>
 
+      <p className="font-dm text-xs text-[var(--a-ink-3)]">Tip: drag the bottom-right corner of a list to make it taller.</p>
       {/* Live sessions + recent views */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Live sessions */}
@@ -418,7 +431,7 @@ export default function AnalyticsPage() {
             <Radio size={14} className="text-green-500" />
             <h2 className="font-syne font-bold text-sm text-[var(--a-ink)]">Live Sessions ({d.liveCount})</h2>
           </div>
-          <div className="divide-y divide-[var(--a-border)] max-h-72 overflow-y-auto">
+          <div className={BOX} data-testid="live-box">
             {d.liveSessions.length === 0 ? (
               <div className="px-5 py-8 text-center">
                 <p className="font-dm text-xs text-[var(--a-ink-3)]">No active visitors right now</p>
@@ -452,7 +465,7 @@ export default function AnalyticsPage() {
             <Users size={14} className="text-[var(--a-blue)]" />
             <h2 className="font-syne font-bold text-sm text-[var(--a-ink)]">Recent Visitors</h2>
           </div>
-          <div className="divide-y divide-[var(--a-border)] max-h-72 overflow-y-auto">
+          <div className={BOX} data-testid="visits-box">
             {d.recentViews.length === 0 ? (
               <div className="px-5 py-8 text-center">
                 <p className="font-dm text-xs text-[var(--a-ink-3)]">No visits recorded yet</p>
@@ -468,6 +481,7 @@ export default function AnalyticsPage() {
                         <p className="font-dm text-sm text-[var(--a-ink)] truncate">{v.page === "/" ? "Home" : v.page}</p>
                         <p className="font-dm text-xs text-[var(--a-ink-2)]"><MapPin size={10} className="inline mr-0.5" />{place(v)}</p>
                         <p className="font-dm text-xs text-[var(--a-ink-3)]">{v.source ?? v.origin} · {v.browser} · {v.os}</p>
+                        {v.views7d ? <p className="font-dm text-[11px] font-semibold text-[var(--a-blue)]" data-testid="visit-count">{v.views7d} view{v.views7d === 1 ? "" : "s"} of this page in 7 days</p> : null}
                       </div>
                     </div>
                     <span className="font-dm text-[11px] text-[var(--a-ink-3)] flex-shrink-0 text-right">{stamp(v.createdAt)}<br />{timeAgo(v.createdAt)}</span>
@@ -486,7 +500,7 @@ export default function AnalyticsPage() {
           <h2 className="font-syne font-bold text-sm text-[var(--a-ink)]">Links and buttons clicked</h2>
           <span className="font-dm text-xs text-[var(--a-ink-3)]">latest {d.recentClicks?.length ?? 0}</span>
         </div>
-        <div className="divide-y divide-[var(--a-border)] max-h-96 overflow-y-auto">
+        <div className={BOX} data-testid="clicks-box">
           {!d.recentClicks?.length ? (
             <p className="px-5 py-8 text-center font-dm text-xs text-[var(--a-ink-3)]">No clicks recorded yet.</p>
           ) : (
@@ -500,6 +514,7 @@ export default function AnalyticsPage() {
                   <p className="font-dm text-xs text-[var(--a-ink-3)]">
                     on {c.page === "/" ? "Home" : c.page} · {c.device ?? "device unknown"} · <MapPin size={10} className="inline" /> {countryName(c.country) || "Location unknown"}
                   </p>
+                  {c.clicks7d ? <p className="font-dm text-[11px] font-semibold text-[#C2410C]" data-testid="click-count">Clicked {c.clicks7d} time{c.clicks7d === 1 ? "" : "s"} in 7 days</p> : null}
                 </div>
                 <span className="font-dm text-[11px] text-[var(--a-ink-3)] flex-shrink-0 text-right">{stamp(c.createdAt)}<br />{timeAgo(c.createdAt)}</span>
               </div>

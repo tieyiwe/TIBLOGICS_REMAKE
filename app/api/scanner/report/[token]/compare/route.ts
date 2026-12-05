@@ -1,4 +1,5 @@
 import { clientIp } from "@/lib/client-ip";
+import { scanErrorCode, writeScanLog } from "@/lib/analytics/scan-log";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import type { Prisma } from "@prisma/client";
@@ -23,6 +24,7 @@ const Body = z.object({ urls: z.array(z.string().trim().min(3).max(300)).min(1).
 const MAX_COMPARE_SCANS = 6;
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ token: string }> }) {
+  const reqHeaders = req.headers;
   const locale = await getLocale();
   const t = translatorFor(locale);
   const ip = clientIp(req.headers);
@@ -60,6 +62,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ tok
   const rows: CompareRow[] = await Promise.all(
     wanted.map(async (host): Promise<CompareRow> => {
       const r = await scanSite(`https://${host}`, 20_000, { extra: true }).catch(() => null);
+      // Admin Scan log: competitor sites scanned from a report.
+      void writeScanLog({ tool: "compare", url: `https://${host}`, domain: host, outcome: r && r.ok ? "ok" : "error", errorCode: r && !r.ok ? scanErrorCode(r.error).code : r ? null : "failed", leadId: lead.id, staff, headers: reqHeaders, from: "/tools/scanner/report/:token" });
       if (!r || !r.ok) return { url: `https://${host}`, host, ok: false, error: scanErrorText(t, r && !r.ok ? r.error : null) };
       return {
         url: r.url,

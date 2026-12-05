@@ -1,3 +1,4 @@
+import { scanErrorCode, writeScanLog } from "@/lib/analytics/scan-log";
 import { randomUUID } from "crypto";
 import prisma from "@/lib/prisma";
 import { scanSite } from "@/lib/scanner/scan";
@@ -60,6 +61,14 @@ export async function runMonitor(id: string, opts: { manual?: boolean } = {}): P
       targets.map((t) =>
         scanSite(t.url).catch((err) => ({ ok: false as const, status: 502 as const, error: err instanceof Error ? err.message : "Scan failed" })),
       ),
+    );
+
+    // Admin Scan log: every site the monitor scans (the client's and competitors').
+    await Promise.all(
+      targets.map((t, i) => {
+        const r = results[i];
+        return writeScanLog({ tool: "monitor", url: t.url, domain: r.ok ? (() => { try { return new URL(r.url).hostname.replace(/^www\./, ""); } catch { return null; } })() : null, outcome: r.ok ? "ok" : "error", errorCode: r.ok ? null : scanErrorCode(r.error).code });
+      }),
     );
 
     const runId = randomUUID();

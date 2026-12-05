@@ -9,6 +9,7 @@ import { recordAttribution } from "@/lib/growth/attribution";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { translatorFor } from "@/lib/i18n/server";
 import { ensureAgentReadyTables } from "./db";
+import { logAgentScan } from "./scan-log";
 import { scanAgentReady, type AgentScan, type CheckId, type Area, type Status } from "./scan";
 import { fixGuide, guidePlatform, KIT_FILES, type Fix, type KitFileName } from "./kit";
 import { freeFirstScan, kitCents, priceFor, reportCents, reuseHours, scanCents, type Buy, type Tier } from "./prices";
@@ -198,10 +199,14 @@ export async function adminScan(url: string, opts: { fresh: boolean; by: string;
     updatedAt = recent.updatedAt;
   } else {
     const out = await scanAgentReady(url);
-    if (!out.ok) return { ok: false, error: ADMIN_SCAN_ERR[out.error] ?? "The scan did not finish. Try again." };
+    if (!out.ok) {
+      void logAgentScan({ url, host, outcome: out.error === "invalid" ? "invalid" : "error", errorCode: out.error, staff: true, from: "admin" });
+      return { ok: false, error: ADMIN_SCAN_ERR[out.error] ?? "The scan did not finish. Try again." };
+    }
     scan = out.scan;
   }
   const token = await saveScanRow(scan, { locale: "en", ip: opts.ip, staff: true }, { reusedFrom, updatedAt });
+  void logAgentScan({ url, host: scan.host, outcome: recent ? "reused" : "ok", token, staff: true, from: "admin" });
   await prisma.agentReadyScan.update({ where: { token }, data: { tier: "kit", grantedBy: `admin scan: ${opts.by}`.slice(0, 200), ...(updatedAt ? { updatedAt } : {}) } });
   return { ok: true, token, host: scan.host, score: scan.score, verdict: scan.verdict, reused: !!recent, scannedAt: (updatedAt ?? new Date()).toISOString() };
 }
@@ -261,7 +266,10 @@ export async function runPaidScan(session: Stripe.Checkout.Session): Promise<{ o
   const existing = await prisma.agentReadyScan.findUnique({ where: { scanSessionId: session.id }, select: { token: true } });
   if (existing) return { ok: true, token: existing.token };
   const out = await scanAgentReady(m.url);
-  if (!out.ok) return { ok: false, error: out.error, host: m.host };
+  if (!out.ok) {
+    void logAgentScan({ url: m.url, host: m.host, outcome: "error", errorCode: `paid:${out.error}` });
+    return { ok: false, error: out.error, host: m.host };
+  }
   // The buyer's language, carried through Stripe (Swahili included).
   const locale = (isLocale(m.locale) ? m.locale : session.locale === "fr" ? "fr" : "en") as Locale;
   try {
@@ -270,6 +278,7 @@ export async function runPaidScan(session: Stripe.Checkout.Session): Promise<{ o
       amountPaid: session.amount_total ?? 0,
       email: normEmail(session.customer_details?.email ?? session.customer_email ?? null),
     });
+    void logAgentScan({ url: m.url, host: m.host, outcome: "paid", token, locale });
     return { ok: true, token };
   } catch {
     // The webhook and the return page ran it at the same time: one row won.
@@ -288,6 +297,7 @@ export async function rescan(row: AgentReadyScan, staff: boolean): Promise<{ ok:
   });
   if (n.count !== 1) return { ok: false, error: "busy" };
   const out = await scanAgentReady(row.url);
+  void logAgentScan({ url: row.url, host: row.host, outcome: out.ok ? "rescan" : "error", errorCode: out.ok ? null : `rescan:${out.error}`, token: row.token, staff });
   if (!out.ok) {
     if (!staff) await prisma.agentReadyScan.update({ where: { id: row.id }, data: { rescans: { decrement: 1 } } });
     return { ok: false, error: out.error };
