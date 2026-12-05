@@ -6,6 +6,11 @@ import type { Messages } from "./types";
 
 const messages: Messages = {
   en: {
+    "tools.agent.perfect.title": "Congratulations! 🎉",
+    "tools.agent.perfect.body": "Your site is 100% ready for AI agents: AI assistants, AI search and shopping agents can reach it, read it and recommend you.",
+    "tools.agent.next.title": "Next: how optimized and secure is your platform?",
+    "tools.agent.next.body": "AI agents can find you. Now see what your visitors and Google get: speed, search, security and how well your site turns visits into leads. It takes about twenty seconds.",
+    "tools.agent.next.button": "Scan my website",
     "tools.lang.label": "Your report will be in",
     "tools.lang.note": "We prepare your email and PDF in this language.",
     "tools.lang.title": "Which language should we send it in?",
@@ -515,6 +520,11 @@ const messages: Messages = {
   },
 
   fr: {
+    "tools.agent.perfect.title": "Félicitations ! 🎉",
+    "tools.agent.perfect.body": "Votre site est prêt à 100 % pour les agents IA : les assistants IA, la recherche IA et les agents d'achat peuvent l'atteindre, le lire et vous recommander.",
+    "tools.agent.next.title": "Étape suivante : votre plateforme est-elle optimisée et sécurisée ?",
+    "tools.agent.next.body": "Les agents IA vous trouvent. Voyez maintenant ce que vivent vos visiteurs et Google : vitesse, référencement, sécurité et capacité de votre site à transformer les visites en contacts. Cela prend une vingtaine de secondes.",
+    "tools.agent.next.button": "Analyser mon site",
     "tools.lang.label": "Votre rapport sera en",
     "tools.lang.note": "Nous préparons votre e-mail et votre PDF dans cette langue.",
     "tools.lang.title": "Dans quelle langue devons-nous l'envoyer ?",
@@ -1018,6 +1028,11 @@ const messages: Messages = {
   },
 
   sw: {
+    "tools.agent.perfect.title": "Hongera! 🎉",
+    "tools.agent.perfect.body": "Tovuti yako iko tayari 100% kwa mawakala wa AI: wasaidizi wa AI, utafutaji wa AI na mawakala wa ununuzi wanaweza kuifikia, kuisoma na kukupendekeza.",
+    "tools.agent.next.title": "Inayofuata: je, jukwaa lako limeboreshwa na liko salama?",
+    "tools.agent.next.body": "Mawakala wa AI wanakupata. Sasa ona wanachopata wageni wako na Google: kasi, utafutaji, usalama na jinsi tovuti yako inavyogeuza ziara kuwa wateja. Inachukua takriban sekunde ishirini.",
+    "tools.agent.next.button": "Kagua tovuti yangu",
     "tools.lang.label": "Ripoti yako itakuwa kwa",
     "tools.lang.note": "Tunaandaa barua pepe na PDF yako kwa lugha hii.",
     "tools.lang.title": "Tukutumie kwa lugha gani?",

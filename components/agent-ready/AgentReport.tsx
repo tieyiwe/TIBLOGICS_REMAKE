@@ -120,6 +120,9 @@ export default function AgentReport({
   const platformName = t(`tools.agent.platform.${view.guidePlatform}`);
   const date = new Intl.DateTimeFormat(locale, { dateStyle: "long", timeStyle: "short" }).format(new Date(view.scannedAt));
 
+  // 100/100: nothing to re-check here, so the next step is the website scanner.
+  const perfect = view.score >= 100;
+
   return (
     <div className="space-y-6" data-testid="agent-report" data-tier={view.tier}>
       {view.staff && <p className="rounded-xl bg-[#EBF0FA] px-4 py-2 font-dm text-sm text-[#1B3A6B]">{t("tools.agent.r.staff")}</p>}
@@ -133,6 +136,13 @@ export default function AgentReport({
       {error && <Notice tone="error">{error}</Notice>}
       {rescanned && <Notice tone="ok">{t("tools.agent.kit.rescanDone")}</Notice>}
       {view.reused && <Notice tone="info">{t("tools.agent.reused", { date })}</Notice>}
+
+      {perfect && (
+        <section className="rounded-2xl border border-[#1E9E6A]/40 bg-gradient-to-br from-[#E8F6EF] to-white p-5 text-center sm:p-6" data-testid="agent-congrats">
+          <p className="font-syne text-2xl font-extrabold text-[#14603F] sm:text-3xl">{t("tools.agent.perfect.title")}</p>
+          <p className="mx-auto mt-1.5 max-w-2xl font-dm text-[15px] text-[#3A4A5C]">{t("tools.agent.perfect.body")}</p>
+        </section>
+      )}
 
       {/* Score and verdict */}
       <section className="rounded-2xl border border-[#D2DCE8] bg-white p-5 sm:p-7">
@@ -192,12 +202,12 @@ export default function AgentReport({
               <h2 className="font-syne text-xl font-bold text-[#0D1B2A]">{t("tools.agent.kit.title")}</h2>
               <p className="mt-1 font-dm text-sm text-[#3A4A5C]">{view.fixes.length ? t("tools.agent.kit.body", { platform: platformName }) : t("tools.agent.kit.none")}</p>
             </div>
-            <div className="shrink-0 text-left sm:text-right">
+            {!perfect && <div className="shrink-0 text-left sm:text-right">
               <button type="button" onClick={rescan} disabled={rescanning || (view.rescansLeft ?? 0) <= 0} data-testid="agent-rescan" className="inline-flex items-center gap-2 rounded-xl border border-[#1B3A6B] px-4 py-2.5 font-dm text-sm font-semibold text-[#1B3A6B] hover:bg-[#EBF0FA] disabled:opacity-50">
                 {rescanning ? <Loader2 size={15} className="animate-spin" aria-hidden /> : <RefreshCw size={15} aria-hidden />} {rescanning ? t("tools.agent.kit.rescanning") : t("tools.agent.kit.rescan")}
               </button>
               {!view.staff && <p className="mt-1 font-dm text-xs text-[#7A8FA6]">{t("tools.agent.kit.rescansLeft", { n: view.rescansLeft ?? 0 })}</p>}
-            </div>
+            </div>}
           </div>
           <ol className="mt-5 space-y-4">
             {view.fixes.map((f, i) => (
@@ -348,7 +358,7 @@ export default function AgentReport({
         </section>
       )}
 
-      <ScanAgain view={view} price={prices.scan} />
+      {perfect ? <NextScanner url={view.url} /> : <ScanAgain view={view} price={prices.scan} />}
 
       <HelpBox />
       {view.tier !== "free" && (
@@ -377,6 +387,27 @@ export default function AgentReport({
  * A new scan of this site: the kit's re-scans first (above); otherwise a paid
  * scan once the last result is a day old (before that, a check shows it again).
  */
+/** At 100/100: try the website scanner on the same site (speed, search, security). */
+function NextScanner({ url }: { url: string }) {
+  const t = useT();
+  return (
+    <section className="flex flex-col gap-4 rounded-2xl bg-gradient-to-br from-[#3B6A8F] to-[#2B5576] p-5 text-white sm:flex-row sm:items-center sm:justify-between sm:p-7" data-testid="agent-next-scanner">
+      <div>
+        <p className="font-syne text-lg font-bold">{t("tools.agent.next.title")}</p>
+        <p className="mt-1 font-dm text-sm text-white/85">{t("tools.agent.next.body")}</p>
+      </div>
+      <a
+        href={`/tools/scanner?url=${encodeURIComponent(url)}`}
+        data-track="cta-agent-ready-next-scanner"
+        data-testid="agent-next-scanner-go"
+        className="inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#F47C20] px-5 py-3 font-dm text-sm font-bold text-white hover:bg-[#E06A0E]"
+      >
+        <SearchIcon size={16} aria-hidden /> {t("tools.agent.next.button")}
+      </a>
+    </section>
+  );
+}
+
 function ScanAgain({ view, price }: { view: AgentView; price: string | null }) {
   const t = useT();
   const locale = useLocale();
