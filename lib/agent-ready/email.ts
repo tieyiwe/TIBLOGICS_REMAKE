@@ -1,5 +1,6 @@
 import type { AgentReadyScan } from "@prisma/client";
 import { SITE_URL } from "@/lib/seo/site";
+import { PAID_SUPPORT_EMAIL } from "@/lib/payments/support";
 import { mailTransport, MAIL_FROM } from "@/lib/resend";
 import { escapeHtml } from "@/lib/require-admin";
 import type { Locale } from "@/lib/i18n/config";
@@ -8,6 +9,7 @@ import { AGENT_PATH, type Buy } from "./service";
 import type { AgentScan } from "./scan";
 import { fixGuide, kitFile, KIT_FILES } from "./kit";
 import { agentPdf, agentPdfName } from "./pdf";
+import { recordDelivery } from "@/lib/payments/delivery-copy";
 import { helpEmail, helpPhone } from "./prices";
 
 // The buyer's delivery email, sent once per payment (markPaid):
@@ -100,17 +102,41 @@ export async function sendAgentReceipt(row: AgentReadyScan, buy: Buy): Promise<v
         <div>${contactLinks}</div>
         <div style="margin-top:8px;font-size:12px;color:rgba(255,255,255,.6);">${esc(t("tools.agent.pdf.helpOr", { email: helpTo }))}${digits ? ` &middot; ${esc(t("tools.agent.pdf.helpOrText", { phone }))}` : ""}</div>
       </div>
-      <p style="margin:22px 32px 26px;font-size:12px;line-height:1.5;color:#7A8FA6;">${esc(t("tools.agent.email.keep"))}</p>
+      <p style="margin:22px 32px 6px;font-size:13px;line-height:1.5;color:#3A4A5C;">${esc(t("tools.support.line", { email: PAID_SUPPORT_EMAIL }))}</p>
+      <p style="margin:8px 32px 26px;font-size:12px;line-height:1.5;color:#7A8FA6;">${esc(t("tools.agent.email.keep"))}</p>
     </div>
   </div>`;
-  const text = [title, "", body, "", `${scan.score}/100 · ${t(`tools.agent.verdict.${scan.verdict}`)}`, "", link, "", `${t("tools.agent.email.help")} ${SITE_URL}/book`, t("tools.agent.pdf.helpOr", { email: helpTo }), ...(digits ? [t("tools.agent.pdf.helpOrText", { phone })] : []), "", t("tools.agent.email.keep")].join("\n");
-  await mailTransport().sendMail({
-    from: MAIL_FROM,
+  const text = [title, "", body, "", `${scan.score}/100 · ${t(`tools.agent.verdict.${scan.verdict}`)}`, "", link, "", `${t("tools.agent.email.help")} ${SITE_URL}/book`, t("tools.support.line", { email: PAID_SUPPORT_EMAIL }), t("tools.agent.pdf.helpOr", { email: helpTo }), ...(digits ? [t("tools.agent.pdf.helpOrText", { phone })] : []), "", t("tools.agent.email.keep")].join("\n");
+  // Admin keeps a copy (Tools > Paid deliveries), sent or not.
+  const base = `/api/tools/agent-ready/${row.token}`;
+  const copy = {
+    product: "agent-ready" as const,
+    kind: buy,
+    refId: row.id,
+    host: row.host,
     to: row.email,
     subject: title,
     html,
     text,
-    attachments,
-    replyTo: process.env.SCANNER_REPLY_TO || process.env.ADMIN_NOTIFY_EMAIL || undefined,
-  });
+    locale,
+    attachments: [
+      { name: agentPdfName(row, kit), url: `${base}/pdf` },
+      ...(kit ? KIT_FILES.map((f) => ({ name: SAVE_AS[f] ?? f, url: `${base}/file/${f}?download=1` })) : []),
+    ],
+  };
+  try {
+    await mailTransport().sendMail({
+      from: MAIL_FROM,
+      to: row.email,
+      subject: title,
+      html,
+      text,
+      attachments,
+      replyTo: process.env.SCANNER_REPLY_TO || process.env.ADMIN_NOTIFY_EMAIL || undefined,
+    });
+  } catch (err) {
+    await recordDelivery({ ...copy, status: "failed", error: err instanceof Error ? err.message : String(err) });
+    throw err;
+  }
+  await recordDelivery({ ...copy, status: "sent" });
 }

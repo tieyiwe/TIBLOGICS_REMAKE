@@ -1,6 +1,8 @@
 import { clientIp } from "@/lib/client-ip";
+import prisma from "@/lib/prisma";
 import { NextRequest, NextResponse } from "next/server";
 import { getLocale, translatorFor } from "@/lib/i18n/server";
+import { isLocale } from "@/lib/i18n/config";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { leadByToken } from "@/lib/scanner/lead";
 import { startReportCheckout } from "@/lib/scanner/checkout";
@@ -17,7 +19,11 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ tok
   const lead = await leadByToken((await params).token);
   if (!lead) return NextResponse.json({ error: "Not found" }, { status: 404 });
   if (lead.unlockedAt) return NextResponse.json({ error: t("tools.sr.err.alreadyUnlocked") }, { status: 409 });
-  const checkout = await startReportCheckout(lead, locale, req.headers.get("cookie"));
+  // The language the full report email and PDF are sent in (confirmed by non-English visitors).
+  const body = (await req.json().catch(() => null)) as { locale?: unknown } | null;
+  const deliver = isLocale(body?.locale) ? body.locale : locale;
+  if (deliver !== lead.locale) await prisma.scannerLead.update({ where: { id: lead.id }, data: { locale: deliver } });
+  const checkout = await startReportCheckout({ ...lead, locale: deliver }, locale, req.headers.get("cookie"));
   if (!checkout.ok) return NextResponse.json({ error: t(checkout.error) }, { status: 502 });
   return NextResponse.json({ url: checkout.url });
 }

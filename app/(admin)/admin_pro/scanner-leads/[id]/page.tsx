@@ -73,6 +73,11 @@ export default async function ScanDetailPage({ params, searchParams }: { params:
             </Link>
           )}
           {!lead.unlockedAt && <UnlockButton id={lead.id} />}
+          {lead.unlockedAt && (
+            <Link href={`/admin_pro/scanner-leads/deliveries?ref=${lead.id}`} className="rounded-lg border border-[var(--a-border)] px-3 py-2 text-sm font-semibold text-[var(--a-ink)] hover:border-[var(--a-blue)]" data-testid="lead-email-copies">
+              Email copies
+            </Link>
+          )}
         </div>
       </div>
 

@@ -6,7 +6,7 @@ import stripe from "@/lib/stripe";
 import { normEmail } from "@/lib/growth/outreach/normalize";
 import { resolveCheckoutDiscount } from "@/lib/promotions/service";
 import { recordAttribution } from "@/lib/growth/attribution";
-import type { Locale } from "@/lib/i18n/config";
+import { isLocale, type Locale } from "@/lib/i18n/config";
 import { translatorFor } from "@/lib/i18n/server";
 import { ensureAgentReadyTables } from "./db";
 import { scanAgentReady, type AgentScan, type CheckId, type Area, type Status } from "./scan";
@@ -218,7 +218,7 @@ export async function startScanCheckout(
   if (!price) return { ok: false, error: "notOnSale" };
   if (!process.env.STRIPE_SECRET_KEY) return { ok: false, error: "paymentsOff" };
   const t = translatorFor(locale);
-  const metadata = { product: AGENT_PRODUCT, buy: "scan", host, url: url.trim().slice(0, 450) };
+  const metadata = { product: AGENT_PRODUCT, buy: "scan", host, url: url.trim().slice(0, 450), locale };
   try {
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
@@ -262,7 +262,8 @@ export async function runPaidScan(session: Stripe.Checkout.Session): Promise<{ o
   if (existing) return { ok: true, token: existing.token };
   const out = await scanAgentReady(m.url);
   if (!out.ok) return { ok: false, error: out.error, host: m.host };
-  const locale = (session.locale === "fr" ? "fr" : "en") as Locale;
+  // The buyer's language, carried through Stripe (Swahili included).
+  const locale = (isLocale(m.locale) ? m.locale : session.locale === "fr" ? "fr" : "en") as Locale;
   try {
     const token = await saveScanRow(out.scan, { locale, ip: "stripe", staff: false }, {
       scanSessionId: session.id,
@@ -404,12 +405,14 @@ export async function startCheckout(
   locale: Locale,
   cookieHeader: string | null,
   email?: string | null,
+  deliverLocale?: Locale,
 ): Promise<{ ok: true; url: string } | { ok: false; error: "notOnSale" | "paymentsOff" | "failed" | "owned" }> {
   const tier = row.tier as Tier;
-  // The delivery address, given before payment (Stripe pre-fills it).
-  if (email) {
-    await prisma.agentReadyScan.update({ where: { id: row.id }, data: { email } });
-    row = { ...row, email };
+  // The delivery address and language, given before payment (Stripe pre-fills the address).
+  if (email || deliverLocale) {
+    const data = { ...(email ? { email } : {}), ...(deliverLocale ? { locale: deliverLocale } : {}) };
+    await prisma.agentReadyScan.update({ where: { id: row.id }, data });
+    row = { ...row, ...data };
   }
   if ((buy === "report" && tier !== "free") || tier === "kit") return { ok: false, error: "owned" };
   const price = priceFor(tier, buy);

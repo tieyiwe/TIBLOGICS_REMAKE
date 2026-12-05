@@ -1,6 +1,7 @@
 import { PDFDocument, PDFString, StandardFonts, rgb, type PDFFont } from "pdf-lib";
 import type { AgentReadyScan } from "@prisma/client";
 import { SITE_URL } from "@/lib/seo/site";
+import { PAID_SUPPORT_EMAIL } from "@/lib/payments/support";
 import type { Locale } from "@/lib/i18n/config";
 import { translatorFor } from "@/lib/i18n/server";
 import { BLUE, GREEN, H, INK, M, MUTED, NAVY, ORANGE, RED, W, Writer, safe, scoreColor } from "@/lib/scanner/pdf";
@@ -105,6 +106,7 @@ function helpBox(doc: PDFDocument, w: Writer, font: PDFFont, bold: PDFFont, row:
     y -= 13;
   }
   w.y = top - height - 12;
+  w.text(t("tools.support.line", { email: PAID_SUPPORT_EMAIL }), { size: 9.5, color: MUTED });
 }
 
 export function agentPdfName(row: Pick<AgentReadyScan, "host">, kit: boolean): string {

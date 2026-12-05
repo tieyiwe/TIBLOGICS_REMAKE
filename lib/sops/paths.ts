@@ -6,6 +6,7 @@ export const SOP_PATHS: Array<{ path: string; key: string }> = [
   { path: "/admin_pro/scanner-leads", key: "website-scanner" },
   { path: "/admin_pro/scanner-leads/agent-ready", key: "agent-readiness" },
   { path: "/admin_pro/scanner-leads/cyber", key: "cyber-scanner" },
+  { path: "/admin_pro/scanner-leads/deliveries", key: "paid-not-received" },
   { path: "/admin_pro/monitor", key: "readiness-monitor" },
   { path: "/admin_pro/blueprints", key: "blueprint-delivery" },
   { path: "/admin_pro/toolkit", key: "blueprint-delivery" },

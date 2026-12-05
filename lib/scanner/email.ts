@@ -1,3 +1,5 @@
+import { PAID_SUPPORT_EMAIL } from "@/lib/payments/support";
+import { recordDelivery } from "@/lib/payments/delivery-copy";
 import type { ScannerLead } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import { mailTransport, MAIL_FROM } from "@/lib/resend";
@@ -375,15 +377,30 @@ export async function sendReportReadyEmail(id: string): Promise<void> {
       button(reportUrl(l), t("tools.sr.mail.ready.open")) +
       (until ? p(esc(t("tools.sr.mail.ready.rescan", { domain, date: until }))) : "") +
       p(esc(t("tools.sr.mail.ready.help"))) +
-      button(bookUrl(l), t("tools.sr.mail.book"), true),
+      button(bookUrl(l), t("tools.sr.mail.book"), true) +
+      p(esc(t("tools.support.line", { email: PAID_SUPPORT_EMAIL }))),
     esc(t("tools.sr.mail.ready.private")),
   );
-  await send(
-    l.email,
-    t("tools.sr.mail.ready.subject", { domain }),
+  const subject = t("tools.sr.mail.ready.subject", { domain });
+  // Admin keeps a copy (Tools > Paid deliveries), sent or not.
+  const copy = {
+    product: "scanner" as const,
+    kind: "report" as const,
+    refId: l.id,
+    host: l.domain ?? null,
+    to: l.email,
+    subject,
     html,
-    pdf ? [{ filename: reportFileName(l), content: pdf, contentType: "application/pdf" }] : undefined,
-  );
+    locale,
+    attachments: [{ name: reportFileName(l), url: `/api/scanner/report/${l.token}/pdf?lang=${locale}` }],
+  };
+  try {
+    await send(l.email, subject, html, pdf ? [{ filename: reportFileName(l), content: pdf, contentType: "application/pdf" }] : undefined);
+  } catch (err) {
+    await recordDelivery({ ...copy, status: "failed", error: err instanceof Error ? err.message : String(err) });
+    throw err;
+  }
+  await recordDelivery({ ...copy, status: "sent" });
 }
 
 /** The owner's alert: a new email, a purchase or a booked call. English. */

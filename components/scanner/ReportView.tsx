@@ -7,6 +7,9 @@ import {
   Loader2, Lock, Mail, RefreshCw, Rocket, ScanSearch, Shield, Sparkles, Users, Wrench, XCircle, Zap,
 } from "lucide-react";
 import { useLocale, useT } from "@/lib/i18n/client";
+import type { Locale } from "@/lib/i18n/config";
+import DeliveryLanguage from "@/components/shared/DeliveryLanguage";
+import { PAID_SUPPORT_EMAIL } from "@/lib/payments/support";
 import type { Area, ReportView as View, SecuritySummary, ViewFinding } from "@/lib/scanner/view";
 import type { Severity } from "@/lib/scanner/severity";
 
@@ -213,10 +216,31 @@ export default function ReportView({ initial, paidReturn = false, canceled = fal
     if (r) setV(await r.json());
   }
 
+  // Visitors not using English confirm the report's language before paying.
+  const [langAsk, setLangAsk] = useState(false);
+  const [deliver, setDeliver] = useState<Locale>(locale);
   async function buy() {
-    const r = await post(`/api/scanner/report/${v.token}/checkout`, {}, "buy");
+    if (locale !== "en" && !langAsk) {
+      setLangAsk(true);
+      return;
+    }
+    const r = await post(`/api/scanner/report/${v.token}/checkout`, { locale: locale !== "en" ? deliver : "en" }, "buy");
     if (r) window.location.href = (await r.json()).url;
   }
+  const langModal = langAsk ? (
+    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-[#0D1B2A]/60 p-0 backdrop-blur-sm sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="lang-title" data-testid="lang-dialog">
+      <div className="w-full max-w-md rounded-t-3xl bg-white p-6 shadow-2xl sm:rounded-3xl">
+        <h2 id="lang-title" className="font-syne text-xl font-bold text-[#0D1B2A]">{t("tools.lang.title")}</h2>
+        <DeliveryLanguage value={deliver} onChange={setDeliver} className="mt-4" />
+        <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          <button type="button" onClick={() => setLangAsk(false)} className="rounded-xl border border-[#D2DCE8] px-5 py-3 font-dm text-sm font-semibold text-[#3A4A5C]">{t("tools.agent.dialog.close")}</button>
+          <button type="button" onClick={buy} disabled={busy === "buy"} className="btn-primary justify-center rounded-xl px-5 py-3" data-testid="lang-continue">
+            {busy === "buy" ? <Loader2 size={16} className="animate-spin" /> : <Lock size={16} aria-hidden />} {t("tools.lang.continue")}
+          </button>
+        </div>
+      </div>
+    </div>
+  ) : null;
 
   async function compare(e: React.FormEvent) {
     e.preventDefault();
@@ -251,6 +275,8 @@ export default function ReportView({ initial, paidReturn = false, canceled = fal
   // ── Bought over the free limit, not paid yet ───────────────────────────────
   if (v.held) {
     return (
+      <>
+      {langModal}
       <div className={`${card} mx-auto max-w-xl text-center`} data-testid="report-held">
         <Lock className="mx-auto text-[#1B3A6B]" size={28} aria-hidden />
         <h2 className={`${h2} mt-3`}>{t("tools.sr.held.title", { domain: v.domain })}</h2>
@@ -270,6 +296,7 @@ export default function ReportView({ initial, paidReturn = false, canceled = fal
         )}
         {err && <p className="mt-3 font-dm text-sm text-red-600">{err}</p>}
       </div>
+      </>
     );
   }
 
@@ -279,6 +306,7 @@ export default function ReportView({ initial, paidReturn = false, canceled = fal
 
   return (
     <div className="space-y-6" data-testid="scan-report" data-level={v.level}>
+      {langModal}
       {paidReturn && v.level !== "full" && (
         <div className="flex items-center gap-2 rounded-xl border border-green-200 bg-green-50 px-4 py-3 font-dm text-sm text-green-800">
           <Loader2 size={16} className="animate-spin" aria-hidden /> {t("tools.sr.paid.confirming")}
@@ -455,6 +483,11 @@ export default function ReportView({ initial, paidReturn = false, canceled = fal
 
       {/* ── Full report ──────────────────────────────────────────────────── */}
       {v.full && <FullReport v={v} busy={busy} err={err} onCompare={compare} competitors={competitors} setCompetitors={setCompetitors} onRescan={rescan} onCopy={copyLink} copied={copied} />}
+      {v.full && (
+        <p className="text-center font-dm text-sm text-[#5A6E84]" data-testid="paid-support">
+          {t("tools.support.line", { email: PAID_SUPPORT_EMAIL })}
+        </p>
+      )}
     </div>
   );
 }

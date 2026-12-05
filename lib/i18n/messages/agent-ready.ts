@@ -6,6 +6,11 @@ import type { Messages } from "./types";
 
 const messages: Messages = {
   en: {
+    "tools.lang.label": "Your report will be in",
+    "tools.lang.note": "We prepare your email and PDF in this language.",
+    "tools.lang.title": "Which language should we send it in?",
+    "tools.lang.continue": "Continue to payment",
+    "tools.support.line": "Paid but did not receive it? Email {email} and we will sort it out within one business day.",
     "tools.agent.name": "AI Agent Readiness",
     "tools.agent.meta.title": "Bots and AI agents now outnumber your human visitors. Can they find your business?",
     "tools.agent.meta.description":
@@ -510,6 +515,11 @@ const messages: Messages = {
   },
 
   fr: {
+    "tools.lang.label": "Votre rapport sera en",
+    "tools.lang.note": "Nous préparons votre e-mail et votre PDF dans cette langue.",
+    "tools.lang.title": "Dans quelle langue devons-nous l'envoyer ?",
+    "tools.lang.continue": "Continuer vers le paiement",
+    "tools.support.line": "Vous avez payé mais rien reçu ? Écrivez à {email} : nous réglons cela sous un jour ouvré.",
     "tools.agent.name": "AI Agent Readiness",
     "tools.agent.meta.title": "Les robots et agents IA dépassent désormais vos visiteurs humains. Trouvent-ils votre entreprise ?",
     "tools.agent.meta.description":
@@ -1008,6 +1018,11 @@ const messages: Messages = {
   },
 
   sw: {
+    "tools.lang.label": "Ripoti yako itakuwa kwa",
+    "tools.lang.note": "Tunaandaa barua pepe na PDF yako kwa lugha hii.",
+    "tools.lang.title": "Tukutumie kwa lugha gani?",
+    "tools.lang.continue": "Endelea kulipa",
+    "tools.support.line": "Umelipa lakini hujapokea? Tuma barua pepe kwa {email}, tutalitatua ndani ya siku moja ya kazi.",
     "tools.agent.name": "AI Agent Readiness",
     "tools.agent.meta.title": "Roboti na mawakala wa AI sasa wanazidi wageni wako binadamu. Je, wanaipata biashara yako?",
     "tools.agent.meta.description":

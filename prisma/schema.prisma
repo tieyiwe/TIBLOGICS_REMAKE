@@ -3978,3 +3978,25 @@ model TeamEmailClaim {
 
   @@index([teamId], map: "TeamEmailClaim_teamId_idx")
 }
+
+/// A copy of each paid delivery email (lib/payments/delivery-copy.ts; runtime DDL).
+model PaidDelivery {
+  id          String   @id
+  createdAt   DateTime @default(now())
+  product     String
+  kind        String
+  refId       String
+  host        String?
+  toEmail     String
+  subject     String
+  html        String
+  text        String?
+  attachments Json     @default("[]")
+  locale      String   @default("en")
+  status      String   @default("sent")
+  error       String?
+
+  @@index([refId])
+  @@index([createdAt])
+  @@index([toEmail])
+}

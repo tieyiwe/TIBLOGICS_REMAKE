@@ -170,6 +170,7 @@ export const NAV_SECTIONS: NavSection[] = [
       { label: "Tool analytics", href: "/admin_pro/tools", icon: Activity, keywords: "tools usage" },
       { label: "Scanner Leads", href: "/admin_pro/scanner-leads", icon: Search, keywords: "website scanner tool" },
       { label: "AI Agent Readiness", href: "/admin_pro/scanner-leads/agent-ready", icon: Bot, keywords: "robots llms ai agents crawler tool" },
+      { label: "Paid deliveries", href: "/admin_pro/scanner-leads/deliveries", icon: Mail, keywords: "report kit email resend receipt lost not received copies" },
       { label: "Readiness Monitor", href: "/admin_pro/monitor", icon: Radar, keywords: "readiness monitor tool" },
       { label: "Toolkit Live", href: "/admin_pro/toolkit", icon: Wand2, keywords: "tool" },
       { label: "Blueprints", href: "/admin_pro/blueprints", icon: FileText, keywords: "automation blueprints tool" },
@@ -302,6 +303,7 @@ export const NAV_PERMISSION_MAP: Record<string, string> = {
   "/admin_pro/prospects": "prospects",
   "/admin_pro/scanner-leads": "scanner_leads",
   "/admin_pro/scanner-leads/agent-ready": "scanner_leads", // (inherited)
+  "/admin_pro/scanner-leads/deliveries": "scanner_leads", // (inherited)
   "/admin_pro/tools": "tools",
   "/admin_pro/monitor": "tools",
   "/admin_pro/toolkit": "tools",

@@ -192,6 +192,11 @@ export default async function AgentReadyAdminPage({ searchParams }: Props) {
                       <a href={`/api/tools/agent-ready/${r.token}/pdf`} className="inline-flex items-center gap-1 whitespace-nowrap font-dm text-sm text-[var(--a-blue)] hover:underline">
                         PDF
                       </a>
+                      {!r.staff && r.tier !== "free" && (r.amountPaid > 0 || r.grantedBy) && (
+                        <Link href={`/admin_pro/scanner-leads/deliveries?ref=${r.id}`} className="inline-flex items-center gap-1 whitespace-nowrap font-dm text-sm text-[var(--a-blue)] hover:underline" data-testid="row-email-copies">
+                          Email copies
+                        </Link>
+                      )}
                       {manage && !r.staff && !(isOwnHost(r.host) && r.amountPaid === 0 && !r.grantedBy && r.tier !== "free") && <RowActions id={r.id} tier={r.tier} email={r.email} />}
                     </div>
                   </td>

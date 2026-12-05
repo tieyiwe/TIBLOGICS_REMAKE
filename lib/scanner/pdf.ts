@@ -3,6 +3,7 @@ import type { ScannerLead } from "@prisma/client";
 import type { Locale } from "@/lib/i18n/config";
 import { translatorFor } from "@/lib/i18n/server";
 import { findingText } from "./i18n";
+import { PAID_SUPPORT_EMAIL } from "@/lib/payments/support";
 import { allFindings, readExtra, AREAS, type Area, type CompareRow } from "./view";
 
 // The full report as a branded A4 PDF: scores, the written summary and fix
@@ -188,7 +189,8 @@ export async function reportPdf(l: ScannerLead, locale: Locale): Promise<Buffer>
   // The offer to fix what was found, when anything was.
   const issues = findings.filter((f) => f.type !== "good").length;
   w.text(issues > 0 ? t("tools.sr.pdf.fix", { n: String(issues) }) : t("tools.sr.pdf.nextBody"), { size: 10.5 });
-  w.text("tiblogics.com/book", { bold: true, color: ORANGE, size: 11 });
+  w.text("tiblogics.com/book", { bold: true, color: ORANGE, size: 11, gap: 8 });
+  w.text(t("tools.support.line", { email: PAID_SUPPORT_EMAIL }), { size: 9.5, color: MUTED });
 
   return Buffer.from(await doc.save());
 }

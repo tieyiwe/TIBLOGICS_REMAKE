@@ -1,5 +1,6 @@
 "use client";
 
+import { PAID_SUPPORT_EMAIL } from "@/lib/payments/support";
 import { useEffect, useState } from "react";
 import { AlertTriangle, CheckCircle2, Download, ExternalLink, FileText, Info, Loader2, Lock, RefreshCw, ShieldAlert, XCircle, Bot, Search as SearchIcon, ShieldCheck } from "lucide-react";
 import { useLocale, useT } from "@/lib/i18n/client";
@@ -81,14 +82,14 @@ export default function AgentReport({
     setError(null);
     setChoosing(kind);
   }
-  async function checkout(kind: "report" | "kit", email: string) {
+  async function checkout(kind: "report" | "kit", email: string, locale?: string) {
     setBuying(kind);
     setError(null);
     try {
       const res = await fetch(`/api/tools/agent-ready/${view.token}/checkout`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ buy: kind, email }),
+        body: JSON.stringify({ buy: kind, email, locale }),
       });
       const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
       if (!res.ok || !data.url) throw new Error(data.error || t("tools.agent.err.failed"));
@@ -350,6 +351,11 @@ export default function AgentReport({
       <ScanAgain view={view} price={prices.scan} />
 
       <HelpBox />
+      {view.tier !== "free" && (
+        <p className="text-center font-dm text-sm text-[#5A6E84]" data-testid="paid-support">
+          {t("tools.support.line", { email: PAID_SUPPORT_EMAIL })}
+        </p>
+      )}
 
       {choosing && (
         <PurchaseDialog
@@ -360,7 +366,7 @@ export default function AgentReport({
           rescans={rescansTotal}
           busy={buying === choosing}
           onClose={() => setChoosing(null)}
-          onContinue={(email) => checkout(choosing, email)}
+          onContinue={(email, locale) => checkout(choosing, email, locale)}
         />
       )}
     </div>

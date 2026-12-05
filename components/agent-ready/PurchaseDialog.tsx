@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Check, Loader2, Lock, Mail, X } from "lucide-react";
-import { useT } from "@/lib/i18n/client";
+import { useLocale, useT } from "@/lib/i18n/client";
+import type { Locale } from "@/lib/i18n/config";
+import DeliveryLanguage from "@/components/shared/DeliveryLanguage";
 
 // The step between "Get the fix kit / report" and Stripe: what is included,
 // where it is delivered (their email), then secure payment.
@@ -24,10 +26,12 @@ export default function PurchaseDialog({
   rescans: number;
   busy: boolean;
   onClose: () => void;
-  onContinue: (email: string) => Promise<void>;
+  onContinue: (email: string, locale: Locale) => Promise<void>;
 }) {
   const t = useT();
   const [email, setEmail] = useState("");
+  const uiLocale = useLocale();
+  const [lang, setLang] = useState<Locale>(uiLocale);
   const [error, setError] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
@@ -46,7 +50,7 @@ export default function PurchaseDialog({
     }
     setError(null);
     try {
-      await onContinue(email.trim());
+      await onContinue(email.trim(), lang);
     } catch (err) {
       setError(err instanceof Error ? err.message : t("tools.agent.err.failed"));
     }
@@ -94,6 +98,7 @@ export default function PurchaseDialog({
               className="w-full rounded-xl border border-[#D2DCE8] py-3 pl-10 pr-4 font-dm text-[15px] text-[#0D1B2A] outline-none focus:border-[#2251A3] focus:ring-2 focus:ring-[#2251A3]/20"
             />
           </div>
+          <DeliveryLanguage value={lang} onChange={setLang} className="mt-4" />
           {error && <p className="mt-2 font-dm text-sm text-red-600" role="alert">{error}</p>}
           <button type="submit" disabled={busy} data-testid="buy-continue" className="mt-5 inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#F47C20] px-5 py-3.5 font-dm text-[15px] font-bold text-white shadow-[0_10px_30px_-12px_rgba(244,124,32,0.8)] hover:bg-[#E06A0E] disabled:opacity-60">
             {busy ? <Loader2 size={17} className="animate-spin" aria-hidden /> : <Lock size={16} aria-hidden />} {t("tools.agent.dialog.continue")}
