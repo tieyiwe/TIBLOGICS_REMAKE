@@ -73,8 +73,20 @@ function countryName(code: string | null | undefined): string {
     return code;
   }
 }
+/** "🇨🇦" for "CA". */
+function flagOf(code: string | null | undefined): string {
+  if (!code || !/^[A-Za-z]{2}$/.test(code) || /^(XX|ZZ)$/i.test(code)) return "";
+  return String.fromCodePoint(...[...code.toUpperCase()].map((c) => 0x1f1a5 + c.charCodeAt(0)));
+}
+/** "🇨🇦 Canada", or "Unknown". */
+function country(code: string | null | undefined): string {
+  const name = countryName(code);
+  return name ? `${flagOf(code)} ${name}`.trim() : "Unknown";
+}
 function place(r: { city?: string | null; region?: string | null; country?: string | null }): string {
-  return [r.city, r.region, countryName(r.country)].filter(Boolean).join(", ") || "Location unknown";
+  const name = countryName(r.country);
+  const rest = [r.city, r.region, name].filter(Boolean).join(", ");
+  return rest ? `${flagOf(r.country)} ${rest}`.trim() : "Location unknown";
 }
 function stamp(d: string): string {
   return new Date(d).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", second: "2-digit" });
@@ -324,7 +336,7 @@ export default function AnalyticsPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6" data-testid="live-now">
         {([
           ["Right now, by page", (d.liveByPage ?? []).map((p) => ({ k: p.page === "/" ? "Home" : p.page, n: p.count }))],
-          ["Right now, by country", (d.liveByCountry ?? []).map((c) => ({ k: c.country === "??" ? "Unknown" : c.country, n: c.count }))],
+          ["Right now, by country", (d.liveByCountry ?? []).map((c) => ({ k: country(c.country === "??" ? null : c.country), n: c.count }))],
         ] as const).map(([title, rows]) => (
           <div key={title} className="bg-[var(--a-surface)] border border-[var(--a-border)] rounded-[var(--a-radius-card)] shadow-[var(--a-shadow-card)] p-5">
             <div className="flex items-center gap-2 mb-4">
@@ -361,7 +373,7 @@ export default function AnalyticsPage() {
             ) : (
               d.topCountries.map((c) => (
                 <div key={c.country} className="flex items-center justify-between">
-                  <span className="font-dm text-sm text-[var(--a-ink-2)]">{c.country}</span>
+                  <span className="font-dm text-sm text-[var(--a-ink-2)]" data-testid="top-country">{country(c.country)}</span>
                   <div className="flex items-center gap-2">
                     <div className="h-1.5 bg-[#E8EFF8] rounded-full overflow-hidden w-16">
                       <div className="h-full bg-[#0F6E56] rounded-full" style={{ width: `${Math.min(100, (c.count / (d.topCountries[0]?.count ?? 1)) * 100)}%` }} />
@@ -512,7 +524,7 @@ export default function AnalyticsPage() {
                     {c.href ? <span className="text-[var(--a-ink-3)]"> → {c.href}</span> : null}
                   </p>
                   <p className="font-dm text-xs text-[var(--a-ink-3)]">
-                    on {c.page === "/" ? "Home" : c.page} · {c.device ?? "device unknown"} · <MapPin size={10} className="inline" /> {countryName(c.country) || "Location unknown"}
+                    on {c.page === "/" ? "Home" : c.page} · {c.device ?? "device unknown"} · <MapPin size={10} className="inline" /> {countryName(c.country) ? country(c.country) : "Location unknown"}
                   </p>
                   {c.clicks7d ? <p className="font-dm text-[11px] font-semibold text-[#C2410C]" data-testid="click-count">Clicked {c.clicks7d} time{c.clicks7d === 1 ? "" : "s"} in 7 days</p> : null}
                 </div>
