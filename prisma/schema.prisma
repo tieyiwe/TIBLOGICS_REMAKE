@@ -3474,6 +3474,8 @@ model Scholarship {
   claimedAt      DateTime?
   revokedAt      DateTime?
   revokedBy      String?
+  /// Expired for good: the offer was not accepted in time, or no track was chosen in time.
+  expiredAt      DateTime?
   /// Stripe coupon (percent_off = coveragePct) shown as the scholarship discount at checkout.
   stripeCouponId String?
   /// Who funds it (impact reports go to sponsorEmail).

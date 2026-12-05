@@ -42,6 +42,8 @@ const STATEMENTS = [
   `ALTER TABLE "Scholarship" ADD COLUMN IF NOT EXISTS "applicationId" TEXT`,
   `ALTER TABLE "Scholarship" ADD COLUMN IF NOT EXISTS "partnerName" TEXT`,
   `ALTER TABLE "Scholarship" ADD COLUMN IF NOT EXISTS "partnerRole" TEXT`,
+  // Expired for good (offer not accepted in time, or accepted but never used).
+  `ALTER TABLE "Scholarship" ADD COLUMN IF NOT EXISTS "expiredAt" TIMESTAMP(3)`,
   `CREATE INDEX IF NOT EXISTS "Scholarship_sponsorName_idx" ON "Scholarship"("sponsorName")`,
   `CREATE UNIQUE INDEX IF NOT EXISTS "Scholarship_code_key" ON "Scholarship"("code")`,
   `CREATE UNIQUE INDEX IF NOT EXISTS "Scholarship_tokenHash_key" ON "Scholarship"("tokenHash")`,

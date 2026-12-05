@@ -215,6 +215,26 @@ export async function sendScholarNotice(to: {
   await scholarshipMailer.emails.send({ to: to.email, subject, html: shell(t, esc(t(`${k}.title`, vars)), body, cta) });
 }
 
+/**
+ * The scholarship expired (lib/learn/scholarship/expire.ts):
+ *   offer    never accepted by its deadline
+ *   unused   accepted, but no track chosen in time
+ *   partial  some tracks chosen; the rest expired when the time to choose ended
+ */
+export async function sendScholarshipExpired(to: { email: string; name: string; locale: string; kind: "offer" | "unused" | "partial"; date: Date; remaining?: number }) {
+  const t = translator(to.locale);
+  const first = to.name.trim().split(/\s+/)[0];
+  const k = `learn.scholar.expired.${to.kind}`;
+  const vars = { name: first, date: fmtDate(to.date, to.locale), remaining: String(to.remaining ?? 0) };
+  const body =
+    p(esc(t("learn.scholar.email.hello", { name: first }))) +
+    p(esc(t(`${k}.body`, vars))) +
+    (to.kind === "partial" ? p(esc(t("learn.scholar.notice.keepGoing"))) : p(esc(t("learn.scholar.expired.after")))) +
+    scholarFooter(t);
+  const cta = to.kind === "partial" ? { href: `${LEARN_SITE}/learn`, label: `${t("learn.scholar.notice.continue")} →` } : { href: `${LEARN_SITE}/learning-box`, label: `${t("learn.scholar.expired.explore")} →` };
+  await scholarshipMailer.emails.send({ to: to.email, subject: t(`${k}.subject`, vars), html: shell(t, esc(t(`${k}.title`, vars)), body, cta) });
+}
+
 // ── Applications (public page /tilo-vision-scholarship) ──────────────────
 
 export async function sendApplicationReceived(to: { email: string; name: string; locale: string; reference: string }) {

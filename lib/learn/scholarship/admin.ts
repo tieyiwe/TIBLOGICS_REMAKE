@@ -44,6 +44,7 @@ export interface ScholarshipRow {
   emailedAt: Date | null;
   claimedAt: Date | null;
   revokedAt: Date | null;
+  expiredAt: Date | null;
   sponsorName: string | null;
   sponsorEmail: string | null;
   pickDays: number | null;
@@ -71,7 +72,7 @@ export async function listScholarships(f: { status?: string | null; q?: string |
     where: {
       ...(f.ids ? { id: { in: f.ids } } : {}),
       ...(f.sponsor ? { sponsorName: { equals: f.sponsor, mode: "insensitive" } } : {}),
-      ...(f.status && ["draft", "approved", "claimed", "revoked"].includes(f.status) ? { status: f.status } : {}),
+      ...(f.status && ["draft", "approved", "claimed", "revoked", "expired"].includes(f.status) ? { status: f.status } : {}),
       ...(q ? { OR: [{ name: { contains: q, mode: "insensitive" } }, { email: { contains: q, mode: "insensitive" } }, { code: { contains: q, mode: "insensitive" } }] } : {}),
     },
     orderBy: { createdAt: "desc" },
@@ -171,6 +172,7 @@ export async function listScholarships(f: { status?: string | null; q?: string |
       emailedAt: r.emailedAt,
       claimedAt: r.claimedAt,
       revokedAt: r.revokedAt,
+      expiredAt: r.expiredAt ?? null,
       sponsorName: r.sponsorName,
       sponsorEmail: r.sponsorEmail,
       pickDays: r.pickDays,
@@ -220,7 +222,7 @@ export interface SponsorSummary {
 export function sponsorSummaries(rows: ScholarshipRow[]): SponsorSummary[] {
   const by = new Map<string, ScholarshipRow[]>();
   for (const r of rows) {
-    if (!r.sponsorName || r.status === "draft" || r.status === "revoked") continue;
+    if (!r.sponsorName || r.status === "draft" || r.status === "revoked" || r.status === "expired") continue;
     const k = r.sponsorName.trim().toLowerCase();
     by.set(k, [...(by.get(k) ?? []), r]);
   }

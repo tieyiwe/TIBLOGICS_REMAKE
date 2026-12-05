@@ -3,6 +3,9 @@
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 
+/** A new scholarship expires if no track is chosen within this many days of accepting (editable per award). */
+const DEFAULT_PICK_DAYS = 30;
+
 // Admin kit look (tokens from app/(admin)/admin.css).
 const input =
   "mt-1 h-9 w-full rounded-[var(--a-radius-control)] border border-[var(--a-border-strong)] bg-[var(--a-surface)] px-3 font-dm text-[13.5px] font-normal text-[var(--a-ink)] focus:border-[var(--a-blue)] focus:outline-none focus:ring-2 focus:ring-[var(--a-blue)]/20";
@@ -141,11 +144,11 @@ function ConditionsFields(v: { sponsor: string; sponsorEmail: string; pickDays: 
         <input className={input} type="email" placeholder="Sponsor email for reports (not shown to the scholar)" maxLength={254} value={v.sponsorEmail} onChange={(e) => v.onChange("sponsorEmail", e.target.value)} aria-label="Sponsor email" />
       </fieldset>
       <fieldset className="space-y-3">
-        <legend className={label}>Conditions (optional)</legend>
-        <p className={hint}>Days after accepting. Reminders are sent automatically; tracks not chosen in time expire. Leave empty for no limit.</p>
+        <legend className={label}>Expiry and conditions</legend>
+        <p className={hint}>Days after accepting. Reminders are sent automatically. If no track is chosen in time the scholarship expires for good and the scholar is emailed; tracks not chosen in time expire. An offer not accepted by its deadline expires the same way. Leave empty for no limit (not recommended).</p>
         <div className="grid grid-cols-2 gap-3">
           <label className={label}>
-            Choose tracks within
+            Use it within (days)
             <input className={input} inputMode="numeric" placeholder="e.g. 30" value={v.pickDays} onChange={(e) => v.onChange("pickDays", num(e.target.value))} aria-label="Choose tracks within days" />
           </label>
           <label className={label}>
@@ -171,7 +174,7 @@ export function AwardForm({ tracks }: { tracks: TrackOption[] }) {
   const [note, setNote] = useState("");
   const [sponsor, setSponsor] = useState("");
   const [sponsorEmail, setSponsorEmail] = useState("");
-  const [pickDays, setPickDays] = useState("");
+  const [pickDays, setPickDays] = useState(String(DEFAULT_PICK_DAYS));
   const [completeDays, setCompleteDays] = useState("");
   const [partner, setPartner] = useState("");
   const [partnerRole, setPartnerRole] = useState("partnership");
@@ -331,7 +334,7 @@ export function AwardForm({ tracks }: { tracks: TrackOption[] }) {
       <div className="rounded-lg border border-[#F4C9A0] bg-[#FFFBF6] px-4 py-3 font-dm text-[13px] text-[var(--a-ink)]">
         Each recipient: <strong>{count} track{count === 1 ? "" : "s"}</strong> at <strong>{pct >= 100 ? "100% (free)" : `${pct}% covered`}</strong>
         {limit ? ` from ${chosen.length} chosen track${chosen.length === 1 ? "" : "s"}` : " from any live track"}. Worth up to <strong>{usd(worth)}</strong> per person.
-        {pickDays ? ` Tracks to be chosen within ${pickDays} days of accepting.` : ""}
+        {pickDays ? ` Expires if no track is chosen within ${pickDays} days of accepting.` : " No expiry after accepting."}
         {completeDays ? ` Completion target: ${completeDays} days.` : ""}
         {partner.trim() ? ` ${partnerRole === "nominated" ? "Nominated by" : partnerRole === "through" ? "Awarded through" : "In partnership with"} ${partner.trim()}.` : ""}
         {sponsor.trim() ? ` Sponsored by ${sponsor.trim()}.` : ""} Individual tracks only: never team plans or the monthly plan.
@@ -665,7 +668,7 @@ export function ApplicationActions({ id, name, status, tracks, suggested }: { id
   const [chosen, setChosen] = useState<string[]>(suggested);
   const [sponsor, setSponsor] = useState("");
   const [sponsorEmail, setSponsorEmail] = useState("");
-  const [pickDays, setPickDays] = useState("");
+  const [pickDays, setPickDays] = useState(String(DEFAULT_PICK_DAYS));
   const [completeDays, setCompleteDays] = useState("");
   const [message, setMessage] = useState("");
   const [partner, setPartner] = useState("");

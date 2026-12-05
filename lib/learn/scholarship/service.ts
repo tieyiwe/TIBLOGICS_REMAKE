@@ -26,7 +26,7 @@ export const MAX_TRACKS = 20;
 export const MAX_RECIPIENTS = 50;
 export const OFFER_DAYS = { min: 3, max: 180, default: 30 };
 /** Optional conditions: days after accepting to choose tracks, and to complete them. */
-export const PICK_DAYS = { min: 7, max: 365 };
+export const PICK_DAYS = { min: 7, max: 365, default: 30 };
 export const COMPLETE_DAYS = { min: 14, max: 730 };
 /** How a partner organisation is mentioned on the award. */
 export const PARTNER_ROLES = ["partnership", "nominated", "through"] as const;
@@ -35,7 +35,7 @@ export const partnerRoleOf = (v: unknown): PartnerRole => (PARTNER_ROLES.include
 /** Stripe will not charge less than this; a smaller remainder is rounded up. */
 const STRIPE_MIN_CENTS = 50;
 
-export type ScholarshipStatus = "draft" | "approved" | "claimed" | "revoked";
+export type ScholarshipStatus = "draft" | "approved" | "claimed" | "revoked" | "expired";
 /** Scholarships that block another award to the same address. */
 const OPEN: ScholarshipStatus[] = ["draft", "approved", "claimed"];
 
@@ -146,6 +146,8 @@ export async function createDrafts(input: AwardInput, actorEmail: string): Promi
   const trackIds = await validateTerms(input.trackCount, input.coveragePct, input.trackIds);
   const offerDays = clampOfferDays(input.offerDays);
   const extra = conditions(input);
+  // Every award expires if unused: 30 days to choose a track unless set (null = no limit, on purpose).
+  if (input.pickDays === undefined) extra.pickDays = PICK_DAYS.default;
 
   const created: Array<{ id: string; email: string }> = [];
   const skipped: Array<{ email: string; reason: string }> = [];
@@ -255,6 +257,7 @@ export async function editScholarship(id: string, patch: EditInput): Promise<voi
   const s = await prisma.scholarship.findUnique({ where: { id } });
   if (!s) throw new ScholarshipError("Scholarship not found.", 404);
   if (s.status === "revoked") throw new ScholarshipError("This scholarship was revoked.", 409);
+  if (s.status === "expired") throw new ScholarshipError("This scholarship expired. Award a new one instead.", 409);
   const draft = s.status === "draft";
   const lockedField = (["name", "email", "locale", "coveragePct", "message", "offerDays"] as const).find((k) => patch[k] !== undefined);
   if (!draft && lockedField) throw new ScholarshipError("After approval only the number of tracks, the track list, the deadlines, the sponsor and the note can change.", 409);
@@ -435,7 +438,7 @@ export async function revokeScholarship(id: string, actorEmail: string, removeFr
   await ensureScholarshipTables();
   const s = await prisma.scholarship.findUnique({ where: { id } });
   if (!s) throw new ScholarshipError("Scholarship not found.", 404);
-  if (s.status === "revoked") return { removed: 0 };
+  if (s.status === "revoked" || s.status === "expired") return { removed: 0 };
   if (s.status === "draft") throw new ScholarshipError("A draft is deleted, not revoked.", 409);
   await prisma.scholarship.updateMany({
     where: { id, status: s.status },
@@ -475,7 +478,7 @@ export async function previewOffer(token: string): Promise<ScholarshipOffer | nu
   if (!TOKEN_RE.test(token)) return null;
   await ensureScholarshipTables();
   const s = await prisma.scholarship.findUnique({ where: { tokenHash: hashToken(token) } });
-  if (!s || (s.status !== "approved" && s.status !== "claimed")) return null;
+  if (!s || (s.status !== "approved" && s.status !== "claimed" && s.status !== "expired")) return null;
   return {
     id: s.id,
     code: s.code,
@@ -486,8 +489,9 @@ export async function previewOffer(token: string): Promise<ScholarshipOffer | nu
     trackIds: s.trackIds,
     status: s.status as ScholarshipStatus,
     studentId: s.studentId,
-    expired: s.status === "approved" && (!s.offerExpiresAt || s.offerExpiresAt <= new Date()),
-    expiresAt: s.offerExpiresAt,
+    expired: s.status === "expired" || (s.status === "approved" && (!s.offerExpiresAt || s.offerExpiresAt <= new Date())),
+    // Accepted but never used: it expired when the time to choose ran out.
+    expiresAt: s.status === "expired" && s.claimedAt ? (deadlines(s).pickBy ?? s.expiredAt) : s.offerExpiresAt,
     partner: s.partnerName ? { name: s.partnerName, role: partnerRoleOf(s.partnerRole) } : null,
   };
 }
@@ -705,4 +709,7 @@ export async function recordScholarshipPayment(session: Stripe.Checkout.Session)
     VALUES (${randomUUID()}, ${scholarshipId}, ${studentId}, ${trackId}, ${listCents}, ${paidCents}, ${Math.max(0, listCents - paidCents)}, ${session.id})
     ON CONFLICT DO NOTHING`;
   if (n > 0 && used >= s.trackCount) console.warn(`[scholarship] ${scholarshipId}: paid track ${trackId} beyond the ${s.trackCount} awarded`);
+  // A checkout opened just before the time to choose ran out and paid after
+  // the daily job expired the unused award: the learner paid, so it counts.
+  if (n > 0) await prisma.scholarship.updateMany({ where: { id: scholarshipId, status: "expired" }, data: { status: "claimed", expiredAt: null, updatedAt: new Date() } });
 }

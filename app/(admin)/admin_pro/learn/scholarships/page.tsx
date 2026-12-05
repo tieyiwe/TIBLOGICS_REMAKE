@@ -30,8 +30,9 @@ const fieldInput =
 function statusOf(r: ScholarshipRow): { label: string; tone: BadgeTone } {
   if (r.status === "draft") return { label: "Draft · to review", tone: "warn" };
   if (r.status === "revoked") return { label: "Revoked", tone: "danger" };
+  if (r.status === "expired") return { label: r.claimedAt ? "Expired · never used" : "Expired · not accepted", tone: "danger" };
   if (r.status === "claimed") return { label: "Accepted", tone: "success" };
-  return r.expired ? { label: "Offer expired", tone: "danger" } : { label: "Sent · waiting", tone: "info" };
+  return r.expired ? { label: "Offer ended · expiring", tone: "danger" } : { label: "Sent · waiting", tone: "info" };
 }
 
 export default async function ScholarshipsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -64,7 +65,7 @@ export default async function ScholarshipsPage({ searchParams }: { searchParams:
     partnerName: r.partnerName, partnerRole: r.partnerRole,
   });
   const terms = (r: ScholarshipRow) =>
-    [r.partnerName ? `${r.partnerRole === "nominated" ? "Nominated by" : r.partnerRole === "through" ? "Awarded through" : "In partnership with"} ${r.partnerName}` : null, r.sponsorName ? `Sponsor: ${r.sponsorName}` : null, r.pickDays ? `Choose within ${r.pickDays} days` : null, r.completeDays ? `Complete within ${r.completeDays} days` : null].filter(Boolean).join(" · ");
+    [r.partnerName ? `${r.partnerRole === "nominated" ? "Nominated by" : r.partnerRole === "through" ? "Awarded through" : "In partnership with"} ${r.partnerName}` : null, r.sponsorName ? `Sponsor: ${r.sponsorName}` : null, r.pickDays ? `Use within ${r.pickDays} days of accepting` : null, r.completeDays ? `Complete within ${r.completeDays} days` : null].filter(Boolean).join(" · ");
 
   return (
     <div className="space-y-5">
@@ -212,6 +213,7 @@ export default async function ScholarshipsPage({ searchParams }: { searchParams:
               <option value="draft">To review</option>
               <option value="approved">Sent, waiting</option>
               <option value="claimed">Accepted</option>
+              <option value="expired">Expired</option>
               <option value="revoked">Revoked</option>
             </select>
           </label>
@@ -251,8 +253,8 @@ export default async function ScholarshipsPage({ searchParams }: { searchParams:
                         <div><dt className="text-[var(--a-ink-3)]">Progress</dt><dd className="font-semibold">{r.progress != null ? `${r.progress}%` : "–"}</dd></div>
                         <div><dt className="text-[var(--a-ink-3)]">Covered / paid</dt><dd className="font-semibold">{usd(r.coveredCents)} / {usd(r.paidCents)}</dd></div>
                         <div>
-                          <dt className="text-[var(--a-ink-3)]">{r.status === "claimed" ? "Accepted" : r.status === "approved" ? "Offer ends" : "Approved"}</dt>
-                          <dd className="font-semibold">{day(r.status === "claimed" ? r.claimedAt : r.status === "approved" ? r.offerExpiresAt : r.approvedAt)}</dd>
+                          <dt className="text-[var(--a-ink-3)]">{r.status === "claimed" ? "Accepted" : r.status === "approved" ? "Accept by" : r.status === "expired" ? "Expired" : "Approved"}</dt>
+                          <dd className="font-semibold">{day(r.status === "claimed" ? r.claimedAt : r.status === "approved" ? r.offerExpiresAt : r.status === "expired" ? r.expiredAt : r.approvedAt)}</dd>
                         </div>
                         <div><dt className="text-[var(--a-ink-3)]">Last sign-in</dt><dd className="font-semibold">{day(r.student?.lastLoginAt ?? null)}</dd></div>
                       </dl>
@@ -260,7 +262,7 @@ export default async function ScholarshipsPage({ searchParams }: { searchParams:
                       {terms(r) && <p className="mt-1 font-dm text-[12.5px] text-[var(--a-ink-2)]">{terms(r)}</p>}
                       {(r.pickBy || r.completeBy) && (
                         <p className="mt-0.5 font-dm text-[12px] text-[var(--a-ink-3)]">
-                          {r.pickBy ? `Choose tracks by ${day(r.pickBy)}${r.pickBy.getTime() < Date.now() ? " (passed)" : ""}` : ""}
+                          {r.pickBy ? `Use by ${day(r.pickBy)}${r.pickBy.getTime() < Date.now() ? (r.picks.length ? " (passed: unchosen tracks expired)" : " (passed)") : ""}` : ""}
                           {r.pickBy && r.completeBy ? " · " : ""}
                           {r.completeBy ? `Complete by ${day(r.completeBy)}` : ""}
                         </p>
@@ -299,6 +301,7 @@ export default async function ScholarshipsPage({ searchParams }: { searchParams:
                         {r.approvedAt ? ` · approved ${day(r.approvedAt)} by ${r.approvedBy ?? "staff"}` : ""}
                         {r.emailedAt ? ` · emailed ${day(r.emailedAt)}` : r.status === "approved" ? " · email not sent" : ""}
                         {r.revokedAt ? ` · revoked ${day(r.revokedAt)}` : ""}
+                        {r.expiredAt ? ` · expired ${day(r.expiredAt)}, recipient emailed` : ""}
                         {r.status !== "revoked" ? (
                           <>
                             {" · "}
@@ -307,7 +310,7 @@ export default async function ScholarshipsPage({ searchParams }: { searchParams:
                         ) : null}
                       </p>
                     </div>
-                    {award && r.status !== "draft" && r.status !== "revoked" && (
+                    {award && r.status !== "draft" && r.status !== "revoked" && r.status !== "expired" && (
                       <div className="w-full sm:w-auto">
                         <AwardActions id={r.id} status={r.status} freeTracks={free} />
                       </div>
