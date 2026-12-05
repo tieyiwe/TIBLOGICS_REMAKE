@@ -370,7 +370,8 @@ export function viewOf(row: AgentReadyScan, staff: boolean): AgentView {
     scannedAt: scan.scannedAt,
     score: row.score,
     verdict: scan.verdict,
-    platform: scan.platform,
+    // What our own site runs on is never shown (the fix guide uses it for other sites).
+    platform: isOwnHost(row.host) ? null : scan.platform,
     guidePlatform: guidePlatform(scan.platform),
     shop: scan.shop,
     tier,

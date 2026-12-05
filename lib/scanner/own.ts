@@ -1,7 +1,8 @@
 import type { Tech } from "./extra";
 
-// Our own site: a scan of it never names the stack it runs on (platform,
-// shop engine, script libraries). Every other site's report still does.
+// Our own site: a scan of it never names what it runs on (platform, shop
+// engine, script libraries, analytics, pixels, booking and chat tools).
+// Every other site's report still describes that site.
 
 const OWN_HOSTS = new Set(["tiblogics.com"]);
 try {
@@ -21,5 +22,5 @@ export function isOwnSite(url: string | null | undefined): boolean {
 }
 
 export function hideOwnStack(tech: Tech, url: string | null | undefined): Tech {
-  return isOwnSite(url) ? { ...tech, cms: null, cmsVersion: null, shop: null, libraries: [] } : tech;
+  return isOwnSite(url) ? { ...tech, cms: null, cmsVersion: null, shop: null, libraries: [], analytics: [], pixels: [], booking: null, chat: [] } : tech;
 }

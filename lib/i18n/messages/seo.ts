@@ -336,9 +336,9 @@ export default tri({
     "Compliance Guard huonyesha hatari za Fair Housing, matangazo ya kifedha na FTC katika rasimu yoyote kabla hujachapisha. Ni zana ya uchunguzi, si ushauri wa kisheria.",
   ],
   "seo.tk.tldr.3": [
-    "Monthly subscription, cancel anytime. Drafts are written by Anthropic's Claude, and what you send is not used to train its models.",
-    "Abonnement mensuel, résiliable à tout moment. Les textes sont rédigés par Claude d'Anthropic, et ce que vous envoyez ne sert pas à entraîner ses modèles.",
-    "Usajili wa kila mwezi, sitisha wakati wowote. Rasimu huandikwa na Claude wa Anthropic, na unachotuma hakitumiki kufunza modeli zake.",
+    "Monthly subscription, cancel anytime. Drafts are written by AI, and what you send is never used to train AI models.",
+    "Abonnement mensuel, résiliable à tout moment. Les textes sont rédigés par l'IA, et ce que vous envoyez ne sert jamais à entraîner des modèles d'IA.",
+    "Usajili wa kila mwezi, sitisha wakati wowote. Rasimu huandikwa na AI, na unachotuma hakitumiki kamwe kufunza modeli za AI.",
   ],
 
   // ── Automation Blueprint ─────────────────────────────────────────────────

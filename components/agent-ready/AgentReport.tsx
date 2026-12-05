@@ -18,11 +18,6 @@ import { startPaidScan } from "@/lib/agent-ready/client";
 
 type Check = NonNullable<AgentView["checks"]>[number];
 const AREAS: Area[] = ["access", "read", "data", "guide"];
-const PLATFORM_LABEL: Record<string, string> = {
-  shopify: "Shopify", woocommerce: "WooCommerce", wordpress: "WordPress", wix: "Wix", squarespace: "Squarespace", webflow: "Webflow",
-  bigcommerce: "BigCommerce", magento: "Magento", prestashop: "PrestaShop", godaddy: "GoDaddy", framer: "Framer", nextjs: "Next.js",
-};
-
 const STATUS_STYLE: Record<Status, { icon: typeof CheckCircle2; cls: string }> = {
   pass: { icon: CheckCircle2, cls: "text-[#1E9E6A]" },
   warn: { icon: AlertTriangle, cls: "text-[#C77700]" },
@@ -154,7 +149,6 @@ export default function AgentReport({
             <p className="mt-1.5 font-dm text-sm leading-relaxed text-[#3A4A5C]">{t(`tools.agent.verdict.${view.verdict}.body`)}</p>
             <div className="mt-3 flex flex-wrap gap-2 font-dm text-xs text-[#3A4A5C]">
               <Chip>{t("tools.agent.r.scanned", { date })}</Chip>
-              {view.platform && <Chip>{t("tools.agent.r.platform", { platform: PLATFORM_LABEL[view.platform] ?? view.platform })}</Chip>}
               {view.shop && <Chip>{t("tools.agent.r.shop")}</Chip>}
             </div>
           </div>

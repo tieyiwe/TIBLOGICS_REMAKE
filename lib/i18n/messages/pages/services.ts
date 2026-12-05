@@ -65,9 +65,9 @@ export default tri({
   ],
   "pages.services.svc.web.name": ["Web & App Development", "Développement web et d'applications", "Utengenezaji wa Tovuti na App"],
   "pages.services.svc.web.desc": [
-    "Next.js, React, full-stack: production-ready, not a prototype.",
-    "Next.js, React, full-stack : prêt pour la production, pas un prototype.",
-    "Next.js, React, full-stack: tayari kwa matumizi halisi, si mfano tu.",
+    "Fast, secure and full-stack: production-ready, not a prototype.",
+    "Rapide, sécurisé, full-stack : prêt pour la production, pas un prototype.",
+    "Haraka, salama, full-stack: tayari kwa matumizi halisi, si mfano tu.",
   ],
   "pages.services.svc.security.name": ["Cybersecurity", "Cybersécurité", "Usalama wa Mtandao"],
   "pages.services.svc.security.desc": [
