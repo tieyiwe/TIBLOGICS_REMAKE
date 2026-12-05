@@ -102,7 +102,6 @@ export const API_RULES: AccessRule[] = [
   { path: "/api/admin/setup", key: "__pass__" },
   { path: "/api/admin/change-password", key: "__pass__" },
   { path: "/api/admin/collaborators/accept", key: "__pass__" },
-  { path: "/api/admin/clear-dev-data", key: "__pass__" },
   // Any staff member; the handler filters by permission itself.
   { path: "/api/admin/search", key: "__staff__" },
   { path: "/api/admin/notifications", key: "__staff__" },
