@@ -14,6 +14,8 @@ const TONE: Record<string, string> = {
   success: "bg-[var(--a-success-bg)] text-[var(--a-success)] ring-[#c8ead6]",
   warn: "bg-[var(--a-warn-bg)] text-[var(--a-warn)] ring-[#f7dcb5]",
   info: "bg-[var(--a-info-bg)] text-[var(--a-info)] ring-[#d3def3]",
+  danger: "bg-[var(--a-danger-bg)] text-[var(--a-danger)] ring-[#f6cccc]",
+  orange: "bg-[var(--a-orange-bg)] text-[var(--a-orange-text)] ring-[#f9d6b8]",
 };
 
 export function StatusMenu({
@@ -27,7 +29,7 @@ export function StatusMenu({
   onChange: (status: string) => void;
   className?: string;
 }) {
-  const st = PROJECT_STATUSES.find((s) => s.value === status) ?? PROJECT_STATUSES[1];
+  const st = PROJECT_STATUSES.find((s) => s.value === status) ?? PROJECT_STATUSES[0];
   return (
     <span className={cn("relative z-[1] inline-flex shrink-0", className)}>
       <select

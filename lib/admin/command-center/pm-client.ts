@@ -15,7 +15,7 @@ export function healthSignals(
   today: string,
 ): HealthSignal[] {
   const out: HealthSignal[] = [];
-  if (p.status !== "ACTIVE") return out;
+  if (p.status !== "ACTIVE" && p.status !== "CONCEPT") return out;
   const overdue = openTasks.filter((t) => t.dueKey && t.dueKey < today).length;
   if (overdue) out.push({ kind: "overdue", text: `${overdue} overdue task${overdue === 1 ? "" : "s"}` });
   if (overdueMilestones) out.push({ kind: "milestone", text: `${overdueMilestones} missed milestone${overdueMilestones === 1 ? "" : "s"}` });

@@ -48,14 +48,15 @@ function NavRow({
   // the first sub-item). Icons-only sidebar: the name still opens the page.
   const folds = hasSubs && !collapsed && subs.some((s) => s.href === item.href);
   const rowCls = cn(
-    "relative flex min-h-[44px] flex-1 items-center gap-3 rounded-[8px] text-left lg:min-h-[36px] font-dm text-[13.5px] font-medium transition-colors duration-150",
+    // Main menu rows: larger, bolder and brighter than their sub-items.
+    "relative flex min-h-[44px] flex-1 items-center gap-3 rounded-[8px] text-left lg:min-h-[38px] font-dm text-[14px] font-semibold tracking-[.005em] transition-colors duration-150",
     collapsed ? "justify-center px-0" : "px-2.5",
-    inBranch ? "bg-white/[.09] text-white" : "text-white/70 hover:bg-white/[.06] hover:text-white",
+    inBranch ? "bg-white/[.10] text-white" : "text-white/85 hover:bg-white/[.07] hover:text-white",
   );
   const inner = (
     <>
       {inBranch ? <span className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r bg-[var(--a-orange)]" aria-hidden /> : null}
-      <Icon size={17} className={cn("shrink-0", inBranch ? "text-white" : "text-white/60 group-hover:text-white")} aria-hidden />
+      <Icon size={18} className={cn("shrink-0", inBranch ? "text-[var(--a-orange)]" : "text-white/70 group-hover:text-white")} aria-hidden />
       {!collapsed ? <span className="min-w-0 flex-1 truncate">{item.label}</span> : null}
       {badge && badge > 0 ? (
         collapsed ? (
@@ -102,7 +103,7 @@ function NavRow({
         ) : null}
       </div>
       {hasSubs && !collapsed && expanded ? (
-        <ul className="mb-1 ml-[22px] mt-0.5 flex flex-col gap-0.5 border-l border-white/10 pl-2">
+        <ul className="mb-1.5 ml-[19px] mt-0.5 flex flex-col gap-px border-l border-white/15 pl-3" data-testid="nav-sub">
           {subs.map((sub) => {
             const on = current === sub.href;
             return (
@@ -112,10 +113,12 @@ function NavRow({
                   onClick={onNavigate}
                   aria-current={on ? "page" : undefined}
                   className={cn(
-                    "flex min-h-[40px] items-center rounded-[7px] px-2.5 font-dm text-[13px] lg:min-h-[32px] transition-colors duration-150",
-                    on ? "bg-white/[.09] font-semibold text-white" : "text-white/60 hover:bg-white/[.06] hover:text-white",
+                    // Sub-items: smaller, lighter and indented with a dot, so they read as part of the menu above.
+                    "flex min-h-[40px] items-center gap-2.5 rounded-[7px] px-2 font-dm text-[12.5px] font-normal lg:min-h-[30px] transition-colors duration-150",
+                    on ? "bg-white/[.08] text-white" : "text-white/60 hover:bg-white/[.05] hover:text-white",
                   )}
                 >
+                  <span aria-hidden className={cn("h-1.5 w-1.5 shrink-0 rounded-full", on ? "bg-[var(--a-orange)]" : "bg-white/30")} />
                   <span className="truncate">{sub.label}</span>
                 </Link>
               </li>

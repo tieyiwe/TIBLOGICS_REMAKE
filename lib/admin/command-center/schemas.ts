@@ -35,7 +35,7 @@ export const projectCreateSchema = z
     name: text(120).min(1, "Name the project"),
     description: text(4000).optional(),
     category: z.enum(PROJECT_CATEGORY_VALUES).default("INTERNAL"),
-    status: z.enum(PROJECT_STATUS_VALUES).default("ACTIVE"),
+    status: z.enum(PROJECT_STATUS_VALUES).default("CONCEPT"), // new projects start as "Started"
     priority: z.enum(PROJECT_PRIORITY_VALUES).default("MEDIUM"),
     color: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
     ownerId: staffId.nullable().optional(),

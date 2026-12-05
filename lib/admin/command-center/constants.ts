@@ -28,13 +28,24 @@ export const PROJECT_CATEGORIES = [
 ] as const;
 export const PROJECT_CATEGORY_VALUES = ["CLIENT", "SAAS", "EDUCATION", "INTERNAL"] as const;
 
+// In the order projects are listed: work in progress first, then just
+// started, stalled, completed, and abandoned last. The stored values are the
+// original enum (no database change): CONCEPT shows as "Started", ACTIVE as
+// "In progress", PAUSED as "Stalled", ARCHIVED as "Abandoned". Archiving a
+// project (hiding it) is the separate `archived` flag.
 export const PROJECT_STATUSES = [
-  { value: "CONCEPT", label: "Concept", tone: "neutral" },
-  { value: "ACTIVE", label: "Active", tone: "info" },
-  { value: "PAUSED", label: "Paused", tone: "warn" },
+  { value: "ACTIVE", label: "In progress", tone: "info" },
+  { value: "CONCEPT", label: "Started", tone: "orange" },
+  { value: "PAUSED", label: "Stalled", tone: "warn" },
   { value: "COMPLETED", label: "Completed", tone: "success" },
-  { value: "ARCHIVED", label: "Archived", tone: "neutral" },
+  { value: "ARCHIVED", label: "Abandoned", tone: "danger" },
 ] as const;
+/** Sort rank: in progress first, abandoned last. */
+export const statusRank = (s: string) => {
+  const i = PROJECT_STATUSES.findIndex((x) => x.value === s);
+  return i < 0 ? PROJECT_STATUSES.length : i;
+};
+export const statusInfo = (s: string) => PROJECT_STATUSES.find((x) => x.value === s) ?? PROJECT_STATUSES[0];
 export const PROJECT_STATUS_VALUES = ["CONCEPT", "ACTIVE", "PAUSED", "COMPLETED", "ARCHIVED"] as const;
 
 export const PROJECT_PRIORITIES = [

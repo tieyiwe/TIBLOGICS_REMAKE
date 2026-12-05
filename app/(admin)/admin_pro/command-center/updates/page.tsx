@@ -12,7 +12,7 @@ export default async function UpdatesPage() {
   const today = new Date().toISOString().slice(0, 10);
   const [shell, updates, portfolio] = await Promise.all([ccShellData(staff), updatesDigest(8), getPortfolio({ withFinance: false, today })]);
   const quiet = portfolio
-    .filter((p) => p.status === "ACTIVE" && p.signals.some((s) => s.kind === "stale"))
+    .filter((p) => (p.status === "ACTIVE" || p.status === "CONCEPT") && p.signals.some((s) => s.kind === "stale"))
     .map((p) => ({ id: p.id, name: p.name, color: p.color, lastUpdateAt: p.lastUpdateAt, text: p.signals.find((s) => s.kind === "stale")!.text }));
   return <UpdatesClient shell={shell} updates={updates} quiet={quiet} />;
 }

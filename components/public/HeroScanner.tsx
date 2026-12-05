@@ -126,7 +126,7 @@ export default function HeroScanner({ compact = false }: { compact?: boolean }) 
       <div
         className={
           compact
-            ? "relative h-full overflow-hidden rounded-3xl bg-gradient-to-br from-[#1E4FA0] to-[#163A78] p-5 text-white shadow-[0_18px_50px_-20px_rgba(30,79,160,0.6)] ring-1 ring-white/10 sm:p-6"
+            ? "relative h-full overflow-hidden rounded-3xl bg-gradient-to-br from-[#3B6A8F] via-[#335F82] to-[#2B5576] p-5 text-white shadow-[0_18px_50px_-20px_rgba(43,85,118,0.6)] ring-1 ring-white/15 sm:p-6"
             : "relative overflow-hidden rounded-3xl bg-[#0D1B2A] p-6 sm:p-8 text-white shadow-[0_24px_80px_-20px_rgba(13,27,42,0.55)] ring-1 ring-white/10"
         }
       >
@@ -143,7 +143,7 @@ export default function HeroScanner({ compact = false }: { compact?: boolean }) 
         />
 
         <div className="relative">
-          <div className="flex items-center gap-2 text-[11px] font-dm font-semibold uppercase tracking-[0.18em] text-[#F47C20]">
+          <div className={`flex items-center gap-2 text-[11px] font-dm font-semibold uppercase tracking-[0.18em] ${compact ? "text-[#FFE2C7]" : "text-[#F47C20]"}`}>
             {/* Green "live" pulse with an orange ring, so it reads as on-air rather than as a brand accent. */}
             <span className="relative flex h-2.5 w-2.5">
               <span className="absolute inline-flex h-full w-full rounded-full bg-[#22C55E] opacity-70 motion-safe:animate-ping" />
@@ -155,7 +155,7 @@ export default function HeroScanner({ compact = false }: { compact?: boolean }) 
           <h2 className={`mt-3 font-syne font-bold leading-tight ${compact ? "text-xl sm:text-2xl" : "text-2xl sm:text-[1.7rem]"}`}>
             {t("home.scan.title")}
           </h2>
-          <p className="mt-2 font-dm text-sm text-white/60 leading-relaxed">
+          <p className={`mt-2 font-dm text-sm leading-relaxed ${compact ? "text-white/85" : "text-white/60"}`}>
             {t("home.scan.intro")}
           </p>
 
@@ -172,7 +172,7 @@ export default function HeroScanner({ compact = false }: { compact?: boolean }) 
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
                 disabled={state === "scanning"}
-                className="min-w-0 flex-1 rounded-xl border border-white/15 bg-white/[0.06] px-4 py-3 font-dm text-[15px] text-white placeholder:text-white/35 outline-none transition focus:border-[#F47C20]/70 focus:bg-white/[0.09] focus:ring-4 focus:ring-[#F47C20]/15 disabled:opacity-60"
+                className={`min-w-0 flex-1 rounded-xl border border-white/15 bg-white/[0.06] px-4 py-3 font-dm text-[15px] text-white ${compact ? "placeholder:text-white/60" : "placeholder:text-white/35"} outline-none transition focus:border-[#F47C20]/70 focus:bg-white/[0.09] focus:ring-4 focus:ring-[#F47C20]/15 disabled:opacity-60`}
               />
               <button
                 type="submit"
@@ -194,7 +194,7 @@ export default function HeroScanner({ compact = false }: { compact?: boolean }) 
               <ul className="grid grid-cols-2 gap-2">
                 {AREAS.map((a) => (
                   <li key={a.key} className={`rounded-xl border border-white/10 bg-white/[0.04] px-3 ${compact ? "py-2" : "py-3"}`}>
-                    <p className="font-dm text-xs text-white/50">{t(`home.scan.area.${a.label}`)}</p>
+                    <p className={`font-dm text-xs ${compact ? "text-white/90" : "text-white/50"}`}>{t(`home.scan.area.${a.label}`)}</p>
                     <div className="mt-2 h-1.5 rounded-full bg-white/10" />
                   </li>
                 ))}

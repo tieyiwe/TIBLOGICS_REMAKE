@@ -6,6 +6,7 @@ import { sopForPath } from "@/lib/sops/paths";
 import { signOut, useSession } from "next-auth/react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
+  ArrowLeft,
   Bell,
   BookCheck,
   Briefcase,
@@ -126,6 +127,11 @@ export default function AdminHeader() {
   const pageTitle = curEntry ? (curEntry.parent ? curEntry.label.split(": ").pop()! : curEntry.label) : "Admin";
   const crumb = curEntry ? (curEntry.parent ? `${curEntry.section} / ${curEntry.parent}` : curEntry.section) : null;
   const deeper = !!cur && pathname !== cur;
+  // Back arrow: from a detail page to its list, and from a submenu page to
+  // its main menu page. Main menu pages have none.
+  const parentItem = sections.flatMap((x) => x.items).find((i) => (i.subItems?.length ?? 0) > 1 && i.subItems!.some((x) => x.href === cur) && i.href !== cur);
+  const backHref = deeper ? cur : parentItem?.href ?? null;
+  const backLabel = deeper ? pageTitle : parentItem?.label ?? "";
 
   const bell = usePopover();
   const create = usePopover();
@@ -171,6 +177,17 @@ export default function AdminHeader() {
           <Menu size={20} aria-hidden />
         </button>
 
+        {backHref ? (
+          <Link
+            href={backHref}
+            aria-label={`Back to ${backLabel}`}
+            title={`Back to ${backLabel}`}
+            data-testid="header-back"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--a-radius-control)] border border-[var(--a-border)] text-[var(--a-ink-2)] hover:bg-[var(--a-surface-2)] hover:text-[var(--a-ink)] sm:h-9 sm:w-9"
+          >
+            <ArrowLeft size={18} aria-hidden />
+          </Link>
+        ) : null}
         <div className="min-w-0 flex-1">
           {crumb ? (
             <p className="hidden truncate font-dm text-[11.5px] font-medium text-[var(--a-ink-3)] sm:block">

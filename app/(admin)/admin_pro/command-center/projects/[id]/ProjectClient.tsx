@@ -88,7 +88,7 @@ export default function ProjectClient({
   const open = topTasks.filter((t) => !t.done);
   const overdueMs = b.milestones.filter((m) => !m.done && m.dueKey < today).length;
   const signals = healthSignals(p, open, overdueMs, today);
-  const st = PROJECT_STATUSES.find((s) => s.value === p.status) ?? PROJECT_STATUSES[1];
+  const st = PROJECT_STATUSES.find((s) => s.value === p.status) ?? PROJECT_STATUSES[0];
 
   const tabs = [
     { id: "overview", label: "Overview" },

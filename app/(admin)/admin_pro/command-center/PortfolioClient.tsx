@@ -17,7 +17,7 @@ import {
 import { cn } from "@/lib/utils";
 import { Badge, Button, EmptyState, Menu, SearchInput, Segmented, Select, StatCard, Toolbar, useToast, type BadgeTone, type MenuItem } from "@/components/admin/ui";
 import type { PortfolioProject } from "@/lib/admin/command-center/pm";
-import { HEALTH, PROJECT_CATEGORIES, PROJECT_COLORS, PROJECT_PRIORITIES, PROJECT_STATUSES } from "@/lib/admin/command-center/constants";
+import { HEALTH, PROJECT_CATEGORIES, PROJECT_COLORS, PROJECT_PRIORITIES, PROJECT_STATUSES, statusInfo, statusRank } from "@/lib/admin/command-center/constants";
 import { addDays, diffDays, fmtDay, localTodayKey, relativeDay } from "@/lib/admin/command-center/dates";
 import { fmtUsd } from "@/lib/admin/command-center/money";
 import { StatusMenu } from "./_components/StatusMenu";
@@ -48,11 +48,13 @@ interface Filters {
   view: string;
 }
 
-const DEFAULT_FILTERS: Filters = { q: "", category: "", status: "open", priority: "", owner: "", health: "", starred: false, view: "cards" };
+const DEFAULT_FILTERS: Filters = { q: "", category: "", status: "", priority: "", owner: "", health: "", starred: false, view: "cards" };
 const VIEWS = ["cards", "board", "table", "timeline"];
-const FILTER_KEY = "tib.cc.portfolio";
+// v2: the default view lists every project (in progress first, completed and
+// abandoned after), so older saved filters start fresh.
+const FILTER_KEY = "tib.cc.portfolio.v2";
 
-const statusMeta = (s: string) => PROJECT_STATUSES.find((x) => x.value === s) ?? PROJECT_STATUSES[1];
+const statusMeta = statusInfo;
 
 export default function PortfolioClient({
   shell,
@@ -120,7 +122,7 @@ export default function PortfolioClient({
       if (filters.starred && !p.starred) return false;
       if (q && !`${p.name} ${p.description ?? ""} ${p.clientName ?? ""}`.toLowerCase().includes(q)) return false;
       return true;
-    });
+    }).sort((a, b) => statusRank(a.status) - statusRank(b.status) || Number(b.starred) - Number(a.starred));
   }, [projects, filters]);
 
   const live = projects.filter((p) => !p.archived && p.status !== "COMPLETED" && p.status !== "ARCHIVED");
@@ -222,14 +224,14 @@ export default function PortfolioClient({
       >
         <SearchInput value={filters.q} onChange={(e) => set({ q: e.target.value })} placeholder="Filter projects" label="Filter projects" />
         <Select label="Status" value={filters.status} onChange={(e) => set({ status: e.target.value })}>
-          <option value="open">Open</option>
-          <option value="">All active</option>
-          {PROJECT_STATUSES.filter((s) => s.value !== "ARCHIVED").map((s) => (
+          <option value="">All projects</option>
+          <option value="open">Open (not completed or abandoned)</option>
+          {PROJECT_STATUSES.map((s) => (
             <option key={s.value} value={s.value}>
               {s.label}
             </option>
           ))}
-          <option value="archived">Archived</option>
+          <option value="archived">Archived (hidden)</option>
         </Select>
         <Select label="Category" value={filters.category} onChange={(e) => set({ category: e.target.value })}>
           <option value="">All categories</option>
@@ -421,7 +423,7 @@ function ProjectCard({ p, staff, today, canFinance, onStar, onStatus }: { p: Por
             </span>
           ))}
           {p.deadlineKey ? (
-            <span className={cn("ml-auto inline-flex items-center gap-1", p.deadlineKey < today && p.status === "ACTIVE" ? "text-[var(--a-danger)]" : "text-[var(--a-ink-3)]")}>
+            <span className={cn("ml-auto inline-flex items-center gap-1", p.deadlineKey < today && (p.status === "ACTIVE" || p.status === "CONCEPT") ? "text-[var(--a-danger)]" : "text-[var(--a-ink-3)]")}>
               <CalendarClock size={12} aria-hidden /> Due {fmtDay(p.deadlineKey, { withYear: p.deadlineKey.slice(0, 4) !== today.slice(0, 4) })}
             </span>
           ) : null}
@@ -434,7 +436,7 @@ function ProjectCard({ p, staff, today, canFinance, onStar, onStatus }: { p: Por
 // ── Board (drag between statuses) ────────────────────────────────────────────
 
 function Board({ projects, staff, today, onMove }: { projects: PortfolioProject[]; staff: StaffLite[]; today: string; onMove: (id: string, status: string) => void }) {
-  const cols = PROJECT_STATUSES.filter((s) => s.value !== "ARCHIVED");
+  const cols = PROJECT_STATUSES;
   const [over, setOver] = useState<string | null>(null);
   return (
     <div className="a-scroll-thin -mx-4 flex gap-3 overflow-x-auto px-4 pb-3 sm:mx-0 sm:px-0">
@@ -509,10 +511,10 @@ function Board({ projects, staff, today, onMove }: { projects: PortfolioProject[
 // ── Table ────────────────────────────────────────────────────────────────────
 
 function ProjectTable({ projects, staff, today, canFinance, onStatus }: { projects: PortfolioProject[]; staff: StaffLite[]; today: string; canFinance: boolean; onStatus: (id: string, status: string) => void }) {
-  const [sort, setSort] = useState<{ key: string; dir: 1 | -1 }>({ key: "name", dir: 1 });
+  const [sort, setSort] = useState<{ key: string; dir: 1 | -1 }>({ key: "status", dir: 1 });
   const rows = [...projects].sort((a, b) => {
     const v = (p: PortfolioProject): string | number =>
-      sort.key === "progress" ? p.progress : sort.key === "deadline" ? p.deadlineKey ?? "9999" : sort.key === "open" ? p.openCount : sort.key === "revenue" ? revenueOf(p) : p.name.toLowerCase();
+      sort.key === "status" ? statusRank(p.status) * 1000 - (p.starred ? 1 : 0) : sort.key === "progress" ? p.progress : sort.key === "deadline" ? p.deadlineKey ?? "9999" : sort.key === "open" ? p.openCount : sort.key === "revenue" ? revenueOf(p) : p.name.toLowerCase();
     const x = v(a);
     const y = v(b);
     return (x < y ? -1 : x > y ? 1 : 0) * sort.dir;
@@ -532,7 +534,7 @@ function ProjectTable({ projects, staff, today, canFinance, onStatus }: { projec
           <thead className="bg-[var(--a-surface-2)]">
             <tr>
               <Th k="name">Project</Th>
-              <th scope="col" className="border-b border-[var(--a-border)] px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-[.08em] text-[var(--a-ink-3)]">Status</th>
+              <Th k="status">Status</Th>
               <th scope="col" className="border-b border-[var(--a-border)] px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-[.08em] text-[var(--a-ink-3)]">Owner</th>
               <Th k="progress">Progress</Th>
               <Th k="open" right>
