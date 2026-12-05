@@ -56,7 +56,14 @@ export default function AgentHeroScanner({ reportPrice, freeFirst = true }: { re
     <div className="relative h-full" data-testid="home-agent">
       <div className="relative flex h-full flex-col overflow-hidden rounded-3xl bg-[#0D1B2A] p-5 text-white shadow-[0_18px_50px_-20px_rgba(13,27,42,0.6)] ring-1 ring-white/10 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="font-dm text-[11px] font-bold uppercase tracking-[0.16em] text-[#F47C20]">{t("home.agent.tag")}</p>
+          <p className="flex items-center gap-2 font-dm text-[11px] font-bold uppercase tracking-[0.16em] text-[#F47C20]">
+            {/* The same green "live" pulse as the website scanner beside it. */}
+            <span className="relative flex h-2.5 w-2.5">
+              <span className="absolute inline-flex h-full w-full rounded-full bg-[#22C55E] opacity-70 motion-safe:animate-ping" />
+              <span className="live-pulse relative inline-flex h-2.5 w-2.5 rounded-full bg-[#22C55E] ring-2 ring-[#F47C20]" data-testid="agent-live-dot" />
+            </span>
+            {t("home.agent.tag")}
+          </p>
           {freeFirst && <span className="rounded-full bg-[#22C55E]/15 px-2.5 py-1 font-dm text-[11px] font-bold text-[#86EFAC] ring-1 ring-[#22C55E]/30" data-testid="home-agent-free">
             {t("agentScan.free")}
           </span>}

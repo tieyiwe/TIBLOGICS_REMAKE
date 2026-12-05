@@ -112,10 +112,10 @@ export function badRequest(error: string, details?: unknown) {
   return NextResponse.json({ error, ...(details ? { details } : {}) }, { status: 400 });
 }
 
-export function zodMessage(err: { issues: Array<{ path: (string | number)[]; message: string }> }): string {
+export function zodMessage(err: { issues: ReadonlyArray<{ path: ReadonlyArray<PropertyKey>; message: string }> }): string {
   const i = err.issues[0];
   if (!i) return "Invalid input";
-  return i.path.length ? `${i.path.join(".")}: ${i.message}` : i.message;
+  return i.path.length ? `${i.path.map(String).join(".")}: ${i.message}` : i.message;
 }
 
 /**

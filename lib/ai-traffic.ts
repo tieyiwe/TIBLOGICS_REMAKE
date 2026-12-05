@@ -14,7 +14,8 @@ export const AI_TRAFFIC_KEY = "ai_traffic_meter";
 
 const url = z.string().trim().url().max(500).refine((u) => /^https:\/\//i.test(u), "https only");
 
-export const Entry = z
+/** The fields, without the cross-field check (so new entries can extend it). */
+export const EntryFields = z
   .object({
     id: z.string().regex(/^[a-z0-9]{6,32}$/),
     /** When the figure was published (YYYY-MM-DD). */
@@ -31,8 +32,10 @@ export const Entry = z
     growthPct: z.number().min(-100).max(100000).nullable().default(null),
     growthSource: z.string().trim().max(80).default(""),
     growthUrl: z.union([url, z.literal("")]).default(""),
-  })
-  .refine((e) => Math.abs(e.botsPct + e.humansPct - 100) <= 1, { message: "Bots and humans should add up to 100%" });
+  });
+export const addsUp = (e: { botsPct: number; humansPct: number }) => Math.abs(e.botsPct + e.humansPct - 100) <= 1;
+export const ADDS_UP = { message: "Bots and humans should add up to 100%" };
+export const Entry = EntryFields.refine(addsUp, ADDS_UP);
 
 export type TrafficEntry = z.infer<typeof Entry>;
 

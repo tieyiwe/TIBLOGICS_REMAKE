@@ -94,7 +94,7 @@ const LabFields = z.object({
   briefMd: z.string().max(20000).min(10),
   scenarioMd: z.string().max(20000).nullable().optional(),
   objectives: z.array(Objective).min(1, "Add at least one objective to score against").max(10),
-  config: z.record(z.unknown()),
+  config: z.record(z.string(), z.unknown()),
   passScore: z.coerce.number().int().min(0).max(100),
   points: z.coerce.number().int().min(0).max(1000),
   estimatedMinutes: z.coerce.number().int().min(1).max(600),

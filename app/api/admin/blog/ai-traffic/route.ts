@@ -4,7 +4,7 @@ import { z } from "zod";
 import { requirePermission } from "@/lib/require-admin";
 import { auditFromRequest } from "@/lib/admin/audit";
 import { csrfGuard } from "@/lib/learn/account-status/admin-auth";
-import { DEFAULT_ENTRIES, Entry, saveTrafficEntries, savedTrafficEntries, trafficEntries } from "@/lib/ai-traffic";
+import { DEFAULT_ENTRIES, Entry, EntryFields, addsUp, ADDS_UP, saveTrafficEntries, savedTrafficEntries, trafficEntries } from "@/lib/ai-traffic";
 
 // AI vs Humans figures (lib/ai-traffic.ts). AI Times manage access: proxy.ts
 // checks the area (lib/admin/access-map.ts), this checks again.
@@ -21,7 +21,7 @@ export async function GET() {
   return NextResponse.json({ entries: await trafficEntries(), saved: (await savedTrafficEntries()) !== null });
 }
 
-const NewEntry = Entry.innerType().extend({ id: z.string().regex(/^[a-z0-9]{6,32}$/).optional() });
+const NewEntry = EntryFields.extend({ id: z.string().regex(/^[a-z0-9]{6,32}$/).optional() }).refine(addsUp, ADDS_UP);
 
 export async function POST(req: NextRequest) {
   const bad = csrfGuard(req);
