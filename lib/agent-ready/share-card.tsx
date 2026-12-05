@@ -51,7 +51,7 @@ export async function shareCardImage(found: ShareCard | null, format: "wide" | "
   const card: ShareCard = found ?? { id: "invite", host: "", score: 100, perfect: true, shop: false, locale, scannedAt: new Date() };
   const t = translatorFor(card.locale);
   const copy = invite
-    ? { ...shareCopy(t, card), kicker: t("tools.agent.share.brandTag"), title: t("tools.agent.share.cta"), headline: t("tools.agent.share.ctaSub"), body: t("tools.agent.share.page.tryBody") }
+    ? { ...shareCopy(t, card), kicker: t("tools.agent.share.brandTag"), title: t("tools.agent.share.invite.title"), headline: t("tools.agent.share.invite.headline"), body: t("tools.agent.share.invite.body") }
     : shareCopy(t, card);
   const [fonts, mark] = await Promise.all([ogFonts(), logo()]);
   const square = format === "square";
