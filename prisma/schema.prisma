@@ -139,6 +139,8 @@ model ScannerLead {
   rescanCredits   Int       @default(0)
   rescanUntil     DateTime?
   /// The scan this one re-measured, when it used a re-scan credit.
+  /// Scanned by the team: never counts toward the site's free scans
+  staff           Boolean   @default(false)
   parentId        String?
   emailedAt       DateTime?
   followupStage   Int       @default(0)

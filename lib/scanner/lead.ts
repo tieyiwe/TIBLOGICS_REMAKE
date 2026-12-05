@@ -26,12 +26,12 @@ export type ScanResult =
   | { kind: "limit"; domain: string; used: number; resetAt: string }
   | { kind: "error"; status: 400 | 502; error: string };
 
-/** Free scans of a site in the window (re-scans and bought scans do not count). */
+/** Free scans of a site in the window (re-scans, bought scans and the team's scans do not count). */
 async function freeScansUsed(domain: string): Promise<{ used: number; oldest: Date | null }> {
   const since = new Date(Date.now() - LIMIT_WINDOW_DAYS * 86_400_000);
   const rows = await prisma.$queryRawUnsafe<Array<{ used: number; oldest: Date | null }>>(
     `SELECT count(*)::int AS used, min("createdAt") AS oldest FROM "ScannerLead"
-     WHERE "domain" = $1 AND "createdAt" >= $2 AND "parentId" IS NULL
+     WHERE "domain" = $1 AND "createdAt" >= $2 AND "parentId" IS NULL AND "staff" = false
        AND COALESCE(("extra"->>'held')::boolean, false) = false`,
     domain,
     since,
@@ -123,6 +123,7 @@ export async function runPublicScan(opts: {
       domain,
       token: newToken(),
       locale: opts.locale,
+      staff: opts.staff,
       overallScore: scan.overallScore,
       seoScore: scan.seoScore,
       perfScore: scan.perfScore,

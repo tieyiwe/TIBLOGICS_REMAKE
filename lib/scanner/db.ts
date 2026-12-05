@@ -30,12 +30,21 @@ const STATEMENTS = [
   `CREATE UNIQUE INDEX IF NOT EXISTS "ScannerLead_token_key" ON "ScannerLead"("token")`,
   `CREATE INDEX IF NOT EXISTS "ScannerLead_domain_createdAt_idx" ON "ScannerLead"("domain", "createdAt")`,
   `CREATE INDEX IF NOT EXISTS "ScannerLead_followupAt_idx" ON "ScannerLead"("followupAt")`,
+  // Scanned by the team (admin, or signed in as staff): never counts toward a
+  // site's free scans (lib/scanner/lead.ts freeScansUsed).
+  `ALTER TABLE "ScannerLead" ADD COLUMN IF NOT EXISTS "staff" BOOLEAN NOT NULL DEFAULT false`,
 ];
+
+// Team scans made before the "staff" column existed, found through the scan
+// log, so they stop counting against clients' free scans now. Repeats harmlessly.
+const BACKFILL = `UPDATE "ScannerLead" l SET "staff" = true FROM "ScanLog" s
+  WHERE s."leadId" = l."id" AND s."staff" = true AND l."staff" = false AND l."createdAt" >= now() - interval '60 days'`;
 
 let ready: Promise<void> | null = null;
 export function ensureScannerColumns(): Promise<void> {
   ready ??= (async () => {
     for (const sql of STATEMENTS) await prisma.$executeRawUnsafe(sql);
+    await prisma.$executeRawUnsafe(BACKFILL).catch(() => {}); // no scan log yet: nothing to backfill
   })().catch((err) => {
     ready = null;
     throw err;

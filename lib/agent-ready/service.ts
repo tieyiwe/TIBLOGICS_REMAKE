@@ -138,8 +138,10 @@ export async function runScan(url: string, opts: { locale: Locale; ip: string; s
   }
   const hours = reuseHours();
   if (hours > 0) {
+    // Only customers' checks are reused: a team scan from admin stays
+    // invisible here and never uses up the site's free check.
     const recent = await prisma.agentReadyScan.findFirst({
-      where: { host, updatedAt: { gte: new Date(Date.now() - hours * 3_600_000) } },
+      where: { host, staff: false, updatedAt: { gte: new Date(Date.now() - hours * 3_600_000) } },
       orderBy: { updatedAt: "desc" },
     });
     if (recent) {
