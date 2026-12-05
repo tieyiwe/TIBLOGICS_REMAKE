@@ -6,7 +6,7 @@ import type { Messages } from "./types";
 
 const messages: Messages = {
   en: {
-    "tools.agent.r.platform": "Built with {platform}",
+    "tools.agent.r.platform": "Your platform is built with {platform}",
     "tools.agent.perfect.title": "Congratulations! 🎉",
     "tools.agent.perfect.body": "Your site is 100% ready for AI agents: AI assistants, AI search and shopping agents can reach it, read it and recommend you.",
     "tools.agent.next.title": "Next: how optimized and secure is your platform?",
@@ -519,7 +519,7 @@ const messages: Messages = {
   },
 
   fr: {
-    "tools.agent.r.platform": "Construit avec {platform}",
+    "tools.agent.r.platform": "Votre plateforme est construite avec {platform}",
     "tools.agent.perfect.title": "Félicitations ! 🎉",
     "tools.agent.perfect.body": "Votre site est prêt à 100 % pour les agents IA : les assistants IA, la recherche IA et les agents d'achat peuvent l'atteindre, le lire et vous recommander.",
     "tools.agent.next.title": "Étape suivante : votre plateforme est-elle optimisée et sécurisée ?",
@@ -1026,7 +1026,7 @@ const messages: Messages = {
   },
 
   sw: {
-    "tools.agent.r.platform": "Imejengwa kwa {platform}",
+    "tools.agent.r.platform": "Jukwaa lako limejengwa kwa {platform}",
     "tools.agent.perfect.title": "Hongera! 🎉",
     "tools.agent.perfect.body": "Tovuti yako iko tayari 100% kwa mawakala wa AI: wasaidizi wa AI, utafutaji wa AI na mawakala wa ununuzi wanaweza kuifikia, kuisoma na kukupendekeza.",
     "tools.agent.next.title": "Inayofuata: je, jukwaa lako limeboreshwa na liko salama?",
