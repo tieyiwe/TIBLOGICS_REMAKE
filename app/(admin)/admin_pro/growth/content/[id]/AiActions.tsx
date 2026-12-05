@@ -1,13 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { AlertTriangle, Check, Copy, Globe2, Languages, MapPin, Minimize2, Plus, RefreshCw, Shuffle, X, Zap } from "lucide-react";
+import { AlertTriangle, Check, Copy, Globe2, Languages, MapPin, Minimize2, RefreshCw, Shuffle, X, Zap } from "lucide-react";
 import { Badge, Button, useToast } from "@/components/admin/ui";
 import type { RewriteKind, RewriteOp } from "@/lib/growth/content/rewrite";
 
 // Per-item AI actions for the kit editor (Haiku via /kits/[id]/rewrite).
 // Results come back as suggestions with their own claim-check warnings; the
-// owner replaces the item, adds a variant as a new post, or dismisses.
+// owner replaces the item, copies it, or dismisses.
 
 export interface Suggestion<T> {
   op: RewriteOp;
@@ -88,19 +88,17 @@ const OP_LABEL: Record<RewriteOp, string> = {
   translate: "Translation",
 };
 
-/** Suggestion cards: replace, add as new (posts), copy, or dismiss. */
+/** Suggestion cards: replace, copy, or dismiss. */
 export function Suggestions<T>({
   s,
   render,
   onReplace,
-  onAdd,
   onDismiss,
   copyText,
 }: {
   s: Suggestion<T>;
   render: (item: T) => React.ReactNode;
   onReplace: (item: T) => void;
-  onAdd?: (item: T) => void;
   onDismiss: () => void;
   copyText?: (item: T) => string;
 }) {
@@ -124,7 +122,6 @@ export function Suggestions<T>({
             )}
             <div className="mt-3 flex flex-wrap gap-1.5">
               <Button size="sm" variant="primary" icon={Check} onClick={() => onReplace(it)} data-testid="use-suggestion">Use this</Button>
-              {onAdd && <Button size="sm" icon={Plus} onClick={() => onAdd(it)}>Add as new post</Button>}
               {copyText && <Button size="sm" variant="ghost" icon={Copy} onClick={() => navigator.clipboard.writeText(copyText(it)).catch(() => {})}>Copy</Button>}
             </div>
           </div>

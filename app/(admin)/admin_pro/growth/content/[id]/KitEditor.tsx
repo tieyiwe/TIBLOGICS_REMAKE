@@ -3,26 +3,21 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { AlertTriangle, CalendarPlus, CheckCircle2, Image as ImageIcon, Mail, Plus, Save, Trash2 } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Mail, Save, Trash2 } from "lucide-react";
 import { Badge, Button, Segmented, Tabs, useToast } from "@/components/admin/ui";
-import type { KitAd, KitContent, KitEmail, KitPost } from "@/lib/growth/content/kit-types";
-import type { PostView } from "@/lib/growth/content/posts";
-import { composePost, PLATFORM_INFO, PLATFORMS, STATUS_LABEL, type Platform, type PostStatus } from "@/lib/growth/content/platforms";
-import { adWhere, checkText, claimContext, emailWhere, lengthWarning, postWhere, SAMPLE_SHORT_URL, type ClaimContext } from "@/lib/growth/content/claims";
-import type { CardContext } from "@/lib/growth/cards/spec";
-import PostDrawer, { fmtWhen, type AudienceTz } from "../../_components/PostDrawer";
-import CardStudio, { cardUrl } from "../../_components/CardStudio";
+import type { KitAd, KitContent, KitEmail } from "@/lib/growth/content/kit-types";
+import { adWhere, checkText, claimContext, emailWhere } from "@/lib/growth/content/claims";
 import {
-  CharRing, EmailPreview, GoogleAdPreview, LandingPreview, LinkedInAdPreview, MetaAdPreview, PostPreview, VideoPreview,
+  CharRing, EmailPreview, GoogleAdPreview, LandingPreview, LinkedInAdPreview, MetaAdPreview, VideoPreview,
 } from "../../_components/previews";
-import { Card, input, label, StatusPill } from "../../_components/ui";
+import { Card, input, label } from "../../_components/ui";
 import { AiActions, Suggestions, type Suggestion } from "./AiActions";
 
 const lines = (a: string[]) => a.join("\n");
 const unlines = (s: string) => s.split("\n").map((x) => x.trim()).filter(Boolean);
 
-type Tab = "overview" | "social" | "emails" | "ads" | "video" | "landing";
-const TAB_KEYS: Tab[] = ["overview", "social", "emails", "ads", "video", "landing"];
+type Tab = "overview" | "emails" | "ads" | "video" | "landing";
+const TAB_KEYS: Tab[] = ["overview", "emails", "ads", "video", "landing"];
 
 function Area({ id, value, onChange, rows = 3, ...rest }: { id: string; value: string; onChange: (v: string) => void; rows?: number; "aria-label"?: string }) {
   return <textarea id={id} rows={rows} className={input} value={value} onChange={(e) => onChange(e.target.value)} {...rest} />;
@@ -42,41 +37,22 @@ function Warnings({ items }: { items: string[] }) {
   );
 }
 
-const postText = (p: KitPost) => composePost({ platform: p.platform, body: p.text, hashtags: p.hashtags, shortUrl: SAMPLE_SHORT_URL });
-
-function postWarnings(p: KitPost, i: number, ctx: ClaimContext): string[] {
-  const w = checkText(postWhere(i, p.platform), p.text, ctx);
-  const lw = lengthWarning(postWhere(i, p.platform), p);
-  return lw ? [...w, lw] : w;
-}
-
 export default function KitEditor({
-  kit, facts, site, initialPosts, audiences, rules, product,
+  kit, facts, site, rules,
 }: {
   kit: { id: string; slug: string; productUrl: string | null; language: string; content: KitContent; warnings: string[] };
   facts: string[];
   site: string;
-  initialPosts: PostView[];
-  audiences: AudienceTz[];
   rules: { proofPoints: string[]; bannedClaims: string[] };
-  product: { title: string; typeLabel: string };
 }) {
   const router = useRouter();
   const toast = useToast();
   const [c, setC] = useState<KitContent>(kit.content);
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
-  const [posts, setPosts] = useState(initialPosts);
-  const [open, setOpen] = useState<PostView | null>(null);
   const [tab, setTab] = useState<Tab>("overview");
-  const [sel, setSel] = useState(0);
   const [emailSel, setEmailSel] = useState(0);
-  const [platformFilter, setPlatformFilter] = useState<string>("all");
   const [sugg, setSugg] = useState<Record<string, Suggestion<unknown>>>({});
-  const [start, setStart] = useState(() => {
-    const d = new Date(Date.now() + 86_400_000);
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-  });
 
   // Tab in the URL hash, so a reload or a shared link lands on the same tab.
   useEffect(() => {
@@ -97,10 +73,8 @@ export default function KitEditor({
   }, [dirty]);
 
   const ctx = useMemo(() => claimContext(facts, rules), [facts, rules]);
-  const cardCtx: CardContext = { productTitle: product.title, productType: product.typeLabel, benefits: c.benefits, proofPoints: rules.proofPoints, cta: c.hero.cta };
 
   const warn = useMemo(() => {
-    const posts = c.posts.map((p, i) => postWarnings(p, i, ctx));
     const emails = c.emails.map((e, i) => checkText(emailWhere(i), [e.subject, e.preview, e.body].join(" "), ctx));
     const ads = c.ads.map((a, i) => checkText(adWhere(i, a.network), [a.headline, a.primaryText, a.description].join(" "), ctx));
     const hero = checkText("Hero", [c.hero.headline, c.hero.subheadline, ...c.hero.bullets].join(" "), ctx);
@@ -110,11 +84,10 @@ export default function KitEditor({
       ...c.pains.flatMap((p, i) => checkText(`Pain ${i + 1}`, p, ctx)),
       ...c.benefits.flatMap((p, i) => checkText(`Benefit ${i + 1}`, p, ctx)),
     ];
-    return { posts, emails, ads, hero, video, overview, total: [...posts.flat(), ...emails.flat(), ...ads.flat(), ...hero, ...video, ...overview] };
+    return { emails, ads, hero, video, overview, total: [...emails.flat(), ...ads.flat(), ...hero, ...video, ...overview] };
   }, [c, ctx]);
 
   const edit = (patch: Partial<KitContent>) => { setC((x) => ({ ...x, ...patch })); setDirty(true); };
-  const setPost = (i: number, patch: Partial<KitPost>) => edit({ posts: c.posts.map((p, j) => (j === i ? { ...p, ...patch } : p)) });
   const setEmail = (i: number, patch: Partial<KitEmail>) => edit({ emails: c.emails.map((e, j) => (j === i ? { ...e, ...patch } : e)) });
   const setAd = (i: number, patch: Partial<KitAd>) => edit({ ads: c.ads.map((a, j) => (j === i ? { ...a, ...patch } : a)) });
   const putSugg = (key: string, s: Suggestion<unknown> | null) => setSugg((x) => { const n = { ...x }; if (s) n[key] = s; else delete n[key]; return n; });
@@ -144,16 +117,6 @@ export default function KitEditor({
     return !!j;
   }
 
-  async function queue() {
-    if (dirty && !(await save(true))) return;
-    const j = await call("queue", `/api/admin/growth/kits/${kit.id}/queue`, { method: "POST", body: JSON.stringify({ start }) });
-    if (j) {
-      const r = await fetch(`/api/admin/growth/kits/${kit.id}`).then((x) => x.json());
-      setPosts(r.posts ?? []);
-      toast.success(j.created ? `${j.created} posts queued as drafts` : "All posts were already queued", j.created ? "Approve them in the calendar or from Mission control." : undefined);
-    }
-  }
-
   async function newsletter() {
     if (dirty && !(await save(true))) return;
     const j = await call("newsletter", `/api/admin/growth/kits/${kit.id}/newsletter`, { method: "POST" });
@@ -164,7 +127,7 @@ export default function KitEditor({
   }
 
   async function remove() {
-    if (!confirm("Delete this kit and its unpublished queue items? Tracked links and their history stay.")) return;
+    if (!confirm("Delete this kit? Tracked links and their history stay.")) return;
     const j = await call("delete", `/api/admin/growth/kits/${kit.id}`, { method: "DELETE" });
     if (j) {
       toast.success("Kit deleted");
@@ -173,13 +136,9 @@ export default function KitEditor({
   }
 
   const productLink = kit.productUrl ? (kit.productUrl.startsWith("/") ? `${site}${kit.productUrl}` : kit.productUrl) : null;
-  const visiblePosts = c.posts.map((p, i) => ({ p, i })).filter((x) => platformFilter === "all" || x.p.platform === platformFilter);
-  const cur = c.posts[sel] ?? c.posts[0];
-  const curIndex = c.posts[sel] ? sel : 0;
 
   const tabs = [
     { id: "overview", label: "Overview", count: warn.overview.length || null },
-    { id: "social", label: "Social", count: c.posts.length },
     { id: "emails", label: "Emails", count: c.emails.length },
     { id: "ads", label: "Ads", count: c.ads.length },
     { id: "video", label: "Video" },
@@ -194,11 +153,6 @@ export default function KitEditor({
           <Button variant={dirty ? "primary" : "secondary"} icon={Save} loading={busy === "save"} disabled={!dirty} onClick={() => save()} data-testid="kit-save">
             {dirty ? "Save changes" : "Saved"}
           </Button>
-          <span className="inline-flex items-center gap-1.5">
-            <label htmlFor="kit-start" className="font-dm text-[12px] text-[var(--a-ink-3)]">Start</label>
-            <input id="kit-start" type="date" className="h-9 rounded-[var(--a-radius-control)] border border-[var(--a-border-strong)] bg-white px-2 font-dm text-[13px]" value={start} onChange={(e) => setStart(e.target.value)} />
-          </span>
-          <Button icon={CalendarPlus} loading={busy === "queue"} disabled={!!busy && busy !== "queue"} onClick={queue}>Queue posts as drafts</Button>
           <Button icon={Mail} loading={busy === "newsletter"} disabled={!!busy && busy !== "newsletter"} onClick={newsletter}>
             {c.newsletterCampaignIds?.length ? "Newsletter drafts created" : "Create newsletter drafts"}
           </Button>
@@ -229,33 +183,34 @@ export default function KitEditor({
               </div>
               <div className="mt-3"><Warnings items={warn.overview} /></div>
             </Card>
-            <Card title="2-week posting calendar" subtitle="Queue posts places each post on its day at the platform's best time for this kit's audience.">
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[520px] font-dm text-[13px]">
-                  <thead><tr className="text-left text-[11px] uppercase tracking-[.06em] text-[var(--a-ink-3)]"><th className="py-1 pr-2">Day</th><th className="py-1 pr-2">Channel</th><th className="py-1 pr-2">Item</th><th className="py-1">Note</th></tr></thead>
-                  <tbody>
-                    {c.calendar.map((e, i) => (
-                      <tr key={i} className="border-t border-[var(--a-border)] align-top">
-                        <td className="w-20 py-1.5 pr-2">
-                          <input aria-label={`Calendar entry ${i + 1} day`} type="number" min={1} max={14} className="w-16 rounded-md border border-[var(--a-border-strong)] px-2 py-1" value={e.day}
-                            onChange={(x) => edit({ calendar: c.calendar.map((y, j) => (j === i ? { ...y, day: Math.min(14, Math.max(1, Number(x.target.value) || 1)) } : y)) })} />
-                        </td>
-                        <td className="whitespace-nowrap py-1.5 pr-2">{e.channel === "email" ? "Email" : PLATFORM_INFO[e.channel].label}</td>
-                        <td className="py-1.5 pr-2 text-[var(--a-ink-2)]">
-                          <button type="button" className="text-left hover:text-[var(--a-blue)] hover:underline" onClick={() => { if (e.channel === "email") { setEmailSel(e.ref); go("emails"); } else { setSel(e.ref); go("social"); } }}>
-                            {e.channel === "email" ? `Email ${e.ref + 1}: ${c.emails[e.ref]?.subject ?? "?"}` : `Post ${e.ref + 1}: ${(c.posts[e.ref]?.text ?? "?").slice(0, 70)}…`}
-                          </button>
-                        </td>
-                        <td className="py-1.5 text-[var(--a-ink-3)]">{e.note}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </Card>
+            {c.calendar.length > 0 && (
+              <Card title="2-week email plan" subtitle="Suggested day for each launch email. Create newsletter drafts, then schedule each one from Newsletter.">
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[420px] font-dm text-[13px]">
+                    <thead><tr className="text-left text-[11px] uppercase tracking-[.06em] text-[var(--a-ink-3)]"><th className="py-1 pr-2">Day</th><th className="py-1 pr-2">Email</th><th className="py-1">Note</th></tr></thead>
+                    <tbody>
+                      {c.calendar.map((e, i) => (
+                        <tr key={i} className="border-t border-[var(--a-border)] align-top">
+                          <td className="w-20 py-1.5 pr-2">
+                            <input aria-label={`Plan entry ${i + 1} day`} type="number" min={1} max={14} className="w-16 rounded-md border border-[var(--a-border-strong)] px-2 py-1" value={e.day}
+                              onChange={(x) => edit({ calendar: c.calendar.map((y, j) => (j === i ? { ...y, day: Math.min(14, Math.max(1, Number(x.target.value) || 1)) } : y)) })} />
+                          </td>
+                          <td className="py-1.5 pr-2 text-[var(--a-ink-2)]">
+                            <button type="button" className="text-left hover:text-[var(--a-blue)] hover:underline" onClick={() => { setEmailSel(e.ref); go("emails"); }}>
+                              {`Email ${e.ref + 1}: ${c.emails[e.ref]?.subject ?? "?"}`}
+                            </button>
+                          </td>
+                          <td className="py-1.5 text-[var(--a-ink-3)]">{e.note}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </Card>
+            )}
           </div>
           <aside className="space-y-4">
-            <Card title={<span className="inline-flex items-center gap-1.5">{warn.total.length ? <AlertTriangle size={15} className="text-[var(--a-warn)]" /> : <CheckCircle2 size={15} className="text-[var(--a-success)]" />} Claim checks</span>} subtitle="Live: numbers not in the product data or proof points, banned claims, over-length posts.">
+            <Card title={<span className="inline-flex items-center gap-1.5">{warn.total.length ? <AlertTriangle size={15} className="text-[var(--a-warn)]" /> : <CheckCircle2 size={15} className="text-[var(--a-success)]" />} Claim checks</span>} subtitle="Live: numbers not in the product data or proof points, and banned claims.">
               {warn.total.length === 0 ? <p className="font-dm text-[13px] text-[var(--a-success)]">No issues found.</p> : (
                 <ul className="max-h-80 space-y-1.5 overflow-y-auto">
                   {warn.total.map((w, i) => <li key={i} className="rounded-md bg-[var(--a-warn-bg)] px-2 py-1 font-dm text-[12px] text-[var(--a-warn)]">{w}</li>)}
@@ -266,114 +221,7 @@ export default function KitEditor({
               <ul className="list-disc space-y-1 pl-5 font-dm text-[12.5px] text-[var(--a-ink-2)]">{facts.map((f, i) => <li key={i}>{f}</li>)}</ul>
               {productLink && <p className="mt-2 break-all font-dm text-[12px] text-[var(--a-ink-3)]">Links to: {productLink}</p>}
             </Card>
-            <Card title={`Queued posts (${posts.length})`} action={<Link href="/admin_pro/growth/calendar" className="font-dm text-[12.5px] font-semibold text-[var(--a-blue)] hover:underline">Calendar</Link>}>
-              {posts.length === 0 ? <p className="font-dm text-[13px] text-[var(--a-ink-3)]">Not queued yet.</p> : (
-                <ul className="space-y-1.5">
-                  {posts.map((p) => (
-                    <li key={p.id}>
-                      <button onClick={() => setOpen(p)} className="w-full rounded-[var(--a-radius-control)] border border-[var(--a-border)] px-2 py-1.5 text-left hover:bg-[var(--a-surface-2)]" style={{ borderLeft: `3px solid ${PLATFORM_INFO[p.platform].color}` }}>
-                        <span className="flex items-center justify-between gap-2">
-                          <span className="font-dm text-[12px] font-semibold text-[var(--a-ink)]">{PLATFORM_INFO[p.platform].label}{p.image ? " · image" : ""}</span>
-                          <StatusPill status={p.status} label={STATUS_LABEL[p.status as PostStatus] ?? p.status} />
-                        </span>
-                        <span className="block font-dm text-[11px] text-[var(--a-ink-3)]">{fmtWhen(p.scheduledAt)}</span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </Card>
           </aside>
-        </div>
-      )}
-
-      {/* ── Social ─────────────────────────────────────────────── */}
-      {tab === "social" && (
-        <div className="grid gap-4 lg:grid-cols-[250px_minmax(0,1fr)] 2xl:grid-cols-[250px_minmax(0,1fr)_340px]">
-          <div className="min-w-0 space-y-2">
-            <select aria-label="Filter posts by platform" className={input} value={platformFilter} onChange={(e) => setPlatformFilter(e.target.value)}>
-              <option value="all">All platforms ({c.posts.length})</option>
-              {PLATFORMS.map((p) => <option key={p} value={p}>{PLATFORM_INFO[p].label} ({c.posts.filter((x) => x.platform === p).length})</option>)}
-            </select>
-            <ul className="flex gap-2 overflow-x-auto pb-1 lg:block lg:space-y-1.5 lg:overflow-visible" data-testid="post-list">
-              {visiblePosts.map(({ p, i }) => {
-                const len = postText(p).length;
-                const w = warn.posts[i]?.length ?? 0;
-                return (
-                  <li key={i} className="w-[220px] shrink-0 lg:w-auto">
-                    <button type="button" onClick={() => setSel(i)} aria-current={i === curIndex}
-                      className={`w-full rounded-[var(--a-radius-control)] border bg-white p-2 text-left transition-colors ${i === curIndex ? "border-[var(--a-blue)] ring-2 ring-[var(--a-blue)]/15" : "border-[var(--a-border)] hover:border-[var(--a-border-strong)]"}`}
-                      style={{ borderLeft: `3px solid ${PLATFORM_INFO[p.platform].color}` }}>
-                      <span className="flex items-center gap-1.5 font-dm text-[11.5px] font-semibold text-[var(--a-ink-2)]">
-                        #{i + 1} {PLATFORM_INFO[p.platform].label}
-                        {p.image && <ImageIcon size={12} className="text-[var(--a-ink-3)]" aria-label="has image" />}
-                        {w > 0 && <span className="ml-auto inline-flex items-center gap-0.5 text-[var(--a-warn)]"><AlertTriangle size={11} />{w}</span>}
-                      </span>
-                      <span className="mt-0.5 line-clamp-2 block font-dm text-[12px] text-[var(--a-ink-3)]">{p.text || "Empty post"}</span>
-                      <span className={`mt-1 block font-dm text-[10.5px] tabular-nums ${len > PLATFORM_INFO[p.platform].maxChars ? "font-bold text-[var(--a-danger)]" : "text-[var(--a-ink-3)]"}`}>{len}/{PLATFORM_INFO[p.platform].maxChars}</span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-            <Button size="sm" icon={Plus} onClick={() => { edit({ posts: [...c.posts, { platform: platformFilter !== "all" ? (platformFilter as Platform) : "linkedin", text: "", hashtags: [] }] }); setSel(c.posts.length); }}>Add post</Button>
-          </div>
-
-          {cur ? (
-            <>
-              <div className="min-w-0 space-y-4">
-                <Card
-                  title={`Post ${curIndex + 1}`}
-                  action={
-                    <span className="flex items-center gap-2">
-                      <CharRing value={postText(cur).length} max={PLATFORM_INFO[cur.platform].maxChars} />
-                      <Button size="sm" variant="ghost" icon={Trash2} aria-label={`Remove post ${curIndex + 1}`} onClick={() => { edit({ posts: c.posts.filter((_, j) => j !== curIndex) }); setSel(Math.max(0, curIndex - 1)); }} />
-                    </span>
-                  }
-                >
-                  <div className="space-y-3">
-                    <Segmented
-                      size="sm"
-                      ariaLabel="Platform"
-                      value={cur.platform}
-                      onChange={(v) => setPost(curIndex, { platform: v as Platform })}
-                      options={PLATFORMS.map((p) => ({ value: p, label: PLATFORM_INFO[p].label.replace(" Status", "") }))}
-                    />
-                    <Area id={`post-${curIndex}`} aria-label={`Post ${curIndex + 1} text`} rows={8} value={cur.text} onChange={(v) => setPost(curIndex, { text: v })} />
-                    <input aria-label={`Post ${curIndex + 1} hashtags`} className={input} value={cur.hashtags.map((h) => `#${h}`).join(" ")} placeholder="#hashtags"
-                      onChange={(e) => setPost(curIndex, { hashtags: e.target.value.split(/[\s,]+/).map((h) => h.replace(/^#/, "")).filter(Boolean) })} />
-                    <Warnings items={warn.posts[curIndex] ?? []} />
-                    <AiActions kitId={kit.id} kind="post" index={curIndex} item={cur} language={kit.language} onSuggest={(s) => putSugg(`post:${curIndex}`, s as Suggestion<unknown>)} disabled={!cur.text.trim()} />
-                    {sugg[`post:${curIndex}`] && (
-                      <Suggestions<KitPost>
-                        s={sugg[`post:${curIndex}`] as Suggestion<KitPost>}
-                        render={(it) => <p className="whitespace-pre-wrap font-dm text-[13px] text-[var(--a-ink-2)]">{it.text}{it.hashtags.length ? `\n\n${it.hashtags.map((h) => `#${h}`).join(" ")}` : ""}</p>}
-                        onReplace={(it) => { setPost(curIndex, { text: it.text, hashtags: it.hashtags }); putSugg(`post:${curIndex}`, null); }}
-                        onAdd={(it) => { edit({ posts: [...c.posts, { ...it, image: cur.image ?? null }] }); putSugg(`post:${curIndex}`, null); toast.success("Added as a new post", `Post ${c.posts.length + 1}`); }}
-                        onDismiss={() => putSugg(`post:${curIndex}`, null)}
-                        copyText={(it) => it.text}
-                      />
-                    )}
-                  </div>
-                </Card>
-                <Card title="Image card" subtitle="Rendered on brand from this post. Attached when you queue the posts.">
-                  <CardStudio text={cur.text} spec={cur.image ?? null} onChange={(s) => setPost(curIndex, { image: s })} ctx={cardCtx} />
-                </Card>
-                <div className="2xl:hidden">
-                  <p className="a-micro mb-2">Live preview</p>
-                  <div className="max-w-[420px]"><PostPreview platform={cur.platform} text={postText(cur)} image={cur.image ? cardUrl(cur.image) : null} linkUrl={SAMPLE_SHORT_URL} /></div>
-                </div>
-              </div>
-              <aside className="hidden 2xl:block">
-                <div className="sticky top-28 space-y-2" data-testid="post-preview">
-                  <p className="a-micro">Live preview: {PLATFORM_INFO[cur.platform].label}</p>
-                  <PostPreview platform={cur.platform} text={postText(cur)} image={cur.image ? cardUrl(cur.image) : null} linkUrl={SAMPLE_SHORT_URL} />
-                </div>
-              </aside>
-            </>
-          ) : (
-            <p className="font-dm text-[13px] text-[var(--a-ink-3)]">No posts yet. Add one.</p>
-          )}
         </div>
       )}
 
@@ -448,8 +296,8 @@ export default function KitEditor({
               }
               preview={
                 a.network === "google" ? <GoogleAdPreview headline={a.headline} headline2={a.primaryText} description={a.description} />
-                  : a.network === "meta" ? <MetaAdPreview primaryText={a.primaryText} headline={a.headline} description={a.description} cta={a.cta} image={c.posts.find((p) => p.image)?.image ? cardUrl({ ...c.posts.find((p) => p.image)!.image!, format: "landscape" }) : null} />
-                    : <LinkedInAdPreview primaryText={a.primaryText} headline={a.headline} cta={a.cta} image={c.posts.find((p) => p.image)?.image ? cardUrl({ ...c.posts.find((p) => p.image)!.image!, format: "landscape" }) : null} />
+                  : a.network === "meta" ? <MetaAdPreview primaryText={a.primaryText} headline={a.headline} description={a.description} cta={a.cta} />
+                    : <LinkedInAdPreview primaryText={a.primaryText} headline={a.headline} cta={a.cta} />
               }
               label={`${a.network} ad preview`}
             />
@@ -520,11 +368,6 @@ export default function KitEditor({
         />
       )}
 
-      {open && (
-        <PostDrawer post={open} audiences={audiences} onClose={() => setOpen(null)}
-          onChange={(p) => { setPosts((xs) => xs.map((x) => (x.id === p.id ? p : x))); setOpen(p); }}
-          onDelete={(id) => { setPosts((xs) => xs.filter((x) => x.id !== id)); setOpen(null); }} />
-      )}
     </div>
   );
 }

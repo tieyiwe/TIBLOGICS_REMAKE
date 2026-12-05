@@ -2,7 +2,7 @@ import prisma from "@/lib/prisma";
 import { ensureGrowthTables } from "./db";
 import { isLanguage, isPlatform, type Language, type Platform } from "./content/platforms";
 
-// Brand voice and audiences: every Growth generation (kits, repurposed posts)
+// Brand voice and audiences: every Growth generation (kits, campaigns, acquire)
 // is written against these. One row, id "default", in GrowthSettings.
 
 export interface Audience {

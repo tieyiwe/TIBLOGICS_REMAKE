@@ -2,9 +2,9 @@ import { runClaude } from "@/lib/claude";
 import { getCatalogItem } from "../catalog";
 import { brandBrief, findAudience, getGrowthSettings, type Audience, type GrowthSettingsData } from "../settings";
 import { extractJson, KitError } from "./kit";
-import { normalizeKit, type KitAd, type KitContent, type KitEmail, type KitPost } from "./kit-types";
-import { adWhere, checkText, claimContext, emailWhere, lengthWarning, postWhere } from "./claims";
-import { isLanguage, PLATFORM_INFO, type Language } from "./platforms";
+import { normalizeKit, type KitAd, type KitContent, type KitEmail } from "./kit-types";
+import { adWhere, checkText, claimContext, emailWhere } from "./claims";
+import { isLanguage, type Language } from "./platforms";
 
 // Per-item rewrites in the kit editor: regenerate, shorter, punchier, more
 // local (Africa or North America), two A/B variants, or a
@@ -14,12 +14,12 @@ import { isLanguage, PLATFORM_INFO, type Language } from "./platforms";
 
 export const REWRITE_OPS = ["regenerate", "shorter", "punchier", "local-africa", "local-na", "variants", "translate"] as const;
 export type RewriteOp = (typeof REWRITE_OPS)[number];
-export type RewriteKind = "post" | "email" | "ad" | "hero" | "video";
+export type RewriteKind = "email" | "ad" | "hero" | "video";
 
-type Item = KitPost | KitEmail | KitAd | KitContent["hero"] | KitContent["video"];
+type Item = KitEmail | KitAd | KitContent["hero"] | KitContent["video"];
 
 const OP_TEXT: Record<RewriteOp, string> = {
-  regenerate: "Write a fresh version with a different angle and hook. Same platform, same purpose.",
+  regenerate: "Write a fresh version with a different angle and hook. Same format, same purpose.",
   shorter: "Make it about 40% shorter. Keep the key message and the call to action.",
   punchier: "Make it punchier: a stronger first line, shorter sentences, active verbs, no filler.",
   "local-africa": "Adapt it for business owners and professionals in Africa: mobile-first, WhatsApp-friendly, budget-conscious, practical local examples (markets, transport, shops, SMEs). Do not invent places, prices or statistics. Keep the same language as the input unless told otherwise.",
@@ -33,15 +33,10 @@ const RULES = `You rewrite one piece of marketing copy for a small AI company. R
 Hard rules:
 - Use only the PRODUCT FACTS and approved proof points. Never invent statistics, percentages, prices, discounts, deadlines, client names, testimonials or results. If the input has a number that is not in the facts, drop it.
 - Never use a banned claim, even reworded.
-- No URLs in text (links are added automatically). Hashtags go in "hashtags" without "#".
+- No URLs in text (links are added automatically).
 - Keep the same JSON keys as the input item. No em dashes.`;
 
 function describe(kind: RewriteKind, item: Item): string {
-  if (kind === "post") {
-    const p = item as KitPost;
-    const i = PLATFORM_INFO[p.platform];
-    return `A ${i.label} post. ${i.guide} Whole post including link and hashtags must fit ${i.maxChars} characters. Hashtags: ${i.hashtags[0]}-${i.hashtags[1]}.`;
-  }
   if (kind === "email") return "A launch email: subject, preview text, plain-text body with short paragraphs, button text.";
   if (kind === "ad") {
     const a = item as KitAd;
@@ -61,13 +56,9 @@ function audienceFor(op: RewriteOp, settings: GrowthSettingsData, fallback: Audi
   return fallback;
 }
 
-/** Cleans model items into the kind's shape (posts keep their platform, ads their network). */
+/** Cleans model items into the kind's shape (ads keep their network). */
 function clean(kind: RewriteKind, original: Item, raw: unknown[]): Item[] {
   const objs = raw.filter((x) => x && typeof x === "object") as Record<string, unknown>[];
-  if (kind === "post") {
-    const p = original as KitPost;
-    return normalizeKit({ posts: objs.map((o) => ({ ...o, platform: p.platform, image: p.image ?? null })) }).posts;
-  }
   if (kind === "email") return normalizeKit({ emails: objs }).emails;
   if (kind === "ad") return normalizeKit({ ads: objs.map((o) => ({ ...o, network: (original as KitAd).network })) }).ads;
   if (kind === "hero") return objs.map((o) => normalizeKit({ hero: o }).hero).filter((h) => h.headline);
@@ -75,7 +66,6 @@ function clean(kind: RewriteKind, original: Item, raw: unknown[]): Item[] {
 }
 
 function textOfItem(kind: RewriteKind, it: Item): string {
-  if (kind === "post") return (it as KitPost).text;
   if (kind === "email") { const e = it as KitEmail; return [e.subject, e.preview, e.body].join(" "); }
   if (kind === "ad") { const a = it as KitAd; return [a.headline, a.primaryText, a.description].join(" "); }
   if (kind === "hero") { const h = it as KitContent["hero"]; return [h.headline, h.subheadline, ...h.bullets].join(" "); }
@@ -100,10 +90,10 @@ export async function rewriteItem(opts: {
   const { kind, op } = opts;
   // Normalise the client's item through the kit shape first.
   const wrapped = normalizeKit(
-    kind === "post" ? { posts: [opts.item] } : kind === "email" ? { emails: [opts.item] } : kind === "ad" ? { ads: [opts.item] } : kind === "hero" ? { hero: opts.item } : { video: opts.item },
+    kind === "email" ? { emails: [opts.item] } : kind === "ad" ? { ads: [opts.item] } : kind === "hero" ? { hero: opts.item } : { video: opts.item },
   );
   const item: Item | undefined =
-    kind === "post" ? wrapped.posts[0] : kind === "email" ? wrapped.emails[0] : kind === "ad" ? wrapped.ads[0] : kind === "hero" ? wrapped.hero : wrapped.video;
+    kind === "email" ? wrapped.emails[0] : kind === "ad" ? wrapped.ads[0] : kind === "hero" ? wrapped.hero : wrapped.video;
   if (!item || !textOfItem(kind, item).trim()) throw new KitError("Write something in this item first.");
 
   const [product, settings] = await Promise.all([getCatalogItem(opts.kit.productKey), getGrowthSettings()]);
@@ -134,14 +124,7 @@ export async function rewriteItem(opts: {
 
   const ctx = claimContext(facts, settings);
   const where =
-    kind === "post" ? postWhere(opts.index, (item as KitPost).platform) : kind === "email" ? emailWhere(opts.index) : kind === "ad" ? adWhere(opts.index, (item as KitAd).network) : kind === "hero" ? "Hero" : "Video script";
-  const warnings = items.map((it) => {
-    const w = checkText(where, textOfItem(kind, it), ctx);
-    if (kind === "post") {
-      const lw = lengthWarning(where, it as KitPost);
-      if (lw) w.push(lw);
-    }
-    return w;
-  });
+    kind === "email" ? emailWhere(opts.index) : kind === "ad" ? adWhere(opts.index, (item as KitAd).network) : kind === "hero" ? "Hero" : "Video script";
+  const warnings = items.map((it) => checkText(where, textOfItem(kind, it), ctx));
   return { items, warnings, language };
 }

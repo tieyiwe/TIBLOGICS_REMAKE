@@ -1,14 +1,6 @@
 // Shape of a product marketing kit (GrowthKit.content). Client-safe.
-import { isPlatform, type Platform } from "./platforms";
-import { normalizeCard, type CardSpec } from "../cards/spec";
-
-export interface KitPost {
-  platform: Platform;
-  text: string;
-  hashtags: string[];
-  /** Optional image card, copied onto the queued post. */
-  image?: CardSpec | null;
-}
+// Kits no longer carry social posts (social posting moved to an external
+// agent); older kits may still have a "posts" array, which is ignored.
 export interface KitEmail {
   subject: string;
   preview: string;
@@ -25,8 +17,8 @@ export interface KitAd {
 }
 export interface KitCalendarEntry {
   day: number; // 1..14
-  channel: Platform | "email";
-  ref: number; // index into posts or emails
+  channel: "email";
+  ref: number; // index into emails
   note: string;
 }
 export interface KitContent {
@@ -34,7 +26,6 @@ export interface KitContent {
   pains: string[];
   benefits: string[];
   hero: { headline: string; subheadline: string; bullets: string[]; cta: string };
-  posts: KitPost[];
   emails: KitEmail[];
   ads: KitAd[];
   video: { title: string; hook: string; script: string; onScreenText: string[]; cta: string; durationSeconds: number };
@@ -48,30 +39,11 @@ const arr = (v: unknown) => (Array.isArray(v) ? v : []);
 const strs = (v: unknown, n: number, max = 400) => arr(v).map((x) => s(x, max)).filter(Boolean).slice(0, n);
 const NETWORKS: AdNetwork[] = ["meta", "google", "linkedin"];
 
-export function cleanHashtag(h: string): string {
-  return h.replace(/^#+/, "").replace(/[^\p{L}\p{N}_]/gu, "").slice(0, 40);
-}
-
 /** Accepts model output or an edited kit from the browser; returns a clean kit. */
 export function normalizeKit(raw: unknown): KitContent {
   const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
   const hero = (r.hero && typeof r.hero === "object" ? r.hero : {}) as Record<string, unknown>;
   const video = (r.video && typeof r.video === "object" ? r.video : {}) as Record<string, unknown>;
-  const posts = arr(r.posts)
-    .map((p) => {
-      const o = (p && typeof p === "object" ? p : {}) as Record<string, unknown>;
-      const platform = o.platform === "twitter" ? "x" : o.platform;
-      if (!isPlatform(platform)) return null;
-      const image = normalizeCard(o.image);
-      return {
-        platform,
-        text: s(o.text, 3000),
-        hashtags: strs(o.hashtags, 15, 60).map(cleanHashtag).filter(Boolean),
-        ...(image ? { image } : {}),
-      } as KitPost;
-    })
-    .filter((p): p is KitPost => !!p && !!p.text)
-    .slice(0, 20);
   const emails = arr(r.emails)
     .map((e) => {
       const o = (e && typeof e === "object" ? e : {}) as Record<string, unknown>;
@@ -91,11 +63,11 @@ export function normalizeKit(raw: unknown): KitContent {
   const calendar = arr(r.calendar)
     .map((c) => {
       const o = (c && typeof c === "object" ? c : {}) as Record<string, unknown>;
-      const channel = o.channel === "twitter" ? "x" : o.channel;
       const day = Math.round(Number(o.day));
       const ref = Math.round(Number(o.ref));
-      if (!(channel === "email" || isPlatform(channel)) || !(day >= 1 && day <= 14) || !(ref >= 0 && ref < 20)) return null;
-      return { day, channel: channel as Platform | "email", ref, note: s(o.note, 300) };
+      // Only email entries: post entries in older kits are dropped.
+      if (o.channel !== "email" || !(day >= 1 && day <= 14) || !(ref >= 0 && ref < 5)) return null;
+      return { day, channel: "email" as const, ref, note: s(o.note, 300) };
     })
     .filter((c): c is KitCalendarEntry => !!c)
     .slice(0, 40)
@@ -106,7 +78,6 @@ export function normalizeKit(raw: unknown): KitContent {
     pains: strs(r.pains, 8),
     benefits: strs(r.benefits, 8),
     hero: { headline: s(hero.headline, 200), subheadline: s(hero.subheadline, 400), bullets: strs(hero.bullets, 6, 200), cta: s(hero.cta, 60) },
-    posts,
     emails,
     ads,
     video: {

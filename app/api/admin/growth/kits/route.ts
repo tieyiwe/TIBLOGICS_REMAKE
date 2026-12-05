@@ -14,17 +14,13 @@ export const maxDuration = 180;
 export async function GET() {
   const denied = await requireGrowthAdmin();
   if (denied) return denied;
-  const [kits, queued] = await Promise.all([
-    prisma.growthKit.findMany({
-      orderBy: { createdAt: "desc" },
-      take: 100,
-      select: { id: true, slug: true, productKey: true, productType: true, productTitle: true, language: true, audienceId: true, warnings: true, createdAt: true },
-    }),
-    prisma.growthPost.groupBy({ by: ["kitId"], where: { kitId: { not: null } }, _count: { _all: true } }),
-  ]);
-  const q = new Map(queued.map((r) => [r.kitId, r._count._all]));
+  const kits = await prisma.growthKit.findMany({
+    orderBy: { createdAt: "desc" },
+    take: 100,
+    select: { id: true, slug: true, productKey: true, productType: true, productTitle: true, language: true, audienceId: true, warnings: true, createdAt: true },
+  });
   return NextResponse.json({
-    kits: kits.map((k) => ({ ...k, warningCount: Array.isArray(k.warnings) ? k.warnings.length : 0, warnings: undefined, queued: q.get(k.id) ?? 0 })),
+    kits: kits.map((k) => ({ ...k, warningCount: Array.isArray(k.warnings) ? k.warnings.length : 0, warnings: undefined })),
   });
 }
 

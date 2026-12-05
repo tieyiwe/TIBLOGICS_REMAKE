@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 export default async function GrowthContentPage() {
   await requireGrowthAdminPage();
   await ensureGrowthTables();
-  const [settings, catalog, kits, queued] = await Promise.all([
+  const [settings, catalog, kits] = await Promise.all([
     getGrowthSettings(),
     getCatalog(),
     prisma.growthKit.findMany({
@@ -20,14 +20,12 @@ export default async function GrowthContentPage() {
       take: 60,
       select: { id: true, slug: true, productKey: true, productType: true, productTitle: true, language: true, audienceId: true, warnings: true, createdAt: true },
     }),
-    prisma.growthPost.groupBy({ by: ["kitId"], where: { kitId: { not: null } }, _count: { _all: true } }),
   ]);
-  const q = new Map(queued.map((r) => [r.kitId, r._count._all]));
   return (
     <div className="mx-auto max-w-[1400px] space-y-5">
       <PageHeader
         title="Product marketing kits"
-        subtitle="Pick anything you sell. One click writes positioning, hero copy, 10 platform-native posts, a 3-email launch sequence, 3 ads, a reel script and a 2-week calendar from the product's own data. Review, edit, then queue."
+        subtitle="Pick anything you sell. One click writes positioning, hero copy, a 3-email launch sequence, 3 ads, a reel script and a 2-week email plan from the product's own data. Review, edit, then create the newsletter drafts."
       />
       <GrowthTabs />
       <ContentClient
@@ -38,7 +36,7 @@ export default async function GrowthContentPage() {
         kits={kits.map((k) => ({
           id: k.id, slug: k.slug, productKey: k.productKey, productType: k.productType, productTitle: k.productTitle,
           language: k.language, audienceId: k.audienceId, createdAt: k.createdAt.toISOString(),
-          warningCount: Array.isArray(k.warnings) ? k.warnings.length : 0, queued: q.get(k.id) ?? 0,
+          warningCount: Array.isArray(k.warnings) ? k.warnings.length : 0,
         }))}
       />
     </div>

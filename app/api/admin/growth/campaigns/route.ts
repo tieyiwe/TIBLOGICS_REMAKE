@@ -3,7 +3,7 @@ import prisma from "@/lib/prisma";
 import { jsonBody, requireGrowthAdmin } from "@/lib/growth/content-auth";
 import { campaignDTO, CampaignError, launchCampaign, normalizeInput } from "@/lib/growth/campaigns";
 
-// Creating a campaign writes a kit (one Sonnet call) and queues its posts.
+// Creating a campaign writes a kit (one Sonnet call).
 export const maxDuration = 240;
 
 export async function GET() {

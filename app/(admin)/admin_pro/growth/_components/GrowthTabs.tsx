@@ -8,7 +8,6 @@ const TABS = [
   { href: "/admin_pro/growth", label: "Mission control" },
   { href: "/admin_pro/growth/campaigns", label: "Campaigns" },
   { href: "/admin_pro/growth/content", label: "Content kits" },
-  { href: "/admin_pro/growth/calendar", label: "Calendar" },
   { href: "/admin_pro/growth/leads", label: "Leads" },
   { href: "/admin_pro/growth/outreach", label: "Outreach" },
   { href: "/admin_pro/growth/links", label: "Links & attribution" },

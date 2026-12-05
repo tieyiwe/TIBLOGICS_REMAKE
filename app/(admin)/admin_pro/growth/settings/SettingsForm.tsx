@@ -81,7 +81,7 @@ export default function SettingsForm({ initial }: { initial: GrowthSettingsData 
 
       <Card
         title="Audiences (ICPs)"
-        subtitle="Each audience sets the language, the time zone for best-time suggestions and the channels used for auto-drafted posts."
+        subtitle="Each audience sets the language, the time zone and the channels it uses."
         action={
           <button
             className={btn.ghost}

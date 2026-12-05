@@ -13,7 +13,7 @@ export default async function GrowthSettingsPage() {
     <div className="mx-auto max-w-[1100px] space-y-5">
       <PageHeader
         title="Brand voice & audiences"
-        subtitle="Every kit and auto-drafted post is written against these. Proof points are the only brand-level facts the AI may cite; banned claims are flagged wherever they appear."
+        subtitle="Every kit, campaign plan and landing page is written against these. Proof points are the only brand-level facts the AI may cite; banned claims are flagged wherever they appear."
       />
       <GrowthTabs />
       <SettingsForm initial={settings} />

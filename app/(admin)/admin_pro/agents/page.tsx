@@ -16,7 +16,7 @@ const agents = [
       "Hashtag & SEO strategies",
       "Brand copy & promotional content",
     ],
-    badge: "Social Media Ready",
+    badge: "Content Writer",
   },
   {
     slug: "rex",
@@ -128,8 +128,8 @@ export default function AgentsPage() {
           <p className="font-syne font-bold text-sm text-[var(--a-ink)]">About your AI team</p>
           <p className="font-dm text-sm text-[var(--a-ink-3)] mt-1">
             Each agent is powered by Claude and specialized with deep TIBLOGICS context.
-            Aria can prepare social media posts ready for publishing — live social media API connections
-            (LinkedIn, X, Facebook, Instagram) will be activated once you provide your credentials in Settings.
+            Aria drafts social media posts and other copy for you to review; publishing to social
+            media is handled outside this dashboard.
           </p>
         </div>
       </div>

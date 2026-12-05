@@ -3,7 +3,6 @@ import prisma from "@/lib/prisma";
 import { jsonBody, requireGrowthAdmin } from "@/lib/growth/content-auth";
 import { updateKit } from "@/lib/growth/content/kit";
 import { normalizeKit } from "@/lib/growth/content/kit-types";
-import { listPosts } from "@/lib/growth/content/posts";
 import { getCatalogItem } from "@/lib/growth/catalog";
 
 type Ctx = { params: Promise<{ id: string }> };
@@ -14,8 +13,8 @@ export async function GET(_req: NextRequest, { params }: Ctx) {
   const { id } = await params;
   const kit = await prisma.growthKit.findUnique({ where: { id } });
   if (!kit) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  const [posts, item] = await Promise.all([listPosts({ kitId: id }), getCatalogItem(kit.productKey)]);
-  return NextResponse.json({ kit: { ...kit, content: normalizeKit(kit.content) }, posts, facts: item?.facts ?? [] });
+  const item = await getCatalogItem(kit.productKey);
+  return NextResponse.json({ kit: { ...kit, content: normalizeKit(kit.content) }, facts: item?.facts ?? [] });
 }
 
 export async function PATCH(req: NextRequest, { params }: Ctx) {
@@ -29,7 +28,10 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
   return NextResponse.json({ kit: { ...kit, content: normalizeKit(kit.content) } });
 }
 
-/** Deletes the kit and its unpublished queue items; links and click history stay. */
+/**
+ * Deletes the kit. Unpublished queue items left from the retired social
+ * queue go with it; links and click history stay.
+ */
 export async function DELETE(_req: NextRequest, { params }: Ctx) {
   const denied = await requireGrowthAdmin();
   if (denied) return denied;

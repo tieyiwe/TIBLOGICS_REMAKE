@@ -10,7 +10,7 @@ import { getCatalog, getCatalogItem, type CatalogItem } from "./catalog";
 import { brandBrief, findAudience, getGrowthSettings } from "./settings";
 import { createLink, shortUrl } from "./links";
 import { getLinkReport, getReportRange, kindCount, type LinkReport, type Row } from "./reports";
-import { extractJson, generateKit, KitError, queueKitPosts } from "./content/kit";
+import { extractJson, generateKit, KitError } from "./content/kit";
 import { isLanguage, isPlatform, PLATFORM_INFO, type Language } from "./content/platforms";
 import { OFFERS } from "./outreach/offers";
 import { STAGE_KEYS } from "./outreach/shared";
@@ -21,9 +21,9 @@ import { checkText, claimContext } from "./content/claims";
 // audience, budget and dates become a plan (one Sonnet call: channel mix,
 // cadence, outreach target criteria, a lead magnet idea, KPIs). One click
 // then creates everything as DRAFTS under one utm_campaign: a content kit
-// with its posts queued on the calendar (each with a tracked link), share
-// links per channel, and an outreach sequence with its lead filter. Nothing
-// publishes or sends without the usual approvals.
+// (emails, ads, video script, landing copy), share links per channel (for
+// social posts, which an external agent publishes), and an outreach
+// sequence with its lead filter. Nothing sends without the usual approvals.
 
 export const GOAL_TYPES = [
   { key: "signups", label: "AI Academy sign-ups", unit: "sign-ups" },
@@ -264,7 +264,6 @@ export function acquireAvailable(): boolean {
 
 export interface CampaignAssets {
   kitId?: string | null;
-  postsQueued?: number;
   links?: { code: string; channel: string; url: string }[];
   sequenceId?: string | null;
   errors?: string[];
@@ -301,14 +300,11 @@ export async function launchCampaign(input: CampaignInput, planRaw: unknown): Pr
     },
   });
 
-  // 1. Content kit, renamed to the campaign slug, posts queued as drafts.
+  // 1. Content kit, renamed to the campaign slug.
   try {
     const kit = await generateKit({ productKey: product.key, language: input.language, audienceId: input.audienceId });
     await prisma.growthKit.update({ where: { id: kit.id }, data: { slug } });
     assets.kitId = kit.id;
-    const start = input.startDate > new Date().toISOString().slice(0, 10) ? input.startDate : undefined;
-    const q = await queueKitPosts(kit.id, start);
-    assets.postsQueued = q.created;
   } catch (err) {
     assets.errors!.push(`Kit: ${err instanceof Error ? err.message : String(err)}`);
   }
@@ -393,7 +389,6 @@ export interface CampaignProgress {
   daysLeft: number;
   onTrack: boolean;
   report: LinkReport;
-  posts: Record<string, number>;
   enrolled: number;
   replied: number;
 }
@@ -402,9 +397,8 @@ const money = (c: number) => `$${Math.round(c / 100).toLocaleString("en-US")}`;
 
 export async function campaignProgress(c: GrowthCampaign): Promise<CampaignProgress> {
   const to = new Date(Math.min(Date.now() + 86_400_000, c.endDate.getTime() + 86_400_000));
-  const [report, postRows, seqStats] = await Promise.all([
+  const [report, seqStats] = await Promise.all([
     getReportRange({ from: c.startDate < c.createdAt ? c.startDate : c.createdAt, to, campaign: c.slug }),
-    c.kitId ? prisma.growthPost.groupBy({ by: ["status"], where: { kitId: c.kitId }, _count: { _all: true } }) : Promise.resolve([]),
     (async () => {
       if (!c.sequenceId) return { enrolled: 0, replied: 0 };
       try {
@@ -439,7 +433,6 @@ export async function campaignProgress(c: GrowthCampaign): Promise<CampaignProgr
     daysLeft: Math.max(0, Math.ceil((c.endDate.getTime() - Date.now()) / 86_400_000)),
     onTrack: value >= target * elapsed * 0.9,
     report,
-    posts: Object.fromEntries(postRows.map((r) => [r.status, r._count._all])),
     enrolled: seqStats.enrolled,
     replied: seqStats.replied,
   };

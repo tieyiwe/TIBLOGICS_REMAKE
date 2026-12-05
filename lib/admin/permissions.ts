@@ -49,7 +49,7 @@ export const FEATURES: Feature[] = [
   { key: "insights", group: "Overview", label: "Business analytics", description: "The owner analytics dashboard: KPIs, funnels and revenue trends." , viewOnly: true },
   // Sales & Growth
   { key: "growth", group: "Sales & Growth", label: "Leads & outreach", description: "Growth hub, lead workspace, enrichment, sequences and drafts.", manageNote: "Sending outreach email also needs the Send outreach capability." },
-  { key: "growth_content", group: "Sales & Growth", label: "Content & campaigns", description: "Content kits, social posts, calendar, campaigns, links, brand settings and acquisition pages.", manageNote: "Publishing posts also needs the Publish growth content capability." },
+  { key: "growth_content", group: "Sales & Growth", label: "Content & campaigns", description: "Content kits, campaigns, links, brand settings and acquisition pages.", manageNote: "Publishing landing pages and lead magnets also needs the Publish growth content capability." },
   { key: "prospects", group: "Sales & Growth", label: "Prospects", description: "Prospect list and pipeline." },
   { key: "contacts", group: "Sales & Growth", label: "Contacts", description: "Everyone who booked, asked or wrote in." },
   { key: "appointments", group: "Sales & Growth", label: "Appointments", description: "Bookings, availability and blocked dates." },
@@ -94,7 +94,7 @@ export const CAPABILITIES: Capability[] = [
   { key: "promotions.publish", feature: "promotions", label: "Publish promotions", description: "Turn promotions on or off (changes what customers pay)." },
   { key: "store.publish", feature: "shop", label: "Publish store products", description: "Publish or unpublish products and collections." },
   { key: "growth.send", feature: "growth", label: "Send outreach", description: "Approve and send outreach email to leads." },
-  { key: "growth.publish", feature: "growth_content", label: "Publish growth content", description: "Approve, schedule and publish social posts and campaigns." },
+  { key: "growth.publish", feature: "growth_content", label: "Publish growth content", description: "Publish, unpublish, edit or delete live acquisition landing pages and lead magnets." },
   { key: "data.export", feature: "", label: "Export data", description: "Download CSV exports (learners, analytics, links, finance)." },
 ];
 

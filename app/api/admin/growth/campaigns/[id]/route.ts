@@ -30,7 +30,7 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
   return NextResponse.json({ campaign: campaignDTO((await prisma.growthCampaign.findUnique({ where: { id } }))!) });
 }
 
-/** Removes the campaign record. Its kit, posts, links and sequence stay (manage them in place). */
+/** Removes the campaign record. Its kit, links and sequence stay (manage them in place). */
 export async function DELETE(_req: NextRequest, { params }: Ctx) {
   const denied = await requireGrowthAdmin();
   if (denied) return denied;

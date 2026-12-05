@@ -6,14 +6,14 @@ import { ensureGrowthTables } from "../db";
 import { getCatalogItem, TYPE_LABEL, type CatalogItem } from "../catalog";
 import { brandBrief, findAudience, getGrowthSettings, type GrowthSettingsData } from "../settings";
 import { createLink, shortUrl } from "../links";
-import { PLATFORM_INFO, PLATFORMS, type Language } from "./platforms";
+import type { Language } from "./platforms";
 import { normalizeKit, type KitContent } from "./kit-types";
 import { checkKit as checkKitRules } from "./claims";
-import { addDays, slotOnDay, ymdIn } from "./times";
 
 // Product marketing kits: one Sonnet call turns a catalog item into
-// positioning, pains/benefits, hero copy, 10 social posts, a 3-email launch
-// sequence, 3 ads, a reel script and a 2-week calendar. The model may only
+// positioning, pains/benefits, hero copy, a 3-email launch sequence, 3 ads,
+// a reel script and a 2-week email plan. (Social posts are written by an
+// external agent, not here.) The model may only
 // use the item's facts and the brand's approved proof points; everything it
 // returns is checked (checkKit) and shown with warnings, and stays editable.
 
@@ -32,20 +32,12 @@ export function extractJson(text: string): unknown {
   }
 }
 
-function platformGuides(): string {
-  return PLATFORMS.map((p) => {
-    const i = PLATFORM_INFO[p];
-    return `- ${p} (${i.label}): ${i.guide} Hashtags: ${i.hashtags[0]}-${i.hashtags[1]}. Max ${i.maxChars} characters in total.`;
-  }).join("\n");
-}
-
 const KIT_RULES = `You write product marketing kits for a small AI company. Return ONE JSON object and nothing else.
 
 Hard rules:
 - Every claim about the product must come from PRODUCT FACTS; every claim about the brand from the approved proof points. Do not invent statistics, percentages, prices, discounts, deadlines, dates, client names, testimonials, results, awards or features. If you do not have a number, write without one.
 - Never use a banned claim, even reworded.
-- Never write URLs or "link in bio" placeholders inside post text: the tracked link is added automatically after the text. Instagram captions may say "link in bio".
-- Hashtags go in the "hashtags" arrays, without "#", never inside the text.
+- Never write URLs inside email bodies or ads: the tracked link is added automatically.
 
 JSON shape:
 {
@@ -53,17 +45,13 @@ JSON shape:
   "pains": ["3-5 audience pains in their words"],
   "benefits": ["3-5 concrete benefits tied to the facts"],
   "hero": {"headline": "<= 10 words", "subheadline": "<= 30 words", "bullets": ["3 short bullets"], "cta": "button text"},
-  "posts": [{"platform": "linkedin|x|facebook|instagram|whatsapp", "text": "...", "hashtags": ["..."]}],
   "emails": [{"subject": "...", "preview": "preview text", "body": "plain text, short paragraphs separated by blank lines, greeting without a name", "cta": "button text"}],
   "ads": [{"network": "meta|google|linkedin", "headline": "...", "primaryText": "...", "description": "...", "cta": "..."}],
   "video": {"title": "...", "hook": "first 3 seconds", "script": "30-60 second reel script with timing cues like [0-3s]", "onScreenText": ["short overlays"], "cta": "...", "durationSeconds": 45},
-  "calendar": [{"day": 1, "channel": "linkedin|x|facebook|instagram|whatsapp|email", "ref": 0, "note": "why this day"}]
+  "calendar": [{"day": 1, "channel": "email", "ref": 0, "note": "why this day"}]
 }
 
-Counts: exactly 10 posts (2 linkedin, 2 x, 2 facebook, 2 instagram, 2 whatsapp); exactly 3 emails (1: launch/announce, 2: value and objection handling, 3: last reminder); exactly 3 ads (one meta: primaryText <= 125 chars, headline <= 40, description <= 30; one google: headline <= 30 chars, primaryText = a second headline <= 30, description <= 90; one linkedin: primaryText <= 150, headline <= 70). The calendar covers 14 days: every post appears once (channel = its platform, ref = its index in posts), every email once (channel "email", ref = 0..2); spread them out, at most 2 items per day.
-
-Platform guidance:
-${platformGuides()}`;
+Counts: exactly 3 emails (1: launch/announce, 2: value and objection handling, 3: last reminder); exactly 3 ads (one meta: primaryText <= 125 chars, headline <= 40, description <= 30; one google: headline <= 30 chars, primaryText = a second headline <= 30, description <= 90; one linkedin: primaryText <= 150, headline <= 70). The calendar covers 14 days: every email appears once (channel "email", ref = 0..2), spread out over the two weeks.`;
 
 function productBlock(item: CatalogItem, settings: GrowthSettingsData): string {
   return [
@@ -104,7 +92,7 @@ export async function generateKit(opts: { productKey: string; language: Language
   });
   if (stopReason === "max_tokens") throw new KitError("The kit was cut off before it finished. Try again.");
   const content = normalizeKit(extractJson(text));
-  if (content.posts.length === 0) throw new KitError("The model returned no posts. Try again.");
+  if (content.emails.length === 0) throw new KitError("The model returned no emails. Try again.");
   const warnings = checkKit(content, item.facts, settings);
 
   await ensureGrowthTables();
@@ -135,71 +123,6 @@ export async function updateKit(id: string, raw: unknown) {
   const settings = await getGrowthSettings();
   const warnings = checkKit(content, item?.facts ?? [], settings);
   return prisma.growthKit.update({ where: { id }, data: { content: JSON.parse(JSON.stringify(content)), warnings } });
-}
-
-// ── Queue posts ─────────────────────────────────────────────────────────────
-
-/**
- * Turns the kit's posts into draft queue items, each with its own tracked
- * link, placed on the kit's 2-week calendar at the platform's best time in
- * the audience's zone. Idempotent: a post already queued is skipped.
- */
-export async function queueKitPosts(kitId: string, startYmd?: string) {
-  await ensureGrowthTables();
-  const kit = await prisma.growthKit.findUnique({ where: { id: kitId } });
-  if (!kit) throw new KitError("Kit not found.");
-  const content = normalizeKit(kit.content);
-  const settings = await getGrowthSettings();
-  const tz = findAudience(settings, kit.audienceId)?.timezone ?? "America/New_York";
-  const start = startYmd && /^\d{4}-\d{2}-\d{2}$/.test(startYmd) ? startYmd : addDays(ymdIn(new Date(), tz), 1);
-
-  const existing = new Set(
-    (await prisma.growthPost.findMany({ where: { kitId }, select: { sourceKey: true } })).map((p) => p.sourceKey),
-  );
-  const perDay = new Map<string, number>();
-  let created = 0;
-  for (let i = 0; i < content.posts.length; i++) {
-    const sourceKey = `kit:${kitId}:post:${i}`;
-    if (existing.has(sourceKey)) continue;
-    const p = content.posts[i];
-    const entry = content.calendar.find((c) => c.channel === p.platform && c.ref === i);
-    const day = addDays(start, (entry?.day ?? Math.min(14, Math.floor((i * 14) / Math.max(1, content.posts.length)) + 1)) - 1);
-    const n = perDay.get(`${day}:${p.platform}`) ?? 0;
-    perDay.set(`${day}:${p.platform}`, n + 1);
-    let at = slotOnDay(p.platform, tz, day, n);
-    if (at.getTime() < Date.now() + 15 * 60_000) at = slotOnDay(p.platform, tz, addDays(day, 1), n);
-
-    const link = await createLink({
-      targetUrl: kit.productUrl || "/",
-      utmSource: p.platform,
-      utmMedium: "social",
-      utmCampaign: kit.slug,
-      utmContent: `post-${i + 1}`,
-      label: `${kit.productTitle}: ${PLATFORM_INFO[p.platform].label} post ${i + 1}`,
-      kitId,
-    });
-    try {
-      await prisma.growthPost.create({
-        data: {
-          kitId,
-          source: "kit",
-          sourceKey,
-          platform: p.platform,
-          language: kit.language,
-          body: p.text,
-          hashtags: p.hashtags,
-          linkCode: link.code,
-          status: "draft",
-          scheduledAt: at,
-          ...(p.image ? { image: JSON.parse(JSON.stringify(p.image)) } : {}),
-        },
-      });
-      created++;
-    } catch (err) {
-      if ((err as { code?: string })?.code !== "P2002") throw err; // queued concurrently
-    }
-  }
-  return { created, total: content.posts.length };
 }
 
 // ── Newsletter ──────────────────────────────────────────────────────────────

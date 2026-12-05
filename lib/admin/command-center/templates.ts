@@ -101,7 +101,7 @@ export const PROJECT_TEMPLATES: ProjectTemplate[] = [
       { title: "Creative and copy", due: 9, priority: "high", labels: ["creative"] },
       { title: "Landing page with tracked links", due: 12, priority: "high", labels: ["web"] },
       { title: "Email sequence", due: 12, priority: "medium", labels: ["email"] },
-      { title: "Social content calendar", due: 13, priority: "medium", labels: ["social"] },
+      { title: "Social posts (external agent)", due: 13, priority: "medium", labels: ["social"] },
       { title: "Launch", due: 14, priority: "urgent", labels: ["launch"] },
       { title: "Review campaign metrics", due: 21, priority: "medium", labels: ["analytics"], recurrence: "weekly" },
       { title: "Results write-up", due: 30, priority: "medium", labels: ["analytics"] },

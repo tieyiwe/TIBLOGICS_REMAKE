@@ -444,8 +444,8 @@ export const SOPS: Sop[] = [
     before: ["One offer and one audience"],
     steps: [
       { title: "Brief", checks: ["Offer, audience, goal and budget", "Tracked links created"], link: A("Campaigns", "/admin_pro/growth/campaigns"), due: 2 },
-      { title: "Content", checks: ["Posts, emails and landing page drafted", "Reviewed for tone and facts"], link: A("Content", "/admin_pro/growth/content"), due: 9 },
-      { title: "Launch", checks: ["Scheduled across channels", "Landing page tested on mobile"], due: 14 },
+      { title: "Content", checks: ["Emails, landing page and outreach drafted", "Reviewed for tone and facts"], link: A("Content", "/admin_pro/growth/content"), due: 9 },
+      { title: "Launch", checks: ["Emails scheduled and outreach approved", "Share links handed to the social agent", "Landing page tested on mobile"], due: 14 },
       { title: "Measure", checks: ["Weekly results read", "What worked noted for next time"], link: A("Analytics", "/admin_pro/analytics"), due: 28 },
     ],
     quality: ["Every link tracked", "One clear call to action"],

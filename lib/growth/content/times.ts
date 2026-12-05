@@ -1,7 +1,5 @@
-import { PLATFORM_INFO, type Platform } from "./platforms";
-
-// Best-time suggestions: static, sensible defaults per platform
-// (PLATFORM_INFO.bestTimes), read in the audience's time zone. Client-safe.
+// Calendar-date helpers in a given IANA time zone (mission control's weekly
+// goals and streak). Client-safe.
 
 /** Minutes the zone is ahead of UTC at instant `t`. */
 function zoneOffsetMinutes(t: number, tz: string): number {
@@ -28,11 +26,6 @@ export function ymdIn(t: Date, tz: string): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(t);
 }
 
-/** "HH:MM" of instant `t` in `tz`. */
-export function hmIn(t: Date, tz: string): string {
-  return new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(t);
-}
-
 export function addDays(ymd: string, n: number): string {
   const [y, m, d] = ymd.split("-").map(Number);
   return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
@@ -43,32 +36,4 @@ export function isoWeekday(ymd: string): number {
   const [y, m, d] = ymd.split("-").map(Number);
   const w = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
   return w === 0 ? 7 : w;
-}
-
-/** The next `count` suggested slots for a platform after `from`, in `tz`. */
-export function suggestSlots(platform: Platform, tz: string, from = new Date(), count = 3): Date[] {
-  const { days, times } = PLATFORM_INFO[platform].bestTimes;
-  const out: Date[] = [];
-  let day = ymdIn(from, tz);
-  for (let i = 0; i < 21 && out.length < count; i++, day = addDays(day, 1)) {
-    if (!days.includes(isoWeekday(day))) continue;
-    for (const hm of times) {
-      const at = zonedToUtc(day, hm, tz);
-      if (at.getTime() > from.getTime() + 10 * 60_000) out.push(at);
-      if (out.length >= count) break;
-    }
-  }
-  return out;
-}
-
-/**
- * A slot on a given calendar day: the platform's best time that day (the
- * n-th one when several posts share a day), moved to the next suggested day
- * if the platform's best days skip it.
- */
-export function slotOnDay(platform: Platform, tz: string, ymd: string, n = 0): Date {
-  const { days, times } = PLATFORM_INFO[platform].bestTimes;
-  let day = ymd;
-  for (let i = 0; i < 7 && !days.includes(isoWeekday(day)); i++) day = addDays(day, 1);
-  return zonedToUtc(day, times[n % times.length], tz);
 }

@@ -125,7 +125,7 @@ export default function CampaignWizard({
       if (!res.ok) throw new Error(j.error ?? "Could not create the campaign");
       const errs = j.campaign.assets?.errors ?? [];
       if (errs.length) toast.error("Created with some gaps", errs[0]);
-      else toast.success("Campaign created as drafts", `${j.campaign.assets?.postsQueued ?? 0} posts queued, ${j.campaign.assets?.links?.length ?? 0} share links.`);
+      else toast.success("Campaign created as drafts", `${j.campaign.assets?.links?.length ?? 0} share links.`);
       router.push(`/admin_pro/growth/campaigns/${j.campaign.id}`);
     } catch (e) {
       toast.error("Launch failed", e instanceof Error ? e.message : undefined);
@@ -274,7 +274,7 @@ export default function CampaignWizard({
       </div>
       {step === 3 && plan && (
         <p className="font-dm text-[12.5px] text-[var(--a-ink-3)]">
-          Creates a content kit with its posts on the calendar (drafts), tracked share links with this campaign&apos;s UTM, and {plan.outreach.enabled ? "an outreach sequence with its lead filter (nobody is enrolled until you choose)" : "no outreach"}. Nothing publishes or sends without your approval.
+          Creates a content kit (emails, ads, video script), tracked share links with this campaign&apos;s UTM, and {plan.outreach.enabled ? "an outreach sequence with its lead filter (nobody is enrolled until you choose)" : "no outreach"}. Nothing sends without your approval.
         </p>
       )}
     </div>

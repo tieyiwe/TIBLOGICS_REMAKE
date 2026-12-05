@@ -1,11 +1,9 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import {
-  BarChart2, Bookmark, Globe, Heart, MessageCircle, MessageSquare, MoreHorizontal, Repeat2, Send, Share2, ThumbsUp,
-} from "lucide-react";
+import type { ReactNode } from "react";
+import { Globe } from "lucide-react";
 
-// Platform-accurate previews for the kit editor and the post drawer. They
+// Email, ad, landing and reel previews for the kit editor. They
 // are approximations of each network's current layout (fonts, truncation,
 // chrome), sized to sit next to the editor.
 
@@ -45,24 +43,6 @@ export function CharRing({ value, max, size = 30 }: { value: number; max: number
   );
 }
 
-/** Text with links and hashtags coloured like the network does. */
-function Rich({ text, link = "#0A66C2" }: { text: string; link?: string }) {
-  const parts = text.split(/(https?:\/\/\S+|#[\p{L}\p{N}_]+)/u);
-  return (
-    <>
-      {parts.map((p, i) =>
-        /^(https?:\/\/|#)/.test(p) ? (
-          <span key={i} style={{ color: link }} className="font-semibold">
-            {p}
-          </span>
-        ) : (
-          <span key={i}>{p}</span>
-        ),
-      )}
-    </>
-  );
-}
-
 function Avatar({ size = 40, round = true }: { size?: number; round?: boolean }) {
   return (
     <span
@@ -82,199 +62,9 @@ function Shell({ children, className = "" }: { children: ReactNode; className?: 
 function Placeholder({ text, ratio = "1 / 1" }: { text: string; ratio?: string }) {
   return (
     <div className="flex items-center justify-center bg-gradient-to-br from-[#0D1B2A] via-[#132C52] to-[#1B3A6B] p-6" style={{ aspectRatio: ratio }}>
-      <p className="line-clamp-4 text-center font-dm text-[15px] font-bold leading-snug text-white">{text || "Your image card"}</p>
+      <p className="line-clamp-4 text-center font-dm text-[15px] font-bold leading-snug text-white">{text || "Your ad image"}</p>
     </div>
   );
-}
-
-function Img({ src, alt, ratio }: { src?: string | null; alt: string; ratio?: string }) {
-  if (!src) return null;
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img src={src} alt={alt} className="block w-full bg-[#F1F4F9] object-cover" style={ratio ? { aspectRatio: ratio } : undefined} loading="lazy" />;
-}
-
-function useMore(text: string, limit: number) {
-  const [open, setOpen] = useState(false);
-  const cut = !open && text.length > limit;
-  return { shown: cut ? text.slice(0, limit).replace(/\s+\S*$/, "") : text, cut, more: () => setOpen(true) };
-}
-
-export function LinkedInPreview({ text, image }: { text: string; image?: string | null }) {
-  const m = useMore(text, 210);
-  return (
-    <Shell>
-      <div className="flex items-start gap-2 px-3 pt-3">
-        <Avatar size={44} round={false} />
-        <div className="min-w-0 flex-1 font-[system-ui] leading-tight">
-          <p className="text-[14px] font-semibold text-[rgba(0,0,0,.9)]">TIBLOGICS</p>
-          <p className="text-[12px] text-[rgba(0,0,0,.6)]">AI-first. Tech-complete.</p>
-          <p className="flex items-center gap-1 text-[12px] text-[rgba(0,0,0,.6)]">Now · <Globe size={11} aria-hidden /></p>
-        </div>
-        <MoreHorizontal size={18} className="text-[rgba(0,0,0,.6)]" aria-hidden />
-      </div>
-      <div className="whitespace-pre-wrap break-words px-3 pb-2 pt-2 font-[system-ui] text-[14px] leading-[1.42] text-[rgba(0,0,0,.9)]">
-        <Rich text={m.shown} />
-        {m.cut && (
-          <button type="button" onClick={m.more} className="text-[rgba(0,0,0,.6)] hover:text-[#0A66C2] hover:underline">
-            …see more
-          </button>
-        )}
-      </div>
-      <Img src={image} alt="Post image" />
-      <div className="mx-3 flex items-center justify-between border-t border-[#E8E8E8] py-1 font-[system-ui] text-[13px] font-semibold text-[rgba(0,0,0,.6)]">
-        {[[ThumbsUp, "Like"], [MessageSquare, "Comment"], [Repeat2, "Repost"], [Send, "Send"]].map(([I, l]) => {
-          const Icon = I as typeof ThumbsUp;
-          return (
-            <span key={l as string} className="flex items-center gap-1 rounded px-2 py-2">
-              <Icon size={16} aria-hidden /> <span className="hidden sm:inline">{l as string}</span>
-            </span>
-          );
-        })}
-      </div>
-    </Shell>
-  );
-}
-
-export function XPreview({ text, image }: { text: string; image?: string | null }) {
-  return (
-    <Shell className="px-3 py-3">
-      <div className="flex gap-2.5">
-        <Avatar size={40} />
-        <div className="min-w-0 flex-1 font-[system-ui]">
-          <p className="flex flex-wrap items-center gap-1 text-[15px] leading-5">
-            <span className="font-bold text-[#0F1419]">TIBLOGICS</span>
-            <span className="text-[#536471]">@tiblogics · now</span>
-          </p>
-          <p className="mt-0.5 whitespace-pre-wrap break-words text-[15px] leading-5 text-[#0F1419]">
-            <Rich text={text} link="#1D9BF0" />
-          </p>
-          {image && (
-            <div className="mt-2 overflow-hidden rounded-2xl border border-[#CFD9DE]">
-              <Img src={image} alt="Post image" ratio="16 / 9" />
-            </div>
-          )}
-          <div className="mt-2 flex max-w-[360px] justify-between text-[#536471]">
-            {[MessageCircle, Repeat2, Heart, BarChart2, Bookmark].map((I, i) => (
-              <I key={i} size={17} aria-hidden />
-            ))}
-          </div>
-        </div>
-      </div>
-    </Shell>
-  );
-}
-
-export function InstagramPreview({ text, image }: { text: string; image?: string | null }) {
-  const m = useMore(text, 125);
-  return (
-    <Shell>
-      <div className="flex items-center gap-2 px-3 py-2.5 font-[system-ui]">
-        <span className="rounded-full bg-gradient-to-tr from-[#F9CE34] via-[#EE2A7B] to-[#6228D7] p-[2px]">
-          <span className="block rounded-full bg-white p-[2px]">
-            <Avatar size={28} />
-          </span>
-        </span>
-        <span className="text-[14px] font-semibold text-[#262626]">tiblogics</span>
-        <MoreHorizontal size={18} className="ml-auto text-[#262626]" aria-hidden />
-      </div>
-      {image ? <Img src={image} alt="Post image" /> : <Placeholder text={text.split("\n")[0]} />}
-      <div className="flex items-center gap-3.5 px-3 pt-2.5 text-[#262626]">
-        <Heart size={22} aria-hidden /> <MessageCircle size={22} aria-hidden /> <Send size={22} aria-hidden />
-        <Bookmark size={22} className="ml-auto" aria-hidden />
-      </div>
-      <p className="whitespace-pre-wrap break-words px-3 pb-3 pt-1.5 font-[system-ui] text-[14px] leading-[18px] text-[#262626]">
-        <span className="mr-1 font-semibold">tiblogics</span>
-        <Rich text={m.shown} link="#00376B" />
-        {m.cut && (
-          <button type="button" onClick={m.more} className="text-[#737373]">
-            … more
-          </button>
-        )}
-      </p>
-    </Shell>
-  );
-}
-
-export function FacebookPreview({ text, image, linkUrl }: { text: string; image?: string | null; linkUrl?: string | null }) {
-  const m = useMore(text, 300);
-  let host = "tiblogics.com";
-  try {
-    if (linkUrl) host = new URL(linkUrl).host.toUpperCase();
-  } catch { /* default */ }
-  return (
-    <Shell>
-      <div className="flex items-center gap-2 px-3 pt-3 font-[system-ui]">
-        <Avatar size={40} />
-        <div className="leading-tight">
-          <p className="text-[15px] font-semibold text-[#050505]">TIBLOGICS</p>
-          <p className="flex items-center gap-1 text-[13px] text-[#65676B]">Just now · <Globe size={11} aria-hidden /></p>
-        </div>
-        <MoreHorizontal size={20} className="ml-auto text-[#65676B]" aria-hidden />
-      </div>
-      <p className="whitespace-pre-wrap break-words px-3 py-2 font-[system-ui] text-[15px] leading-5 text-[#050505]">
-        <Rich text={m.shown} link="#385898" />
-        {m.cut && (
-          <button type="button" onClick={m.more} className="font-semibold text-[#65676B] hover:underline">
-            … See more
-          </button>
-        )}
-      </p>
-      {image ? (
-        <Img src={image} alt="Post image" />
-      ) : linkUrl ? (
-        <div className="border-y border-[#DADDE1] bg-[#F0F2F5] px-3 py-2.5 font-[system-ui]">
-          <p className="text-[12px] text-[#65676B]">{host}</p>
-          <p className="text-[15px] font-semibold text-[#050505]">TIBLOGICS</p>
-        </div>
-      ) : null}
-      <div className="mx-3 flex justify-around border-t border-[#CED0D4] py-1.5 font-[system-ui] text-[14px] font-semibold text-[#65676B]">
-        <span className="flex items-center gap-1.5"><ThumbsUp size={17} aria-hidden /> Like</span>
-        <span className="flex items-center gap-1.5"><MessageCircle size={17} aria-hidden /> Comment</span>
-        <span className="flex items-center gap-1.5"><Share2 size={17} aria-hidden /> Share</span>
-      </div>
-    </Shell>
-  );
-}
-
-export function WhatsAppStatusPreview({ text, image }: { text: string; image?: string | null }) {
-  return (
-    <div className="mx-auto w-full max-w-[260px] overflow-hidden rounded-[26px] border-[6px] border-[#111B21] bg-[#111B21] shadow-[0_8px_24px_rgba(13,27,42,.25)]">
-      <div className="relative flex flex-col" style={{ aspectRatio: "9 / 16" }}>
-        <div className="flex gap-1 px-2 pt-2">
-          <span className="h-[3px] flex-1 rounded bg-white/90" />
-          <span className="h-[3px] flex-1 rounded bg-white/35" />
-        </div>
-        <div className="flex items-center gap-2 px-2.5 py-2 font-[system-ui]">
-          <Avatar size={28} />
-          <div className="leading-tight">
-            <p className="text-[13px] font-semibold text-white">My status</p>
-            <p className="text-[11px] text-white/70">Just now</p>
-          </div>
-        </div>
-        {image ? (
-          <div className="flex flex-1 items-center">
-            <Img src={image} alt="Status image" />
-          </div>
-        ) : (
-          <div className="flex flex-1 items-center justify-center bg-[#1F7A5A] px-4">
-            <p className="whitespace-pre-wrap break-words text-center font-[system-ui] text-[15px] font-medium leading-snug text-white">
-              <Rich text={text} link="#C7F5E3" />
-            </p>
-          </div>
-        )}
-        {image && text && <p className="line-clamp-3 bg-black/60 px-3 py-2 text-center font-[system-ui] text-[12px] text-white">{text}</p>}
-        <p className="py-2 text-center font-[system-ui] text-[12px] text-white/80">Reply</p>
-      </div>
-    </div>
-  );
-}
-
-export function PostPreview({ platform, text, image, linkUrl }: { platform: string; text: string; image?: string | null; linkUrl?: string | null }) {
-  if (platform === "x") return <XPreview text={text} image={image} />;
-  if (platform === "instagram") return <InstagramPreview text={text} image={image} />;
-  if (platform === "facebook") return <FacebookPreview text={text} image={image} linkUrl={linkUrl} />;
-  if (platform === "whatsapp") return <WhatsAppStatusPreview text={text} image={image} />;
-  return <LinkedInPreview text={text} image={image} />;
 }
 
 export function EmailPreview({ subject, preview, body, cta, fromName = "TIBLOGICS" }: { subject: string; preview: string; body: string; cta: string; fromName?: string }) {
@@ -324,7 +114,7 @@ export function GoogleAdPreview({ headline, headline2, description }: { headline
   );
 }
 
-export function MetaAdPreview({ primaryText, headline, description, cta, image }: { primaryText: string; headline: string; description: string; cta: string; image?: string | null }) {
+export function MetaAdPreview({ primaryText, headline, description, cta }: { primaryText: string; headline: string; description: string; cta: string }) {
   return (
     <Shell>
       <div className="flex items-center gap-2 px-3 pt-3 font-[system-ui]">
@@ -335,7 +125,7 @@ export function MetaAdPreview({ primaryText, headline, description, cta, image }
         </div>
       </div>
       <p className="whitespace-pre-wrap px-3 py-2 font-[system-ui] text-[14px] leading-5 text-[#050505]">{primaryText}</p>
-      {image ? <Img src={image} alt="Ad image" /> : <Placeholder text={headline} ratio="1.91 / 1" />}
+      <Placeholder text={headline} ratio="1.91 / 1" />
       <div className="flex items-center gap-3 bg-[#F0F2F5] px-3 py-2.5 font-[system-ui]">
         <div className="min-w-0 flex-1 leading-tight">
           <p className="text-[12px] uppercase text-[#65676B]">tiblogics.com</p>
@@ -348,7 +138,7 @@ export function MetaAdPreview({ primaryText, headline, description, cta, image }
   );
 }
 
-export function LinkedInAdPreview({ primaryText, headline, cta, image }: { primaryText: string; headline: string; cta: string; image?: string | null }) {
+export function LinkedInAdPreview({ primaryText, headline, cta }: { primaryText: string; headline: string; cta: string }) {
   return (
     <Shell>
       <div className="flex items-center gap-2 px-3 pt-3 font-[system-ui]">
@@ -359,7 +149,7 @@ export function LinkedInAdPreview({ primaryText, headline, cta, image }: { prima
         </div>
       </div>
       <p className="whitespace-pre-wrap px-3 py-2 font-[system-ui] text-[14px] leading-5 text-[rgba(0,0,0,.9)]">{primaryText}</p>
-      {image ? <Img src={image} alt="Ad image" /> : <Placeholder text={headline} ratio="1.91 / 1" />}
+      <Placeholder text={headline} ratio="1.91 / 1" />
       <div className="flex items-center gap-3 bg-[#EEF3F8] px-3 py-2.5 font-[system-ui]">
         <p className="min-w-0 flex-1 truncate text-[14px] font-semibold text-[rgba(0,0,0,.9)]">{headline}</p>
         <span className="shrink-0 rounded-full border border-[#0A66C2] px-3 py-1 text-[14px] font-semibold text-[#0A66C2]">{cta || "Learn more"}</span>

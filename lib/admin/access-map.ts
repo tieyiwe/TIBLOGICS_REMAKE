@@ -52,7 +52,6 @@ export const PAGE_RULES: AccessRule[] = [
   { path: "/admin_pro/growth/leads", key: "growth" },
   { path: "/admin_pro/growth/outreach", key: "growth" },
   { path: "/admin_pro/growth/content", key: "growth_content" },
-  { path: "/admin_pro/growth/calendar", key: "growth_content" },
   { path: "/admin_pro/growth/links", key: "growth_content" },
   { path: "/admin_pro/growth/settings", key: "growth_content" },
   { path: "/admin_pro/growth/campaigns", key: "growth_content" },
@@ -116,7 +115,6 @@ export const API_RULES: AccessRule[] = [
   { path: "/api/admin/sync-db", key: "__admin__" },
   { path: "/api/admin/sync-history", key: "command_center" },
   { path: "/api/admin/agents", key: "agents" },
-  { path: "/api/admin/agents/aria/post", key: "growth_content", write: "growth.publish" },
   { path: "/api/admin/analytics", key: "insights" },
   // "Explain this week" is a POST that only reads (insights is view-only).
   { path: "/api/admin/analytics/explain", key: "insights", write: "insights", exact: true },

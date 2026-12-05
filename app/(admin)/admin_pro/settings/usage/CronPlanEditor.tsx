@@ -10,7 +10,6 @@ const ABOUT: Record<string, string> = {
   exams: "Submits final exams left running past their time limit.",
   blueprints: "Finishes Automation Blueprints whose write-up was interrupted (AI).",
   live: "Live session reminders (24 h and 1 h before) and recordings. Keep hourly.",
-  growth: "Publishes scheduled social posts; drafts posts for new content (AI).",
   outreach: "Sends approved cold emails; enriches new leads (AI).",
   comms: "Sends scheduled messages to learners.",
   videos: "Makes up to 2 narrated lesson videos per run (AI voice).",

@@ -10,7 +10,7 @@ import { REWRITE_OPS, rewriteItem, type RewriteKind, type RewriteOp } from "@/li
 
 export const maxDuration = 60;
 
-const KINDS: RewriteKind[] = ["post", "email", "ad", "hero", "video"];
+const KINDS: RewriteKind[] = ["email", "ad", "hero", "video"];
 type Ctx = { params: Promise<{ id: string }> };
 
 /** One item rewrite (Haiku). The result is returned for review; nothing is saved. */

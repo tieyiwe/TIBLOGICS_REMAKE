@@ -21,7 +21,6 @@ export const PLAN: Array<[string, string, Cadence]> = [
   ["exams", "/api/cron/exam-sweep", { hourly: true }],
   ["blueprints", "/api/cron/blueprints", { hourly: true }],
   ["live", "/api/cron/live", { hourly: true }],
-  ["growth", "/api/cron/growth", { hourly: true }],
   ["outreach", "/api/cron/outreach", { hourly: true }],
   ["comms", "/api/cron/comms", { hourly: true }],
   ["videos", "/api/cron/videos", { hourly: true }],

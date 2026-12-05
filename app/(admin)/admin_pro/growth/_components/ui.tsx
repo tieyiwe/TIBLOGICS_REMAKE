@@ -42,20 +42,6 @@ export const input =
 
 export const label = "block font-dm text-[12px] font-semibold text-[var(--a-ink-2)] mb-1";
 
-export const STATUS_STYLE: Record<string, string> = {
-  draft: "bg-[var(--a-surface-2)] text-[var(--a-ink-2)] ring-[var(--a-border)]",
-  scheduled: "bg-[var(--a-info-bg)] text-[var(--a-info)] ring-[#d3def3]",
-  publishing: "bg-[var(--a-warn-bg)] text-[var(--a-warn)] ring-[#f7dcb5]",
-  published: "bg-[var(--a-success-bg)] text-[var(--a-success)] ring-[#c8ead6]",
-  ready: "bg-[var(--a-orange-bg)] text-[var(--a-orange-text)] ring-[#f9d6b8]",
-  failed: "bg-[var(--a-danger-bg)] text-[var(--a-danger)] ring-[#f6cccc]",
-  rejected: "bg-[var(--a-surface-2)] text-[var(--a-ink-3)] ring-[var(--a-border)] line-through",
-};
-
-export function StatusPill({ status, label: text }: { status: string; label: string }) {
-  return <span className={`inline-flex items-center rounded-full px-2 py-0.5 font-dm text-[11px] font-semibold leading-4 ring-1 ring-inset whitespace-nowrap ${STATUS_STYLE[status] ?? STATUS_STYLE.draft}`}>{text}</span>;
-}
-
 /** A thin progress bar (goal trackers, caps). */
 export function Progress({ value, max, tone = "orange", label: aria }: { value: number; max: number; tone?: "orange" | "success" | "blue" | "warn"; label?: string }) {
   const pct = max > 0 ? Math.min(100, Math.round((value / max) * 100)) : 0;

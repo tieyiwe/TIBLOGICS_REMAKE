@@ -4,15 +4,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import {
-  CalendarRange, Check, CheckCheck, Copy, ExternalLink, FileText, Gift, Link2, Mail, Send, Sparkles, Trash2, TrendingUp, Users,
+  CalendarRange, Check, Copy, ExternalLink, FileText, Gift, Link2, Mail, Send, Sparkles, Trash2, TrendingUp, Users,
 } from "lucide-react";
 import { Badge, Button, Card, EmptyState, Segmented, StatCard, useToast } from "@/components/admin/ui";
 import type { CampaignDTO } from "@/lib/growth/campaigns";
-import type { PostView } from "@/lib/growth/content/posts";
 import type { Row } from "@/lib/growth/reports";
-import { PLATFORM_INFO, STATUS_LABEL, type PostStatus } from "@/lib/growth/content/platforms";
-import PostDrawer, { fmtWhen, type AudienceTz } from "../../_components/PostDrawer";
-import { money, Progress, StatusPill } from "../../_components/ui";
+import { money } from "../../_components/ui";
 
 const CHANNEL_LABEL: Record<string, string> = {
   linkedin: "LinkedIn", x: "X", facebook: "Facebook", instagram: "Instagram", whatsapp: "WhatsApp Status",
@@ -22,7 +19,7 @@ const ch = (k: string) => CHANNEL_LABEL[k] ?? k;
 
 interface ProgressView {
   value: number; target: number; display: string; targetDisplay: string; pct: number; elapsed: number; daysLeft: number; onTrack: boolean;
-  posts: Record<string, number>; enrolled: number; replied: number;
+  enrolled: number; replied: number;
   totals: Row; byPlatform: Row[]; byLink: Row[]; daily: { day: string; clicks: number; signups: number; conversions: number }[];
 }
 
@@ -30,30 +27,25 @@ function insight(rows: Row[]): string | null {
   const scored = rows.filter((r) => r.clicks > 0 || r.signups + r.conversions > 0);
   if (!scored.length) return null;
   const best = [...scored].sort((a, b) => b.signups + b.conversions - (a.signups + a.conversions) || b.clicks - a.clicks)[0];
-  if (best.signups + best.conversions > 0) return `${ch(best.key)} is working best: ${best.signups + best.conversions} result${best.signups + best.conversions === 1 ? "" : "s"} from ${best.clicks} clicks. Put the next posts there.`;
+  if (best.signups + best.conversions > 0) return `${ch(best.key)} is working best: ${best.signups + best.conversions} result${best.signups + best.conversions === 1 ? "" : "s"} from ${best.clicks} clicks. Put more effort there.`;
   return `${ch(best.key)} brings the most clicks (${best.clicks}) but no results yet. Check the landing page and the call to action.`;
 }
 
 export default function CampaignDetail({
-  campaign: c, progress: p, posts: initialPosts, products, matches, sequence, acquire, audiences,
+  campaign: c, progress: p, products, matches, sequence, acquire,
 }: {
   campaign: CampaignDTO;
   progress: ProgressView;
-  posts: PostView[];
   products: { key: string; title: string; url: string }[];
   matches: { count: number; ids: string[]; sample: { id: string; companyName: string; score: number | null; area: string | null }[] };
   sequence: { id: string; name: string; status: string } | null;
   acquire: boolean;
-  audiences: AudienceTz[];
 }) {
   const router = useRouter();
   const toast = useToast();
   const [status, setStatus] = useState(c.status);
-  const [posts, setPosts] = useState(initialPosts);
-  const [open, setOpen] = useState<PostView | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
-  const drafts = posts.filter((x) => x.status === "draft");
   const expected = Math.round(p.target * p.elapsed);
   const tip = insight(p.byPlatform);
 
@@ -62,22 +54,6 @@ export default function CampaignDetail({
     const res = await fetch(`/api/admin/growth/campaigns/${c.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status: s }) });
     if (res.ok) toast.success(`Campaign ${s === "done" ? "marked done" : s}`);
     else { toast.error("Could not change the status"); setStatus(c.status); }
-  }
-
-  async function approveDrafts() {
-    setBusy("approve");
-    try {
-      const res = await fetch("/api/admin/growth/posts/bulk", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ids: drafts.map((d) => d.id), action: "approve" }) });
-      const j = await res.json();
-      if (!res.ok) throw new Error(j.error);
-      setPosts((xs) => xs.map((x) => j.posts.find((y: PostView) => y.id === x.id) ?? x));
-      if (j.failed?.length) toast.error(`${j.updated} approved, ${j.failed.length} need a fix`, j.failed[0].error);
-      else toast.success(`${j.updated} posts approved`, "They publish at their scheduled times.");
-    } catch (e) {
-      toast.error("Approval failed", e instanceof Error ? e.message : undefined);
-    } finally {
-      setBusy(null);
-    }
   }
 
   async function enrol() {
@@ -104,7 +80,7 @@ export default function CampaignDetail({
   }
 
   async function remove() {
-    if (!confirm("Delete this campaign? Its kit, posts, links and sequence stay where they are.")) return;
+    if (!confirm("Delete this campaign? Its kit, links and sequence stay where they are.")) return;
     const res = await fetch(`/api/admin/growth/campaigns/${c.id}`, { method: "DELETE" });
     if (res.ok) {
       toast.success("Campaign deleted");
@@ -160,7 +136,7 @@ export default function CampaignDetail({
           <Card title={<span className="inline-flex items-center gap-1.5"><TrendingUp size={15} className="text-[var(--a-ink-3)]" aria-hidden /> What&apos;s working</span>} subtitle="By channel (utm_source), from this campaign's tracked links only.">
             {tip && <p className="mb-3 rounded-[var(--a-radius-control)] bg-[var(--a-success-bg)] px-3 py-2 font-dm text-[13px] text-[var(--a-success)]" data-testid="campaign-insight">{tip}</p>}
             {p.byPlatform.length === 0 ? (
-              <EmptyState compact icon={TrendingUp} title="No clicks yet" body="Once the posts and links go out, results per channel show up here." />
+              <EmptyState compact icon={TrendingUp} title="No clicks yet" body="Once the links go out, results per channel show up here." />
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[480px] font-dm text-[13px]">
@@ -192,31 +168,11 @@ export default function CampaignDetail({
           </Card>
 
           <Card
-            title={<span className="inline-flex items-center gap-1.5"><FileText size={15} className="text-[var(--a-ink-3)]" aria-hidden /> Posts ({posts.length})</span>}
-            subtitle={c.kitId ? "From the campaign's content kit, each with its own tracked link." : "The kit could not be created; see the notes."}
-            action={
-              <span className="flex flex-wrap gap-2">
-                {drafts.length > 0 && <Button size="sm" variant="primary" icon={CheckCheck} loading={busy === "approve"} onClick={approveDrafts} data-testid="campaign-approve">Approve {drafts.length} drafts</Button>}
-                {c.kitId && <Button size="sm" href={`/admin_pro/growth/content/${c.kitId}`}>Open kit</Button>}
-              </span>
-            }
+            title={<span className="inline-flex items-center gap-1.5"><FileText size={15} className="text-[var(--a-ink-3)]" aria-hidden /> Content kit</span>}
+            subtitle={c.kitId ? "Launch emails, ads, a video script and landing copy for this campaign." : "The kit could not be created; see the notes."}
+            action={c.kitId ? <Button size="sm" href={`/admin_pro/growth/content/${c.kitId}`}>Open kit</Button> : undefined}
           >
-            {posts.length === 0 ? <p className="font-dm text-[13px] text-[var(--a-ink-3)]">No posts queued.</p> : (
-              <ul className="grid gap-2 sm:grid-cols-2">
-                {posts.map((x) => (
-                  <li key={x.id}>
-                    <button type="button" onClick={() => setOpen(x)} className="w-full rounded-[var(--a-radius-control)] border border-[var(--a-border)] bg-white p-2.5 text-left hover:border-[var(--a-border-strong)]" style={{ borderLeft: `3px solid ${PLATFORM_INFO[x.platform].color}` }}>
-                      <span className="flex items-center justify-between gap-2">
-                        <span className="font-dm text-[12px] font-semibold text-[var(--a-ink)]">{PLATFORM_INFO[x.platform].label}</span>
-                        <StatusPill status={x.status} label={STATUS_LABEL[x.status as PostStatus] ?? x.status} />
-                      </span>
-                      <span className="mt-0.5 line-clamp-2 block font-dm text-[12px] text-[var(--a-ink-3)]">{x.body}</span>
-                      <span className="mt-1 block font-dm text-[11px] text-[var(--a-ink-3)]">{fmtWhen(x.scheduledAt)}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
+            <p className="font-dm text-[13px] text-[var(--a-ink-3)]">Social posts are published by your external agent: give it the share links on the right so every click is tracked.</p>
           </Card>
 
           {c.plan.weekly.length > 0 && (
@@ -298,11 +254,6 @@ export default function CampaignDetail({
         </aside>
       </div>
 
-      {open && (
-        <PostDrawer post={open} audiences={audiences} onClose={() => setOpen(null)}
-          onChange={(x) => { setPosts((xs) => xs.map((y) => (y.id === x.id ? x : y))); setOpen(x); }}
-          onDelete={(id) => { setPosts((xs) => xs.filter((y) => y.id !== id)); setOpen(null); }} />
-      )}
     </div>
   );
 }

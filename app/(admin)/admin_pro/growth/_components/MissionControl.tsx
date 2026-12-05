@@ -3,27 +3,18 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  AlarmClock, AlertTriangle, CheckCheck, Flame, Lightbulb, MailCheck, MousePointerClick, Newspaper, PartyPopper,
-  Pencil, Reply, Sparkles, Target, TrendingUp, Users, X, Zap,
+  Flame, MailCheck, MousePointerClick, PartyPopper, Pencil, Reply, Sparkles, Target, TrendingUp, Users, X, Zap,
 } from "lucide-react";
 import { Button, EmptyState, Skeleton, useToast } from "@/components/admin/ui";
-import type { ActionButton, GoalItem, Goals, NextAction, Streak } from "@/lib/growth/mission";
-import type { PostView } from "@/lib/growth/content/posts";
-import PostDrawer, { patchPost, type AudienceTz } from "./PostDrawer";
+import type { GoalItem, Goals, NextAction, Streak } from "@/lib/growth/mission";
 import { Card, input, label, Progress } from "./ui";
 
 const KIND_ICON: Record<string, typeof Zap> = {
   reply: Reply,
   "lead-clicked": MousePointerClick,
-  "manual-post": AlarmClock,
-  "approve-posts": CheckCheck,
-  "new-content": Newspaper,
-  "failed-posts": AlertTriangle,
   "approve-outreach": MailCheck,
   "channel-insight": TrendingUp,
   "goal-pace": Target,
-  "empty-week": Lightbulb,
-  trend: Flame,
   enrich: Users,
 };
 
@@ -47,16 +38,10 @@ function readSnoozed(): Record<string, string> {
   }
 }
 
-export function NextActions({ actions: initial, posts, audiences }: { actions: NextAction[]; posts: Record<string, PostView>; audiences: AudienceTz[] }) {
+export function NextActions({ actions }: { actions: NextAction[] }) {
   const router = useRouter();
-  const toast = useToast();
-  const [actions, setActions] = useState(initial);
   const [snoozed, setSnoozed] = useState<Record<string, string>>({});
-  const [busy, setBusy] = useState<string | null>(null);
-  const [posted, setPosted] = useState<Record<string, boolean>>({});
-  const [open, setOpen] = useState<PostView | null>(null);
 
-  useEffect(() => setActions(initial), [initial]);
   useEffect(() => setSnoozed(readSnoozed()), []);
 
   const visible = actions.filter((a) => !snoozed[a.id]);
@@ -66,68 +51,15 @@ export function NextActions({ actions: initial, posts, audiences }: { actions: N
     try { localStorage.setItem(SNOOZE_KEY, JSON.stringify(next)); } catch { /* private mode */ }
     setSnoozed(next);
   };
-  const done = (id: string) => setActions((xs) => xs.filter((x) => x.id !== id));
-
-  async function run(a: NextAction, b: ActionButton) {
-    const key = `${a.id}:${b.label}`;
-    if (b.type === "link") return router.push(b.href);
-    if (b.type === "open-post") {
-      const p = posts[b.postId];
-      if (p) setOpen(p);
-      else router.push("/admin_pro/growth/calendar");
-      return;
-    }
-    if (b.type === "copy-open") {
-      try {
-        await navigator.clipboard.writeText(b.text);
-        toast.success("Copied", "Paste it in the window that just opened.");
-      } catch {
-        toast.info("Copy blocked by the browser", "Open the post and copy the text by hand.");
-      }
-      window.open(b.url, "_blank", "noopener,noreferrer");
-      setPosted((x) => ({ ...x, [a.id]: true }));
-      return;
-    }
-    setBusy(key);
-    try {
-      const res = await fetch("/api/admin/growth/posts/bulk", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ids: b.ids, action: "approve" }) });
-      const j = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(j.error ?? "Approval failed");
-      if (j.failed?.length) toast.error(`${j.updated} approved, ${j.failed.length} need a fix`, j.failed[0].error);
-      else toast.success(`${j.updated} post${j.updated === 1 ? "" : "s"} approved`, "They publish at their scheduled times.");
-      done(a.id);
-      router.refresh();
-    } catch (e) {
-      toast.error("Approval failed", e instanceof Error ? e.message : undefined);
-    } finally {
-      setBusy(null);
-    }
-  }
-
-  async function markPosted(a: NextAction, postId: string) {
-    setBusy(`${a.id}:posted`);
-    try {
-      await patchPost(postId, { action: "mark-posted" });
-      toast.success("Marked as posted");
-      done(a.id);
-      router.refresh();
-    } catch (e) {
-      toast.error("Could not mark it", e instanceof Error ? e.message : undefined);
-    } finally {
-      setBusy(null);
-    }
-  }
 
   if (!visible.length) {
     return <EmptyState compact icon={PartyPopper} title="All caught up" body="Nothing needs you right now. Plan the next campaign while it is quiet." action={<Button variant="primary" icon={Sparkles} href="/admin_pro/growth/campaigns/new">Plan a campaign</Button>} />;
   }
 
   return (
-    <>
       <ol className="divide-y divide-[var(--a-border)]" data-testid="next-actions">
         {visible.map((a) => {
           const Icon = KIND_ICON[a.kind] ?? Zap;
-          const copyOpen = a.primary.type === "copy-open" ? a.primary : null;
           return (
             <li key={a.id} className="group flex gap-3 py-3 first:pt-0 last:pb-0" data-testid="next-action" data-kind={a.kind}>
               <span className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] ${TONE_RING[a.tone]}`}>
@@ -142,16 +74,11 @@ export function NextActions({ actions: initial, posts, audiences }: { actions: N
                 </div>
                 {a.detail && <p className="mt-0.5 line-clamp-2 font-dm text-[12.5px] text-[var(--a-ink-3)]">{a.detail}</p>}
                 <div className="mt-2 flex flex-wrap gap-2">
-                  <Button size="sm" variant="primary" loading={busy === `${a.id}:${a.primary.label}`} onClick={() => run(a, a.primary)} data-testid="action-primary">
+                  <Button size="sm" variant="primary" onClick={() => router.push(a.primary.href)} data-testid="action-primary">
                     {a.primary.label}
                   </Button>
-                  {copyOpen && posted[a.id] && (
-                    <Button size="sm" variant="secondary" icon={CheckCheck} loading={busy === `${a.id}:posted`} onClick={() => markPosted(a, copyOpen.postId)}>
-                      I posted it
-                    </Button>
-                  )}
                   {a.secondary?.map((b) => (
-                    <Button key={b.label} size="sm" variant="ghost" onClick={() => run(a, b)}>
+                    <Button key={b.label} size="sm" variant="ghost" onClick={() => router.push(b.href)}>
                       {b.label}
                     </Button>
                   ))}
@@ -161,10 +88,6 @@ export function NextActions({ actions: initial, posts, audiences }: { actions: N
           );
         })}
       </ol>
-      {open && (
-        <PostDrawer post={open} audiences={audiences} onClose={() => setOpen(null)} onChange={(p) => { setOpen(p); router.refresh(); }} onDelete={() => { setOpen(null); router.refresh(); }} />
-      )}
-    </>
   );
 }
 
@@ -224,7 +147,7 @@ export function GoalTracker({ items: initial, elapsed, goals: initialGoals }: { 
       {editing ? (
         <div className="space-y-3">
           <div className="grid grid-cols-2 gap-2">
-            {([["signups", "AI Academy sign-ups"], ["leads", "New leads"], ["revenueCents", "Revenue (USD)"], ["posts", "Posts published"]] as const).map(([k, l]) => (
+            {([["signups", "AI Academy sign-ups"], ["leads", "New leads"], ["revenueCents", "Revenue (USD)"]] as const).map(([k, l]) => (
               <div key={k}>
                 <label className={label} htmlFor={`goal-${k}`}>{l}</label>
                 <input
@@ -241,7 +164,7 @@ export function GoalTracker({ items: initial, elapsed, goals: initialGoals }: { 
           <Button variant="primary" size="sm" loading={busy} onClick={save} data-testid="save-goals">Save goals</Button>
         </div>
       ) : !anySet ? (
-        <p className="font-dm text-[13px] text-[var(--a-ink-3)]">Set a weekly target for sign-ups, leads, revenue or posts. Progress fills in from your tracked links automatically.</p>
+        <p className="font-dm text-[13px] text-[var(--a-ink-3)]">Set a weekly target for sign-ups, leads or revenue. Progress fills in from your tracked links automatically.</p>
       ) : (
         <ul className="space-y-3.5" data-testid="goal-list">
           {items.filter((i) => i.target > 0).map((i) => {
@@ -265,9 +188,9 @@ export function GoalTracker({ items: initial, elapsed, goals: initialGoals }: { 
 }
 
 export function StreakCard({ streak }: { streak: Streak }) {
-  const label = useMemo(() => (streak.current >= 7 ? "On fire. Keep it going." : streak.current >= 3 ? "Nice rhythm." : streak.current >= 1 ? "Started. Show up again tomorrow." : "Publish or approve something today to start a streak."), [streak.current]);
+  const label = useMemo(() => (streak.current >= 7 ? "On fire. Keep it going." : streak.current >= 3 ? "Nice rhythm." : streak.current >= 1 ? "Started. Show up again tomorrow." : "Approve or send outreach today to start a streak."), [streak.current]);
   return (
-    <Card title={<span className="inline-flex items-center gap-1.5"><Flame size={16} className="text-[var(--a-orange)]" aria-hidden /> Consistency streak</span>} subtitle="A day counts when a post goes out or outreach is approved.">
+    <Card title={<span className="inline-flex items-center gap-1.5"><Flame size={16} className="text-[var(--a-orange)]" aria-hidden /> Consistency streak</span>} subtitle="A day counts when outreach is approved or sent.">
       <div className="flex items-end gap-4">
         <p className="font-dm text-[34px] font-bold leading-none tabular-nums text-[var(--a-ink)]" data-testid="streak-current">{streak.current}<span className="ml-1 text-[14px] font-semibold text-[var(--a-ink-3)]">day{streak.current === 1 ? "" : "s"}</span></p>
         <p className="pb-1 font-dm text-[12px] text-[var(--a-ink-3)]">Best: {streak.best}</p>

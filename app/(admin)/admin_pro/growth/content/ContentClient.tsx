@@ -18,7 +18,6 @@ interface KitRow {
   audienceId: string | null;
   createdAt: string;
   warningCount: number;
-  queued: number;
 }
 
 export default function ContentClient({
@@ -163,7 +162,6 @@ export default function ContentClient({
                       <span>{types[k.productType as CatalogType] ?? k.productType}</span>
                       <span>{k.language.toUpperCase()}</span>
                       <span>{new Date(k.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</span>
-                      <span>{k.queued ? `${k.queued} queued` : "not queued"}</span>
                       {k.warningCount > 0 && <span className="inline-flex items-center gap-0.5 text-[var(--a-orange-text)]"><AlertTriangle size={11} /> {k.warningCount}</span>}
                     </span>
                   </Link>

@@ -6,11 +6,11 @@ import { requirePermission } from "@/lib/require-admin";
 import { can } from "@/lib/admin/permissions";
 import { growthTablesReady } from "./db";
 
-// Growth content, scheduling and attribution: Team & Roles "growth_content"
-// (view to read; writes need growth_content:manage, enforced per method in
-// proxy.ts; publishing posts also needs "growth.publish"). Posts go out under
-// the company's name, so the owner decides who gets it. Admins and the owner
-// always. Learners never.
+// Growth content and attribution: Team & Roles "growth_content" (view to
+// read; writes need growth_content:manage, enforced per method in proxy.ts;
+// publishing landing pages and lead magnets also needs "growth.publish").
+// They go out under the company's name, so the owner decides who gets it.
+// Admins and the owner always. Learners never.
 
 export async function requireGrowthAdmin(): Promise<NextResponse | null> {
   const denied = await requirePermission("growth_content");
@@ -19,7 +19,7 @@ export async function requireGrowthAdmin(): Promise<NextResponse | null> {
   return null;
 }
 
-/** Approving, scheduling or publishing content: the "growth.publish" capability. */
+/** Publishing acquisition pages and lead magnets: the "growth.publish" capability. */
 export async function requireGrowthPublish(): Promise<NextResponse | null> {
   return requirePermission("growth.publish");
 }

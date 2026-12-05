@@ -44,7 +44,6 @@ export type AiTask =
   | "practice"
   | "sandbox"
   | "classify"
-  | "social"
   | "lead-search"
   | "translate-short"
   | "tips"
@@ -52,7 +51,6 @@ export type AiTask =
   | "moderation"
   | "lead-score"
   | "outreach-personalise"
-  | "growth-post"
   | "growth-rewrite"
   | "growth-ideas"
   | "comms-translate"
@@ -120,7 +118,6 @@ export const ROUTES: Record<AiTask, Route> = {
   practice: { tier: "haiku", maxTokens: 1400 },
   sandbox: { tier: "haiku", maxTokens: 1200 },
   classify: { tier: "haiku", maxTokens: 1500 },
-  social: { tier: "haiku", maxTokens: 600 },
   "lead-search": { tier: "haiku", maxTokens: 2500 },
   "translate-short": { tier: "haiku", maxTokens: 2000 },
   tips: { tier: "haiku", maxTokens: 600 },
@@ -129,11 +126,9 @@ export const ROUTES: Record<AiTask, Route> = {
   // Growth outreach: per-lead fit score + opener, and per-email personalisation.
   "lead-score": { tier: "haiku", maxTokens: 700 },
   "outreach-personalise": { tier: "haiku", maxTokens: 700 },
-  // Growth: repurposed social posts for new articles/tracks/products/events.
-  "growth-post": { tier: "haiku", maxTokens: 1800 },
   // Growth: per-item kit rewrites (shorter, punchier, local, A/B variants, EN<->FR).
   "growth-rewrite": { tier: "haiku", maxTokens: 1800 },
-  // Growth: trend post ideas from AI Times articles, and the mission control summary.
+  // Growth: the mission control summary.
   "growth-ideas": { tier: "haiku", maxTokens: 1200 },
   // Communications center: an admin message (subject + body) into French.
   "comms-translate": { tier: "haiku", maxTokens: 4000 },

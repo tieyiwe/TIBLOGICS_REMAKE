@@ -23,7 +23,6 @@ import prisma from "@/lib/prisma";
 const DAY = 86_400_000;
 
 const OPTIONAL = [
-  "GrowthPost",
   "OutreachMessage",
   "GrowthLead",
   "CapstoneSubmission",
@@ -86,7 +85,6 @@ export interface TodayData {
   upcomingWeek: number;
   upcomingCapped: boolean;
   inbox: {
-    growthDrafts: number;
     outreachDrafts: number;
     hotLeads: number;
     capstones: number;
@@ -163,7 +161,6 @@ export async function getToday(): Promise<TodayData> {
       ${has.GrowthLead ? Prisma.sql`(SELECT count(*) FROM "GrowthLead" WHERE "createdAt" >= ${d7})` : Prisma.sql`0`} AS growth_cur,
       ${has.GrowthLead ? Prisma.sql`(SELECT count(*) FROM "GrowthLead" WHERE "createdAt" >= ${d14} AND "createdAt" < ${d7})` : Prisma.sql`0`} AS growth_prev,
       ${has.GrowthLead ? Prisma.sql`(SELECT count(*) FROM "GrowthLead" WHERE "stage" = 'hot')` : Prisma.sql`0`} AS hot,
-      ${has.GrowthPost ? Prisma.sql`(SELECT count(*) FROM "GrowthPost" WHERE "status" = 'draft')` : Prisma.sql`0`} AS growth_drafts,
       ${has.OutreachMessage ? Prisma.sql`(SELECT count(*) FROM "OutreachMessage" WHERE "status" = 'draft')` : Prisma.sql`0`} AS outreach_drafts,
       ${has.CapstoneSubmission ? Prisma.sql`(SELECT count(*) FROM "CapstoneSubmission" WHERE "status" IN ('submitted','in_review'))` : Prisma.sql`0`} AS capstones,
       ${has.CommunityReport ? Prisma.sql`(SELECT count(*) FROM "CommunityReport" WHERE "status" = 'open')` : Prisma.sql`0`} AS reports,
@@ -272,7 +269,6 @@ export async function getToday(): Promise<TodayData> {
     upcomingWeek: upcoming.filter((a) => a.date < in7).length,
     upcomingCapped: upcoming.length >= 25,
     inbox: {
-      growthDrafts: n(c.growth_drafts),
       outreachDrafts: n(c.outreach_drafts),
       hotLeads: n(c.hot),
       capstones: n(c.capstones),
