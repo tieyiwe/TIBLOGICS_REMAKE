@@ -97,6 +97,13 @@ export async function getRevenue(f: Filters, model: "first" | "last" = "last"): 
   return cached(`revenue:${f.from.toISOString().slice(0, 13)}:${f.to.toISOString().slice(0, 13)}:${f.source}:${f.country}:${f.device}:${model}`, async () => {
     await ensureAnalyticsTables();
     const has = await present();
+    // The AI Agent Readiness table gained columns after it shipped (paid
+    // re-scans): add any that are missing before the query reads them, so
+    // revenue never fails on a database that has not been prepared yet.
+    if (has.AgentReadyScan) {
+      const { ensureAgentReadyTables } = await import("@/lib/agent-ready/db");
+      await ensureAgentReadyTables().catch((err) => console.error("[analytics/revenue] agent-ready columns", err instanceof Error ? err.message : err));
+    }
     const touch = has.TouchAttribution;
     const src = model === "first" ? "ftSource" : "ltSource";
     const med = model === "first" ? "ftMedium" : "ltMedium";

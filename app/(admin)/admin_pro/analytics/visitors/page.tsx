@@ -10,7 +10,10 @@ interface LiveSession {
   browser: string;
   os: string;
   origin: string;
-  ip: string;
+  country: string | null;
+  region: string | null;
+  city: string | null;
+  startedAt: string;
   lastSeen: string;
 }
 
@@ -18,10 +21,25 @@ interface PageView {
   id: string;
   page: string;
   origin: string;
+  source: string | null;
   device: string;
   browser: string;
   os: string;
+  country: string | null;
+  region: string | null;
+  city: string | null;
   createdAt: string;
+}
+
+interface Click {
+  id: string;
+  createdAt: string;
+  page: string;
+  label: string;
+  kind: string;
+  href: string | null;
+  device: string | null;
+  country: string | null;
 }
 
 interface AnalyticsData {
@@ -36,6 +54,30 @@ interface AnalyticsData {
   topFeatures: { feature: string; count: number }[];
   deviceBreakdown: { desktop: number; mobile: number; tablet: number; total: number };
   hourly: { hour: number; count: number }[];
+  recentClicks?: Click[];
+  errors?: string[];
+}
+
+// "Toronto, Ontario, Canada" from what was recorded (country codes become names).
+let regionNames: Intl.DisplayNames | null = null;
+function countryName(code: string | null | undefined): string {
+  if (!code || code === "??" || code === "XX") return "";
+  try {
+    regionNames ??= new Intl.DisplayNames(["en"], { type: "region" });
+    return regionNames.of(code.toUpperCase()) ?? code;
+  } catch {
+    return code;
+  }
+}
+function place(r: { city?: string | null; region?: string | null; country?: string | null }): string {
+  return [r.city, r.region, countryName(r.country)].filter(Boolean).join(", ") || "Location unknown";
+}
+function stamp(d: string): string {
+  return new Date(d).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", second: "2-digit" });
+}
+function since(d: string): string {
+  const m = Math.max(0, Math.round((Date.now() - new Date(d).getTime()) / 60000));
+  return m < 1 ? "just arrived" : m < 60 ? `on site ${m} min` : `on site ${Math.floor(m / 60)} h ${m % 60} min`;
 }
 
 const DEVICE_ICONS: Record<string, React.ElementType> = {
@@ -72,7 +114,7 @@ function DevicePct({ label, count, total, color }: { label: string; count: numbe
 
 function HourlyChart({ data }: { data: { hour: number; count: number }[] }) {
   const max = Math.max(...data.map((d) => d.count), 1);
-  const now = new Date().getHours();
+  const now = new Date().getUTCHours();
   return (
     <div className="flex items-end gap-1 h-20">
       {data.map((d) => (
@@ -98,8 +140,10 @@ export default function AnalyticsPage() {
 
   const fetchData = useCallback(async () => {
     try {
-      const res = await fetch("/api/analytics/realtime");
-      const json = await res.json();
+      const res = await fetch("/api/analytics/realtime", { cache: "no-store" });
+      if (!res.ok) throw new Error(String(res.status));
+      const json = (await res.json()) as AnalyticsData;
+      if (!json || !json.deviceBreakdown) throw new Error("bad data");
       setData(json);
       setLastUpdated(new Date());
     } catch {
@@ -138,7 +182,14 @@ export default function AnalyticsPage() {
     );
   }
 
-  const d = data!;
+  if (!data) {
+    return (
+      <div className="mx-auto max-w-md rounded-[var(--a-radius-card)] border border-[var(--a-border)] bg-[var(--a-surface)] p-6 text-center" role="alert">
+        <p className="font-dm text-sm text-[var(--a-ink-2)]">Visitor data could not load. It refreshes on its own; you can also reload the page.</p>
+      </div>
+    );
+  }
+  const d = data;
   const total = d.deviceBreakdown.total || 1;
 
   return (
@@ -148,7 +199,7 @@ export default function AnalyticsPage() {
         <div>
           <h1 className="font-syne font-bold text-[24px] leading-tight text-[var(--a-ink)] sm:text-[26px]">Visitor Analytics</h1>
           <p className="font-dm text-sm text-[var(--a-ink-3)] mt-0.5">
-            Real-time site visitors · updates every minute
+            Who is on the site now, recent visits and clicked links, with time and location · refreshes every 2 minutes
           </p>
         </div>
         <div className="flex items-center gap-2 text-xs font-dm text-[var(--a-ink-3)]">
@@ -156,6 +207,12 @@ export default function AnalyticsPage() {
           {lastUpdated ? `Updated ${timeAgo(lastUpdated.toISOString())}` : "Loading…"}
         </div>
       </div>
+
+      {d.errors && d.errors.length > 0 && (
+        <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 font-dm text-sm text-amber-800" data-testid="visitors-errors">
+          Some lists could not load ({d.errors.join(", ")}); the rest is current. The server log has the details.
+        </p>
+      )}
 
       {/* Live count hero */}
       <div className="bg-gradient-to-br from-[#1B3A6B] to-[#2251A3] rounded-[var(--a-radius-card)] shadow-[var(--a-shadow-card)] p-6 flex items-center gap-6">
@@ -174,7 +231,7 @@ export default function AnalyticsPage() {
         <div className="ml-auto flex gap-4 flex-wrap">
           {[
             { label: "Last 100 sessions", value: d.deviceBreakdown.total },
-            { label: "Top page", value: d.topPages[0]?.page?.split("/").pop() || "—" },
+            { label: "Top page", value: !d.topPages[0] ? "—" : d.topPages[0].page === "/" ? "Home" : d.topPages[0].page.length > 22 ? `…${d.topPages[0].page.slice(-21)}` : d.topPages[0].page },
             { label: "Top origin", value: d.topOrigins[0]?.origin || "direct" },
           ].map((stat) => (
             <div key={stat.label} className="text-center">
@@ -336,7 +393,7 @@ export default function AnalyticsPage() {
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
             <Eye size={15} className="text-[var(--a-blue)]" />
-            <h2 className="font-syne font-bold text-sm text-[var(--a-ink)]">Pageviews — Last 24h</h2>
+            <h2 className="font-syne font-bold text-sm text-[var(--a-ink)]">Pageviews, last 24h (hours in UTC)</h2>
           </div>
           <div className="flex items-center gap-3 text-[11px] font-dm text-[var(--a-ink-3)]">
             <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-[#F47C20] inline-block" /> Current hour</span>
@@ -370,17 +427,18 @@ export default function AnalyticsPage() {
               d.liveSessions.map((s) => {
                 const DevIcon = DEVICE_ICONS[s.device] ?? Monitor;
                 return (
-                  <div key={s.sessionId} className="px-5 py-3 flex items-center justify-between">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="w-2 h-2 rounded-full bg-green-400 flex-shrink-0" />
+                  <div key={s.sessionId} className="px-5 py-3 flex items-start justify-between gap-2" data-testid="live-row">
+                    <div className="flex items-start gap-2.5 min-w-0">
+                      <div className="mt-1.5 w-2 h-2 rounded-full bg-green-400 flex-shrink-0" />
                       <div className="min-w-0">
-                        <p className="font-dm text-sm text-[var(--a-ink)] truncate">{s.page}</p>
+                        <p className="font-dm text-sm text-[var(--a-ink)] truncate">{s.page === "/" ? "Home" : s.page}</p>
+                        <p className="font-dm text-xs text-[var(--a-ink-2)]"><MapPin size={10} className="inline mr-0.5" />{place(s)}</p>
                         <p className="font-dm text-xs text-[var(--a-ink-3)]">
-                          <DevIcon size={10} className="inline mr-0.5" />{s.os} · {s.browser}{(s as LiveSession & { country?: string }).country ? ` · ${(s as LiveSession & { country?: string }).country}` : ""}
+                          <DevIcon size={10} className="inline mr-0.5" />{s.os} · {s.browser} · from {s.origin || "direct"} · {since(s.startedAt)}
                         </p>
                       </div>
                     </div>
-                    <span className="font-dm text-[11px] text-[var(--a-ink-3)] flex-shrink-0 ml-2">{timeAgo(s.lastSeen)}</span>
+                    <span className="font-dm text-[11px] text-[var(--a-ink-3)] flex-shrink-0 text-right" title={stamp(s.lastSeen)}>active {timeAgo(s.lastSeen)}</span>
                   </div>
                 );
               })
@@ -403,20 +461,50 @@ export default function AnalyticsPage() {
               d.recentViews.slice(0, 20).map((v) => {
                 const DevIcon = DEVICE_ICONS[v.device] ?? Monitor;
                 return (
-                  <div key={v.id} className="px-5 py-3 flex items-center justify-between">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <DevIcon size={13} className="text-[var(--a-ink-3)] flex-shrink-0" />
+                  <div key={v.id} className="px-5 py-3 flex items-start justify-between gap-2" data-testid="visit-row">
+                    <div className="flex items-start gap-2.5 min-w-0">
+                      <DevIcon size={13} className="mt-0.5 text-[var(--a-ink-3)] flex-shrink-0" />
                       <div className="min-w-0">
-                        <p className="font-dm text-sm text-[var(--a-ink)] truncate">{v.page}</p>
-                        <p className="font-dm text-xs text-[var(--a-ink-3)]">{v.origin} · {v.browser} · {v.os}</p>
+                        <p className="font-dm text-sm text-[var(--a-ink)] truncate">{v.page === "/" ? "Home" : v.page}</p>
+                        <p className="font-dm text-xs text-[var(--a-ink-2)]"><MapPin size={10} className="inline mr-0.5" />{place(v)}</p>
+                        <p className="font-dm text-xs text-[var(--a-ink-3)]">{v.source ?? v.origin} · {v.browser} · {v.os}</p>
                       </div>
                     </div>
-                    <span className="font-dm text-[11px] text-[var(--a-ink-3)] flex-shrink-0 ml-2">{timeAgo(v.createdAt)}</span>
+                    <span className="font-dm text-[11px] text-[var(--a-ink-3)] flex-shrink-0 text-right">{stamp(v.createdAt)}<br />{timeAgo(v.createdAt)}</span>
                   </div>
                 );
               })
             )}
           </div>
+        </div>
+      </div>
+
+      {/* Clicked links and buttons */}
+      <div className="bg-[var(--a-surface)] border border-[var(--a-border)] rounded-[var(--a-radius-card)] shadow-[var(--a-shadow-card)] overflow-hidden" data-testid="recent-clicks">
+        <div className="flex items-center gap-2 px-5 py-3.5 border-b border-[var(--a-border)]">
+          <Zap size={14} className="text-[#F47C20]" />
+          <h2 className="font-syne font-bold text-sm text-[var(--a-ink)]">Links and buttons clicked</h2>
+          <span className="font-dm text-xs text-[var(--a-ink-3)]">latest {d.recentClicks?.length ?? 0}</span>
+        </div>
+        <div className="divide-y divide-[var(--a-border)] max-h-96 overflow-y-auto">
+          {!d.recentClicks?.length ? (
+            <p className="px-5 py-8 text-center font-dm text-xs text-[var(--a-ink-3)]">No clicks recorded yet.</p>
+          ) : (
+            d.recentClicks.map((c) => (
+              <div key={c.id} className="px-5 py-3 flex items-start justify-between gap-3" data-testid="click-row">
+                <div className="min-w-0">
+                  <p className="font-dm text-sm text-[var(--a-ink)] break-words">
+                    <span className="font-semibold">{c.label}</span> <span className="text-[var(--a-ink-3)]">({c.kind})</span>
+                    {c.href ? <span className="text-[var(--a-ink-3)]"> → {c.href}</span> : null}
+                  </p>
+                  <p className="font-dm text-xs text-[var(--a-ink-3)]">
+                    on {c.page === "/" ? "Home" : c.page} · {c.device ?? "device unknown"} · <MapPin size={10} className="inline" /> {countryName(c.country) || "Location unknown"}
+                  </p>
+                </div>
+                <span className="font-dm text-[11px] text-[var(--a-ink-3)] flex-shrink-0 text-right">{stamp(c.createdAt)}<br />{timeAgo(c.createdAt)}</span>
+              </div>
+            ))
+          )}
         </div>
       </div>
     </div>

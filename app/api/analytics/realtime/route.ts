@@ -1,88 +1,124 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requirePermission } from "@/lib/require-admin";
+import { ensureAnalyticsTables } from "@/lib/analytics/db";
+
+// Admin > Analytics > Visitors (polled every two minutes while the tab is
+// visible): who is on the site now (with where they are, what page, since
+// when), the latest visits and the latest clicked links and buttons, each
+// with its time and location. Each list loads on its own: one failing query
+// leaves the others showing, and the page lists what could not load.
+
+export const dynamic = "force-dynamic";
 
 export async function GET() {
   const unauth = await requirePermission("analytics");
   if (unauth) return unauth;
 
-  try {
-    const fiveMinutesAgo = new Date(Date.now() - 5 * 60 * 1000);
-    const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
-    const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+  const errors: string[] = [];
+  const safe = async <T,>(label: string, p: Promise<T>, fallback: T): Promise<T> => {
+    try {
+      return await p;
+    } catch (err) {
+      console.error(`[analytics/realtime] ${label}`, err instanceof Error ? err.message : err);
+      errors.push(label);
+      return fallback;
+    }
+  };
+  await ensureAnalyticsTables().catch((err) => console.error("[analytics/realtime] tables", err instanceof Error ? err.message : err));
 
-    const [liveSessions, recentViews, dailyStats, topEvents] = await Promise.all([
-      prisma.activeSession.findMany({
-        where: { lastSeen: { gte: fiveMinutesAgo } },
-        orderBy: { lastSeen: "desc" },
-        take: 50,
-      }),
+  const now = Date.now();
+  const fiveMinutesAgo = new Date(now - 5 * 60 * 1000);
+  const oneDayAgo = new Date(now - 24 * 60 * 60 * 1000);
+  const sevenDaysAgo = new Date(now - 7 * 24 * 60 * 60 * 1000);
+
+  const [liveSessions, recentViews, dailyStats, topEvents, recentClicks] = await Promise.all([
+    safe("live visitors", prisma.activeSession.findMany({ where: { lastSeen: { gte: fiveMinutesAgo } }, orderBy: { lastSeen: "desc" }, take: 50 }), []),
+    safe(
+      "recent visits",
       prisma.pageView.findMany({
         orderBy: { createdAt: "desc" },
         take: 100,
-        select: { page: true, origin: true, device: true, country: true, browser: true, os: true, createdAt: true },
+        select: { id: true, sessionId: true, page: true, origin: true, source: true, device: true, country: true, region: true, city: true, browser: true, os: true, createdAt: true },
       }),
-      prisma.pageView.findMany({
-        where: { createdAt: { gte: oneDayAgo } },
-        select: { createdAt: true },
-      }),
-      prisma.toolUsage.findMany({
-        where: { createdAt: { gte: sevenDaysAgo } },
+      [],
+    ),
+    safe("pageviews by hour", prisma.pageView.findMany({ where: { createdAt: { gte: oneDayAgo } }, select: { createdAt: true } }), []),
+    safe("features used", prisma.toolUsage.findMany({ where: { createdAt: { gte: sevenDaysAgo } }, orderBy: { createdAt: "desc" }, take: 500, select: { tool: true } }), []),
+    safe(
+      "recent clicks",
+      prisma.clickEvent.findMany({
         orderBy: { createdAt: "desc" },
-        take: 500,
-        select: { tool: true },
+        take: 60,
+        select: { id: true, createdAt: true, sessionId: true, page: true, area: true, label: true, kind: true, href: true, device: true, country: true },
       }),
-    ]);
+      [],
+    ),
+  ]);
 
-    const hourlyMap: Record<number, number> = {};
-    for (let h = 0; h < 24; h++) hourlyMap[h] = 0;
-    dailyStats.forEach((v) => { const hour = new Date(v.createdAt).getHours(); hourlyMap[hour] = (hourlyMap[hour] ?? 0) + 1; });
-    const hourly = Object.entries(hourlyMap).map(([h, count]) => ({ hour: parseInt(h), count }));
-
-    const pageMap: Record<string, number> = {};
-    recentViews.forEach((v) => { pageMap[v.page] = (pageMap[v.page] ?? 0) + 1; });
-    const topPages = Object.entries(pageMap).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([page, count]) => ({ page, count }));
-
-    const originMap: Record<string, number> = {};
-    recentViews.forEach((v) => { originMap[v.origin] = (originMap[v.origin] ?? 0) + 1; });
-    const topOrigins = Object.entries(originMap).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([origin, count]) => ({ origin, count }));
-
-    const deviceMap: Record<string, number> = {};
-    recentViews.forEach((v) => { deviceMap[v.device] = (deviceMap[v.device] ?? 0) + 1; });
-
-    const countryMap: Record<string, number> = {};
-    recentViews.forEach((v) => {
-      if (v.country) countryMap[v.country] = (countryMap[v.country] ?? 0) + 1;
-    });
-    const topCountries = Object.entries(countryMap).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([country, count]) => ({ country, count }));
-
-    const eventMap: Record<string, number> = {};
-    topEvents.forEach((e) => { eventMap[e.tool] = (eventMap[e.tool] ?? 0) + 1; });
-    const topFeatures = Object.entries(eventMap).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([feature, count]) => ({ feature, count }));
-
-    // Visitors now, by page and by country (sessions seen in the last 5 minutes).
-    const tally = (key: (s: (typeof liveSessions)[number]) => string) => {
-      const m = new Map<string, number>();
-      for (const s of liveSessions) m.set(key(s), (m.get(key(s)) ?? 0) + 1);
-      return [...m].sort((a, b) => b[1] - a[1]).slice(0, 15);
+  // Where each live visitor is: the city and region of their latest page view.
+  const ids = liveSessions.map((s) => s.sessionId);
+  const latest = ids.length
+    ? await safe(
+        "live visitor locations",
+        prisma.pageView.findMany({ where: { sessionId: { in: ids }, createdAt: { gte: oneDayAgo } }, orderBy: { createdAt: "desc" }, select: { sessionId: true, city: true, region: true, country: true, source: true } }),
+        [],
+      )
+    : [];
+  const place = new Map<string, (typeof latest)[number]>();
+  for (const v of latest) if (!place.has(v.sessionId)) place.set(v.sessionId, v);
+  const live = liveSessions.map((s) => {
+    const v = place.get(s.sessionId);
+    return {
+      sessionId: s.sessionId,
+      page: s.page,
+      device: s.device,
+      browser: s.browser ?? "",
+      os: s.os ?? "",
+      origin: v?.source ?? s.origin,
+      country: s.country ?? v?.country ?? null,
+      region: v?.region ?? null,
+      city: v?.city ?? null,
+      startedAt: s.createdAt,
+      lastSeen: s.lastSeen,
     };
-    const liveByPage = tally((s) => s.page).map(([page, count]) => ({ page, count }));
-    const liveByCountry = tally((s) => s.country ?? "??").map(([country, count]) => ({ country, count }));
+  });
 
-    return NextResponse.json({
-      liveByPage,
-      liveByCountry,
-      liveCount: liveSessions.length,
-      liveSessions,
-      recentViews: recentViews.slice(0, 40),
-      topPages,
-      topOrigins,
-      topCountries,
-      topFeatures,
-      deviceBreakdown: { desktop: deviceMap["desktop"] ?? 0, mobile: deviceMap["mobile"] ?? 0, tablet: deviceMap["tablet"] ?? 0, total: recentViews.length },
-      hourly,
-    });
-  } catch {
-    return NextResponse.json({ liveByPage: [], liveByCountry: [], liveCount: 0, liveSessions: [], recentViews: [], topPages: [], topOrigins: [], topCountries: [], topFeatures: [], deviceBreakdown: { desktop: 0, mobile: 0, tablet: 0, total: 0 }, hourly: [] });
-  }
+  // Hours in UTC (the page labels them so).
+  const hourlyMap: Record<number, number> = {};
+  for (let h = 0; h < 24; h++) hourlyMap[h] = 0;
+  dailyStats.forEach((v) => { const hour = new Date(v.createdAt).getUTCHours(); hourlyMap[hour] = (hourlyMap[hour] ?? 0) + 1; });
+  const hourly = Object.entries(hourlyMap).map(([h, count]) => ({ hour: parseInt(h), count }));
+
+  const count = <T,>(rows: T[], key: (r: T) => string | null | undefined, n: number) => {
+    const m = new Map<string, number>();
+    for (const r of rows) {
+      const k = key(r);
+      if (k) m.set(k, (m.get(k) ?? 0) + 1);
+    }
+    return [...m].sort((a, b) => b[1] - a[1]).slice(0, n);
+  };
+  const topPages = count(recentViews, (v) => v.page, 8).map(([page, c]) => ({ page, count: c }));
+  const topOrigins = count(recentViews, (v) => v.source ?? v.origin, 6).map(([origin, c]) => ({ origin, count: c }));
+  const topCountries = count(recentViews, (v) => v.country, 8).map(([country, c]) => ({ country, count: c }));
+  const topFeatures = count(topEvents, (e) => e.tool, 10).map(([feature, c]) => ({ feature, count: c }));
+  const devices = Object.fromEntries(count(recentViews, (v) => v.device, 5));
+  const liveByPage = count(live, (s) => s.page, 15).map(([page, c]) => ({ page, count: c }));
+  const liveByCountry = count(live, (s) => s.country ?? "??", 15).map(([country, c]) => ({ country, count: c }));
+
+  return NextResponse.json({
+    liveByPage,
+    liveByCountry,
+    liveCount: live.length,
+    liveSessions: live,
+    recentViews: recentViews.slice(0, 40).map(({ sessionId: _s, ...v }) => v),
+    recentClicks: recentClicks.map(({ sessionId: _s, ...c }) => c),
+    topPages,
+    topOrigins,
+    topCountries,
+    topFeatures,
+    deviceBreakdown: { desktop: devices.desktop ?? 0, mobile: devices.mobile ?? 0, tablet: devices.tablet ?? 0, total: recentViews.length },
+    hourly,
+    errors,
+  });
 }
