@@ -71,6 +71,7 @@ export function UpdatesTab({ b, today, reload }: { b: ProjectBundle; today: stri
                   </option>
                 ))}
               </SelectInput>
+              {status === "COMPLETED" && p.status !== "COMPLETED" ? <p className="mt-1 font-dm text-[12px] text-[var(--a-ink-3)]">All open tasks and milestones will be marked done.</p> : null}
             </Field>
             <Field label="Health" htmlFor="up-health">
               <SelectInput id="up-health" value={health} onChange={(e) => setHealth(e.target.value)}>

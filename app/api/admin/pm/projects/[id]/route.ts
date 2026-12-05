@@ -6,7 +6,7 @@ import { audit } from "@/lib/admin/audit";
 import { ensurePmTables } from "@/lib/admin/command-center/db";
 import { dayToDate } from "@/lib/admin/command-center/dates";
 import { badRequest, currentStaff, deleteGuard, jsonBody, writeGuard, zodMessage } from "@/lib/admin/command-center/guard";
-import { getProjectBundle, listStaff, logActivity, projectDTO, recomputeProgress } from "@/lib/admin/command-center/pm";
+import { closeOpenWork, getProjectBundle, listStaff, logActivity, projectDTO, recomputeProgress } from "@/lib/admin/command-center/pm";
 import { projectPatchSchema } from "@/lib/admin/command-center/schemas";
 import { hasPermission, PERM_COMMAND_CENTER, PERM_FINANCE } from "@/lib/admin/command-center/permissions";
 import { HEALTH } from "@/lib/admin/command-center/constants";
@@ -69,11 +69,18 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
     if (rest.archived !== undefined && rest.archived !== before.archived) {
       await audit(staff.session, rest.archived ? "project.archive" : "project.restore", { type: "project", id, label: project.name });
     }
-    if (rest.progressMode === "auto") {
+    // Completed: no open work left.
+    let closed: { tasks: number; milestones: number } | undefined;
+    if (rest.status === "COMPLETED" && before.status !== "COMPLETED") {
+      closed = await closeOpenWork(id);
+      project.progress = 100;
+      if (closed.tasks || closed.milestones) await logActivity(id, staff, "project.update", `marked ${closed.tasks} open task${closed.tasks === 1 ? "" : "s"} and ${closed.milestones} milestone${closed.milestones === 1 ? "" : "s"} done (project completed)`);
+    }
+    if (rest.progressMode === "auto" && !closed) {
       const p = await recomputeProgress(id);
       if (p !== null) project.progress = p;
     }
-    return NextResponse.json({ project: projectDTO(project) });
+    return NextResponse.json({ project: projectDTO(project), closed });
   } catch (err) {
     console.error("[pm/projects] update", err);
     return NextResponse.json({ error: "Update failed" }, { status: 500 });

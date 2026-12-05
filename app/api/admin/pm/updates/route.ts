@@ -3,7 +3,7 @@ import prisma from "@/lib/prisma";
 import { requirePermission } from "@/lib/require-admin";
 import { badRequest, currentStaff, jsonBody, writeGuard, zodMessage } from "@/lib/admin/command-center/guard";
 import { ensurePmTables } from "@/lib/admin/command-center/db";
-import { logActivity, notify, projectHref, updateDTO, updatesDigest } from "@/lib/admin/command-center/pm";
+import { closeOpenWork, logActivity, notify, projectHref, updateDTO, updatesDigest } from "@/lib/admin/command-center/pm";
 import { updateCreateSchema } from "@/lib/admin/command-center/schemas";
 import { HEALTH } from "@/lib/admin/command-center/constants";
 import { PERM_COMMAND_CENTER } from "@/lib/admin/command-center/permissions";
@@ -63,10 +63,12 @@ export async function POST(req: NextRequest) {
       },
     }),
   ]);
+  // Completed with this update: no open work left.
+  const closed = newStatus === "COMPLETED" ? await closeOpenWork(u.projectId) : undefined;
   const label = HEALTH.find((h) => h.value === u.health)?.label ?? u.health;
   await logActivity(u.projectId, staff, "update", `posted a status update (${label.toLowerCase()}, ${progress}%${newStatus ? `, status ${newStatus.toLowerCase()}` : ""})`);
   if (project.ownerId && project.ownerId !== staff.id) {
     await notify([project.ownerId], { kind: "update", title: `${staff.name} posted an update on ${project.name}`, body: label, href: `${projectHref(project.id)}?tab=updates` }, staff.id);
   }
-  return NextResponse.json({ update: updateDTO(update) }, { status: 201 });
+  return NextResponse.json({ update: updateDTO(update), closed }, { status: 201 });
 }

@@ -246,6 +246,21 @@ export async function recomputeProgress(projectId: string): Promise<number | nul
   return progress;
 }
 
+/**
+ * A project marked Completed has no open work left: every open task and
+ * subtask is marked done, and every milestone reached. Recurring tasks do not
+ * spawn a next occurrence (the project is over). Progress goes to 100%.
+ */
+export async function closeOpenWork(projectId: string): Promise<{ tasks: number; milestones: number }> {
+  const now = new Date();
+  const [t, m] = await prisma.$transaction([
+    prisma.projectTask.updateMany({ where: { projectId, OR: [{ done: false }, { NOT: { status: "done" } }] }, data: { done: true, status: "done", completedAt: now } }),
+    prisma.pmMilestone.updateMany({ where: { projectId, done: false }, data: { done: true, completedAt: now } }),
+    prisma.project.update({ where: { id: projectId }, data: { progress: 100 } }),
+  ]);
+  return { tasks: t.count, milestones: m.count };
+}
+
 export { healthSignals, type HealthSignal } from "./pm-client";
 import { healthSignals, type HealthSignal } from "./pm-client";
 

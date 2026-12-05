@@ -70,6 +70,20 @@ export default function ProjectClient({
   };
 
   const patch = async (body: Record<string, unknown>, msg?: string) => {
+    // Completing closes every open task, subtask and milestone: confirm first.
+    if (body.status === "COMPLETED" && b.project.status !== "COMPLETED") {
+      const openTasks = b.tasks.filter((t) => !t.done).length;
+      const openMs = b.milestones.filter((m) => !m.done).length;
+      if (openTasks || openMs) {
+        const ok = await confirm({
+          title: `Mark ${b.project.name} completed?`,
+          body: `${openTasks} open task${openTasks === 1 ? "" : "s"}${openMs ? ` and ${openMs} milestone${openMs === 1 ? "" : "s"}` : ""} will be marked done too.`,
+          confirmLabel: "Mark completed",
+        });
+        if (!ok) return false;
+      }
+      msg = "Completed: all tasks marked done";
+    }
     setB((x) => ({ ...x, project: { ...x.project, ...body } as ProjectBundle["project"] }));
     try {
       await api(`/api/admin/pm/projects/${p.id}`, { method: "PATCH", body });

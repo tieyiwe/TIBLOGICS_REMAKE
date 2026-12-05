@@ -15,7 +15,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Badge, Button, EmptyState, Menu, SearchInput, Segmented, Select, StatCard, Toolbar, useToast, type BadgeTone, type MenuItem } from "@/components/admin/ui";
+import { Badge, Button, EmptyState, Menu, SearchInput, Segmented, Select, StatCard, Toolbar, useConfirm, useToast, type BadgeTone, type MenuItem } from "@/components/admin/ui";
 import type { PortfolioProject } from "@/lib/admin/command-center/pm";
 import { HEALTH, PROJECT_CATEGORIES, PROJECT_COLORS, PROJECT_PRIORITIES, PROJECT_STATUSES, statusInfo, statusRank } from "@/lib/admin/command-center/constants";
 import { addDays, diffDays, fmtDay, localTodayKey, relativeDay } from "@/lib/admin/command-center/dates";
@@ -67,6 +67,7 @@ export default function PortfolioClient({
 }) {
   const search = useSearchParams();
   const router = useRouter();
+  const confirm = useConfirm();
   const toast = useToast();
   const [projects, setProjects] = useState(initialProjects);
   const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
@@ -133,6 +134,20 @@ export default function PortfolioClient({
 
   const setStatus = (id: string, status: string) => void patchProject(id, { status }, `Status: ${statusMeta(status).label}`);
   const patchProject = async (id: string, body: Record<string, unknown>, msg?: string) => {
+    // Completing closes every open task and milestone: confirm first.
+    const cur = projects.find((x) => x.id === id);
+    if (body.status === "COMPLETED" && cur && cur.status !== "COMPLETED" && cur.openCount > 0) {
+      const ok = await confirm({
+        title: `Mark ${cur.name} completed?`,
+        body: `Its ${cur.openCount} open task${cur.openCount === 1 ? "" : "s"} and any open milestones will be marked done too.`,
+        confirmLabel: "Mark completed",
+      });
+      if (!ok) {
+        void reload();
+        return;
+      }
+      msg = "Completed: all tasks marked done";
+    }
     setProjects((ps) => ps.map((p) => (p.id === id ? ({ ...p, ...body } as PortfolioProject) : p)));
     try {
       await api(`/api/admin/pm/projects/${id}`, { method: "PATCH", body });
