@@ -98,6 +98,7 @@ async function saveScanRow(
       locale: opts.locale,
       ipHash: hashIp(opts.ip),
       score: scan.score,
+      firstScore: scan.score,
       verdict: scan.verdict,
       result: scan as unknown as object,
       staff: opts.staff,

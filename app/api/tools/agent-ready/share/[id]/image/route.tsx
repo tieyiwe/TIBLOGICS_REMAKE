@@ -1,5 +1,6 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
 import { shareById } from "@/lib/agent-ready/share";
+import { isLocale } from "@/lib/i18n/config";
 import { shareCardImage } from "@/lib/agent-ready/share-card";
 
 // The share card image: ?format=square (1080x1080) or wide (1200x630, the
@@ -8,8 +9,11 @@ import { shareCardImage } from "@/lib/agent-ready/share-card";
 export const runtime = "nodejs";
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const card = await shareById((await params).id);
-  if (!card) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  const id = (await params).id;
   const sp = req.nextUrl.searchParams;
-  return shareCardImage(card, sp.get("format") === "square" ? "square" : "wide", sp.get("download") === "1");
+  const format = sp.get("format") === "square" ? "square" : "wide";
+  // "invite" (or a card that cannot be found): the invitation card, never an error.
+  const card = id === "invite" ? null : await shareById(id);
+  const lang = sp.get("lang");
+  return shareCardImage(card, format, !!card && sp.get("download") === "1", isLocale(lang) ? lang : "en");
 }

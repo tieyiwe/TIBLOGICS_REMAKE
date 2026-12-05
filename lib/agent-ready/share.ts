@@ -28,29 +28,37 @@ export interface ShareCard {
 
 const isShop = (row: Pick<AgentReadyScan, "result">) => !!(row.result as { shop?: boolean } | null)?.shop;
 
-/** Creates (once) the share id of a report scoring 80+; null below. */
+/**
+ * Creates (once) the share id of a report scoring 80+; null below. The card
+ * keeps the score it is shared with; sharing again after a better re-scan
+ * updates it (a lower one never replaces what was posted).
+ */
 export async function ensureShare(row: AgentReadyScan, locale: Locale): Promise<string | null> {
   if (row.score < SHARE_MIN) return null;
-  if (row.shareId) return row.shareId;
   await ensureAgentReadyTables();
+  if (row.shareId) {
+    if (row.shareScore == null || row.score > row.shareScore) await prisma.agentReadyScan.update({ where: { id: row.id }, data: { shareScore: row.score } });
+    return row.shareId;
+  }
   const id = randomBytes(12).toString("base64url");
-  await prisma.agentReadyScan.updateMany({ where: { id: row.id, shareId: null }, data: { shareId: id, shareLocale: locale, sharedAt: new Date() } });
+  await prisma.agentReadyScan.updateMany({ where: { id: row.id, shareId: null }, data: { shareId: id, shareLocale: locale, sharedAt: new Date(), shareScore: row.score } });
   const now = await prisma.agentReadyScan.findUnique({ where: { id: row.id }, select: { shareId: true } });
   return now?.shareId ?? null;
 }
 
-/** A shared card, or null (unknown id, or the score is below 80 now after a re-scan). */
+/** A shared card (as it was shared), or null for an unknown id. */
 export async function shareById(id: string): Promise<ShareCard | null> {
   if (!ID_RE.test(id)) return null;
   try {
     await ensureAgentReadyTables();
     const row = await prisma.agentReadyScan.findUnique({ where: { shareId: id } });
-    if (!row || row.score < SHARE_MIN) return null;
+    const score = Math.min(100, row?.shareScore ?? row?.score ?? 0);
+    if (!row || score < SHARE_MIN) return null;
     return {
       id,
       host: row.host,
-      score: Math.min(100, row.score),
-      perfect: row.score >= 100,
+      score,
+      perfect: score >= 100,
       shop: isShop(row),
       locale: isLocale(row.shareLocale) ? row.shareLocale : isLocale(row.locale) ? row.locale : "en",
       scannedAt: row.updatedAt,

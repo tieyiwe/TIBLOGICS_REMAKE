@@ -48,6 +48,11 @@ const STATEMENTS = [
   `ALTER TABLE "AgentReadyScan" ADD COLUMN IF NOT EXISTS "sharedAt" TIMESTAMP(3)`,
   `ALTER TABLE "AgentReadyScan" ADD COLUMN IF NOT EXISTS "shareViews" INTEGER NOT NULL DEFAULT 0`,
   `CREATE UNIQUE INDEX IF NOT EXISTS "AgentReadyScan_shareId_key" ON "AgentReadyScan"("shareId")`,
+  // The score as shared: the card stays as it was posted, whatever later re-scans say.
+  `ALTER TABLE "AgentReadyScan" ADD COLUMN IF NOT EXISTS "shareScore" INTEGER`,
+  // The score of the first measure (a kit re-scan updates "score"; this stays), for Analytics.
+  `ALTER TABLE "AgentReadyScan" ADD COLUMN IF NOT EXISTS "firstScore" INTEGER`,
+  `UPDATE "AgentReadyScan" SET "firstScore" = "score" WHERE "firstScore" IS NULL AND "rescans" = 0`,
 ];
 
 let ready: Promise<void> | null = null;

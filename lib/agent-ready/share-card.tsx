@@ -45,9 +45,14 @@ function ring(score: number, size: number, color: string): string {
 const check = (color: string, s: number) =>
   `data:image/svg+xml;base64,${Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${s}" height="${s}" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="${color}"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`).toString("base64")}`;
 
-export async function shareCardImage(card: ShareCard, format: "wide" | "square", download: boolean): Promise<ImageResponse> {
+/** card null: the invitation card (a link whose card cannot be found still shows something good). */
+export async function shareCardImage(found: ShareCard | null, format: "wide" | "square", download: boolean, locale: ShareCard["locale"] = "en"): Promise<ImageResponse> {
+  const invite = !found;
+  const card: ShareCard = found ?? { id: "invite", host: "", score: 100, perfect: true, shop: false, locale, scannedAt: new Date() };
   const t = translatorFor(card.locale);
-  const copy = shareCopy(t, card);
+  const copy = invite
+    ? { ...shareCopy(t, card), kicker: t("tools.agent.share.brandTag"), title: t("tools.agent.share.cta"), headline: t("tools.agent.share.ctaSub"), body: t("tools.agent.share.page.tryBody") }
+    : shareCopy(t, card);
   const [fonts, mark] = await Promise.all([ogFonts(), logo()]);
   const square = format === "square";
   const W = square ? 1080 : 1200;
@@ -61,7 +66,7 @@ export async function shareCardImage(card: ShareCard, format: "wide" | "square",
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={ring(card.score, ringSize, accent)} width={ringSize} height={ringSize} alt="" style={{ position: "absolute", left: 0, top: 0 }} />
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
-        <div style={{ display: "flex", fontSize: ringSize * 0.34, fontWeight: 700, color: "white", lineHeight: 1 }}>{card.score}</div>
+        <div style={{ display: "flex", fontSize: ringSize * 0.34, fontWeight: 700, color: "white", lineHeight: 1 }}>{invite ? "?" : card.score}</div>
         <div style={{ display: "flex", fontSize: ringSize * 0.075, color: "rgba(255,255,255,0.65)", marginTop: 6, letterSpacing: 2 }}>/ 100</div>
       </div>
     </div>
@@ -74,8 +79,8 @@ export async function shareCardImage(card: ShareCard, format: "wide" | "square",
         <img src={check(accent, 26)} width={26} height={26} alt="" />
         <div style={{ display: "flex", fontSize: square ? 24 : 20, fontWeight: 700, letterSpacing: 2, color: accent }}>{copy.kicker.toUpperCase()}</div>
       </div>
-      <div style={{ display: "flex", marginTop: 18, fontSize: square ? 72 : 60, fontWeight: 700, color: "white", lineHeight: 1.02 }}>{copy.title}</div>
-      <div style={{ display: "flex", marginTop: 12, fontSize: hostSize, fontWeight: 700, color: ORANGE, lineHeight: 1.1 }}>{card.host}</div>
+      <div style={{ display: "flex", marginTop: 18, fontSize: invite ? (square ? 58 : 46) : square ? 72 : 60, fontWeight: 700, color: "white", lineHeight: 1.08 }}>{copy.title}</div>
+      {!invite && <div style={{ display: "flex", marginTop: 12, fontSize: hostSize, fontWeight: 700, color: ORANGE, lineHeight: 1.1 }}>{card.host}</div>}
       <div style={{ display: "flex", marginTop: 8, fontSize: square ? 34 : 28, fontWeight: 700, color: "white", lineHeight: 1.2 }}>{copy.headline}</div>
       <div style={{ display: "flex", marginTop: 14, fontSize: square ? 26 : 21, color: "rgba(255,255,255,0.78)", lineHeight: 1.4, maxWidth: square ? 900 : 760 }}>{copy.body}</div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 18, justifyContent: square ? "center" : "flex-start" }}>

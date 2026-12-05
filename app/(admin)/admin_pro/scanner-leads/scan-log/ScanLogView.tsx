@@ -8,6 +8,8 @@ import { SCAN_OUTCOMES, SCAN_TOOLS, SCAN_TOOL_LABEL, type ScanTool } from "@/lib
 import { scanLogRows, scanSummary } from "@/lib/analytics/scan-log-admin";
 import { countryName, flag } from "@/lib/geo";
 import { Bar, FilterBar, Panel, Tile, tdc, theadRow, thc } from "../../analytics/kit";
+import { agentFirstScores, websiteFirstScores } from "@/lib/analytics/score-stats";
+import ScoreStatsPanel from "./ScoreStatsPanel";
 
 // Every URL scanned on any scanner, whatever happened: the site, the scanner,
 // when, the outcome, where the visitor was (approximate, from the IP: country,
@@ -23,7 +25,18 @@ export default async function ScanLogView({ sp, base: BASE, header, canExport }:
   const page = Math.min(500, Math.max(0, Number(param(sp, "page")) || 0));
   const rawTool = param(sp, "tool");
   const tool = (SCAN_TOOLS as readonly string[]).includes(rawTool ?? "") ? (rawTool as ScanTool) : null;
-  const [{ rows, total }, s] = await Promise.all([scanLogRows(f, page, 100, tool), scanSummary(f, tool)]);
+  const showAgent = !tool || tool === "agent-ready";
+  const showWebsite = !tool || tool === "website";
+  const fail = (label: string) => (err: unknown) => {
+    console.error(`[scan-log] ${label}`, err instanceof Error ? err.message : err);
+    return null;
+  };
+  const [{ rows, total }, s, agentScores, websiteScores] = await Promise.all([
+    scanLogRows(f, page, 100, tool),
+    scanSummary(f, tool),
+    showAgent ? agentFirstScores(f.from, f.to).catch(fail("agent scores")) : null,
+    showWebsite ? websiteFirstScores(f.from, f.to).catch(fail("website scores")) : null,
+  ]);
   const withTool = (q: string) => (tool ? `${q}${q.includes("?") ? "&" : "?"}tool=${tool}` : q);
   const qs = withTool(filterQuery(f));
   const devTotal = s.devices.reduce((n, d) => n + d.n, 0);
@@ -51,6 +64,27 @@ export default async function ScanLogView({ sp, base: BASE, header, canExport }:
           </Link>
         ))}
       </nav>
+
+      {(agentScores || websiteScores) && (
+        <div className={`grid grid-cols-1 gap-4 sm:gap-6 ${agentScores && websiteScores ? "xl:grid-cols-2" : ""}`} data-testid="scan-scores">
+          {agentScores && (
+            <ScoreStatsPanel
+              title="AI Agent Readiness: scores on the first test"
+              s={agentScores}
+              testid="scores-agent"
+              note="Each site's first check by a visitor, in this period. Not counted: team scans, re-shown results, our own site."
+            />
+          )}
+          {websiteScores && (
+            <ScoreStatsPanel
+              title="Website scanner: overall scores on the first scan"
+              s={websiteScores}
+              testid="scores-website"
+              note="Each site's first scan by a visitor, in this period. Not counted: team scans, re-scans, unpaid held scans, our own site."
+            />
+          )}
+        </div>
+      )}
 
       <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-3">
         <Panel title="Top sites" subtitle="In the filtered period.">

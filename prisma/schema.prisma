@@ -300,6 +300,10 @@ model AgentReadyScan {
   shareLocale     String?
   sharedAt        DateTime?
   shareViews      Int       @default(0)
+  /// The score shown on the share card (as it was when shared)
+  shareScore      Int?
+  /// Score of the first measure (re-scans update score)
+  firstScore      Int?
   amountPaid      Int       @default(0)
   paidAt          DateTime?
   /// Re-scans used (the kit includes some, to check the fixes)

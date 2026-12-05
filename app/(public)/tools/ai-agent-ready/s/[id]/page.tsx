@@ -17,7 +17,14 @@ const load = cache((id: string) => shareById(id));
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const card = await load((await params).id);
-  if (!card) return { title: translatorFor(await getLocale())("tools.agent.share.page.goneTitle"), robots: { index: false, follow: true } };
+  if (!card) {
+    const locale = await getLocale();
+    const t = translatorFor(locale);
+    const title = t("tools.agent.share.cta");
+    const description = `${t("tools.agent.share.page.tryBody")} ${t("tools.agent.share.ctaSub")}.`;
+    const url = `/api/tools/agent-ready/share/invite/image?lang=${locale}`;
+    return { title, description, robots: { index: false, follow: true }, openGraph: { type: "website", title, description, images: [{ url, width: 1200, height: 630 }] }, twitter: { card: "summary_large_image", title, description, images: [url] } };
+  }
   // The preview speaks the sharer's language, like the image.
   const t = translatorFor(card.locale);
   const copy = shareCopy(t, card);
@@ -65,10 +72,25 @@ export default async function SharedScorePage({ params }: Props) {
               <p className="mt-3 font-dm text-sm text-[#5A6E84]">{t("tools.agent.share.page.checked", { date })}</p>
             </>
           ) : (
-            <div className="rounded-2xl border border-[#D2DCE8] bg-white p-8 text-center" data-testid="agent-share-gone">
-              <h1 className="font-syne text-2xl font-extrabold text-[#0D1B2A]">{t("tools.agent.share.page.goneTitle")}</h1>
-              <p className="mt-2 font-dm text-[#3A4A5C]">{t("tools.agent.share.page.goneBody")}</p>
-            </div>
+            // A card that cannot be found (or a link copied wrongly): the invitation card.
+            <>
+              <div className="mb-4" data-testid="agent-share-welcome">
+                <h1 className="font-syne text-2xl font-extrabold text-[#0D1B2A] sm:text-3xl">{t("tools.agent.share.page.goneTitle")}</h1>
+                <p className="mt-1.5 font-dm text-[15px] text-[#3A4A5C]">{t("tools.agent.share.page.goneBody")}</p>
+              </div>
+              <picture>
+                <source media="(max-width: 640px)" srcSet={`/api/tools/agent-ready/share/invite/image?format=square&lang=${locale}`} width={1080} height={1080} />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={`/api/tools/agent-ready/share/invite/image?lang=${locale}`}
+                  width={1200}
+                  height={630}
+                  alt={t("tools.agent.share.cta")}
+                  className="h-auto w-full rounded-2xl shadow-[0_24px_60px_-24px_rgba(13,27,42,0.55)] ring-1 ring-black/5"
+                  data-testid="agent-share-invite"
+                />
+              </picture>
+            </>
           )}
           <div className="mt-6 rounded-2xl border border-[#D2DCE8] bg-white p-5 sm:p-6">
             <h2 className="font-syne text-xl font-extrabold text-[#0D1B2A] sm:text-2xl">{t("tools.agent.share.page.tryTitle")}</h2>
