@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { learnerStaff } from "@/lib/learn/account-status/admin-auth";
+import { requirePermission } from "@/lib/require-admin";
 import { auditFromRequest } from "@/lib/admin/audit";
 import { examResults, OUTCOME_LABEL } from "@/lib/learn/admin/assessments";
 
@@ -18,6 +19,9 @@ const cell = (v: unknown) => {
 export async function GET(req: NextRequest) {
   const { error } = await learnerStaff("read");
   if (error) return error;
+  // A bulk download of personal data: needs the export permission too.
+  const noExport = await requirePermission("data.export");
+  if (noExport) return noExport;
   const sp = req.nextUrl.searchParams;
   const { rows } = await examResults({
     trackId: sp.get("track"),

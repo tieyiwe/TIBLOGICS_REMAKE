@@ -858,7 +858,7 @@ export async function sendOrderConfirmationEmail(order: {
       (it) => `
       <tr>
         <td style="padding:12px 0;border-bottom:1px solid #eef1f4;color:#131A1B;font-size:14px;">
-          ${it.name ?? "Item"} ${it.quantity && it.quantity > 1 ? `<span style="color:#8A9BA0;">× ${it.quantity}</span>` : ""}
+          ${h(it.name ?? "Item")} ${it.quantity && it.quantity > 1 ? `<span style="color:#8A9BA0;">× ${it.quantity}</span>` : ""}
         </td>
         <td style="padding:12px 0;border-bottom:1px solid #eef1f4;color:#131A1B;font-size:14px;text-align:right;white-space:nowrap;">
           ${money((it.price ?? 0) * (it.quantity ?? 1), currency)}
@@ -949,10 +949,10 @@ export async function sendCartReminderEmail(cart: {
     .map((it) => `
       <tr>
         <td style="padding:12px 0;border-bottom:1px solid #eef1f4;width:56px;">
-          ${it.image ? `<img src="${it.image}" width="48" height="48" style="border-radius:10px;object-fit:cover;display:block;" alt="" />` : ""}
+          ${it.image && /^https?:\/\//i.test(it.image) ? `<img src="${h(it.image)}" width="48" height="48" style="border-radius:10px;object-fit:cover;display:block;" alt="" />` : ""}
         </td>
         <td style="padding:12px 12px;border-bottom:1px solid #eef1f4;color:#131A1B;font-size:14px;">
-          ${it.name ?? "Item"} ${it.quantity && it.quantity > 1 ? `<span style="color:#8A9BA0;">× ${it.quantity}</span>` : ""}
+          ${h(it.name ?? "Item")} ${it.quantity && it.quantity > 1 ? `<span style="color:#8A9BA0;">× ${it.quantity}</span>` : ""}
         </td>
         <td style="padding:12px 0;border-bottom:1px solid #eef1f4;color:#131A1B;font-size:14px;text-align:right;white-space:nowrap;">
           ${money((it.price ?? 0) * (it.quantity ?? 1), currency)}

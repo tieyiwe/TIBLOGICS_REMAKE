@@ -19,7 +19,9 @@ function localeOf(intake: unknown) {
  * update, so a retried webhook sends one email and starts one generation.
  */
 export async function markBlueprintPaid(blueprintId: string, session: Stripe.Checkout.Session) {
-  if (session.payment_status !== "paid") return;
+  // Paid, or completed at no charge (a 100% promotion code).
+  const paid = session.payment_status === "paid" || (session.status === "complete" && session.payment_status === "no_payment_required");
+  if (!paid) return;
   await ensureBlueprintTables();
   const paidAt = new Date();
   const updated = await prisma.blueprint.updateMany({

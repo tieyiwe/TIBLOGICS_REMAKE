@@ -1,3 +1,4 @@
+import { safeErrorMessage } from "@/lib/admin/safe-error";
 import { NextRequest, NextResponse } from "next/server";
 import { limitGrowthAi, requireGrowth } from "@/lib/growth/outreach/auth";
 import { enrollLeads } from "@/lib/growth/outreach/sequences";
@@ -19,6 +20,6 @@ export async function POST(req: NextRequest) {
   try {
     return NextResponse.json(await enrollLeads(sequenceId, leadIds));
   } catch (err) {
-    return NextResponse.json({ error: err instanceof Error ? err.message : "Failed" }, { status: 400 });
+    return NextResponse.json({ error: safeErrorMessage(err, "Failed", "growth/enroll") }, { status: 400 });
   }
 }

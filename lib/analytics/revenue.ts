@@ -44,7 +44,15 @@ async function present(): Promise<Record<string, boolean>> {
     `SELECT t, to_regclass(quote_ident(t)) IS NOT NULL AS ok FROM unnest($1::text[]) AS t`,
     [...OPTIONAL],
   );
-  return Object.fromEntries(rows.map((r) => [r.t, r.ok]));
+  const has: Record<string, boolean> = Object.fromEntries(rows.map((r) => [r.t, r.ok]));
+  // A column added after the table shipped: read it only where it exists.
+  if (has.AgentReadyScan) {
+    const c = await prisma.$queryRawUnsafe<Array<{ ok: boolean }>>(
+      `SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'AgentReadyScan' AND column_name = 'scanSessionId') AS ok`,
+    );
+    has.AgentReadyScanSession = !!c[0]?.ok;
+  }
+  return has;
 }
 
 /** The union of paid records. Only constants are spliced in. */
@@ -75,7 +83,7 @@ function revSql(has: Record<string, boolean>): string {
   if (has.CalculatorPass)
     parts.push(`SELECT 'calculator_plans', cp."paidAt", cp."amountPaid"::bigint, lower(cp."email"), 'calculator_plan', cp."id", 'AI Product Cost Calculator Full Plan' FROM "CalculatorPass" cp WHERE cp."status" = 'paid' AND cp."paidAt" IS NOT NULL`);
   if (has.AgentReadyScan)
-    parts.push(`SELECT 'agent_ready', ar."paidAt", ar."amountPaid"::bigint, lower(ar."email"), 'agent-ready', ar."id", CASE WHEN ar."scanSessionId" IS NOT NULL THEN 'AI Agent Readiness scan' WHEN ar."tier" = 'kit' THEN 'AI Agent Readiness fix kit' ELSE 'AI Agent Readiness report' END FROM "AgentReadyScan" ar WHERE ar."amountPaid" > 0 AND ar."paidAt" IS NOT NULL`);
+    parts.push(`SELECT 'agent_ready', ar."paidAt", ar."amountPaid"::bigint, lower(ar."email"), 'agent-ready', ar."id", CASE WHEN ${has.AgentReadyScanSession ? `ar."scanSessionId" IS NOT NULL` : "false"} THEN 'AI Agent Readiness scan' WHEN ar."tier" = 'kit' THEN 'AI Agent Readiness fix kit' ELSE 'AI Agent Readiness report' END FROM "AgentReadyScan" ar WHERE ar."amountPaid" > 0 AND ar."paidAt" IS NOT NULL`);
   return parts.join("\n UNION ALL ");
 }
 

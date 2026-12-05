@@ -15,7 +15,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const { email, items, subtotal, currency } = await req.json();
+    const { email, items } = await req.json();
     if (!isValidEmail(email)) {
       return NextResponse.json({ error: t("pages.api.invalidEmail") }, { status: 400 });
     }
@@ -24,30 +24,40 @@ export async function POST(req: NextRequest) {
     }
 
     const cleanEmail = String(email).trim().toLowerCase();
-    const cleanItems = items.slice(0, 50).map((it: Record<string, unknown>) => ({
-      id: String(it.id ?? ""),
-      slug: String(it.slug ?? ""),
-      name: String(it.name ?? "").slice(0, 200),
-      price: Math.max(0, Math.round(Number(it.price) || 0)),
-      image: it.image ? String(it.image).slice(0, 500) : null,
-      quantity: Math.max(1, Math.min(99, Math.floor(Number(it.quantity) || 1))),
-    }));
+    // At most a few saves per address an hour, so a stranger's address cannot be flooded.
+    if (!(await checkRateLimit(`shop-cart-email:${cleanEmail}`, 5, 3_600_000))) {
+      return NextResponse.json({ error: t("pages.api.tooMany") }, { status: 429 });
+    }
+    // Only ids and quantities come from the browser: names, images and prices
+    // are read from the published catalogue, so the reminder email can only
+    // ever show real products at their real price.
+    const wanted = new Map<string, number>();
+    for (const it of items.slice(0, 50) as Array<Record<string, unknown>>) {
+      const id = typeof it?.id === "string" ? it.id.slice(0, 64) : "";
+      if (id) wanted.set(id, Math.max(1, Math.min(99, Math.floor(Number(it.quantity) || 1))));
+    }
+    const products = wanted.size
+      ? await prisma.product.findMany({ where: { id: { in: [...wanted.keys()] }, published: true }, select: { id: true, slug: true, name: true, price: true, images: true, currency: true } })
+      : [];
+    if (!products.length) return NextResponse.json({ error: t("pages.api.shop.cartEmpty") }, { status: 400 });
+    const cleanItems = products.map((p) => ({ id: p.id, slug: p.slug, name: p.name.slice(0, 200), price: p.price, image: p.images[0] ?? null, quantity: wanted.get(p.id) ?? 1 }));
+    const serverSubtotal = cleanItems.reduce((n, it) => n + it.price * it.quantity, 0);
+    const cartCurrency = products[0].currency || "USD";
 
     await prisma.abandonedCart.upsert({
       where: { email: cleanEmail },
       update: {
         items: cleanItems as unknown as Prisma.InputJsonValue,
-        subtotal: Math.max(0, Math.round(Number(subtotal) || 0)),
-        currency: currency || "USD",
-        recoveredAt: null,           // re-opened cart is no longer "recovered"
-        reminderCount: 0,            // reset reminder cadence on fresh activity
-        lastReminderAt: null,
+        subtotal: serverSubtotal,
+        currency: cartCurrency,
+        recoveredAt: null, // re-opened cart is no longer "recovered"
+        // The reminder count is kept: at most two reminders per address, however often it is saved.
       },
       create: {
         email: cleanEmail,
         items: cleanItems as unknown as Prisma.InputJsonValue,
-        subtotal: Math.max(0, Math.round(Number(subtotal) || 0)),
-        currency: currency || "USD",
+        subtotal: serverSubtotal,
+        currency: cartCurrency,
       },
     });
 

@@ -1,3 +1,4 @@
+import { safeErrorMessage } from "@/lib/admin/safe-error";
 import { NextRequest, NextResponse } from "next/server";
 import { jsonBody, requireGrowthAdmin } from "@/lib/growth/content-auth";
 import { runRepurpose } from "@/lib/growth/content/repurpose";
@@ -15,6 +16,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ repurpose: await runRepurpose() });
   } catch (err) {
     console.error("[growth/run]", err);
-    return NextResponse.json({ error: err instanceof Error ? err.message : "Run failed" }, { status: 500 });
+    return NextResponse.json({ error: safeErrorMessage(err, "Run failed", "growth/run") }, { status: 500 });
   }
 }

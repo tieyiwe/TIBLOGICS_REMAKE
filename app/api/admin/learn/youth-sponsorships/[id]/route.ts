@@ -1,3 +1,4 @@
+import { safeErrorMessage } from "@/lib/admin/safe-error";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { checkRateLimit } from "@/lib/rate-limit";
@@ -28,6 +29,6 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     await audit(session, "learner.youth.sponsorship_resend", { type: "learner", id: s.childStudentId ?? id, label: s.childFirstName }, { to: sent });
     return NextResponse.json({ ok: true, message: sent === "child" ? "Welcome email sent to the young person" : "Consent email sent to the parent (the child waits for consent)" });
   } catch (err) {
-    return NextResponse.json({ error: err instanceof Error ? err.message : "Could not send" }, { status: 409 });
+    return NextResponse.json({ error: safeErrorMessage(err, "Could not send", "youth-sponsorships") }, { status: 409 });
   }
 }

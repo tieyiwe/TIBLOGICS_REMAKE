@@ -1,3 +1,5 @@
+import { Prisma } from "@prisma/client";
+import { writable } from "@/lib/admin/writable";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requirePermission } from "@/lib/require-admin";
@@ -10,9 +12,14 @@ export async function PATCH(
   if (unauth) return unauth;
 
   const { id } = await params;
-  const body = await req.json();
-  const lead = await prisma.agentLead.update({ where: { id }, data: body });
-  return NextResponse.json(lead);
+  const data = writable(Prisma.AgentLeadScalarFieldEnum, await req.json().catch(() => null));
+  if (!data) return NextResponse.json({ error: "Invalid body" }, { status: 400 });
+  try {
+    const lead = await prisma.agentLead.update({ where: { id }, data });
+    return NextResponse.json(lead);
+  } catch {
+    return NextResponse.json({ error: "Not found, or invalid fields" }, { status: 400 });
+  }
 }
 
 export async function DELETE(

@@ -1,3 +1,5 @@
+import { Prisma } from "@prisma/client";
+import { writable } from "@/lib/admin/writable";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requirePermission } from "@/lib/require-admin";
@@ -28,7 +30,12 @@ export async function POST(req: NextRequest) {
   const unauth = await requirePermission("agents");
   if (unauth) return unauth;
 
-  const body = await req.json();
-  const lead = await prisma.agentLead.create({ data: body });
-  return NextResponse.json(lead, { status: 201 });
+  const data = writable(Prisma.AgentLeadScalarFieldEnum, await req.json().catch(() => null));
+  if (!data) return NextResponse.json({ error: "Invalid body" }, { status: 400 });
+  try {
+    const lead = await prisma.agentLead.create({ data: data as Prisma.AgentLeadCreateInput });
+    return NextResponse.json(lead, { status: 201 });
+  } catch {
+    return NextResponse.json({ error: "Invalid or missing fields" }, { status: 400 });
+  }
 }

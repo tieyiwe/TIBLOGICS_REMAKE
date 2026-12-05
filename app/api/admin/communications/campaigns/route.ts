@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { csrfGuard, hasCapability, learnerStaff } from "@/lib/learn/account-status/admin-auth";
 import { ComposeSchema, createCampaign } from "@/lib/learn/inbox/campaigns";
+import { resolveAudience } from "@/lib/learn/inbox/audience";
+import prisma from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 120;
@@ -19,8 +21,17 @@ export async function POST(req: NextRequest) {
   if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid message" }, { status: 400 });
   // Team & Roles capabilities: sending at all, and broadcasting to everyone.
   if (!hasCapability(session, "comms.send")) return NextResponse.json({ error: "You do not have permission to send messages." }, { status: 403 });
-  if (parsed.data.audience.type === "all" && !hasCapability(session, "comms.send_all")) {
-    return NextResponse.json({ error: "Sending to all learners needs the Send to all learners permission." }, { status: 403 });
+  // "All learners" in any form (the option, a segment with no filter, or a
+  // list that covers everyone) needs the broadcast permission.
+  if (!hasCapability(session, "comms.send_all")) {
+    const a = parsed.data.audience;
+    const emptySegment = a.type === "segment" && Object.values(a.segment ?? {}).every((v) => v === undefined || v === null || v === "" || (Array.isArray(v) && v.length === 0));
+    let everyone = a.type === "all" || emptySegment;
+    if (!everyone && a.type !== "one") {
+      const [n, total] = await Promise.all([resolveAudience(a).then((ids) => ids.length), prisma.student.count()]);
+      everyone = total > 1 && n >= total;
+    }
+    if (everyone) return NextResponse.json({ error: "Sending to all learners needs the Send to all learners permission." }, { status: 403 });
   }
   try {
     const r = await createCampaign(session, parsed.data);

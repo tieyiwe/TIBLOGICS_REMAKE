@@ -61,9 +61,10 @@ export async function POST(req: NextRequest) {
           data: { active: true, unsubscribedAt: null, firstName: cleanFirst ?? existing.firstName },
         });
         notifyAdmin(cleanEmail, cleanFirst, typeof source === "string" ? source : "blog");
-        return NextResponse.json({ message: t("pages.api.news.welcomeBack") });
+        return NextResponse.json({ message: t("pages.api.news.subscribed") });
       }
-      return NextResponse.json({ message: t("pages.api.news.already") });
+      // Same answer as a new subscription: the form must not reveal who is on the list.
+      return NextResponse.json({ message: t("pages.api.news.subscribed") });
     }
 
     await prisma.newsletterSubscriber.create({
@@ -83,20 +84,5 @@ export async function POST(req: NextRequest) {
   }
 }
 
-export async function DELETE(req: NextRequest) {
-  const t = await getT();
-  try {
-    const { email } = await req.json();
-    if (!isValidEmail(email)) {
-      return NextResponse.json({ error: t("pages.api.invalidEmail") }, { status: 400 });
-    }
-    await prisma.newsletterSubscriber.update({
-      where: { email: email.trim().toLowerCase() },
-      data: { active: false, unsubscribedAt: new Date() },
-    });
-    return NextResponse.json({ message: t("pages.api.news.unsubscribed") });
-  } catch {
-    return NextResponse.json({ error: t("pages.api.news.notFound") }, { status: 404 });
-  }
-}
-
+// Unsubscribing goes through /unsubscribe (a signed link per address), never
+// through an open endpoint: anyone could otherwise check or remove a subscription.

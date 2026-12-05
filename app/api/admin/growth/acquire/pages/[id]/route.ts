@@ -34,6 +34,11 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
   const { id } = await params;
   const b = await jsonBody(req);
   if (!b) return NextResponse.json({ error: "Invalid body" }, { status: 400 });
+  // A published one is live on the website: changing its content needs publish rights.
+  if (!b.action && (await prisma.acquirePage.findUnique({ where: { id }, select: { status: true } }))?.status === "published") {
+    const noPublish = await requireGrowthPublish();
+    if (noPublish) return noPublish;
+  }
   try {
     const p = await updatePage(id, b);
     return NextResponse.json({ page: { ...p, content: normalizePage(p.content) } });
@@ -78,6 +83,10 @@ export async function DELETE(req: NextRequest, { params }: Ctx) {
   const denied = await requireAcquireAdmin(req);
   if (denied) return denied;
   const { id } = await params;
+  if ((await prisma.acquirePage.findUnique({ where: { id }, select: { status: true } }))?.status === "published") {
+    const noPublish = await requireGrowthPublish();
+    if (noPublish) return noPublish;
+  }
   await prisma.acquirePage.deleteMany({ where: { id } });
   return NextResponse.json({ ok: true });
 }

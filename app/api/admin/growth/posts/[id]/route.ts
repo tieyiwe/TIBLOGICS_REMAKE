@@ -10,7 +10,8 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
   const { id } = await params;
   const b = await jsonBody(req);
   if (!b) return NextResponse.json({ error: "Invalid body" }, { status: 400 });
-  if (b.action === "approve") {
+  // Approve and retry both put a post in the publishing queue.
+  if (b.action === "approve" || b.action === "retry") {
     const noPublish = await requireGrowthPublish();
     if (noPublish) return noPublish;
   }

@@ -45,6 +45,17 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ tok
   if (!staff && used + wanted.length > MAX_COMPARE_SCANS) {
     return NextResponse.json({ error: t("tools.sr.err.compareUsed") }, { status: 429 });
   }
+  // Reserve the scans before running them, in one conditional update, so two
+  // requests at the same moment cannot both pass the cap.
+  const reserved = await prisma.$executeRawUnsafe(
+    `UPDATE "ScannerLead" SET "extra" = jsonb_set(COALESCE("extra", '{}'::jsonb), '{compareScans}', to_jsonb(COALESCE(("extra"->>'compareScans')::int, $3) + $2))
+     WHERE "id" = $1 AND COALESCE(("extra"->>'compareScans')::int, $3) + $2 <= $4`,
+    lead.id,
+    wanted.length,
+    existing.length,
+    staff ? 1_000_000 : MAX_COMPARE_SCANS,
+  );
+  if (reserved !== 1) return NextResponse.json({ error: t("tools.sr.err.compareUsed") }, { status: 429 });
 
   const rows: CompareRow[] = await Promise.all(
     wanted.map(async (host): Promise<CompareRow> => {
@@ -63,10 +74,10 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ tok
   );
   // Newest first, at most three kept.
   const compare = [...rows, ...existing].slice(0, MAX_COMPETITORS);
-  const extra = { ...((lead.extra as object | null) ?? {}), compareScans: used + wanted.length };
+  // The count was reserved above; only the results are written here.
   const fresh = await prisma.scannerLead.update({
     where: { id: lead.id },
-    data: { compare: compare as unknown as Prisma.InputJsonValue, extra: extra as Prisma.InputJsonValue },
+    data: { compare: compare as unknown as Prisma.InputJsonValue },
   });
   return NextResponse.json(await buildView(fresh, t, locale, { staff }));
 }

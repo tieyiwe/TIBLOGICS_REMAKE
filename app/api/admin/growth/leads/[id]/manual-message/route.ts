@@ -1,3 +1,4 @@
+import { safeErrorMessage } from "@/lib/admin/safe-error";
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { runClaude } from "@/lib/claude";
@@ -36,6 +37,6 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
     if (channel === "whatsapp" && !msg.includes(bookingUrl)) msg = `${msg} ${bookingUrl}`;
     return NextResponse.json({ text: msg });
   } catch (err) {
-    return NextResponse.json({ error: err instanceof Error ? err.message : "AI unavailable" }, { status: 502 });
+    return NextResponse.json({ error: safeErrorMessage(err, "AI unavailable", "growth/manual-message") }, { status: 502 });
   }
 }

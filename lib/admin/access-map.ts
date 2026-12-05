@@ -118,6 +118,8 @@ export const API_RULES: AccessRule[] = [
   { path: "/api/admin/agents", key: "agents" },
   { path: "/api/admin/agents/aria/post", key: "growth_content", write: "growth.publish" },
   { path: "/api/admin/analytics", key: "insights" },
+  // "Explain this week" is a POST that only reads (insights is view-only).
+  { path: "/api/admin/analytics/explain", key: "insights", write: "insights", exact: true },
   { path: "/api/admin/analytics/usage", key: "analytics" },
   // CSV of every analytics section: the route asks "insights" for revenue and insights tables.
   { path: "/api/admin/analytics/data", key: "analytics" },

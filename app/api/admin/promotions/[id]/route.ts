@@ -1,3 +1,5 @@
+import prisma from "@/lib/prisma";
+import { can } from "@/lib/admin/permissions";
 import { NextRequest, NextResponse } from "next/server";
 import { audit } from "@/lib/admin/audit";
 import { errorResponse, promoAdmin, PromotionBody, serialise, toInput } from "@/lib/promotions/admin";
@@ -27,6 +29,12 @@ export async function PUT(req: NextRequest, { params }: Ctx) {
   const { id } = await params;
   try {
     const body = PromotionBody.parse(await req.json().catch(() => ({})));
+    // A promotion customers can use (published or paused) changes what they
+    // pay: editing it needs the publish permission, like turning it on.
+    const cur = await prisma.promotion.findUnique({ where: { id }, select: { state: true } });
+    if (cur && (cur.state === "published" || cur.state === "paused") && !can(session.user, "promotions.publish")) {
+      return NextResponse.json({ error: "Changing a live promotion needs the Publish promotions permission." }, { status: 403 });
+    }
     const { promo, recreated, changes } = await updatePromotion(id, toInput(body), { confirmRecreate: body.confirmRecreate });
     await audit(session, recreated ? "promotion.recreate" : "promotion.update", { type: "promotion", id, label: promo.name }, { changes, state: promo.state });
     return NextResponse.json({ promotion: serialise(promo), recreated });

@@ -27,7 +27,8 @@ export async function GET(req: NextRequest) {
     }),
     Promise.resolve([]),
     prisma.serviceRequest.findMany({
-      where: { status: "pending", createdAt: { gte: since } },
+      // New requests are saved as "NEW" (older rows used "pending").
+      where: { status: { in: ["NEW", "pending"] }, createdAt: { gte: since } },
       orderBy: { createdAt: "desc" },
       take: perFeed,
       select: { id: true, firstName: true, lastName: true, service: true, createdAt: true },
