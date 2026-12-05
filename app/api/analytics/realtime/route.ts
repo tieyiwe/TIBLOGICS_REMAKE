@@ -2,6 +2,9 @@ import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requirePermission } from "@/lib/require-admin";
 import { ensureAnalyticsTables } from "@/lib/analytics/db";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
+import { can } from "@/lib/admin/permissions";
 
 // Admin > Analytics > Visitors (polled every two minutes while the tab is
 // visible): who is on the site now (with where they are, what page, since
@@ -96,6 +99,24 @@ export async function GET() {
     ),
   ]);
 
+  // Scans on every scanner: the last 24 hours and the latest ones (the scanned
+  // sites are Scanner leads data, so only for people with that access).
+  const seesScans = can((await getServerSession(authOptions).catch(() => null))?.user ?? null, "scanner_leads");
+  const [scans24, recentScans] = seesScans
+    ? await Promise.all([
+        safe("scans, 24 hours", prisma.scanLog.count({ where: { createdAt: { gte: oneDayAgo } } }), 0),
+        safe(
+          "recent scans",
+          prisma.scanLog.findMany({
+            orderBy: { createdAt: "desc" },
+            take: 30,
+            select: { id: true, createdAt: true, url: true, domain: true, tool: true, outcome: true, country: true, region: true, city: true, device: true, staff: true },
+          }),
+          [],
+        ),
+      ])
+    : [null, null];
+
   // How often each page was viewed and each link clicked over the last 7 days
   // (shown beside the recent visits and clicks).
   const [pageCounts, clickCounts] = await Promise.all([
@@ -176,6 +197,7 @@ export async function GET() {
     topFeatures,
     deviceBreakdown: { desktop: devices.desktop ?? 0, mobile: devices.mobile ?? 0, tablet: devices.tablet ?? 0, total: recentViews.length },
     hourly,
+    scans: seesScans ? { last24h: scans24 ?? 0, recent: recentScans ?? [] } : null,
     last24h: {
       views: day[0]?.views ?? 0,
       visitors: day[0]?.visitors ?? 0,

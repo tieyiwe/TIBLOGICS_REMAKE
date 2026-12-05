@@ -42,6 +42,8 @@ export const PAGE_RULES: AccessRule[] = [
   { path: "/admin_pro/finance", key: "finance" },
   { path: "/admin_pro/analytics", key: "insights" },
   { path: "/admin_pro/analytics/visitors", key: "analytics" },
+  // Scanned sites and where they were scanned from: Scanner leads access.
+  { path: "/admin_pro/analytics/scans", key: "scanner_leads" },
   // Feature usage: most-used pages and buttons (lib/analytics/usage.ts).
   { path: "/admin_pro/analytics/usage", key: "analytics" },
   // Traffic sections (no money); Revenue and the Business report stay on "insights".

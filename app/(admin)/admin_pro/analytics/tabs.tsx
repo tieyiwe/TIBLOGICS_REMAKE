@@ -5,7 +5,7 @@ import { can, type Viewer } from "@/lib/admin/permissions";
 // Business report show money: Business analytics ("insights"); the traffic
 // pages need Visitor analytics ("analytics").
 
-const TABS: Array<{ href: string; label: string; key: "insights" | "analytics" }> = [
+const TABS: Array<{ href: string; label: string; key: "insights" | "analytics" | "scanner_leads" }> = [
   { href: "/admin_pro/analytics", label: "Insights", key: "insights" },
   { href: "/admin_pro/analytics/acquisition", label: "Acquisition", key: "analytics" },
   { href: "/admin_pro/analytics/funnels", label: "Funnels", key: "analytics" },
@@ -13,6 +13,8 @@ const TABS: Array<{ href: string; label: string; key: "insights" | "analytics" }
   { href: "/admin_pro/analytics/engagement", label: "Engagement", key: "analytics" },
   { href: "/admin_pro/analytics/usage", label: "Feature usage", key: "analytics" },
   { href: "/admin_pro/analytics/visitors", label: "Live", key: "analytics" },
+  // Every URL scanned on the scanners (scanned sites: Scanner leads access).
+  { href: "/admin_pro/analytics/scans", label: "Scans", key: "scanner_leads" },
   { href: "/admin_pro/analytics/report", label: "Business report", key: "insights" },
 ];
 
@@ -22,7 +24,7 @@ export function AnalyticsTabs({ active, viewer, qs = "" }: { active: string; vie
     // Keep the date range and filters when moving between sections (not on Live or the report).
     href: t.href,
     id: t.href,
-    ...(qs && !t.href.endsWith("/visitors") && !t.href.endsWith("/report") ? { href: `${t.href}${qs}` } : {}),
+    ...(qs && !t.href.endsWith("/visitors") && !t.href.endsWith("/report") && !t.href.endsWith("/scans") ? { href: `${t.href}${qs}` } : {}),
   }));
   const current = items.find((i) => i.id === active)?.href;
   return (

@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { Users, Monitor, Smartphone, Tablet, Globe, TrendingUp, Eye, Loader2, RefreshCw, Radio, Zap, MapPin, MousePointerClick } from "lucide-react";
+import Link from "next/link";
+import { Users, Monitor, Smartphone, Tablet, Globe, TrendingUp, Eye, Loader2, RefreshCw, Radio, Zap, MapPin, MousePointerClick, ScanSearch } from "lucide-react";
 
 interface LiveSession {
   sessionId: string;
@@ -60,6 +61,8 @@ interface AnalyticsData {
   hourly: { hour: number; count: number }[];
   recentClicks?: Click[];
   errors?: string[];
+  /** Only for staff with Scanner leads access. */
+  scans?: { last24h: number; recent: Scan[] } | null;
   last24h?: {
     views: number;
     visitors: number;
@@ -71,6 +74,9 @@ interface AnalyticsData {
   };
 }
 type Rank = { k: string; n: number };
+type Scan = { id: string; createdAt: string; url: string; domain: string | null; tool: string; outcome: string; country: string | null; region: string | null; city: string | null; device: string | null; staff: boolean };
+const TOOL_LABEL: Record<string, string> = { website: "Website scan", compare: "Competitor comparison", "agent-ready": "AI Agent Readiness", cyber: "Cyber scan", monitor: "Readiness Monitor" };
+const OUTCOME_TONE: Record<string, string> = { ok: "text-[var(--a-success)]", paid: "text-[var(--a-success)]", error: "text-[var(--a-danger)]", invalid: "text-[var(--a-ink-3)]", limit: "text-[var(--a-warn)]" };
 
 // "Toronto, Ontario, Canada" from what was recorded (country codes become names).
 let regionNames: Intl.DisplayNames | null = null;
@@ -286,11 +292,12 @@ export default function VisitorsClient() {
       )}
 
       {/* Headline numbers */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+      <div className={`grid grid-cols-2 gap-3 ${d.scans ? "lg:grid-cols-6" : "lg:grid-cols-5"}`}>
         <Stat live label="On the site now" value={nf(d.liveCount)} sub="active in the last 5 minutes" testid="stat-live" />
         <Stat label="Visitors, 24 h" value={nf(day?.visitors ?? 0)} sub="unique sessions" />
         <Stat label="Page views, 24 h" value={nf(day?.views ?? 0)} sub={day?.visitors ? `${(day.views / day.visitors).toFixed(1)} per visitor` : undefined} />
         <Stat label="Clicks, 24 h" value={nf(day?.clicks ?? 0)} sub="links and buttons" />
+        {d.scans && <Stat label="Scans, 24 h" value={nf(d.scans.last24h)} sub="all scanners" testid="stat-scans" />}
         <Stat label="Top country, 24 h" value={<span className="text-[22px]">{topCountry ? country(topCountry.k) : "—"}</span>} sub={topCountry ? `${nf(topCountry.n)} visitor${topCountry.n === 1 ? "" : "s"}` : undefined} />
       </div>
 
@@ -383,6 +390,36 @@ export default function VisitorsClient() {
           </div>
         </Section>
       </div>
+
+      {d.scans && (
+        <Section
+          title="Recent scans"
+          icon={ScanSearch}
+          hint="every scanner, newest first"
+          testid="recent-scans"
+          right={<Link href="/admin_pro/analytics/scans" className="font-dm text-xs font-semibold text-[var(--a-blue)] hover:underline">All scans, totals and filters →</Link>}
+        >
+          <div className={BOX} data-testid="scans-box">
+            {d.scans.recent.length === 0 ? (
+              <p className="px-5 py-10 text-center font-dm text-sm text-[var(--a-ink-3)]">No scans yet.</p>
+            ) : (
+              d.scans.recent.map((sc) => (
+                <div key={sc.id} className="flex items-start justify-between gap-3 px-5 py-3" data-testid="scan-row">
+                  <div className="min-w-0">
+                    <p className="break-all font-dm text-sm font-semibold text-[var(--a-ink)]">{sc.domain ?? sc.url}</p>
+                    <p className="font-dm text-xs text-[var(--a-ink-2)]">
+                      {TOOL_LABEL[sc.tool] ?? sc.tool} · <span className={`font-semibold ${OUTCOME_TONE[sc.outcome] ?? "text-[var(--a-ink-2)]"}`}>{sc.outcome}</span>
+                      {sc.staff ? " · by the team" : ""}
+                    </p>
+                    <p className="font-dm text-xs text-[var(--a-ink-3)]">{sc.country || sc.city ? place(sc) : sc.staff || sc.tool === "monitor" ? "No visitor (team or automatic)" : "Location unknown"}{sc.device ? ` · ${sc.device}` : ""}</p>
+                  </div>
+                  <span className="shrink-0 text-right font-dm text-[11px] text-[var(--a-ink-3)]">{stamp(sc.createdAt)}<br />{timeAgo(sc.createdAt)}</span>
+                </div>
+              ))
+            )}
+          </div>
+        </Section>
+      )}
 
       {/* The last 24 hours */}
       <Section title="Page views, last 24 hours" icon={Eye} hint="orange = the current hour; hover a bar for its count">
