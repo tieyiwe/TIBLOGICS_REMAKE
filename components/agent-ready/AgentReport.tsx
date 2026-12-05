@@ -8,6 +8,7 @@ import type { AgentView } from "@/lib/agent-ready/service";
 import type { Area, CheckId, Status } from "@/lib/agent-ready/scan";
 import HelpBox from "./HelpBox";
 import PurchaseDialog from "./PurchaseDialog";
+import ShareScore from "./ShareScore";
 import { checkText, friendlyVars } from "@/lib/agent-ready/text";
 import { startPaidScan } from "@/lib/agent-ready/client";
 
@@ -166,6 +167,9 @@ export default function AgentReport({
           <Stat icon={ShieldAlert} label={t("tools.agent.stat.firewall")} tip={t("tools.agent.stat.firewallTip")} value={String(s.firewallRefused)} bad={s.firewallRefused > 0} testid="stat-firewall" />
         </div>
       </section>
+
+      {/* 80 and above: a card to share (only the site and the score) */}
+      {view.score >= 80 && <ShareScore token={view.token} score={view.score} host={view.host} />}
 
       {/* Free: what is behind the lock */}
       {view.tier === "free" && (

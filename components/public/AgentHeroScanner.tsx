@@ -12,7 +12,7 @@ import type { PaidScanOffer as Offer } from "@/lib/agent-ready/client";
 // one field. The check runs on the server (/api/tools/agent-ready) and the
 // visitor lands on their report, where the full story and the offers are.
 
-export default function AgentHeroScanner({ reportPrice, freeFirst = true }: { reportPrice: string | null; freeFirst?: boolean }) {
+export default function AgentHeroScanner({ reportPrice, freeFirst = true, track = "cta-home-agent-ready" }: { reportPrice: string | null; freeFirst?: boolean; /** The click name in Analytics (where the scan was started). */ track?: string }) {
   const t = useT();
   const router = useRouter();
   const [url, setUrl] = useState("");
@@ -99,7 +99,7 @@ export default function AgentHeroScanner({ reportPrice, freeFirst = true }: { re
             type="submit"
             disabled={busy}
             data-testid="home-agent-submit"
-            data-track="cta-home-agent-ready"
+            data-track={track}
             className="group flex w-full items-center justify-center gap-2 rounded-xl bg-[#F47C20] px-5 py-3 font-dm text-[15px] font-bold text-white shadow-[0_10px_30px_-10px_rgba(244,124,32,0.8)] transition hover:bg-[#E06A0E] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {busy ? (

@@ -294,6 +294,10 @@ model AgentReadyScan {
   emailError      String?
   /// Given by staff without payment (their email)
   grantedBy       String?
+  shareId         String?   @unique
+  shareLocale     String?
+  sharedAt        DateTime?
+  shareViews      Int       @default(0)
   amountPaid      Int       @default(0)
   paidAt          DateTime?
   /// Re-scans used (the kit includes some, to check the fixes)

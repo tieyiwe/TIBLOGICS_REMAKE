@@ -42,6 +42,12 @@ const STATEMENTS = [
   `ALTER TABLE "AgentReadyScan" ADD COLUMN IF NOT EXISTS "emailError" TEXT`,
   // Given by staff (no payment): who, for the admin list.
   `ALTER TABLE "AgentReadyScan" ADD COLUMN IF NOT EXISTS "grantedBy" TEXT`,
+  // The public share card of a score of 80+ (its own id: never the report's token).
+  `ALTER TABLE "AgentReadyScan" ADD COLUMN IF NOT EXISTS "shareId" TEXT`,
+  `ALTER TABLE "AgentReadyScan" ADD COLUMN IF NOT EXISTS "shareLocale" TEXT`,
+  `ALTER TABLE "AgentReadyScan" ADD COLUMN IF NOT EXISTS "sharedAt" TIMESTAMP(3)`,
+  `ALTER TABLE "AgentReadyScan" ADD COLUMN IF NOT EXISTS "shareViews" INTEGER NOT NULL DEFAULT 0`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS "AgentReadyScan_shareId_key" ON "AgentReadyScan"("shareId")`,
 ];
 
 let ready: Promise<void> | null = null;
