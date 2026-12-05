@@ -169,7 +169,7 @@ export async function awardApplication(
   terms: Omit<AwardInput, "recipients" | "applicationId">,
   actorEmail: string,
   opts: { approveNow?: boolean } = {},
-): Promise<{ scholarshipId: string; approved: boolean; emailed: boolean }> {
+): Promise<{ scholarshipId: string; approved: boolean; emailed: boolean; reason?: string }> {
   await ensureScholarshipTables();
   const a = await prisma.scholarshipApplication.findUnique({ where: { id } });
   if (!a) throw new ScholarshipError("Application not found.", 404);
@@ -181,7 +181,7 @@ export async function awardApplication(
   // address on the application (the one the scholarship is linked to).
   if (opts.approveNow) {
     const a = await approveScholarship(r.created[0].id, actorEmail);
-    return { scholarshipId: r.created[0].id, approved: true, emailed: a.emailed };
+    return { scholarshipId: r.created[0].id, approved: true, emailed: a.emailed, reason: a.reason };
   }
   return { scholarshipId: r.created[0].id, approved: false, emailed: false };
 }

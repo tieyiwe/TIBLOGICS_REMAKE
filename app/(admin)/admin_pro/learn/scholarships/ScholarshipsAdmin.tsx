@@ -365,7 +365,8 @@ export function ApproveButton({ id, name }: { id: string; name: string }) {
           if (!window.confirm(`Approve and email the Tilo Vision Scholarship to ${name}?`)) return;
           void run(async () => {
             const r = await send(`/api/admin/learn/scholarships/${id}`, "POST", { action: "approve" });
-            return r.emailed ? "Approved. The congratulations email is on its way." : "Approved, but the email could not be sent. Use Resend.";
+            if (!r.emailed) throw new Error(`Approved, but the email could not be sent. ${r.reason ?? ""} Fix it, then use Resend email.`);
+            return "Approved. The congratulations email is on its way.";
           });
         }}
       >
@@ -394,7 +395,7 @@ export function ApproveAll({ ids }: { ids: string[] }) {
               try {
                 const r = await send(`/api/admin/learn/scholarships/${id}`, "POST", { action: "approve" });
                 if (r.emailed) ok++;
-                else failed.push("email not sent");
+                else failed.push(`email not sent (${r.reason ?? "unknown reason"})`);
               } catch (err) {
                 failed.push(err instanceof Error ? err.message : "failed");
               }
@@ -589,7 +590,8 @@ export function AwardActions({ id, status, freeTracks }: { id: string; status: s
             onClick={() =>
               void run(async () => {
                 const r = await send(`/api/admin/learn/scholarships/${id}`, "POST", { action: "resend" });
-                return r.emailed ? "Sent again with a new link and a fresh offer period. The old link no longer works." : "The email could not be sent. Check the mail settings and try again.";
+                if (!r.emailed) throw new Error(`The email could not be sent. ${r.reason ?? ""}`);
+                return "Sent again with a new link and a fresh offer period. The old link no longer works.";
               })
             }
           >
@@ -675,8 +677,9 @@ export function ApplicationActions({ id, name, status, tracks, suggested }: { id
   const [partnerRole, setPartnerRole] = useState("partnership");
   const [approveNow, setApproveNow] = useState(false);
   const act = (body: Record<string, unknown>, done: string) => void run(async () => {
-    await send(`/api/admin/learn/scholarships/applications/${id}`, "POST", body);
+    const r = await send(`/api/admin/learn/scholarships/applications/${id}`, "POST", body);
     setMode("none");
+    if (r.approved && !r.emailed) throw new Error(`Award approved, but the email could not be sent. ${r.reason ?? ""} Fix it, then use Resend email on the award.`);
     return done;
   });
   if (status === "awarded") return <Msg msg={msg} />;
@@ -879,7 +882,9 @@ export function MailCheck() {
         <div className="rounded-lg border border-[var(--a-border)] p-3 font-dm text-[13px]">
           <p className={`mb-2 rounded-md px-3 py-2 ${accepted ? "bg-emerald-50 text-emerald-900" : "bg-red-50 text-red-700"}`} role={accepted ? "status" : "alert"}>
             {!r.signIn.ok
-              ? "Could not sign in to the mailbox. Scholarship emails cannot be sent until this is fixed."
+              ? r.ownMailbox
+                ? `The scholarship mailbox refused the sign-in: the SCHOLARSHIP_SMTP_PASS Secret does not match the password of ${r.account}. Until it is fixed, awards go out through the ARFA mailbox (replies still reach ${r.account}).`
+                : "Could not sign in to the ARFA mailbox (ARFA_SMTP_USER / ARFA_SMTP_PASS in Secrets). Scholarship emails cannot be sent until this is fixed."
               : accepted
                 ? "The mail server accepted it. If it does not arrive within 5 minutes, look in Spam / Junk and Promotions, then in the sending mailbox's inbox for a bounce message (see the steps below)."
                 : "The mail server did not accept it."}

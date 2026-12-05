@@ -8,6 +8,7 @@ import { trackPriceCents } from "@/lib/learn/pricing";
 import { normEmail } from "@/lib/growth/outreach/normalize";
 import { ensureScholarshipTables } from "./db";
 import { sendScholarshipAward } from "./emails";
+import { mailError } from "@/lib/resend";
 import { createCoupon } from "@/lib/promotions/stripe-ops";
 import { awardLetterPdf, letterFileName, type LetterData } from "./letter";
 import { sendScholarshipWelcome } from "./emails";
@@ -368,7 +369,7 @@ async function emailAward(id: string, token: string, opts: { reminder?: boolean 
  * Approves a reviewed draft and emails the congratulations with its link.
  * Returns emailed=false when the email failed (it stays approved: resend).
  */
-export async function approveScholarship(id: string, actorEmail: string): Promise<{ emailed: boolean }> {
+export async function approveScholarship(id: string, actorEmail: string): Promise<{ emailed: boolean; reason?: string }> {
   await ensureScholarshipTables();
   const s = await prisma.scholarship.findUnique({ where: { id } });
   if (!s) throw new ScholarshipError("Scholarship not found.", 404);
@@ -393,12 +394,12 @@ export async function approveScholarship(id: string, actorEmail: string): Promis
     return { emailed: true };
   } catch (err) {
     console.error("[scholarship] award email", id, err instanceof Error ? err.message : err);
-    return { emailed: false };
+    return { emailed: false, reason: mailError(err) };
   }
 }
 
 /** A new link (the old one stops working) and a fresh offer period, emailed again. */
-export async function resendScholarship(id: string): Promise<{ emailed: boolean }> {
+export async function resendScholarship(id: string): Promise<{ emailed: boolean; reason?: string }> {
   await ensureScholarshipTables();
   const s = await prisma.scholarship.findUnique({ where: { id } });
   if (!s) throw new ScholarshipError("Scholarship not found.", 404);
@@ -414,7 +415,7 @@ export async function resendScholarship(id: string): Promise<{ emailed: boolean 
     return { emailed: true };
   } catch (err) {
     console.error("[scholarship] award email", id, err instanceof Error ? err.message : err);
-    return { emailed: false };
+    return { emailed: false, reason: mailError(err) };
   }
 }
 

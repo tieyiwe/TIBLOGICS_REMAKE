@@ -822,15 +822,27 @@ function serverReply(info: { messageId?: string; response?: string; accepted?: u
 export const scholarshipMailer = {
   emails: {
     async send(msg: { to: string | string[]; subject: string; html: string; attachments?: Array<{ filename: string; content: Buffer; contentType?: string; cid?: string }> }) {
-      const c = scholarshipConn();
-      const info = await c.transport.sendMail({
-        from: c.from,
+      let c = scholarshipConn();
+      const mail = (from: typeof c.from) => ({
+        from,
         replyTo: SCHOLARSHIP_ADDRESS,
         to: Array.isArray(msg.to) ? msg.to.join(", ") : msg.to,
         subject: msg.subject,
         html: msg.html,
         ...(msg.attachments?.length ? { attachments: msg.attachments } : {}),
       });
+      let info;
+      try {
+        info = await c.transport.sendMail(mail(c.from));
+      } catch (err) {
+        // The scholarship mailbox would not sign in (wrong or expired
+        // SCHOLARSHIP_SMTP_PASS): send through the ARFA mailbox instead, replies
+        // still going to the scholarship address, so awards are not held up.
+        if (!c.own || (err as { code?: string })?.code !== "EAUTH") throw err;
+        console.error(`[scholarship-mail] ${c.account} sign-in refused, sending through ${ARFA_ADDRESS}: ${mailError(err)}`);
+        c = { ...c, transport: getArfaTransport(), own: false, account: ARFA_ADDRESS, from: { name: SCHOLARSHIP_FROM.name, address: ARFA_ADDRESS } };
+        info = await c.transport.sendMail(mail(c.from));
+      }
       // The server's answer, so "sent but never arrived" can be traced in the logs.
       const r = serverReply(info);
       console.log(`[scholarship-mail] from=${c.account} accepted=${r.accepted.length} rejected=${r.rejected.length} id=${r.messageId} reply="${r.response}"`);
@@ -839,6 +851,17 @@ export const scholarshipMailer = {
     },
   },
 };
+
+/** A mail failure in plain words for the admin (never contains a password). */
+export function mailError(err: unknown): string {
+  const e = err as { code?: string; responseCode?: number; response?: string; message?: string };
+  const raw = String(e?.response || e?.message || err).replace(/\s+/g, " ").slice(0, 200);
+  if (e?.code === "EAUTH") return `The mailbox refused the sign-in (wrong or missing password in Replit Secrets). Server: ${raw}`;
+  if (e?.code === "ECONNECTION" || e?.code === "ETIMEDOUT" || e?.code === "ESOCKET" || e?.code === "EDNS") return `Could not reach the mail server. Server: ${raw}`;
+  if (e?.code === "EENVELOPE" || (e?.responseCode && e.responseCode >= 550)) return `The mail server refused this email or address. Server: ${raw}`;
+  if (e?.code === "EMESSAGE" || (e?.responseCode && e.responseCode >= 500)) return `The mail server refused the message. Server: ${raw}`;
+  return raw;
+}
 
 export interface MailCheck {
   account: string;
