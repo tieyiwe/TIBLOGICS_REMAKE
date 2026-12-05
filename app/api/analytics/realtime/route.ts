@@ -56,6 +56,46 @@ export async function GET() {
     ),
   ]);
 
+  // The last 24 hours: totals, and pages, sources, countries and devices ranked
+  // over that same window (one clear time frame for the whole page).
+  const [day, dayPages, daySources, dayCountries, dayDevices] = await Promise.all([
+    safe(
+      "24 hour totals",
+      prisma.$queryRawUnsafe<Array<{ views: number; visitors: number; clicks: number }>>(
+        `SELECT (SELECT count(*)::int FROM "PageView" WHERE "createdAt" >= $1) AS views,
+                (SELECT count(DISTINCT "sessionId")::int FROM "PageView" WHERE "createdAt" >= $1) AS visitors,
+                (SELECT count(*)::int FROM "ClickEvent" WHERE "createdAt" >= $1) AS clicks`,
+        oneDayAgo,
+      ),
+      [],
+    ),
+    safe("top pages", prisma.pageView.groupBy({ by: ["page"], where: { createdAt: { gte: oneDayAgo } }, _count: { _all: true }, orderBy: { _count: { page: "desc" } }, take: 8 }), []),
+    safe(
+      "sources",
+      prisma.$queryRawUnsafe<Array<{ k: string; n: number }>>(
+        `SELECT COALESCE(NULLIF("source", ''), "origin", 'direct') AS k, count(DISTINCT "sessionId")::int AS n FROM "PageView" WHERE "createdAt" >= $1 GROUP BY 1 ORDER BY n DESC LIMIT 6`,
+        oneDayAgo,
+      ),
+      [],
+    ),
+    safe(
+      "countries",
+      prisma.$queryRawUnsafe<Array<{ k: string; n: number }>>(
+        `SELECT "country" AS k, count(DISTINCT "sessionId")::int AS n FROM "PageView" WHERE "createdAt" >= $1 AND "country" IS NOT NULL GROUP BY 1 ORDER BY n DESC LIMIT 8`,
+        oneDayAgo,
+      ),
+      [],
+    ),
+    safe(
+      "devices",
+      prisma.$queryRawUnsafe<Array<{ k: string; n: number }>>(
+        `SELECT "device" AS k, count(DISTINCT "sessionId")::int AS n FROM "PageView" WHERE "createdAt" >= $1 GROUP BY 1 ORDER BY n DESC`,
+        oneDayAgo,
+      ),
+      [],
+    ),
+  ]);
+
   // How often each page was viewed and each link clicked over the last 7 days
   // (shown beside the recent visits and clicks).
   const [pageCounts, clickCounts] = await Promise.all([
@@ -136,6 +176,15 @@ export async function GET() {
     topFeatures,
     deviceBreakdown: { desktop: devices.desktop ?? 0, mobile: devices.mobile ?? 0, tablet: devices.tablet ?? 0, total: recentViews.length },
     hourly,
+    last24h: {
+      views: day[0]?.views ?? 0,
+      visitors: day[0]?.visitors ?? 0,
+      clicks: day[0]?.clicks ?? 0,
+      pages: dayPages.map((r) => ({ k: r.page, n: r._count._all })),
+      sources: daySources,
+      countries: dayCountries,
+      devices: dayDevices,
+    },
     errors,
   });
 }
