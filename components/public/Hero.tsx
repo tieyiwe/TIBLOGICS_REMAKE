@@ -1,100 +1,120 @@
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import AgentHeroScanner from "./AgentHeroScanner";
+import HeroScanner from "./HeroScanner";
+import { formatMoney } from "@/lib/blueprint/config";
+import { freeFirstScan, reportCents } from "@/lib/agent-ready/prices";
+import { getLocale, getT } from "@/lib/i18n/server";
+import { accent } from "./accent";
 
-const projectCards = [
-  { emoji: "🧠", title: "First Principles Problem Solving", subtitle: "Strip assumptions. Rebuild from truth.", badge: "Our Method", badgeClass: "bg-[#EBF0FA] text-[#2251A3]" },
-  { emoji: "🎯", title: "Design Is How It Works", subtitle: "Functionality is the real aesthetic.", badge: "Our Standard", badgeClass: "bg-[#FEF0E3] text-[#F47C20]" },
-  { emoji: "💡", title: "If You Can Think It, We Build It", subtitle: "Your vision, engineered into reality.", badge: "Our Promise", badgeClass: "bg-green-100 text-green-700" },
-  { emoji: "⚡", title: "Real Solutions, Not Buzzwords", subtitle: "Measurable outcomes. Zero hype.", badge: "Our Commitment", badgeClass: "bg-purple-100 text-purple-700" },
+// Products built in-house, the same list the footer carries. Worded as "built
+// in-house" to match what the rest of the site already says, rather than
+// "trusted by", which would imply client logos we don't show. Only names with a
+// real destination are links; the rest are plain text rather than dead links.
+const BUILT: { name: string; href?: string }[] = [
+  { name: "InStory" },
+  { name: "CareFlow AI" },
+  { name: "ShipFrica" },
+  { name: "AI Academy" },
+  { name: "RoofGuard" },
+  { name: "Tibintel", href: "https://tibintel.com" },
+  { name: "AI Central" },
+  { name: "Blindwhisper", href: "https://blindwhisper.com" },
 ];
 
-export default function Hero() {
+export default async function Hero() {
+  const [t, locale] = await Promise.all([getT(), getLocale()]);
+  const report = reportCents();
   return (
-    <section className="pt-32 sm:pt-48 md:pt-56 pb-16 bg-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+    <section className="relative overflow-hidden bg-white pt-28 sm:pt-36 lg:pt-40 pb-14 sm:pb-20">
+      {/* Backdrop: a warm glow top right, a cool one left, and a faint dot
+          field fading out, so the white has depth without competing. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(40% 45% at 88% 8%, rgba(244,124,32,0.10), transparent 70%), radial-gradient(35% 40% at 0% 40%, rgba(34,81,163,0.08), transparent 70%), linear-gradient(180deg, #FFFFFF 0%, #FBFCFE 100%)",
+        }}
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0"
+        style={{
+          backgroundImage: "radial-gradient(rgba(27,58,107,0.09) 1px, transparent 1px)",
+          backgroundSize: "24px 24px",
+          maskImage: "radial-gradient(60% 50% at 80% 15%, black, transparent 75%)",
+          WebkitMaskImage: "radial-gradient(60% 50% at 80% 15%, black, transparent 75%)",
+        }}
+      />
 
-          {/* Left column */}
-          <div className="flex flex-col gap-6">
-            <div className="anim-fade-in inline-flex items-center gap-2 self-start bg-[#FEF0E3] border border-[#F47C20]/30 rounded-full px-3 py-1.5">
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Headline left, the promise and the two buttons right; below, the two
+            scanners side by side (stacked on phones, AI Agent Readiness first). */}
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.15fr_1fr] lg:items-end lg:gap-14">
+          <div className="flex flex-col gap-5">
+            <p className="anim-fade-in inline-flex items-center gap-2 self-start rounded-full border border-[#E3E9F2] bg-white/90 px-3.5 py-1.5 font-dm text-xs font-semibold tracking-wide text-[#3A4A5C] shadow-[0_1px_2px_rgba(13,27,42,0.06)] backdrop-blur">
               <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#F47C20] opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#F47C20]" />
+                <span className="absolute inline-flex h-full w-full rounded-full bg-[#F47C20] opacity-40 motion-safe:animate-ping" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-[#F47C20]" />
               </span>
-              <span className="text-[#F47C20] text-xs font-semibold font-dm tracking-wide">
-                AI-First Agency · Serving Businesses &amp; Individual Builders
-              </span>
-            </div>
-
-            <h1
-              className="anim-fade-up font-syne font-extrabold text-3xl md:text-4xl lg:text-[3rem] tracking-tight leading-[1.15] text-[#0D1B2A]"
-              style={{ animationDelay: "0.1s" }}
-            >
-              We build{" "}
-              <span
-                className="font-display font-semibold italic text-[#2251A3]"
-                style={{ fontSize: "1.1em", letterSpacing: "-0.01em" }}
-              >
-                digital and AI solutions
-              </span>
-              <br className="hidden sm:block" />
-              {" "}that eliminate inefficiency, automate the routine,
-              <br className="hidden sm:block" />
-              {" "}and solve{" "}
-              <span
-                className="font-display font-bold italic"
-                style={{
-                  fontSize: "1.1em",
-                  letterSpacing: "-0.01em",
-                  background: "linear-gradient(95deg, #F47C20 0%, #e05500 60%, #c44600 100%)",
-                  WebkitBackgroundClip: "text",
-                  WebkitTextFillColor: "transparent",
-                  backgroundClip: "text",
-                }}
-              >
-                what&apos;s actually holding your business back.
-              </span>
-            </h1>
-
-            <p
-              className="anim-fade-up font-dm font-light text-lg text-[#3A4A5C] leading-relaxed max-w-xl"
-              style={{ animationDelay: "0.2s" }}
-            >
-              TIBLOGICS is an AI implementation and digital solutions agency
-              rooted in North America and Africa — and open to partnering with
-              businesses anywhere in the world.
+              {t("home.hero.badge")}
             </p>
-
-            <div
-              className="anim-fade-up flex flex-wrap gap-3"
-              style={{ animationDelay: "0.3s" }}
+            <h1
+              className="anim-fade-up font-syne font-extrabold tracking-tight text-[#0D1B2A] text-[2.2rem] leading-[1.08] [text-wrap:balance] sm:text-5xl lg:text-[3.3rem]"
+              style={{ animationDelay: "0.08s" }}
             >
-              <Link href="/tools" className="btn-primary">Try Smart Tools</Link>
-              <Link href="/book" className="btn-secondary">Get AI Assessment ↗</Link>
+              {accent(t("home.hero.title"), (words, i) => (
+                <span key={i} className="font-display italic font-semibold text-[#F47C20]">
+                  {words}
+                </span>
+              ))}
+            </h1>
+          </div>
+
+          <div className="flex flex-col gap-5 lg:pb-2">
+            <p className="anim-fade-up max-w-xl font-dm text-lg leading-relaxed text-[#3A4A5C]" style={{ animationDelay: "0.16s" }}>
+              {t("home.hero.subtitle")}
+            </p>
+            <div className="anim-fade-up flex flex-col gap-3 sm:flex-row sm:flex-wrap" style={{ animationDelay: "0.24s" }}>
+              <Link href="/book" className="btn-primary justify-center" data-track="cta-book-call-hero">
+                {t("home.hero.ctaBook")} <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+              <Link href="/services" className="btn-secondary justify-center">
+                {t("home.hero.ctaServices")}
+              </Link>
             </div>
           </div>
+        </div>
 
-          {/* Right column — project cards */}
-          <div className="flex flex-col gap-3">
-            {projectCards.map((card, i) => (
-              <div
-                key={card.title}
-                className="anim-fade-up bg-white border border-[#D2DCE8] rounded-2xl p-4 flex items-center gap-3 hover:translate-x-1 transition-transform duration-200 cursor-default"
-                style={{ animationDelay: `${(i + 1) * 0.1}s` }}
-              >
-                <div className="flex-shrink-0 w-10 h-10 rounded-full bg-[#F4F7FB] flex items-center justify-center text-lg">
-                  {card.emoji}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="font-syne font-bold text-sm text-[#0D1B2A] leading-snug">{card.title}</p>
-                  <p className="text-xs text-[#7A8FA6] mt-0.5">{card.subtitle}</p>
-                </div>
-                <span className={`flex-shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${card.badgeClass}`}>
-                  {card.badge}
-                </span>
-              </div>
-            ))}
+        {/* The two scanners: AI Agent Readiness (navy) and the live website
+            scan (royal blue), equal height side by side from md up. */}
+        <div className="anim-fade-up mt-10 grid grid-cols-1 items-stretch gap-5 md:grid-cols-2 lg:mt-12 lg:gap-6" style={{ animationDelay: "0.2s" }} data-testid="home-scanners">
+          <AgentHeroScanner reportPrice={report ? formatMoney(report, locale) : null} freeFirst={freeFirstScan()} />
+          <HeroScanner compact />
+        </div>
+
+        {/* Proof strip */}
+        <div className="mt-16 sm:mt-20">
+          <div className="flex items-center gap-4">
+            <span aria-hidden className="h-px flex-1 bg-gradient-to-r from-transparent to-[#E3E9F2]" />
+            <p className="font-dm text-[11px] font-bold uppercase tracking-[0.22em] text-[#7A8FA6]">{t("home.hero.built")}</p>
+            <span aria-hidden className="h-px flex-1 bg-gradient-to-l from-transparent to-[#E3E9F2]" />
           </div>
-
+          <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 sm:gap-x-12">
+            {BUILT.map(({ name, href }) => (
+              <li key={name} className="font-syne text-lg font-bold tracking-tight text-[#0D1B2A]/35 transition-colors hover:text-[#0D1B2A]/70">
+                {href ? (
+                  <a href={href} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-[#0D1B2A]">
+                    {name}
+                  </a>
+                ) : (
+                  name
+                )}
+              </li>
+            ))}
+            <li className="font-dm text-sm font-medium italic text-[#7A8FA6]">{t("home.hero.builtMore")}</li>
+          </ul>
         </div>
       </div>
     </section>
