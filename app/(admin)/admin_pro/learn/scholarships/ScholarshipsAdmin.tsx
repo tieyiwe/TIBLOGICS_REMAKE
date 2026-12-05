@@ -840,6 +840,7 @@ interface MailCheckResult {
   signIn: { ok: boolean; error: string | null };
   sent: null | { messageId: string | null; response: string; accepted: string[]; rejected: string[] };
   error: string | null;
+  ownFailed: null | { account: string; error: string };
 }
 
 /** Sends a delivery test from the scholarship mailbox and shows the mail server's answer. */
@@ -880,11 +881,14 @@ export function MailCheck() {
       {err && <Msg msg={{ ok: false, text: err }} />}
       {r && (
         <div className="rounded-lg border border-[var(--a-border)] p-3 font-dm text-[13px]">
+          {r.ownFailed && (
+            <p className="mb-2 rounded-md bg-amber-50 px-3 py-2 text-amber-900" role="alert">
+              The scholarship mailbox {r.ownFailed.account} could not sign in: {r.ownFailed.error}. Check that SCHOLARSHIP_SMTP_USER is that full address and SCHOLARSHIP_SMTP_PASS is its exact password, then Republish. Meanwhile awards go out through the ARFA mailbox (tested below).
+            </p>
+          )}
           <p className={`mb-2 rounded-md px-3 py-2 ${accepted ? "bg-emerald-50 text-emerald-900" : "bg-red-50 text-red-700"}`} role={accepted ? "status" : "alert"}>
             {!r.signIn.ok
-              ? r.ownMailbox
-                ? `The scholarship mailbox refused the sign-in: the SCHOLARSHIP_SMTP_PASS Secret does not match the password of ${r.account}. Until it is fixed, awards go out through the ARFA mailbox (replies still reach ${r.account}).`
-                : "Could not sign in to the ARFA mailbox (ARFA_SMTP_USER / ARFA_SMTP_PASS in Secrets). Scholarship emails cannot be sent until this is fixed."
+              ? `Could not sign in to ${r.account} (${r.ownFailed ? "the ARFA mailbox, used when the scholarship mailbox fails" : "check its user and password Secrets"}). Scholarship emails cannot be sent until this is fixed.`
               : accepted
                 ? "The mail server accepted it. If it does not arrive within 5 minutes, look in Spam / Junk and Promotions, then in the sending mailbox's inbox for a bounce message (see the steps below)."
                 : "The mail server did not accept it."}

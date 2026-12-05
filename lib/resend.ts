@@ -191,13 +191,24 @@ export async function sendRescheduleEmail(data: {
 
 // ARFA = AI Readiness For All, the AI Academy of TIBLOGICS. Every
 // learner-facing email sends from (and takes replies at) this address.
-const ARFA_ADDRESS = process.env.ARFA_SMTP_USER ?? "arfa_edu@tiblogics.com";
+/** A Secret as pasted: surrounding spaces, line breaks and quotes removed. */
+function secret(name: string): string | undefined {
+  const v = process.env[name]?.trim().replace(/^(["'])(.*)\1$/, "$2").trim();
+  return v ? v : undefined;
+}
+/** A mailbox user name Secret: only a full address counts. */
+function mailboxSecret(name: string): string | undefined {
+  const v = secret(name)?.toLowerCase();
+  return v && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? v : undefined;
+}
+
+const ARFA_ADDRESS = mailboxSecret("ARFA_SMTP_USER") ?? "arfa_edu@tiblogics.com";
 const ARFA_FROM = { name: "ARFA · AI Readiness For All", address: ARFA_ADDRESS };
 
 function getArfaTransport() {
   // NEVER fall back to TITAN_SMTP_USER — that's info@tiblogics.com with a different password
-  const user = process.env.ARFA_SMTP_USER ?? "arfa_edu@tiblogics.com";
-  const pass = process.env.ARFA_SMTP_PASS;
+  const user = ARFA_ADDRESS;
+  const pass = secret("ARFA_SMTP_PASS");
   const host = process.env.TITAN_SMTP_HOST ?? "smtp.titan.email";
   const port = Number(process.env.TITAN_SMTP_PORT ?? 465);
   console.log(`[ARFA-SMTP] host=${host} port=${port} user=${user} pass=${pass ? "set" : "MISSING — set ARFA_SMTP_PASS"}`);
@@ -788,16 +799,17 @@ export const arfaMailer = {
 // alerts go there and learners' replies reach it. With SCHOLARSHIP_SMTP_PASS
 // set (that mailbox's password) emails also send from it; until then they
 // send through the ARFA mailbox with Reply-To set to the scholarship address.
-export const SCHOLARSHIP_ADDRESS = process.env.SCHOLARSHIP_SMTP_USER || "arfascholarships@tiblogics.com";
+export const SCHOLARSHIP_ADDRESS = mailboxSecret("SCHOLARSHIP_SMTP_USER") ?? "arfascholarships@tiblogics.com";
 const SCHOLARSHIP_FROM = { name: "Tilo Vision Scholarship · ARFA", address: SCHOLARSHIP_ADDRESS };
 
 /** The scholarship mailbox connection: which account signs in and what From shows. */
 function scholarshipConn() {
-  const own = !!process.env.SCHOLARSHIP_SMTP_PASS;
+  const pass = secret("SCHOLARSHIP_SMTP_PASS");
+  const own = !!pass;
   const host = process.env.TITAN_SMTP_HOST ?? "smtp.titan.email";
   const port = Number(process.env.TITAN_SMTP_PORT ?? 465);
   const transport = own
-    ? nodemailer.createTransport({ host, port, secure: port === 465, auth: { user: SCHOLARSHIP_ADDRESS, pass: process.env.SCHOLARSHIP_SMTP_PASS } })
+    ? nodemailer.createTransport({ host, port, secure: port === 465, auth: { user: SCHOLARSHIP_ADDRESS, pass } })
     : getArfaTransport();
   return {
     transport,
@@ -835,11 +847,13 @@ export const scholarshipMailer = {
       try {
         info = await c.transport.sendMail(mail(c.from));
       } catch (err) {
-        // The scholarship mailbox would not sign in (wrong or expired
-        // SCHOLARSHIP_SMTP_PASS): send through the ARFA mailbox instead, replies
-        // still going to the scholarship address, so awards are not held up.
-        if (!c.own || (err as { code?: string })?.code !== "EAUTH") throw err;
-        console.error(`[scholarship-mail] ${c.account} sign-in refused, sending through ${ARFA_ADDRESS}: ${mailError(err)}`);
+        // The scholarship mailbox failed (wrong password, blocked, unreachable):
+        // send through the ARFA mailbox instead, replies still going to the
+        // scholarship address, so awards are not held up. Not when the
+        // recipient's address itself was refused: the other mailbox would be too.
+        const e = err as { code?: string };
+        if (!c.own || e?.code === "EENVELOPE") throw err;
+        console.error(`[scholarship-mail] ${c.account} failed, sending through ${ARFA_ADDRESS}: ${mailError(err)}`);
         c = { ...c, transport: getArfaTransport(), own: false, account: ARFA_ADDRESS, from: { name: SCHOLARSHIP_FROM.name, address: ARFA_ADDRESS } };
         info = await c.transport.sendMail(mail(c.from));
       }
@@ -872,6 +886,8 @@ export interface MailCheck {
   signIn: { ok: boolean; error: string | null };
   sent: null | { messageId: string | null; response: string; accepted: string[]; rejected: string[] };
   error: string | null;
+  /** The scholarship mailbox failed to sign in; the test then went through the ARFA mailbox (as awards do). */
+  ownFailed: null | { account: string; error: string };
 }
 
 /**
@@ -880,15 +896,28 @@ export interface MailCheck {
  * the award email), returning exactly what the mail server answered.
  */
 export async function checkScholarshipMail(to: string, withPdf: boolean): Promise<MailCheck> {
-  const c = scholarshipConn();
-  const out: MailCheck = { account: c.account, from: `${c.from.name} <${c.from.address}>`, host: c.host, port: c.port, ownMailbox: c.own, signIn: { ok: false, error: null }, sent: null, error: null };
+  let c = scholarshipConn();
+  const out: MailCheck = { account: c.account, from: `${c.from.name} <${c.from.address}>`, host: c.host, port: c.port, ownMailbox: c.own, signIn: { ok: false, error: null }, sent: null, error: null, ownFailed: null };
   const clean = (e: unknown) => (e instanceof Error ? e.message : String(e)).replace(/\s+/g, " ").slice(0, 300);
   try {
     await c.transport.verify();
     out.signIn.ok = true;
   } catch (err) {
-    out.signIn.error = clean(err);
-    return out;
+    if (!c.own) {
+      out.signIn.error = clean(err);
+      return out;
+    }
+    // As awards do: fall back to the ARFA mailbox and test that.
+    out.ownFailed = { account: c.account, error: clean(err) };
+    c = { ...c, transport: getArfaTransport(), own: false, account: ARFA_ADDRESS, from: { name: SCHOLARSHIP_FROM.name, address: ARFA_ADDRESS } };
+    Object.assign(out, { account: c.account, from: `${c.from.name} <${c.from.address}>`, ownMailbox: false });
+    try {
+      await c.transport.verify();
+      out.signIn.ok = true;
+    } catch (err2) {
+      out.signIn.error = clean(err2);
+      return out;
+    }
   }
   try {
     const when = new Date().toUTCString();
