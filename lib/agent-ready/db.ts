@@ -50,6 +50,8 @@ const STATEMENTS = [
   `CREATE UNIQUE INDEX IF NOT EXISTS "AgentReadyScan_shareId_key" ON "AgentReadyScan"("shareId")`,
   // The score as shared: the card stays as it was posted, whatever later re-scans say.
   `ALTER TABLE "AgentReadyScan" ADD COLUMN IF NOT EXISTS "shareScore" INTEGER`,
+  // Cards shared before "shareScore" existed keep the score they have now.
+  `UPDATE "AgentReadyScan" SET "shareScore" = "score" WHERE "shareId" IS NOT NULL AND "shareScore" IS NULL AND "score" >= 80`,
   // The score of the first measure (a kit re-scan updates "score"; this stays), for Analytics.
   `ALTER TABLE "AgentReadyScan" ADD COLUMN IF NOT EXISTS "firstScore" INTEGER`,
   `UPDATE "AgentReadyScan" SET "firstScore" = "score" WHERE "firstScore" IS NULL AND "rescans" = 0`,
