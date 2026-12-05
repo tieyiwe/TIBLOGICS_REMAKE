@@ -827,3 +827,80 @@ export function SponsorReportButton({ sponsor, email }: { sponsor: string; email
     </div>
   );
 }
+
+interface MailCheckResult {
+  account: string;
+  from: string;
+  host: string;
+  port: number;
+  ownMailbox: boolean;
+  signIn: { ok: boolean; error: string | null };
+  sent: null | { messageId: string | null; response: string; accepted: string[]; rejected: string[] };
+  error: string | null;
+}
+
+/** Sends a delivery test from the scholarship mailbox and shows the mail server's answer. */
+export function MailCheck() {
+  const [to, setTo] = useState("");
+  const [pdf, setPdf] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const [r, setR] = useState<MailCheckResult | null>(null);
+  const go = async () => {
+    setBusy(true);
+    setErr(null);
+    setR(null);
+    try {
+      setR(await send("/api/admin/learn/scholarships/test-email", "POST", { to: to.trim(), pdf }));
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "Failed");
+    } finally {
+      setBusy(false);
+    }
+  };
+  const accepted = !!r?.sent && r.sent.accepted.length > 0 && !r.error;
+  const row = "grid grid-cols-[110px_1fr] gap-2 py-1 border-t border-[var(--a-border)] first:border-t-0";
+  return (
+    <div className="space-y-3" data-testid="mail-check">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+        <label className={label + " flex-1"}>
+          Send a test to
+          <input className={input} type="email" value={to} onChange={(e) => setTo(e.target.value)} placeholder="you@example.com" />
+        </label>
+        <label className="flex items-center gap-2 font-dm text-[13px] text-[var(--a-ink-2)] sm:h-9">
+          <input type="checkbox" checked={pdf} onChange={(e) => setPdf(e.target.checked)} /> With a PDF, like the award
+        </label>
+        <button type="button" className={btn} disabled={busy || !to.trim()} onClick={() => void go()}>
+          {busy ? "Testing…" : "Send test"}
+        </button>
+      </div>
+      {err && <Msg msg={{ ok: false, text: err }} />}
+      {r && (
+        <div className="rounded-lg border border-[var(--a-border)] p-3 font-dm text-[13px]">
+          <p className={`mb-2 rounded-md px-3 py-2 ${accepted ? "bg-emerald-50 text-emerald-900" : "bg-red-50 text-red-700"}`} role={accepted ? "status" : "alert"}>
+            {!r.signIn.ok
+              ? "Could not sign in to the mailbox. Scholarship emails cannot be sent until this is fixed."
+              : accepted
+                ? "The mail server accepted it. If it does not arrive within 5 minutes, look in Spam / Junk and Promotions, then in the sending mailbox's inbox for a bounce message (see the steps below)."
+                : "The mail server did not accept it."}
+          </p>
+          <dl>
+            <div className={row}><dt className="text-[var(--a-ink-3)]">Sends from</dt><dd className="break-all">{r.from}</dd></div>
+            <div className={row}><dt className="text-[var(--a-ink-3)]">Mailbox</dt><dd className="break-all">{r.account} {r.ownMailbox ? "" : "(the ARFA mailbox: SCHOLARSHIP_SMTP_PASS is not set)"}</dd></div>
+            <div className={row}><dt className="text-[var(--a-ink-3)]">Server</dt><dd>{r.host}:{r.port}</dd></div>
+            <div className={row}><dt className="text-[var(--a-ink-3)]">Sign-in</dt><dd className="break-all">{r.signIn.ok ? "OK" : r.signIn.error}</dd></div>
+            {r.sent && (
+              <>
+                <div className={row}><dt className="text-[var(--a-ink-3)]">Accepted</dt><dd className="break-all">{r.sent.accepted.join(", ") || "none"}</dd></div>
+                {r.sent.rejected.length > 0 && <div className={row}><dt className="text-[var(--a-ink-3)]">Refused</dt><dd className="break-all">{r.sent.rejected.join(", ")}</dd></div>}
+                <div className={row}><dt className="text-[var(--a-ink-3)]">Server reply</dt><dd className="break-all font-mono text-[12px]">{r.sent.response || "–"}</dd></div>
+                <div className={row}><dt className="text-[var(--a-ink-3)]">Message ID</dt><dd className="break-all font-mono text-[12px]">{r.sent.messageId ?? "–"}</dd></div>
+              </>
+            )}
+            {r.error && <div className={row}><dt className="text-[var(--a-ink-3)]">Error</dt><dd className="break-all text-red-700">{r.error}</dd></div>}
+          </dl>
+        </div>
+      )}
+    </div>
+  );
+}

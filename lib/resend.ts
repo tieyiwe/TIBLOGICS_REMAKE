@@ -791,26 +791,104 @@ export const arfaMailer = {
 export const SCHOLARSHIP_ADDRESS = process.env.SCHOLARSHIP_SMTP_USER || "arfascholarships@tiblogics.com";
 const SCHOLARSHIP_FROM = { name: "Tilo Vision Scholarship · ARFA", address: SCHOLARSHIP_ADDRESS };
 
+/** The scholarship mailbox connection: which account signs in and what From shows. */
+function scholarshipConn() {
+  const own = !!process.env.SCHOLARSHIP_SMTP_PASS;
+  const host = process.env.TITAN_SMTP_HOST ?? "smtp.titan.email";
+  const port = Number(process.env.TITAN_SMTP_PORT ?? 465);
+  const transport = own
+    ? nodemailer.createTransport({ host, port, secure: port === 465, auth: { user: SCHOLARSHIP_ADDRESS, pass: process.env.SCHOLARSHIP_SMTP_PASS } })
+    : getArfaTransport();
+  return {
+    transport,
+    own,
+    host,
+    port,
+    account: own ? SCHOLARSHIP_ADDRESS : ARFA_ADDRESS,
+    from: own ? SCHOLARSHIP_FROM : { name: SCHOLARSHIP_FROM.name, address: ARFA_ADDRESS },
+  };
+}
+
+/** What the mail server answered, kept short for the logs and the admin check. */
+function serverReply(info: { messageId?: string; response?: string; accepted?: unknown[]; rejected?: unknown[] }) {
+  return {
+    messageId: info.messageId ?? null,
+    response: String(info.response ?? "").slice(0, 300),
+    accepted: (info.accepted ?? []).map(String),
+    rejected: (info.rejected ?? []).map(String),
+  };
+}
+
 export const scholarshipMailer = {
   emails: {
-    send(msg: { to: string | string[]; subject: string; html: string; attachments?: Array<{ filename: string; content: Buffer; contentType?: string; cid?: string }> }) {
-      const own = !!process.env.SCHOLARSHIP_SMTP_PASS;
-      const host = process.env.TITAN_SMTP_HOST ?? "smtp.titan.email";
-      const port = Number(process.env.TITAN_SMTP_PORT ?? 465);
-      const transport = own
-        ? nodemailer.createTransport({ host, port, secure: port === 465, auth: { user: SCHOLARSHIP_ADDRESS, pass: process.env.SCHOLARSHIP_SMTP_PASS } })
-        : getArfaTransport();
-      return transport.sendMail({
-        from: own ? SCHOLARSHIP_FROM : { name: SCHOLARSHIP_FROM.name, address: ARFA_ADDRESS },
+    async send(msg: { to: string | string[]; subject: string; html: string; attachments?: Array<{ filename: string; content: Buffer; contentType?: string; cid?: string }> }) {
+      const c = scholarshipConn();
+      const info = await c.transport.sendMail({
+        from: c.from,
         replyTo: SCHOLARSHIP_ADDRESS,
         to: Array.isArray(msg.to) ? msg.to.join(", ") : msg.to,
         subject: msg.subject,
         html: msg.html,
         ...(msg.attachments?.length ? { attachments: msg.attachments } : {}),
       });
+      // The server's answer, so "sent but never arrived" can be traced in the logs.
+      const r = serverReply(info);
+      console.log(`[scholarship-mail] from=${c.account} accepted=${r.accepted.length} rejected=${r.rejected.length} id=${r.messageId} reply="${r.response}"`);
+      if (r.rejected.length && !r.accepted.length) throw new Error(`The mail server refused the address: ${r.response}`);
+      return info;
     },
   },
 };
+
+export interface MailCheck {
+  account: string;
+  from: string;
+  host: string;
+  port: number;
+  ownMailbox: boolean;
+  signIn: { ok: boolean; error: string | null };
+  sent: null | { messageId: string | null; response: string; accepted: string[]; rejected: string[] };
+  error: string | null;
+}
+
+/**
+ * Admin > Scholarships > Email check: signs in to the scholarship mailbox and
+ * sends a short test to the given address (optionally with a small PDF, like
+ * the award email), returning exactly what the mail server answered.
+ */
+export async function checkScholarshipMail(to: string, withPdf: boolean): Promise<MailCheck> {
+  const c = scholarshipConn();
+  const out: MailCheck = { account: c.account, from: `${c.from.name} <${c.from.address}>`, host: c.host, port: c.port, ownMailbox: c.own, signIn: { ok: false, error: null }, sent: null, error: null };
+  const clean = (e: unknown) => (e instanceof Error ? e.message : String(e)).replace(/\s+/g, " ").slice(0, 300);
+  try {
+    await c.transport.verify();
+    out.signIn.ok = true;
+  } catch (err) {
+    out.signIn.error = clean(err);
+    return out;
+  }
+  try {
+    const when = new Date().toUTCString();
+    const info = await c.transport.sendMail({
+      from: c.from,
+      replyTo: SCHOLARSHIP_ADDRESS,
+      to,
+      subject: "Tilo Vision Scholarship: delivery test",
+      text: `This is a delivery test from the Tilo Vision Scholarship mailbox (${c.account}), sent ${when}. If you can read this, scholarship emails reach this address.`,
+      html: `<p style="font-family:Arial,sans-serif;font-size:14px;color:#131A1B">This is a delivery test from the Tilo Vision Scholarship mailbox (${h(c.account)}), sent ${h(when)}.</p><p style="font-family:Arial,sans-serif;font-size:14px;color:#131A1B">If you can read this, scholarship emails reach this address.</p>`,
+      ...(withPdf ? { attachments: [{ filename: "delivery-test.pdf", content: TEST_PDF, contentType: "application/pdf" }] } : {}),
+    });
+    out.sent = serverReply(info);
+  } catch (err) {
+    out.error = clean(err);
+  }
+  return out;
+}
+
+/** A one-page blank PDF (for the "with attachment" test). */
+const TEST_PDF = Buffer.from(
+  "%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 612 792]>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n",
+);
 
 // ─── SHOP / STORE emails ─────────────────────────────────────────────────────
 type OrderItem = { name?: string; price?: number; quantity?: number };

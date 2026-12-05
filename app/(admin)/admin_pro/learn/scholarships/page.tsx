@@ -11,7 +11,7 @@ import { scholarshipTablesReady } from "@/lib/learn/scholarship/db";
 import ScholarSeal from "@/components/learn/scholarship/ScholarSeal";
 import { LEARN_TABS } from "../tabs";
 import { autoSponsorReportsOn, lastSponsorReports, sponsorKey, type LastSponsorReport } from "@/lib/learn/scholarship/sponsor-reports";
-import { ApplicationActions, ApplicationsToggle, ApproveAll, ApproveButton, AwardActions, AwardForm, DeleteDraft, EditScholarship, SponsorAutoToggle, SponsorReportButton } from "./ScholarshipsAdmin";
+import { ApplicationActions, ApplicationsToggle, ApproveAll, ApproveButton, AwardActions, AwardForm, DeleteDraft, EditScholarship, MailCheck, SponsorAutoToggle, SponsorReportButton } from "./ScholarshipsAdmin";
 
 export const dynamic = "force-dynamic";
 
@@ -153,6 +153,23 @@ export default async function ScholarshipsPage({ searchParams }: { searchParams:
         <Card>
           <p className="font-dm text-[13.5px] text-[var(--a-ink-2)]">You can view scholarships. Awarding them needs the “Grant free access” permission (Team &amp; Roles).</p>
         </Card>
+      )}
+
+      {award && (
+        <details className="group rounded-[var(--a-radius-card,12px)] border border-[var(--a-border)] bg-[var(--a-surface)]" data-testid="mail-check-box">
+          <summary className="cursor-pointer list-none px-5 py-4 font-dm text-[14px] font-semibold text-[var(--a-ink)]">
+            Email check <span className="font-normal text-[var(--a-ink-3)]">· an award was sent but did not arrive? Test delivery here.</span>
+          </summary>
+          <div className="border-t border-[var(--a-border)] px-5 py-4">
+            <MailCheck />
+            <ol className="mt-4 list-decimal space-y-1 pl-5 font-dm text-[12.5px] text-[var(--a-ink-2)]">
+              <li>Look in Spam / Junk and, in Gmail, the Promotions tab. Mark it “Not spam” if it is there.</li>
+              <li>Sign in to the sending mailbox (shown above) at mail.titan.email. A refused email comes back there as “Undelivered” or “Delivery Status Notification”, with the reason.</li>
+              <li>In Titan, check the mailbox is not blocked or limited for sending.</li>
+              <li>At your domain’s DNS, make sure tiblogics.com has Titan’s SPF (include:spf.titan.email), Titan’s DKIM record, and a DMARC record. Without them, Gmail and Outlook often drop or hide the email.</li>
+            </ol>
+          </div>
+        </details>
       )}
 
       {drafts.length > 0 && (
