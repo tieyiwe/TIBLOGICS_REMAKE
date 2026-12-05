@@ -18,10 +18,10 @@ export default tri({
   "seo.academy": ["ARFA AI Academy", "Académie IA ARFA", "Chuo cha AI cha ARFA"],
 
   // ── Page titles and descriptions added for search ───────────────────────
-  "seo.meta.scanner.title": ["Free Website AI Scanner: AI Readiness Score", "Scanner IA gratuit : score de maturité IA du site", "Skana ya AI ya Tovuti Bure: Alama ya Utayari wa AI"],
+  "seo.meta.scanner.title": ["Free Website AI Scanner: AI Readiness Score", "Scanner IA gratuit : score d'aptitude à l'IA du site", "Skana ya AI ya Tovuti Bure: Alama ya Utayari wa AI"],
   "seo.meta.scanner.description": [
     "Scan any website for free and get an instant AI readiness score: structured data, AI crawler access, llms.txt, speed, SEO and mobile checks.",
-    "Analysez gratuitement n'importe quel site : score de maturité IA immédiat, données structurées, accès des robots IA, llms.txt, vitesse, SEO et mobile.",
+    "Analysez gratuitement n'importe quel site : score d'aptitude à l'IA immédiat, données structurées, accès des robots IA, llms.txt, vitesse, SEO et mobile.",
     "Changanua tovuti yoyote bure upate alama ya utayari wa AI papo hapo: data iliyopangwa, ufikiaji wa roboti za AI, llms.txt, kasi, SEO na simu.",
   ],
   "seo.meta.advisor.title": ["AI Project Advisor (retired)", "Conseiller de projet IA (retiré)", "Mshauri wa Miradi ya AI (imestaafu)"],
@@ -30,7 +30,7 @@ export default tri({
     "Dites à TIBLOGICS ce dont vous avez besoin : IA, automatisation, conseil, web ou mobile. Un appel gratuit de 30 minutes et un plan écrit avant tout engagement.",
     "Iambie TIBLOGICS unachohitaji: AI, otomatiki, ushauri, tovuti au simu. Pata simu ya bure ya dakika 30 na mpango wa maandishi kabla ya kujitolea.",
   ],
-  "seo.meta.monitor.title": ["Readiness Monitor: AI Readiness vs Competitors", "Readiness Monitor : votre maturité IA face aux concurrents", "Readiness Monitor: Utayari wa AI dhidi ya Washindani"],
+  "seo.meta.monitor.title": ["Readiness Monitor: AI Readiness vs Competitors", "Readiness Monitor : votre degré d'aptitude à l'IA face aux concurrents", "Readiness Monitor: Utayari wa AI dhidi ya Washindani"],
   "seo.meta.blueprint.title": ["Automation Blueprint: Your Written Automation Plan", "Automation Blueprint : votre plan d'automatisation écrit", "Automation Blueprint: Mpango Wako wa Otomatiki"],
   "seo.meta.calculator.title": ["AI Product Cost Calculator: API Costs by Model", "Calculateur de coûts IA : coûts d'API par modèle", "Kikokotoo cha Gharama za AI kwa Kila Modeli"],
   "seo.meta.store.title": ["AI Toolkits & Prompt Packs Store", "Boutique de kits et prompts IA", "Duka la Vifaa na Prompts za AI"],
@@ -297,7 +297,7 @@ export default tri({
   // ── Tools hub ────────────────────────────────────────────────────────────
   "seo.tools.tldr.1": [
     "Free, no signup: the Website AI Scanner (an instant AI readiness score for any site) and the AI Product Cost Calculator.",
-    "Gratuits, sans inscription : le scanner IA de site web (un score de maturité IA immédiat pour n'importe quel site) et le calculateur de coûts de produit IA.",
+    "Gratuits, sans inscription : le scanner IA de site web (un score d'aptitude à l'IA immédiat pour n'importe quel site) et le calculateur de coûts de produit IA.",
     "Bure, bila kujisajili: Skana ya AI ya Tovuti (alama ya utayari wa AI papo hapo kwa tovuti yoyote) na Kikokotoo cha Gharama za Bidhaa ya AI.",
   ],
   "seo.tools.tldr.2": [
@@ -437,7 +437,7 @@ export default tri({
   ],
   "seo.facts.p.monitor": [
     "Readiness Monitor: weekly AI-readiness scans of your website and up to three competitors.",
-    "Readiness Monitor : des analyses hebdomadaires de maturité IA de votre site et de jusqu'à trois concurrents.",
+    "Readiness Monitor : des analyses hebdomadaires du degré d'aptitude à l'IA de votre site et de jusqu'à trois concurrents.",
     "Readiness Monitor: uchanganuzi wa kila wiki wa utayari wa AI wa tovuti yako na hadi washindani watatu.",
   ],
   "seo.facts.p.free": [

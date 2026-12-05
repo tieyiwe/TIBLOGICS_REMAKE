@@ -1,3 +1,4 @@
+import { writeScanLog } from "@/lib/analytics/scan-log";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import prisma from "@/lib/prisma";
@@ -38,7 +39,11 @@ export async function POST(req: Request) {
   const b = Body.safeParse(await req.json().catch(() => null));
   if (!b.success) return NextResponse.json({ error: "Enter a website address." }, { status: 400 });
   const checked = await checkTargetUrl(b.data.url);
-  if (!checked.ok) return NextResponse.json({ error: "That address cannot be scanned (not public, or not a website)." }, { status: 400 });
+  if (!checked.ok) {
+    // Admin Scan log: refused addresses are listed too.
+    void writeScanLog({ tool: "cyber", url: b.data.url, outcome: checked.reason === "scheme" || checked.reason === "unresolvable" ? "invalid" : "error", errorCode: checked.reason, staff: true, from: "admin", headers: req.headers });
+    return NextResponse.json({ error: "That address cannot be scanned (not public, or not a website)." }, { status: 400 });
+  }
   let engagementId: string | null = null;
   if (b.data.deep) {
     const eng = await engagementFor(checked.url.hostname, b.data.engagementId ?? null);

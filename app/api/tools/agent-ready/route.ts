@@ -33,7 +33,12 @@ export async function POST(req: NextRequest) {
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: t("tools.agent.err.invalid") }, { status: 400 });
   const host = hostOf(parsed.data.url);
-  if (!host) return NextResponse.json({ error: t("tools.agent.err.invalid") }, { status: 400 });
+  if (!host) {
+    // Admin Scan log: what was typed, even when it is not a website.
+    const headers = req.headers;
+    after(() => logAgentScan({ url: parsed.data.url, outcome: "invalid", errorCode: "invalid", staff, locale, headers }));
+    return NextResponse.json({ error: t("tools.agent.err.invalid") }, { status: 400 });
+  }
   // Scans in flight across the site: each holds a dozen connections.
   if (!(await checkRateLimit("agent-ready:global", 120, 600_000))) {
     return NextResponse.json({ error: t("tools.agent.err.busy") }, { status: 503 });

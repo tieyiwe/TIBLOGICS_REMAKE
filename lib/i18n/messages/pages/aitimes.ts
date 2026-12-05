@@ -93,7 +93,7 @@ export default tri({
   ],
   "pages.newsletter.body": [
     "Weekly tips on AI best practices, readiness strategies, and mistakes to avoid, curated for small businesses by Echelon.",
-    "Chaque semaine, des conseils sur les bonnes pratiques de l'IA, les stratégies de préparation et les erreurs à éviter, sélectionnés pour les petites entreprises par Echelon.",
+    "Chaque semaine, des conseils sur les bonnes pratiques de l'IA, les stratégies pour améliorer votre degré d'aptitude à l'IA et les erreurs à éviter, sélectionnés pour les petites entreprises par Echelon.",
     "Vidokezo vya kila wiki kuhusu mbinu bora za AI, mikakati ya utayari, na makosa ya kuepuka, vilivyoratibiwa kwa biashara ndogo na Echelon.",
   ],
   "pages.newsletter.success": [
@@ -207,7 +207,7 @@ export default tri({
   ],
   "pages.promo.readiness.body": [
     "Run the free readiness scan. It takes a few minutes and tells you which parts of your operation are worth automating, and which are not.",
-    "Lancez l'analyse de préparation gratuite. En quelques minutes, elle vous indique quelles parties de votre activité méritent d'être automatisées, et lesquelles non.",
+    "Lancez l'analyse gratuite du degré d'aptitude à l'IA. En quelques minutes, elle vous indique quelles parties de votre activité méritent d'être automatisées, et lesquelles non.",
     "Endesha uchunguzi wa utayari bila malipo. Unachukua dakika chache na kukuambia ni sehemu zipi za shughuli zako zinazofaa kuendeshwa kiotomatiki, na zipi hazifai.",
   ],
   "pages.promo.readiness.cta": ["Run the free scan", "Lancer l'analyse gratuite", "Endesha uchunguzi bila malipo"],
@@ -255,7 +255,7 @@ export default tri({
   "pages.recs.fallback.scanner": ["Website AI Scanner", "Analyseur IA de site web", "Kichunguzi cha AI cha Tovuti"],
   "pages.recs.fallback.scannerTagline": [
     "See your AI readiness score in 30 seconds, free.",
-    "Découvrez votre score de préparation à l'IA en 30 secondes, gratuitement.",
+    "Découvrez votre score d'aptitude à l'IA en 30 secondes, gratuitement.",
     "Ona alama yako ya utayari wa AI ndani ya sekunde 30, bila malipo.",
   ],
   "pages.recs.fallback.advisor": ["AI Project Advisor", "Conseiller de projet IA", "Mshauri wa Mradi wa AI"],
@@ -278,7 +278,7 @@ export default tri({
     "Estimez vos coûts mensuels d'API IA avant de construire.",
     "Kadiria gharama zako za kila mwezi za API ya AI kabla ya kujenga.",
   ],
-  "pages.recs.rule.audit": ["AI Readiness Audit", "Audit de préparation à l'IA", "Ukaguzi wa Utayari wa AI"],
+  "pages.recs.rule.audit": ["AI Readiness Audit", "Audit du degré d'aptitude à l'IA", "Ukaguzi wa Utayari wa AI"],
   "pages.recs.rule.auditTagline": [
     "90 minutes and a written plan for where AI fits in your business.",
     "90 minutes et un plan écrit pour savoir où l'IA s'intègre dans votre entreprise.",
@@ -329,7 +329,7 @@ export default tri({
   "pages.recs.rule.headline.scanner": ["Turn your scan into a plan", "Transformez votre analyse en plan", "Geuza uchunguzi wako kuwa mpango"],
   "pages.recs.rule.reason.scanner": [
     "You checked your site's AI readiness. These take you from a score to action.",
-    "Vous avez vérifié la préparation de votre site à l'IA. Voici comment passer du score à l'action.",
+    "Vous avez vérifié le degré d'aptitude de votre site à l'IA. Voici comment passer du score à l'action.",
     "Umekagua utayari wa tovuti yako kwa AI. Haya yatakusaidia kutoka kwenye alama hadi vitendo.",
   ],
   "pages.recs.rule.headline.cost": ["Get your AI costs right", "Maîtrisez vos coûts IA", "Panga gharama zako za AI vizuri"],

@@ -61,7 +61,7 @@ export default tri({
   ],
   "pages.contact.quick.book": ["Book →", "Réserver →", "Weka →"],
   "pages.contact.quick.scan": ["Scan Your Website", "Analysez votre site web", "Chunguza Tovuti Yako"],
-  "pages.contact.quick.scanNote": ["Free AI readiness report", "Rapport gratuit de préparation à l'IA", "Ripoti ya utayari wa AI bila malipo"],
+  "pages.contact.quick.scanNote": ["Free AI readiness report", "Rapport gratuit sur le degré d'aptitude à l'IA", "Ripoti ya utayari wa AI bila malipo"],
   "pages.contact.quick.partnership": ["Business Partnership", "Partenariat commercial", "Ushirikiano wa Kibiashara"],
   "pages.contact.quick.partnershipNote": [
     "B2B, referrals, white-label, co-development",

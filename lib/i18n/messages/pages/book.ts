@@ -56,7 +56,7 @@ export default tri({
     "Voyons ensemble où l'IA pourrait vraiment aider votre entreprise, et où elle ne le ferait pas.",
     "Tujadili mahali ambapo AI inaweza kusaidia biashara yako kweli, na mahali isipoweza.",
   ],
-  "pages.book.topic.audit.name": ["AI Readiness", "Préparation à l'IA", "Utayari wa AI"],
+  "pages.book.topic.audit.name": ["AI Readiness", "Degré d'aptitude à l'IA", "Utayari wa AI"],
   "pages.book.topic.audit.description": [
     "Look at your current tech and processes, and what adopting AI would actually take.",
     "Examinons vos outils et processus actuels, et ce qu'exigerait réellement l'adoption de l'IA.",

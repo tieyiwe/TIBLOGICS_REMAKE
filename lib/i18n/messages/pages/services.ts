@@ -60,7 +60,7 @@ export default tri({
   "pages.services.svc.strategy.name": ["AI Strategy & Consulting", "Stratégie et conseil en IA", "Mkakati na Ushauri wa AI"],
   "pages.services.svc.strategy.desc": [
     "Readiness audits, strategy sessions and an implementation roadmap, including the honest answer about where AI is not the right tool.",
-    "Audits de préparation, séances de stratégie et feuille de route de mise en œuvre, y compris une réponse honnête sur les cas où l'IA n'est pas le bon outil.",
+    "Audits du degré d'aptitude à l'IA, séances de stratégie et feuille de route de mise en œuvre, y compris une réponse honnête sur les cas où l'IA n'est pas le bon outil.",
     "Tathmini ya utayari, vikao vya mkakati na ramani ya utekelezaji, pamoja na jibu la kweli kuhusu mahali ambapo AI si chombo sahihi.",
   ],
   "pages.services.svc.web.name": ["Web & App Development", "Développement web et d'applications", "Utengenezaji wa Tovuti na App"],

@@ -181,7 +181,7 @@ const messages: Messages = {
     "site.chat.typing": "Tibo est en train d'écrire",
     "site.chat.welcome": "Bonjour ! Je suis Tibo 👋 Comment puis-je vous aider aujourd'hui ? Posez-moi vos questions sur TIBLOGICS : services, produits, tarifs, ou la façon dont l'IA peut transformer votre entreprise.",
     "site.chat.error": "Désolé, j'ai du mal à me connecter pour le moment. Écrivez-nous à info@tiblogics.com pour obtenir de l'aide.",
-    "site.chat.scan": "Je vois que vous venez d'analyser **{url}** : score global de **{overall}/100**, **{issues}** et un score de préparation à l'IA de **{ai}/100**.\n\nIl y a de vraies pistes d'amélioration. Voulez-vous que je fixe un rendez-vous avec notre équipe pour passer les résultats en revue ?",
+    "site.chat.scan": "Je vois que vous venez d'analyser **{url}** : score global de **{overall}/100**, **{issues}** et un score d'aptitude à l'IA de **{ai}/100**.\n\nIl y a de vraies pistes d'amélioration. Voulez-vous que je fixe un rendez-vous avec notre équipe pour passer les résultats en revue ?",
     "site.chat.scanIssues.one": "{n} problème critique",
     "site.chat.scanIssues.other": "{n} problèmes critiques",
     "site.chat.greeting.open": "Ouvrir la discussion avec Tibo",

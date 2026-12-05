@@ -76,7 +76,7 @@ const messages: Messages = {
     "tools.sr.mail.s.reportBody": "Le rapport complet liste les {n} problèmes avec les étapes pour corriger chacun, les détails de sécurité, des idées pour votre site et un PDF. {price}, avec une nouvelle analyse gratuite sous 30 jours.",
     "tools.sr.mail.s.view": "Voir votre rapport en ligne",
     "tools.sr.out.defaultNote":
-      "Nous avons fait un contrôle gratuit de {domain} : vitesse, visibilité dans les moteurs de recherche, préparation à l'IA, captation de prospects et sécurité. Les résultats sont ci-dessous, avec quelques points à corriger rapidement.\n\nChaque problème a un lien si vous souhaitez que nous le corrigions pour vous, ou réservez un appel gratuit et nous vous présenterons le rapport.",
+      "Nous avons fait un contrôle gratuit de {domain} : vitesse, visibilité dans les moteurs de recherche, degré d'aptitude à l'IA, captation de prospects et sécurité. Les résultats sont ci-dessous, avec quelques points à corriger rapidement.\n\nChaque problème a un lien si vous souhaitez que nous le corrigions pour vous, ou réservez un appel gratuit et nous vous présenterons le rapport.",
     "tools.sr.out.hello": "Bonjour {name},",
     "tools.sr.out.helloNoName": "Bonjour,",
     "tools.sr.out.title": "Rapport du site {domain}",
