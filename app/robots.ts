@@ -42,7 +42,9 @@ const PRIVATE = [
 // course catalog (/api/public/courses, listed in /llms.txt) is open so AI
 // agents can read accurate track facts; it is read-only and holds nothing
 // that is not on the track pages.
-const ALLOW = ["/", "/api/blog/cover/", "/api/public/"];
+// The AI agent score share cards (images) are open too: X only shows a link
+// preview's picture when robots.txt lets Twitterbot fetch it.
+const ALLOW = ["/", "/api/blog/cover/", "/api/public/", "/api/tools/agent-ready/share/"];
 
 /** Search engines and AI crawlers, by their published user-agent tokens. */
 const CRAWLERS = [

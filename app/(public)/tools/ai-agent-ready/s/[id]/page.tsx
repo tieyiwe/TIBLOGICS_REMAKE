@@ -29,7 +29,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const t = translatorFor(card.locale);
   const copy = shareCopy(t, card);
   const title = `${copy.title} ${card.host} ${copy.headline}`;
-  const description = `${copy.body} ${copy.cta} ${copy.ctaSub}.`;
+  // The invitation first: it is what the people who see the post act on.
+  const description = `${copy.cta} ${copy.ctaSub} 👉 ${copy.body}`;
   const image = { url: shareImageUrl(card.id), width: 1200, height: 630, alt: t("tools.agent.share.previewAlt", { host: card.host }) };
   return {
     title,
@@ -37,7 +38,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     robots: { index: false, follow: true },
     alternates: { canonical: `/tools/ai-agent-ready/s/${card.id}` },
     openGraph: { type: "website", title, description, url: `/tools/ai-agent-ready/s/${card.id}`, images: [image] },
-    twitter: { card: "summary_large_image", title, description, images: [image.url] },
+    twitter: { card: "summary_large_image", site: "@tiblogics", title, description, images: [image.url] },
   };
 }
 
