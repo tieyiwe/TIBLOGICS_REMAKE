@@ -10,6 +10,7 @@ export const WEBP_COVERS: ReadonlySet<string> = new Set([
   "anthropic-ipo",
   "datacenter-cleaning",
   "design-for-agents",
+  "encryption-ai",
   "kind-words",
   "nvidia-week",
   "patch-week",
@@ -18,6 +19,7 @@ export const WEBP_COVERS: ReadonlySet<string> = new Set([
   "roadster-grip",
   "roadster-thrust",
   "scifi-reality",
+  "space-datacenters",
   "starlink-global-carrier-v2",
   "tesla-q3",
 ]);

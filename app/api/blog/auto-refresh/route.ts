@@ -27,9 +27,10 @@ import { CURATED_MID_OCTOBER } from "@/lib/blog/content/curated-mid-october";
 import { CURATED_LATE_OCTOBER } from "@/lib/blog/content/curated-late-october";
 import { CURATED_MID_NOVEMBER } from "@/lib/blog/content/curated-mid-november";
 import { FOUNDER_ARTICLES } from "@/lib/blog/content/founder-articles";
+import { CURATED_EARLY_DECEMBER } from "@/lib/blog/content/curated-early-december";
 
 // Every researched article the agent publishes (idempotent by slug).
-const CURATED_ARTICLES = [...CURATED_BASE, ...CURATED_OCTOBER, ...CURATED_MID_OCTOBER, ...CURATED_LATE_OCTOBER, ...CURATED_MID_NOVEMBER, ...FOUNDER_ARTICLES];
+const CURATED_ARTICLES = [...CURATED_BASE, ...CURATED_OCTOBER, ...CURATED_MID_OCTOBER, ...CURATED_LATE_OCTOBER, ...CURATED_MID_NOVEMBER, ...CURATED_EARLY_DECEMBER, ...FOUNDER_ARTICLES];
 import { RETRACTIONS } from "@/lib/blog/content/retractions";
 import { applyCorrections } from "@/lib/blog/content/apply-corrections";
 import { INDEXNOW_SECTIONS, indexNowSoon } from "@/lib/seo/indexnow";
