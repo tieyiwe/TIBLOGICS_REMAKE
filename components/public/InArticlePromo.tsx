@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
+import { topLevelEnds } from "@/lib/blog/split-html";
 
 /**
  * A TIBLOGICS promo placed inside the article body, where readers actually
@@ -82,9 +83,8 @@ export default function InArticlePromo({
  * Returns the whole article and an empty tail when it is too short to break up.
  */
 export function splitForPromo(html: string): [string, string] {
-  const boundaries = [...html.matchAll(/<\/(?:p|ul|ol|h2|h3|blockquote)>/gi)].map(
-    (m) => (m.index ?? 0) + m[0].length,
-  );
+  // Only where every tag is closed (lib/blog/split-html.ts).
+  const boundaries = topLevelEnds(html, ["p", "ul", "ol", "h2", "h3", "blockquote"]);
   if (boundaries.length < 5) return [html, ""];
   const mid = boundaries[Math.floor(boundaries.length / 2)];
   return [html.slice(0, mid), html.slice(mid)];

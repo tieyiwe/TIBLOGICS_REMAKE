@@ -1,5 +1,6 @@
 "use client";
 
+import { topLevelEnds } from "@/lib/blog/split-html";
 import { sanitizeTranslatedHtml } from "@/lib/i18n/sanitize-html";
 import InArticlePromo, { splitForPromo } from "@/components/public/InArticlePromo";
 import { useState, useEffect, useRef } from "react";
@@ -131,7 +132,7 @@ function gradientClass(g: string): string {
 
 /** Splits the first half of an article about two thirds in, at the end of a block. */
 function splitEarly(html: string): [string, string] {
-  const ends = [...html.matchAll(/<\/(?:p|ul|ol|blockquote)>/gi)].map((m) => (m.index ?? 0) + m[0].length);
+  const ends = topLevelEnds(html, ["p", "ul", "ol", "blockquote"]);
   if (ends.length < 3) return [html, ""];
   const at = ends[Math.floor(ends.length * 0.6)];
   return at >= html.length ? [html, ""] : [html.slice(0, at), html.slice(at)];
