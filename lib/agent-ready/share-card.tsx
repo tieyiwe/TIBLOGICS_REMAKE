@@ -93,6 +93,30 @@ export async function shareCardImage(found: ShareCard | null, format: "wide" | "
     </div>
   );
 
+  // The invitation: anyone who sees the card can test their own site.
+  const invite_band = (
+    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 20, padding: square ? "26px 64px" : "20px 56px", background: ORANGE }}>
+      <div style={{ display: "flex", flexDirection: "column" }}>
+        <div style={{ display: "flex", fontSize: square ? 32 : 27, fontWeight: 700, color: "white" }}>{copy.cta}</div>
+        <div style={{ display: "flex", fontSize: square ? 22 : 19, color: "rgba(255,255,255,0.92)", marginTop: 2 }}>tiblogics.com/tools/ai-agent-ready</div>
+      </div>
+      <div style={{ display: "flex", padding: square ? "14px 26px" : "12px 22px", borderRadius: 14, background: NAVY, fontSize: square ? 26 : 22, fontWeight: 700, color: "white", flexShrink: 0 }}>{copy.ctaSub} →</div>
+    </div>
+  );
+  const brand_row = (
+    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexDirection: square ? "row" : "row-reverse", padding: square ? "48px 64px 0" : "0 56px 26px" }}>
+      {mark ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={mark} height={square ? 46 : 38} alt="" style={{ objectFit: "contain" }} />
+      ) : (
+        <div style={{ display: "flex", fontSize: 34, fontWeight: 700, color: "white" }}>
+          TIB<span style={{ color: ORANGE }}>LOGICS</span>
+        </div>
+      )}
+      {square ? <div style={{ display: "flex", fontSize: 22, fontWeight: 700, letterSpacing: 3, color: "rgba(255,255,255,0.6)" }}>{t("tools.agent.share.brandTag").toUpperCase()}</div> : <div style={{ display: "flex" }} />}
+    </div>
+  );
+
   return new ImageResponse(
     (
       <div style={{ width: W, height: H, display: "flex", flexDirection: "column", background: `linear-gradient(135deg, ${NAVY} 0%, #132C52 55%, #1B3A6B 100%)`, fontFamily: "Instrument Sans, sans-serif", position: "relative" }}>
@@ -101,31 +125,19 @@ export async function shareCardImage(found: ShareCard | null, format: "wide" | "
             <div key={i} style={{ position: "absolute", left: `${x}%`, top: `${y}%`, width: s, height: s * (i % 3 === 0 ? 2.2 : 1), borderRadius: i % 2 ? 999 : 2, background: color, opacity: 0.85, transform: `rotate(${rot}deg)`, display: "flex" }} />
           ))}
         <div style={{ position: "absolute", left: 0, top: 0, width: W, height: 10, background: `linear-gradient(90deg, ${ORANGE}, ${accent})`, display: "flex" }} />
-        {/* Brand */}
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: square ? "48px 64px 0" : "34px 56px 0" }}>
-          {mark ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={mark} height={square ? 46 : 38} alt="" style={{ objectFit: "contain" }} />
-          ) : (
-            <div style={{ display: "flex", fontSize: 34, fontWeight: 700, color: "white" }}>
-              TIB<span style={{ color: ORANGE }}>LOGICS</span>
-            </div>
-          )}
-          <div style={{ display: "flex", fontSize: square ? 22 : 18, fontWeight: 700, letterSpacing: 3, color: "rgba(255,255,255,0.6)" }}>{t("tools.agent.share.brandTag").toUpperCase()}</div>
-        </div>
+        {/* Wide (link previews): the invitation is on top, where X and
+            LinkedIn never lay their title caption; the brand row sits at the
+            bottom, the logo on the right. Square: brand on top, invitation
+            at the bottom. */}
+        {!square && invite_band}
+        {square && brand_row}
         {/* Score and words */}
-        <div style={{ display: "flex", flex: 1, flexDirection: square ? "column" : "row", alignItems: "center", justifyContent: "center", gap: square ? 34 : 48, padding: square ? "20px 64px" : "10px 56px" }}>
+        <div style={{ display: "flex", flex: 1, flexDirection: square ? "column" : "row", alignItems: "center", justifyContent: "center", gap: square ? 34 : 48, padding: square ? "20px 64px" : "6px 56px" }}>
           {scoreBlock}
           {text}
         </div>
-        {/* The invitation: anyone who sees the card can test their own site */}
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 20, padding: square ? "26px 64px" : "20px 56px", background: ORANGE }}>
-          <div style={{ display: "flex", flexDirection: "column" }}>
-            <div style={{ display: "flex", fontSize: square ? 32 : 27, fontWeight: 700, color: "white" }}>{copy.cta}</div>
-            <div style={{ display: "flex", fontSize: square ? 22 : 19, color: "rgba(255,255,255,0.92)", marginTop: 2 }}>tiblogics.com/tools/ai-agent-ready</div>
-          </div>
-          <div style={{ display: "flex", padding: square ? "14px 26px" : "12px 22px", borderRadius: 14, background: NAVY, fontSize: square ? 26 : 22, fontWeight: 700, color: "white", flexShrink: 0 }}>{copy.ctaSub} →</div>
-        </div>
+        {square && invite_band}
+        {!square && brand_row}
       </div>
     ),
     {

@@ -38,7 +38,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     robots: { index: false, follow: true },
     alternates: { canonical: `/tools/ai-agent-ready/s/${card.id}` },
     openGraph: { type: "website", title, description, url: `/tools/ai-agent-ready/s/${card.id}`, images: [image] },
-    twitter: { card: "summary_large_image", site: "@tiblogics", title, description, images: [image.url] },
+    // X lays this title over the picture: make it the invitation to click.
+    twitter: { card: "summary_large_image", site: "@tiblogics", title: `${copy.cta} ${copy.ctaSub} →`, description, images: [image.url] },
   };
 }
 
