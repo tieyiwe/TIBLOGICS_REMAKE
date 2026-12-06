@@ -329,7 +329,7 @@ export const NAV_PERMISSION_MAP: Record<string, string> = {
   "/admin_pro/learn/community": "events", // (inherited, new link)
   "/admin_pro/learn/videos": "events", // (inherited, new link)
   "/admin_pro/learn/tutor": "events", // (inherited, new link)
-  "/admin_pro/analytics": "insights",
+  "/admin_pro/analytics": "analytics",
   "/admin_pro/analytics/visitors": "analytics",
   "/admin_pro/analytics/usage": "analytics",
   "/admin_pro/agents": "agents",

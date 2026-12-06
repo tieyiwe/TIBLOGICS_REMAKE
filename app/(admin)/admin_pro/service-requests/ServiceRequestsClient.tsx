@@ -39,6 +39,15 @@ export default function ServiceRequestsClient({ initial }: { initial: ServiceReq
   const [selected, setSelected] = useState<ServiceRequest | null>(null);
   const [updating, setUpdating] = useState<string | null>(null);
 
+  // Opened from a link (?open=<id>, e.g. the analytics dashboard): show that request.
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("open");
+    if (!id) return;
+    const hit = requests.find((r) => r.id === id);
+    if (hit) setSelected((cur) => cur ?? hit);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [requests]);
+
   async function load() {
     setLoading(true);
     try {

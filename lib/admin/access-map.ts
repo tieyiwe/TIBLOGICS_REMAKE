@@ -40,6 +40,8 @@ export const PAGE_RULES: AccessRule[] = [
   { path: "/admin_pro/command-center", key: "command_center" },
   { path: "/admin_pro/command-center/finance", key: "finance" },
   { path: "/admin_pro/finance", key: "finance" },
+  // The dashboard: every staff member; each widget checks its own access (lib/analytics/dashboard.ts).
+  { path: "/admin_pro/analytics", key: "__staff__", exact: true },
   { path: "/admin_pro/analytics", key: "insights" },
   { path: "/admin_pro/analytics/visitors", key: "analytics" },
   // Scanned sites and where they were scanned from: Scanner leads access.
@@ -117,6 +119,7 @@ export const API_RULES: AccessRule[] = [
   { path: "/api/admin/sync-history", key: "command_center" },
   { path: "/api/admin/agents", key: "agents" },
   { path: "/api/admin/analytics", key: "insights" },
+  { path: "/api/admin/analytics/dashboard", key: "__staff__" },
   // "Explain this week" is a POST that only reads (insights is view-only).
   { path: "/api/admin/analytics/explain", key: "insights", write: "insights", exact: true },
   { path: "/api/admin/analytics/usage", key: "analytics" },

@@ -785,6 +785,14 @@ export default function AppointmentsClient({
     setAppointments(initialAppointments);
   }, [initialAppointments]);
 
+  // Opened from a link (?open=<id>, e.g. the analytics dashboard): show that booking.
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("open");
+    if (!id) return;
+    const hit = initialAppointments.find((a) => a.id === id);
+    if (hit) setSelected(hit);
+  }, [initialAppointments]);
+
   function handleUpdated(updated: Appointment) {
     if (updated.status === "_DELETED") {
       setAppointments((prev) => prev.filter((a) => a.id !== updated.id));

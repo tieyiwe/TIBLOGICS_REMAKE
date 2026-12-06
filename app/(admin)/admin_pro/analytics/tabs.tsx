@@ -5,8 +5,9 @@ import { can, type Viewer } from "@/lib/admin/permissions";
 // Business report show money: Business analytics ("insights"); the traffic
 // pages need Visitor analytics ("analytics").
 
-const TABS: Array<{ href: string; label: string; key: "insights" | "analytics" | "scanner_leads" }> = [
-  { href: "/admin_pro/analytics", label: "Insights", key: "insights" },
+const TABS: Array<{ href: string; label: string; key: "__staff__" | "insights" | "analytics" | "scanner_leads" }> = [
+  { href: "/admin_pro/analytics", label: "Dashboard", key: "__staff__" },
+  { href: "/admin_pro/analytics/insights", label: "Insights", key: "insights" },
   { href: "/admin_pro/analytics/acquisition", label: "Acquisition", key: "analytics" },
   { href: "/admin_pro/analytics/funnels", label: "Funnels", key: "analytics" },
   { href: "/admin_pro/analytics/revenue", label: "Revenue", key: "insights" },
