@@ -574,7 +574,7 @@ export default function EchelonFloat() {
       {isOpen && (
         <div
           ref={dialogRef}
-          className="tibo-fade-in fixed z-50 flex flex-col bg-white border border-[#D2DCE8] shadow-2xl overflow-hidden rounded-2xl inset-x-3 bottom-[80px] top-auto sm:inset-auto sm:bottom-20 sm:right-6 sm:w-[360px]"
+          className="tibo-fade-in fixed z-50 flex flex-col bg-white border border-[#D2DCE8] shadow-2xl overflow-hidden rounded-2xl inset-x-3 bottom-[calc(12px+env(safe-area-inset-bottom))] top-auto sm:inset-auto sm:bottom-20 sm:right-6 sm:w-[360px]"
           style={{ maxHeight: "min(72dvh, 600px)" }}
           data-chat-widget="echelon"
           data-ai-agent="true"
@@ -684,7 +684,7 @@ export default function EchelonFloat() {
       {showGreeting && !isOpen && (
 
         <div
-          className="fixed bottom-[148px] sm:bottom-24 right-4 sm:right-6 z-50 tibo-fade-in cursor-pointer"
+          className="hidden sm:block fixed sm:bottom-24 sm:right-6 z-50 tibo-fade-in cursor-pointer"
           onClick={() => { setShowGreeting(false); setIsOpen(true); }}
           role="button"
           aria-label={t("site.chat.greeting.open")}
@@ -710,7 +710,7 @@ export default function EchelonFloat() {
         </div>
       )}
 
-      {/* Floating trigger button — desktop only (mobile uses MobileBottomNav Tibo tab) */}
+      {/* Floating trigger button: larger screens only. On phones Tibo opens from the menu ("Chat with Tibo"). */}
       <aside className="hidden sm:block fixed bottom-6 right-6 z-[55]" data-chat-widget="echelon-trigger" aria-label={t("site.chat.launcher")}>
         {!isOpen && (
           <span

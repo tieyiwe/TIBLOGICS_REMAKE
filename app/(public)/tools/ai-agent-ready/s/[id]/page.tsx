@@ -53,14 +53,19 @@ export default async function SharedScorePage({ params }: Props) {
   // Whoever opens a shared card gets the "?" card: their own score is one
   // test away. (The link preview on social media still shows the sharer's card.)
   return (
-    <div className="min-h-screen bg-[#F4F7FB] pb-20 pt-28 sm:pt-40" data-testid="agent-share-page">
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 sm:px-6 lg:grid-cols-[1.35fr_1fr] lg:items-start lg:px-8">
-        <section>
-          <div className="mb-4" data-testid="agent-share-welcome">
-            <p className="font-dm text-sm font-semibold text-[#F47C20]">{t("tools.agent.share.page.goneTitle")}</p>
-            <h1 className="mt-1 font-syne text-2xl font-extrabold text-[#0D1B2A] sm:text-3xl">{t("tools.agent.share.invite.title")}</h1>
-            <p className="mt-1.5 font-dm text-[15px] text-[#3A4A5C]">{t("tools.agent.share.invite.lead")}</p>
-          </div>
+    // Phones: heading, then the website field, then the card, so the field is
+    // in the first screen. Desktop: card on the left, the field beside it.
+    <div className="min-h-screen bg-[#F4F7FB] pb-16 pt-[6.5rem] sm:pb-20 sm:pt-40" data-testid="agent-share-page">
+      <div className="mx-auto grid max-w-6xl gap-5 px-4 sm:gap-8 sm:px-6 lg:grid-cols-[1.35fr_1fr] lg:items-start lg:px-8">
+        <div className="lg:col-start-1 lg:row-start-1" data-testid="agent-share-welcome">
+          <p className="font-dm text-sm font-semibold text-[#F47C20]">{t("tools.agent.share.page.goneTitle")}</p>
+          <h1 className="mt-1 font-syne text-2xl font-extrabold text-[#0D1B2A] sm:text-3xl">{t("tools.agent.share.invite.title")}</h1>
+          <p className="mt-1.5 font-dm text-[15px] text-[#3A4A5C]">{t("tools.agent.share.invite.lead")}</p>
+        </div>
+        <aside className="lg:sticky lg:top-28 lg:col-start-2 lg:row-span-2 lg:row-start-1" id="test">
+          <AgentHeroScanner compact reportPrice={report ? formatMoney(report, locale) : null} freeFirst={freeFirstScan()} track="cta-agent-share-try" />
+        </aside>
+        <section className="lg:col-start-1 lg:row-start-2">
           <picture>
             <source media="(max-width: 640px)" srcSet={`/api/tools/agent-ready/share/invite/image?format=square&lang=${locale}`} width={1080} height={1080} />
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -75,9 +80,6 @@ export default async function SharedScorePage({ params }: Props) {
           </picture>
           <p className="mt-4 font-dm text-[15px] leading-relaxed text-[#3A4A5C]">{t("tools.agent.share.page.tryBody")}</p>
         </section>
-        <aside className="lg:sticky lg:top-28" id="test">
-          <AgentHeroScanner reportPrice={report ? formatMoney(report, locale) : null} freeFirst={freeFirstScan()} track="cta-agent-share-try" />
-        </aside>
       </div>
     </div>
   );

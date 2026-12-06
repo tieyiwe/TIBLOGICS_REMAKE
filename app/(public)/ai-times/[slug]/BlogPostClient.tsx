@@ -592,7 +592,7 @@ export default function BlogPostPage({
 
       {/* ── Next Up card — slides in when reader is 65 % through the article ── */}
       {nextUpVisible && !nextUpDismissed && !inDiscussion && nextPost && (
-        <div className="fixed bottom-24 sm:bottom-6 right-4 sm:right-6 z-40 w-72 animate-fade-in">
+        <div className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] sm:bottom-6 right-4 sm:right-6 z-40 w-72 animate-fade-in">
           <div className="bg-white border border-[#D2DCE8] rounded-2xl shadow-2xl overflow-hidden">
             {/* Header row */}
             <div className="flex items-center justify-between px-4 pt-3 pb-1.5 border-b border-[#F4F7FB]">
@@ -665,7 +665,7 @@ export default function BlogPostPage({
 
       {/* Floating booking CTA widget */}
       {widgetVisible && !widgetDismissed && (
-        <div className="fixed bottom-24 sm:bottom-6 right-4 sm:right-6 z-40 max-w-xs w-[calc(100vw-2rem)] sm:w-full animate-fade-in">
+        <div className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] sm:bottom-6 right-4 sm:right-6 z-40 max-w-xs w-[calc(100vw-2rem)] sm:w-full animate-fade-in">
           <div className="bg-[#1B3A6B] text-white rounded-2xl shadow-2xl overflow-hidden">
             <div className="flex items-start justify-between p-4 pb-2">
               <p className="font-syne font-bold text-sm leading-snug pr-2">

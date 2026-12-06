@@ -4,7 +4,7 @@ import PromoBanner from "@/components/promo/PromoBanner";
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X } from "lucide-react";
+import { Menu, MessageCircle, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useT } from "@/lib/i18n/client";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
@@ -156,8 +156,7 @@ export default function Nav() {
 
             {/* Desktop CTA — single button so the nav links have room to
                 breathe. Tibo is still one click away from the floating
-                launcher on every page, and from the Tibo tab in the mobile
-                bottom bar. */}
+                launcher on larger screens, and from the menu on phones. */}
             {/* The language picker sits above the button rather than beside
                 it, so it costs the link row no width. */}
             <div className="hidden lg:flex flex-shrink-0 flex-col items-end gap-1.5">
@@ -219,6 +218,19 @@ export default function Nav() {
           </div>
 
           <nav aria-label={t("site.nav.main")} className="p-4 flex flex-col gap-1 flex-1 overflow-y-auto">
+            <Link
+              href="/"
+              onClick={() => setMobileOpen(false)}
+              data-testid="drawer-home"
+              className={cn(
+                "flex items-center px-3 py-3 rounded-xl font-dm font-medium transition-colors",
+                pathname === "/"
+                  ? "bg-[#EBF0FA] text-[#1B3A6B] font-semibold border-l-2 border-[#F47C20]"
+                  : "text-[#3A4A5C] hover:bg-[#F4F7FB] hover:text-[#1B3A6B]"
+              )}
+            >
+              {t("site.tabs.home")}
+            </Link>
             {navLinks.map((link) => {
               const label = t(`site.nav.${link.key}`);
               const isAITimes = link.key === "aiTimes";
@@ -258,9 +270,22 @@ export default function Nav() {
           </nav>
 
           <div className="p-4 border-t border-[#D2DCE8] flex flex-col gap-3">
-            {/* Tibo is omitted here too: the mobile bottom bar already has a
-                dedicated Tibo tab, so repeating it in the drawer was
-                duplicate navigation. */}
+            {/* Phones have no bottom bar: the chat with Tibo opens from here. */}
+            <button
+              type="button"
+              data-testid="drawer-tibo"
+              onClick={() => {
+                setMobileOpen(false);
+                window.dispatchEvent(new CustomEvent("tibo:open"));
+              }}
+              className="flex items-center justify-center gap-2 rounded-xl border border-[#D2DCE8] px-4 py-2.5 font-dm text-sm font-semibold text-[#1B3A6B] transition-colors hover:bg-[#F4F7FB]"
+            >
+              <span className="relative">
+                <MessageCircle size={18} aria-hidden />
+                <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full border border-white bg-green-400" aria-hidden />
+              </span>
+              {t("site.tabs.openTibo")}
+            </button>
             <Link
               data-track="cta-book-call-nav-mobile"
               href="/book"

@@ -12,7 +12,22 @@ import type { PaidScanOffer as Offer } from "@/lib/agent-ready/client";
 // one field. The check runs on the server (/api/tools/agent-ready) and the
 // visitor lands on their report, where the full story and the offers are.
 
-export default function AgentHeroScanner({ reportPrice, freeFirst = true, track = "cta-home-agent-ready" }: { reportPrice: string | null; freeFirst?: boolean; /** The click name in Analytics (where the scan was started). */ track?: string }) {
+export default function AgentHeroScanner({
+  reportPrice,
+  freeFirst = true,
+  track = "cta-home-agent-ready",
+  compact = false,
+}: {
+  reportPrice: string | null;
+  freeFirst?: boolean;
+  /** The click name in Analytics (where the scan was started). */
+  track?: string;
+  /** On phones, skip the statistic and the heading so the website field is in the first screen
+   * (used where the page's own heading already asks the question). */
+  compact?: boolean;
+}) {
+  const phoneHidden = compact ? "hidden sm:flex" : "flex";
+  const phoneHiddenBlock = compact ? "hidden sm:block" : "";
   const t = useT();
   const router = useRouter();
   const [url, setUrl] = useState("");
@@ -69,17 +84,17 @@ export default function AgentHeroScanner({ reportPrice, freeFirst = true, track 
           </span>}
         </div>
 
-        <div className="mt-3 flex items-start gap-2.5 rounded-xl border border-[#F47C20]/30 bg-[#F47C20]/10 p-3">
+        <div className={`mt-3 ${phoneHidden} items-start gap-2.5 rounded-xl border border-[#F47C20]/30 bg-[#F47C20]/10 p-3`}>
           <AlertTriangle size={18} className="mt-0.5 shrink-0 text-[#F47C20]" aria-hidden />
           <p className="font-dm text-sm font-semibold leading-snug text-white">
             {t("home.agent.stat")} <span className="font-normal text-white/50">({t("home.agent.source")})</span>
           </p>
         </div>
 
-        <h2 className="mt-4 font-syne text-xl font-extrabold leading-tight sm:text-2xl">{t("home.agent.title")}</h2>
-        <p className="mt-2 font-dm text-sm leading-relaxed text-white/75">{t("home.agent.body")}</p>
+        <h2 className={`mt-4 font-syne text-xl font-extrabold leading-tight sm:text-2xl ${phoneHiddenBlock}`}>{t("home.agent.title")}</h2>
+        <p className={`mt-2 font-dm text-sm leading-relaxed text-white/75 ${phoneHiddenBlock}`}>{t("home.agent.body")}</p>
 
-        <form onSubmit={run} className="mt-4 space-y-2.5">
+        <form onSubmit={run} className="mt-4 space-y-2.5" data-testid="home-agent-form">
           <div className="relative">
             <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-white/40" aria-hidden />
             <input
