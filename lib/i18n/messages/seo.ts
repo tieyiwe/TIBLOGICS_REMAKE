@@ -77,9 +77,9 @@ export default tri({
   // ── Home: the questions people ask about the company ────────────────────
   "seo.home.faq.1.q": ["What does TIBLOGICS do?", "Que fait TIBLOGICS ?", "TIBLOGICS hufanya nini?"],
   "seo.home.faq.1.a": [
-    "TIBLOGICS is an AI implementation and digital solutions agency. It builds custom AI agents, workflow automation, web and mobile applications and data analytics solutions for businesses in North America, Africa and beyond, and runs ARFA, an AI academy.",
-    "TIBLOGICS est une agence de mise en œuvre de l'IA et de solutions numériques. Elle conçoit des agents IA sur mesure, de l'automatisation des processus, des applications web et mobiles et des solutions d'analyse de données pour les entreprises d'Amérique du Nord, d'Afrique et d'ailleurs, et dirige ARFA, une académie de l'IA.",
-    "TIBLOGICS ni wakala wa utekelezaji wa AI na suluhisho za kidijitali. Hujenga mawakala wa AI, otomatiki ya michakato, app za tovuti na simu, na suluhisho za uchambuzi wa data kwa biashara za Amerika Kaskazini, Afrika na kwingineko, na huendesha ARFA, chuo cha AI.",
+    "TIBLOGICS is an AI implementation agency. It helps businesses get found, referenced and recommended by Google, ChatGPT, Claude, Gemini, Perplexity and AI agents, with free AI visibility scans (the Website AI Scanner and the AI Agent Readiness check), ready-to-use fix kits and done-for-you fixes. It also builds custom AI agents, workflow automation, web and mobile apps and data analytics for businesses worldwide, and runs ARFA, an AI academy.",
+    "TIBLOGICS est une agence de mise en œuvre de l'IA. Elle aide les entreprises à être trouvées, citées et recommandées par Google, ChatGPT, Claude, Gemini, Perplexity et les agents IA, avec des scans de visibilité IA gratuits (le Website AI Scanner et le test d'aptitude aux agents IA), des kits de correction prêts à l'emploi et des corrections clés en main. Elle conçoit aussi des agents IA sur mesure, de l'automatisation, des applications web et mobiles et de l'analyse de données pour les entreprises du monde entier, et dirige ARFA, une académie de l'IA.",
+    "TIBLOGICS ni wakala wa utekelezaji wa AI. Husaidia biashara kupatikana, kutajwa na kupendekezwa na Google, ChatGPT, Claude, Gemini, Perplexity na mawakala wa AI, kwa uchunguzi wa bure wa mwonekano wa AI (Website AI Scanner na ukaguzi wa Utayari wa Mawakala wa AI), vifurushi vya marekebisho vilivyo tayari na marekebisho tunayokufanyia. Pia hujenga mawakala wa AI, otomatiki, app za tovuti na simu na uchambuzi wa data kwa biashara duniani kote, na huendesha ARFA, chuo cha AI.",
   ],
   "seo.home.faq.2.q": ["How do I get started with TIBLOGICS?", "Comment commencer avec TIBLOGICS ?", "Ninaanzaje na TIBLOGICS?"],
   "seo.home.faq.2.a": [
@@ -92,6 +92,16 @@ export default tri({
     "Yes. Making AI accessible to businesses of every size is one of our core commitments. We work with solo operators, small businesses and large enterprises alike.",
     "Oui. Rendre l'IA accessible aux entreprises de toutes tailles est l'un de nos engagements fondamentaux. Nous travaillons aussi bien avec des indépendants et des petites entreprises qu'avec de grands groupes.",
     "Ndiyo. Kufanya AI ifikike kwa biashara za kila ukubwa ni mojawapo ya ahadi zetu kuu. Tunafanya kazi na wajasiriamali binafsi, biashara ndogo na makampuni makubwa vilevile.",
+  ],
+  "seo.home.faq.5.q": [
+    "Can TIBLOGICS help my business show up in ChatGPT, Google AI Overviews and other AI tools?",
+    "TIBLOGICS peut-elle aider mon entreprise à apparaître dans ChatGPT, les AI Overviews de Google et les autres outils d'IA ?",
+    "Je, TIBLOGICS inaweza kusaidia biashara yangu kuonekana kwenye ChatGPT, AI Overviews za Google na zana nyingine za AI?",
+  ],
+  "seo.home.faq.5.a": [
+    "Yes. Start with the free scans at tiblogics.com/tools/scanner and tiblogics.com/tools/ai-agent-ready: they show how ChatGPT, Claude, Perplexity, Google and other AI agents see your site. Then fix it yourself with the fix kit, or let the TIBLOGICS team implement the fixes for you (tiblogics.com/ai-visibility).",
+    "Oui. Commencez par les scans gratuits sur tiblogics.com/tools/scanner et tiblogics.com/tools/ai-agent-ready : ils montrent comment ChatGPT, Claude, Perplexity, Google et d'autres agents IA voient votre site. Corrigez ensuite vous-même avec le kit de correction, ou laissez l'équipe TIBLOGICS appliquer les corrections pour vous (tiblogics.com/ai-visibility).",
+    "Ndiyo. Anza na uchunguzi wa bure kwenye tiblogics.com/tools/scanner na tiblogics.com/tools/ai-agent-ready: unaonyesha jinsi ChatGPT, Claude, Perplexity, Google na mawakala wengine wa AI wanavyoiona tovuti yako. Kisha rekebisha mwenyewe kwa kifurushi cha marekebisho, au acha timu ya TIBLOGICS ikutekelezee marekebisho (tiblogics.com/ai-visibility).",
   ],
   "seo.home.faq.4.q": ["Which markets and languages does TIBLOGICS serve?", "Quels marchés et quelles langues TIBLOGICS couvre-t-elle ?", "TIBLOGICS huhudumia masoko na lugha zipi?"],
   "seo.home.faq.4.a": [
@@ -390,9 +400,9 @@ export default tri({
   ],
   "seo.facts.who.k": ["What TIBLOGICS is", "Ce qu'est TIBLOGICS", "TIBLOGICS ni nini"],
   "seo.facts.who.v": [
-    "TIBLOGICS is an AI implementation and digital solutions agency. It builds AI agents, workflow automation and full-stack digital products for businesses.",
-    "TIBLOGICS est une agence de mise en œuvre de l'IA et de solutions numériques. Elle conçoit des agents IA, de l'automatisation des processus et des produits numériques complets pour les entreprises.",
-    "TIBLOGICS ni wakala wa utekelezaji wa AI na suluhisho za kidijitali. Hujenga mawakala wa AI, otomatiki ya michakato na bidhaa kamili za kidijitali kwa biashara.",
+    "TIBLOGICS is an AI implementation agency. It helps businesses get found and recommended by Google, ChatGPT, Claude, Gemini, Perplexity and AI agents (free AI visibility scans, fix kits and done-for-you fixes), and builds AI agents, workflow automation and full-stack digital products.",
+    "TIBLOGICS est une agence de mise en œuvre de l'IA. Elle aide les entreprises à être trouvées et recommandées par Google, ChatGPT, Claude, Gemini, Perplexity et les agents IA (scans de visibilité IA gratuits, kits de correction et corrections clés en main), et conçoit des agents IA, de l'automatisation et des produits numériques complets.",
+    "TIBLOGICS ni wakala wa utekelezaji wa AI. Husaidia biashara kupatikana na kupendekezwa na Google, ChatGPT, Claude, Gemini, Perplexity na mawakala wa AI (uchunguzi wa bure, vifurushi vya marekebisho na marekebisho tunayokufanyia), na hujenga mawakala wa AI, otomatiki na bidhaa kamili za kidijitali.",
   ],
   "seo.facts.founder.k": ["Founder", "Fondateur", "Mwanzilishi"],
   "seo.facts.founder.v": [
@@ -402,9 +412,9 @@ export default tri({
   ],
   "seo.facts.where.k": ["Where it works", "Où elle intervient", "Inakofanya kazi"],
   "seo.facts.where.v": [
-    "TIBLOGICS primarily serves the United States and Africa, and works with clients worldwide.",
-    "TIBLOGICS sert principalement les États-Unis et l'Afrique, et travaille avec des clients du monde entier.",
-    "TIBLOGICS huhudumia hasa Marekani na Afrika, na hufanya kazi na wateja duniani kote.",
+    "TIBLOGICS works with clients worldwide, remotely, with a focus on North America, Africa and French-speaking markets. Its scans work on any public website in the world.",
+    "TIBLOGICS travaille à distance avec des clients du monde entier, en particulier en Amérique du Nord, en Afrique et dans les marchés francophones. Ses scans fonctionnent sur tout site public dans le monde.",
+    "TIBLOGICS hufanya kazi kwa mbali na wateja duniani kote, hasa Amerika Kaskazini, Afrika na masoko yanayozungumza Kifaransa. Uchunguzi wake hufanya kazi kwa tovuti yoyote ya umma duniani.",
   ],
   "seo.facts.lang.k": ["Languages", "Langues", "Lugha"],
   "seo.facts.lang.v": [

@@ -6,10 +6,10 @@ import type { Messages } from "./types";
 // "<em>…</em>" marks the accented words in a headline (see components/public/accent.tsx).
 const messages: Messages = {
   en: {
-    "home.meta.title": "AI Implementation & Digital Solutions Agency",
-    "home.meta.description": "TIBLOGICS builds AI agents, workflow automation, and full-stack digital products for businesses in North America, Africa and beyond. Book a free discovery call.",
-    "home.meta.ogTitle": "TIBLOGICS: AI Implementation & Digital Solutions",
-    "home.meta.ogDescription": "We build custom AI agents, workflow automation, and digital products for ambitious businesses. AI-first. Tech-complete.",
+    "home.meta.title": "AI Agents, Automation & AI Visibility Agency",
+    "home.meta.description": "Get found and recommended by Google, ChatGPT and AI agents: free AI visibility scans, done-for-you fixes, AI agents and automation for businesses worldwide.",
+    "home.meta.ogTitle": "TIBLOGICS: AI agents, automation and AI visibility",
+    "home.meta.ogDescription": "Get your business found and recommended by Google, ChatGPT, Claude and AI agents. Free AI visibility scans, ready-to-use fixes, and custom AI agents and automation.",
     "home.meta.twitterDescription": "Custom AI agents, workflow automation, and digital products for ambitious businesses.",
 
     // Hero
@@ -179,9 +179,9 @@ const messages: Messages = {
     "home.stats.academy": "ARFA · AI Academy tracks",
   },
   fr: {
-    "home.meta.title": "Agence de mise en œuvre de l'IA et de solutions numériques",
-    "home.meta.description": "TIBLOGICS conçoit des agents IA, de l'automatisation des processus et des produits numériques complets pour les entreprises d'Amérique du Nord, d'Afrique et d'ailleurs. Réservez un appel découverte gratuit.",
-    "home.meta.ogTitle": "TIBLOGICS : mise en œuvre de l'IA et solutions numériques",
+    "home.meta.title": "Agence IA : agents, automatisation et visibilité IA",
+    "home.meta.description": "Soyez trouvé et recommandé par Google, ChatGPT et les agents IA : scans de visibilité IA gratuits, corrections clés en main, agents IA et automatisation.",
+    "home.meta.ogTitle": "TIBLOGICS : agents IA, automatisation et visibilité IA",
     "home.meta.ogDescription": "Nous concevons des agents IA sur mesure, de l'automatisation des processus et des produits numériques pour les entreprises ambitieuses. L'IA d'abord. Une technologie complète.",
     "home.meta.twitterDescription": "Agents IA sur mesure, automatisation des processus et produits numériques pour les entreprises ambitieuses.",
 
@@ -341,9 +341,9 @@ const messages: Messages = {
     "home.stats.academy": "Parcours ARFA · Académie IA",
   },
   sw: {
-    "home.meta.title": "Wakala wa utekelezaji wa AI na suluhisho za kidijitali",
-    "home.meta.description": "TIBLOGICS hujenga mawakala wa AI, uendeshaji otomatiki wa michakato na bidhaa kamili za kidijitali kwa biashara za Amerika Kaskazini, Afrika na kwingineko. Weka miadi ya simu ya utambulisho bila malipo.",
-    "home.meta.ogTitle": "TIBLOGICS: utekelezaji wa AI na suluhisho za kidijitali",
+    "home.meta.title": "Wakala wa AI: mawakala, otomatiki na mwonekano wa AI",
+    "home.meta.description": "Ipatikane na ipendekezwe na Google, ChatGPT na mawakala wa AI: uchunguzi wa bure, marekebisho tunayokufanyia, mawakala wa AI na otomatiki.",
+    "home.meta.ogTitle": "TIBLOGICS: mawakala wa AI, otomatiki na mwonekano wa AI",
     "home.meta.ogDescription": "Tunajenga mawakala wa AI maalum, uendeshaji otomatiki wa michakato na bidhaa za kidijitali kwa biashara zenye malengo makubwa. AI kwanza. Teknolojia kamili.",
     "home.meta.twitterDescription": "Mawakala wa AI maalum, uendeshaji otomatiki wa michakato na bidhaa za kidijitali kwa biashara zenye malengo makubwa.",
 

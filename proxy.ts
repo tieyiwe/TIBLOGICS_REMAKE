@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getToken } from "next-auth/jwt";
 import { isMissingContent } from "@/lib/seo/exists";
 import { staffGate } from "@/lib/admin/team/proxy-gate";
+import { MULTILINGUAL_PATHS, siteLangParam } from "@/lib/seo/site-lang";
 
 // Single edge proxy for both gated areas. Uses getToken directly (rather than
 // withAuth) because the two areas need different sign-in destinations:
@@ -127,6 +128,17 @@ const LEARN_AREA = /^\/(learn|learning-box|api\/learn|p|certificates|badges)(\/|
 const CONTENT = /^\/(learning-box|store|ai-times|free|lp)\/[^/]+(\/[^/]+)?$/;
 
 export async function proxy(req: NextRequest) {
+  // The main marketing pages: ?lang=fr or ?lang=sw renders the whole page in
+  // that language (lib/seo/site-lang.ts), so search engines can index each
+  // version. No sign-in on these pages, so nothing else to check here. A
+  // client-sent x-tib-lang is never trusted: it is always replaced.
+  if (MULTILINGUAL_PATHS.has(req.nextUrl.pathname)) {
+    const headers = new Headers(req.headers);
+    headers.delete("x-tib-lang");
+    const lang = siteLangParam(req.nextUrl.searchParams.get("lang"));
+    if (lang) headers.set("x-tib-lang", lang);
+    return NextResponse.next({ request: { headers } });
+  }
   // A missing track, product, article, magnet or landing page gets a real
   // 404 status. The public layout streams (loading.tsx), so the page itself
   // could only send a 200 with a noindex tag.
@@ -147,6 +159,8 @@ export async function proxy(req: NextRequest) {
 
 export const config = {
   matcher: [
+    "/", "/services", "/services/get-started", "/ai-visibility", "/about", "/contact", "/book", "/tools", "/tools/scanner", "/tools/ai-agent-ready",
+    "/tools/calculator", "/tools/readiness-monitor", "/tools/automation-blueprint", "/tools/toolkit-live", "/ai-vs-humans", "/events", "/products", "/tilo-vision-scholarship",
     "/api/admin/:path*", "/api/appointments/:path*", "/api/blog/:path*", "/api/newsletter/:path*", "/api/prospects/:path*",
     "/api/service-requests/:path*", "/api/analytics/realtime", "/api/claude/agents", "/api/contacts", "/api/events/notify",
     "/api/events/register", "/api/partnerships", "/api/scanner-leads", "/api/waitlist",

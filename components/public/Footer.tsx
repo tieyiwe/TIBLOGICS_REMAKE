@@ -114,6 +114,11 @@ export default async function Footer() {
               {t("site.footer.services")}
             </h2>
             <ul className="space-y-2">
+              <li>
+                <Link href="/ai-visibility" className="text-[#9DB9D6] hover:text-white text-sm font-dm transition-colors">
+                  {t("vis.kicker")}
+                </Link>
+              </li>
               {services.map((s) => (
                 <li key={s}>
                   <Link

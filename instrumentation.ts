@@ -12,6 +12,9 @@ export async function register() {
   // Admin-edited AI Agent Readiness prices and rules (lib/agent-ready/settings.ts).
   const { loadAgentSettings } = await import("./lib/agent-ready/settings");
   void loadAgentSettings().catch(() => {});
+  // Tell IndexNow engines about the main pages (every language) after a deploy.
+  const [{ indexNowAfterDeploy }, { MULTILINGUAL_PATHS, SITE_LANGS, siteLangPath }] = await Promise.all([import("./lib/seo/indexnow"), import("./lib/seo/site-lang")]);
+  indexNowAfterDeploy([...MULTILINGUAL_PATHS].flatMap((p) => SITE_LANGS.map((l) => siteLangPath(p, l))));
   // Scheduled jobs inside this server when CRON_IN_PROCESS=1 (lib/cron/in-process.ts).
   const { loadCronPlan } = await import("./lib/cron/plan-store");
   await loadCronPlan().catch(() => {});

@@ -36,7 +36,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** The questions people ask search and AI assistants about the company. */
-const HOME_FAQ = [1, 2, 3, 4];
+const HOME_FAQ = [1, 5, 2, 3, 4];
 
 // Text lives in home.services.<key>.name / .desc
 const featuredServices = [

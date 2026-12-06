@@ -53,7 +53,9 @@ export function absUrl(pathOrUrl: string): string {
 export const ORG = {
   name: SITE_NAME,
   description:
-    "TIBLOGICS is an AI implementation agency. It builds AI agents, workflow automation and full-stack digital products for businesses in North America and Africa, in English and French.",
+    "TIBLOGICS is an AI implementation agency that helps businesses get found, referenced and recommended by Google, ChatGPT, Claude, Gemini, Perplexity and AI agents. It offers free AI visibility scans, ready-to-use fix kits and done-for-you fixes, and builds AI agents, workflow automation and digital products for businesses worldwide, in English and French.",
+  /** One line, for structured data. */
+  slogan: "Get found and recommended by AI.",
   /** General enquiries (footer, contact page). */
   email: "info@tiblogics.com",
   /** The founder's address (about page). */
@@ -66,8 +68,10 @@ export const ORG = {
   twitter: "@tiblogics",
   /** Where the agency works (about page: "United States and African markets"). */
   areaServed: [
+    { "@type": "Place", name: "Worldwide" },
     { "@type": "Country", name: "United States" },
     { "@type": "Continent", name: "Africa" },
+    { "@type": "Continent", name: "Europe" },
   ],
   /** ISO codes used on the contact points. */
   contactAreas: ["US", "FR", "SN", "CI", "CM"],

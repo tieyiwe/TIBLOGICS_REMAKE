@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { MULTILINGUAL_PATHS } from "@/lib/seo/site-lang";
 import { useRouter } from "next/navigation";
 import { DEFAULT_LOCALE, LOCALE_COOKIE, format, type Locale, type Vars } from "./config";
 
@@ -80,13 +81,16 @@ export function useSetLocale() {
   return useCallback(
     async (next: Locale) => {
       document.cookie = `${LOCALE_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`;
+      // The root <html lang> is not re-rendered by a client navigation: set it
+      // here so screen readers and translation tools follow the new language.
+      document.documentElement.lang = next;
       // Signed-in learners keep the choice on their account too.
       fetch("/api/i18n/locale", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ locale: next }) }).catch(() => {});
       // On the ARFA pages ?lang= pins the page's language (lib/seo/learn-lang.ts),
       // so it would override the choice just made: drop it. (AI Times keeps its
       // own ?lang=, which switches only the article.)
       const url = new URL(window.location.href);
-      if (url.pathname.startsWith("/learning-box") && url.searchParams.has("lang")) {
+      if ((url.pathname.startsWith("/learning-box") || MULTILINGUAL_PATHS.has(url.pathname)) && url.searchParams.has("lang")) {
         url.searchParams.delete("lang");
         router.replace(url.pathname + url.search + url.hash);
         return;

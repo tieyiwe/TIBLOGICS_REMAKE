@@ -11,6 +11,7 @@ import type { Locale } from "@/lib/i18n/config";
 import { OG_IMAGE, OG_IMAGE_SIZE, OG_LOCALE, ORG, SITE_NAME, absUrl } from "./site";
 import { cardUrl, kickerFor, type CardBrand } from "@/lib/seo/og-card";
 import { promoFor, type Promo } from "@/lib/seo/promo";
+import { MULTILINGUAL_PATHS, siteAlternates, siteLangPath } from "./site-lang";
 
 export const TITLE_MAX = 60;
 export const DESCRIPTION_MAX = 155;
@@ -84,6 +85,8 @@ export interface PageMetaInput {
    * cookie on one URL, which search engines cannot follow).
    */
   languages?: Record<string, string>;
+  /** Internal: the page's plain path when `path` is a language URL. */
+  cardPath?: string;
   /** A Markdown version of the page for AI agents (<link rel="alternate" type="text/markdown">). */
   markdown?: string;
   /** Extra Open Graph fields for articles. */
@@ -91,21 +94,25 @@ export interface PageMetaInput {
 }
 
 export function pageMetadata(i: PageMetaInput): Metadata {
+  // Marketing pages have a URL per language: this version's URL is canonical,
+  // and hreflang points at the others (lib/seo/site-lang.ts).
+  if (MULTILINGUAL_PATHS.has(i.path) && !i.languages) i = { ...i, languages: siteAlternates(i.path), path: siteLangPath(i.path, i.locale), cardPath: i.path };
   const url = absUrl(i.path);
   const description = clip(plain(i.description), DESCRIPTION_MAX);
   // A promo (hook, benefit, button) also writes the text shown under the
   // picture in WhatsApp, LinkedIn and the rest.
-  const promo = i.promo === undefined ? promoFor(i.path, i.locale) : i.promo;
+  const base = i.cardPath ?? i.path;
+  const promo = i.promo === undefined ? promoFor(base, i.locale) : i.promo;
   const socialTitle = promo?.title ?? i.socialTitle ?? i.title;
   const socialDescription = clip(plain(promo?.description ?? i.socialDescription ?? i.description), 200);
   const img = typeof i.image === "string" ? { url: i.image } : i.image;
   // No picture of its own: the home page keeps the owner's design; every
   // other page gets its own card (its title and description), so no two
   // pages share the same preview (lib/seo/og-card.ts).
-  const sect = kickerFor(i.path);
+  const sect = kickerFor(base);
   const image = img
     ? { url: absUrl(img.url), width: img.width, height: img.height, alt: img.alt ?? socialTitle }
-    : i.path === "/" || i.path === ""
+    : base === "/" || base === ""
       ? { url: OG_IMAGE, ...OG_IMAGE_SIZE, alt: socialTitle }
       : promo
         ? {

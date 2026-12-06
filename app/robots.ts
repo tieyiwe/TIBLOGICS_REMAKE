@@ -53,6 +53,13 @@ const CRAWLERS = [
   "DuckDuckBot",
   "Applebot",
   "YandexBot",
+  // National search engines, so the site is found in more countries: Baidu
+  // (China), Naver (Korea), Seznam (Czechia), Qwant (France), Petal (Huawei)
+  "Baiduspider",
+  "Yeti",
+  "SeznamBot",
+  "Qwantbot",
+  "PetalBot",
   // OpenAI: ChatGPT search, user-initiated browsing, training
   "OAI-SearchBot",
   "ChatGPT-User",
@@ -77,6 +84,9 @@ const CRAWLERS = [
   "DuckAssistBot",
   "Amazonbot",
   "Bytespider",
+  // Cohere and You.com assistants
+  "cohere-ai",
+  "YouBot",
 ];
 
 export default function robots(): MetadataRoute.Robots {

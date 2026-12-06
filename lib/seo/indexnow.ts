@@ -75,3 +75,15 @@ export const INDEXNOW_SECTIONS = {
   page: (slug: string) => [`/lp/${slug}`],
   event: (slug: string) => [`/events/${slug}`, "/events"],
 };
+
+/**
+ * Once per server start, a few minutes in (a deploy is a restart): the main
+ * pages in every language, so Bing (which ChatGPT search uses), Yandex,
+ * Seznam and the other IndexNow engines recrawl them soon after a change of
+ * wording. Production only, and only with INDEXNOW_KEY set.
+ */
+export function indexNowAfterDeploy(paths: string[], delayMs = 180_000): void {
+  if (process.env.NODE_ENV !== "production" || !indexNowKey()) return;
+  const timer = setTimeout(() => indexNowSoon([...paths, "/llms.txt", "/llms-full.txt", "/sitemap.xml"]), delayMs);
+  if (typeof timer === "object" && timer && "unref" in timer) timer.unref();
+}

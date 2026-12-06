@@ -61,6 +61,7 @@ export function organizationNode(): JsonLdNode {
     logo: { "@type": "ImageObject", "@id": `${SITE_URL}/#logo`, url: LOGO_URL, contentUrl: LOGO_URL, width: 512, height: 512, caption: SITE_NAME },
     image: OG_IMAGE,
     description: ORG.description,
+    slogan: ORG.slogan,
     email: ORG.email,
     ...(SHOW_FOUNDER ? { founder: ref(FOUNDER_ID) } : {}),
     sameAs: [...ORG.sameAs],
@@ -89,7 +90,30 @@ export function organizationNode(): JsonLdNode {
       "Retrieval-augmented generation", "Workflow automation", "AI strategy",
       "AI readiness", "AI training", "Web development", "Mobile app development",
       "Cybersecurity", "Data analytics",
+      "AI visibility", "Generative engine optimization (GEO)", "Answer engine optimization (AEO)",
+      "AI search optimization", "Google AI Overviews", "ChatGPT search", "AI agent readiness",
+      "llms.txt", "Structured data", "Technical SEO", "Agentic commerce", "AI shopping agents",
     ],
+    // What it offers, so search and AI engines can name the tools and services.
+    hasOfferCatalog: {
+      "@type": "OfferCatalog",
+      name: "TIBLOGICS services and tools",
+      itemListElement: [
+        ["Service", "AI visibility and done-for-you fixes", "/ai-visibility", "Get found, referenced and recommended by Google AI Overviews, ChatGPT, Claude, Gemini, Perplexity and AI agents: scans, a ready-to-use fix kit, or fixes implemented by the TIBLOGICS team."],
+        ["Service", "AI agents and LLM integration", "/services", "Custom AI agents, retrieval-augmented generation and large language model integration."],
+        ["Service", "Workflow automation", "/services", "Automation of repetitive business processes with AI."],
+        ["Service", "Web and mobile development", "/services", "Full-stack websites, web apps and mobile apps."],
+        ["Service", "AI strategy, training and consulting", "/services", "AI readiness audits, strategy and training, including the ARFA AI Academy."],
+        ["SoftwareApplication", "Website AI Scanner", "/tools/scanner", "Free website scan: AI readiness, SEO, speed, security and lead capture, with the fixes."],
+        ["SoftwareApplication", "AI Agent Readiness check", "/tools/ai-agent-ready", "Checks whether ChatGPT, Claude, Perplexity, Google and 20 AI agents can reach, read and act on a website, with a fix kit for the website's platform."],
+        ["SoftwareApplication", "Readiness Monitor", "/tools/readiness-monitor", "Weekly rescans of a website and up to three competitors, with an email when something changes."],
+        ["SoftwareApplication", "AI Product Cost Calculator", "/tools/calculator", "Estimates the cost of building and running an AI product."],
+        ["SoftwareApplication", "Toolkit Live and Compliance Guard", "/tools/toolkit-live", "Industry AI prompt libraries filled in with the business's details, with a compliance check."],
+      ].map(([type, name, path, description]) => ({
+        "@type": "Offer",
+        itemOffered: { "@type": type, name, description, url: absUrl(path), ...(type === "SoftwareApplication" ? { applicationCategory: "BusinessApplication", operatingSystem: "Web" } : { provider: ref(ORG_ID) }) },
+      })),
+    },
     subOrganization: ref(ARFA_ID),
   };
 }

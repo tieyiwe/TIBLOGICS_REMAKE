@@ -88,7 +88,19 @@ async function load(postLimit: number): Promise<SiteData> {
 }
 
 const SUMMARY =
-  "TIBLOGICS is an AI implementation agency serving businesses in North America and Africa, in English and French. It builds AI agents, workflow automation and full-stack digital products, and runs ARFA (AI Readiness For All), an online AI academy whose courses end in verifiable certificates.";
+  "TIBLOGICS is an AI implementation agency serving businesses worldwide, in English and French. It helps businesses get found, referenced and recommended by Google (AI Overviews), ChatGPT, Claude, Gemini, Perplexity, Copilot and AI shopping agents, with free AI visibility scans, ready-to-use fix kits and done-for-you fixes. It also builds AI agents, workflow automation and full-stack digital products, and runs ARFA (AI Readiness For All), an online AI academy whose courses end in verifiable certificates.";
+
+/** AI visibility: what TIBLOGICS checks and fixes (lib/i18n/messages/ai-visibility.ts). */
+function visibilityLines(): string[] {
+  return [
+    `- [AI visibility service](${absUrl("/ai-visibility")}): ${t("vis.lead")}`,
+    `- What gets fixed: ${[1, 2, 3, 4, 5, 6, 7, 8].map((n) => t(`vis.fix.${n}`)).join("; ")}.`,
+    `- Do it yourself: ${t("vis.options.diy.b")}`,
+    `- Done for you: ${t("vis.options.dfy.b")}`,
+    `- ${t("vis.who")}`,
+    `- In French: ${absUrl("/ai-visibility?lang=fr")}; in Swahili: ${absUrl("/ai-visibility?lang=sw")}. The main pages have the same ?lang=fr and ?lang=sw versions.`,
+  ];
+}
 
 function toolLines(): string[] {
   const tk = toolkitPlans();
@@ -146,6 +158,9 @@ async function buildLlmsTxtNow(): Promise<string> {
     `${SHOW_FOUNDER ? `Founder and CEO: ${ORG.founder.name}. ` : ""}Contact: ${ORG.email}. ${ORG.discoveryCall}: ${absUrl("/book")}. Services are delivered in English and French; the website is in English, French and Swahili.`,
     "",
   );
+
+  out.push("## AI visibility: get found and recommended by AI", "");
+  out.push(...visibilityLines(), "");
 
   out.push("## Services", "");
   for (const s of SERVICES) out.push(`- [${t(`pages.services.svc.${s}.name`)}](${absUrl(s === "training" ? "/learning-box" : "/services")}): ${t(`pages.services.svc.${s}.desc`)}`);
@@ -223,6 +238,10 @@ async function buildLlmsFullTxtNow(): Promise<string> {
     `- Book a call: ${absUrl("/book")}`,
     `- Social profiles: ${ORG.sameAs.join(", ")}`,
   );
+
+  h("AI visibility: get found and recommended by AI");
+  out.push(...visibilityLines(), "");
+  for (const n of [1, 2, 3, 4, 5]) out.push(`Q: ${t(`vis.faq.${n}.q`)}`, `A: ${t(`vis.faq.${n}.a`)}`, "");
 
   h("Services");
   for (const s of SERVICES) out.push(`### ${t(`pages.services.svc.${s}.name`)}`, "", t(`pages.services.svc.${s}.desc`), "");

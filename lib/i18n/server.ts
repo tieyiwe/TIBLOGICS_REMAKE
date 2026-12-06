@@ -6,6 +6,9 @@ import { dictionary } from "./messages";
 export async function getLocale(): Promise<Locale> {
   try {
     const h = await headers();
+    // A language URL of a marketing page (?lang=, set by proxy.ts only): the page's own language.
+    const pinned = h.get("x-tib-lang");
+    if (isLocale(pinned)) return pinned;
     const c = (await cookies()).get(LOCALE_COOKIE)?.value;
     const chosen = isLocale(c) ? c : negotiate(h.get("accept-language"));
     // Learning Box pages and APIs (marked by proxy.ts): English and French only.
