@@ -2,17 +2,21 @@
 // WebP copies (<name>.webp at 1200 px, <name>-640.webp). Do not edit by hand.
 
 export const WEBP_COVERS: ReadonlySet<string> = new Set([
+  "africa-ai-december",
   "africa-ai-november",
   "africa-ai-week",
   "agents-showdown",
   "ai-price-war",
   "anthropic-bill",
   "anthropic-ipo",
+  "cyber-week-agents",
   "datacenter-cleaning",
   "design-for-agents",
   "encryption-ai",
+  "google-ai-search",
   "kind-words",
   "nvidia-week",
+  "openai-retirements",
   "patch-week",
   "php2shell",
   "roadster-flight",
