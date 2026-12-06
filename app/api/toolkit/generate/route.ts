@@ -28,6 +28,11 @@ export async function POST(req: NextRequest) {
   if (!(await checkRateLimit(`toolkit-run:${student.id}`, 20, 60_000))) {
     return NextResponse.json({ error: t("toolkit.api.slowDown") }, { status: 429 });
   }
+  // One run at a time per subscriber: parallel requests would all pass the
+  // monthly cap below before any of them is recorded.
+  if (!(await checkRateLimit(`toolkit-run-one:${student.id}`, 1, 3_000))) {
+    return NextResponse.json({ error: t("toolkit.api.slowDown") }, { status: 429 });
+  }
   const used = await runsUsed(student.id);
   if (used >= plan!.monthlyRuns) {
     return NextResponse.json({ error: t("toolkit.api.runsLimit", { n: plan!.monthlyRuns }) }, { status: 429 });

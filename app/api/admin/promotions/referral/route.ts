@@ -1,3 +1,4 @@
+import { can } from "@/lib/admin/permissions";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { audit } from "@/lib/admin/audit";
@@ -24,6 +25,9 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const { session, error } = await promoAdmin(req);
   if (error) return error;
+  // The referral coupon is live at checkout as soon as it is saved: it needs
+  // the "Publish promotions" capability, like any live promotion.
+  if (!can(session.user, "promotions.publish")) return NextResponse.json({ error: "Changing the live referral discount needs the “Publish promotions” permission." }, { status: 403 });
   try {
     const b = Body.parse(await req.json().catch(() => ({})));
     const setting = await saveReferralSetting(b, actorEmail(session));
@@ -39,6 +43,9 @@ export async function POST(req: NextRequest) {
 export async function DELETE(req: NextRequest) {
   const { session, error } = await promoAdmin(req);
   if (error) return error;
+  // The referral coupon is live at checkout as soon as it is saved: it needs
+  // the "Publish promotions" capability, like any live promotion.
+  if (!can(session.user, "promotions.publish")) return NextResponse.json({ error: "Changing the live referral discount needs the “Publish promotions” permission." }, { status: 403 });
   try {
     await disableReferralSetting(actorEmail(session));
     await audit(session, "promotion.referral.off", { type: "referral-coupon", label: "Referral welcome discount" }, { fallback: referralCouponId() ? "env" : "none" });

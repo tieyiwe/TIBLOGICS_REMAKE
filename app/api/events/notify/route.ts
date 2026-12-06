@@ -51,13 +51,23 @@ export async function POST(req: NextRequest) {
       ? `event-notify:${String(event).slice(0, 80)}`
       : "event-notify";
 
+    const clean = email.toLowerCase().trim();
+    const wa = typeof whatsapp === "string" ? whatsapp.trim().slice(0, 50) || null : null;
+    const before = await prisma.newsletterSubscriber.findUnique({ where: { email: clean }, select: { active: true } });
+    if (before && !before.active) {
+      // Unsubscribed before: never switched back on by a form; its owner confirms by email.
+      const { askToResubscribe } = await import("@/lib/newsletter/reconfirm");
+      const { getLocale } = await import("@/lib/i18n/server");
+      await askToResubscribe(clean, await getLocale());
+      return NextResponse.json({ ok: true });
+    }
     await prisma.newsletterSubscriber.upsert({
-      where: { email: email.toLowerCase().trim() },
-      update: { source, active: true, whatsapp: whatsapp ?? undefined },
+      where: { email: clean },
+      update: { source, ...(wa ? { whatsapp: wa } : {}) },
       create: {
-        email: email.toLowerCase().trim(),
+        email: clean,
         firstName: name.trim().slice(0, 100),
-        whatsapp: whatsapp ? String(whatsapp).slice(0, 50) : null,
+        whatsapp: wa,
         source,
         active: true,
       },

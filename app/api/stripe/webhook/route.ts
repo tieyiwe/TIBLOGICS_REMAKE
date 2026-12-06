@@ -182,8 +182,18 @@ export async function POST(req: Request) {
       }
       // Store orders, event seats and appointments paid later.
       await fulfillOneTimePurchases(session);
+      await fulfilPaidProducts(session);
       await recordRedemption(session);
       await alertCheckoutSale(session);
+    }
+
+    // A paid booking's checkout expired unpaid: free its time slot.
+    if (event.type === "checkout.session.expired") {
+      const session = event.data.object as Stripe.Checkout.Session;
+      const appointmentId = session.metadata?.appointmentId;
+      if (appointmentId) {
+        await prisma.appointment.updateMany({ where: { id: appointmentId, paymentStatus: "pending", status: "PENDING" }, data: { status: "CANCELLED", paymentStatus: "expired" } });
+      }
     }
 
     if (event.type === "checkout.session.completed") {
@@ -285,35 +295,8 @@ export async function POST(req: Request) {
         });
       }
 
-      // ── Automation Blueprint (one-time) ──────────────────────────────────
-      if (session.metadata?.product === BLUEPRINT_PRODUCT && session.metadata.blueprintId) {
-        await markBlueprintPaid(session.metadata.blueprintId, session);
-      }
-
-      // ── AI Product Cost Calculator: Full Plan (one-time) ─────────────────
-      if (session.metadata?.product === "calculator-plan" && session.metadata.passId) {
-        const { markPlanPaid } = await import("@/lib/calculator/plan");
-        await markPlanPaid(session);
-      }
-
-      // ── Website scanner: full report (one-time) ──────────────────────────
-      if (session.metadata?.product === SCANNER_PRODUCT && session.metadata.leadId && session.mode === "payment") {
-        const { markReportPaid } = await import("@/lib/scanner/unlock");
-        await markReportPaid(session.metadata.leadId, session);
-      }
-
-      // ── AI Agent Readiness: report or kit (one-time) ─────────────────────
-      if (session.metadata?.product === "agent-ready" && session.metadata.scanId && session.mode === "payment") {
-        const { markPaid } = await import("@/lib/agent-ready/service");
-        await markPaid(session);
-      }
-      // A paid new scan: run it now too, so the report exists even if the
-      // buyer never comes back from Stripe (once per payment).
-      if (session.metadata?.product === "agent-ready" && session.metadata.buy === "scan" && session.mode === "payment") {
-        // Not awaited: a scan takes up to 25 s and Stripe wants a prompt answer.
-        const { runPaidScan } = await import("@/lib/agent-ready/service");
-        void runPaidScan(session).catch((err) => console.error("[stripe/webhook] agent-ready scan", err instanceof Error ? err.message : err));
-      }
+      // Blueprint, calculator plan, scanner report, AI agent report/kit/scan.
+      await fulfilPaidProducts(session);
 
       // ── Toolkit Live / Compliance Guard checkout ─────────────────────────
       if (session.metadata?.product === TOOLKIT_PRODUCT && session.mode === "subscription") {
@@ -508,8 +491,10 @@ async function fulfillOneTimePurchases(session: Stripe.Checkout.Session) {
 
   // ── Event registration payment ──────────────────────────────────────
   if (registrationId) {
+    // "cancelled" too: a buyer who pressed Back on Stripe (which cancels the
+    // registration) and then paid on the still-open checkout gets their seat.
     const claimedReg = await prisma.eventRegistration.updateMany({
-      where: { id: registrationId, status: "pending" },
+      where: { id: registrationId, status: { in: ["pending", "cancelled"] } },
       data: { status: "paid", stripeSessionId: session.id },
     });
     if (claimedReg.count === 0) {
@@ -520,12 +505,29 @@ async function fulfillOneTimePurchases(session: Stripe.Checkout.Session) {
     const primary = await prisma.eventRegistration.findUnique({ where: { id: registrationId }, select: { confirmationNumber: true } });
     if (primary?.confirmationNumber) {
       await prisma.eventRegistration.updateMany({
-        where: { notes: { startsWith: groupNotePrefix(primary.confirmationNumber) }, status: "pending" },
+        where: { notes: { startsWith: groupNotePrefix(primary.confirmationNumber) }, status: { in: ["pending", "cancelled"] } },
         data: { status: "paid", stripeSessionId: session.id },
       });
     }
     // Admin alert and the welcome email to every seat.
     await confirmEventRegistration(registrationId);
+    // Two buyers can pay for the last seats at the same time (capacity is
+    // checked before checkout): tell sales when an event ends up overbooked.
+    const reg = await prisma.eventRegistration.findUnique({ where: { id: registrationId }, select: { eventSlug: true, eventName: true } });
+    if (reg) {
+      const ev = await prisma.event.findUnique({ where: { slug: reg.eventSlug }, select: { capacity: true } }).catch(() => null);
+      if (ev?.capacity) {
+        const seats = await prisma.eventRegistration.count({ where: { eventSlug: reg.eventSlug, status: "paid" } });
+        if (seats > ev.capacity) {
+          const { sendSalesAlertEmail } = await import("@/lib/resend");
+          const safe = (v: string) => v.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+          await sendSalesAlertEmail(
+            `⚠️ Overbooked: ${reg.eventName}`,
+            `<p>${safe(reg.eventName)} now has <strong>${seats} paid seats for ${ev.capacity}</strong>: two buyers paid for the last seats at the same time.</p><p>Add a seat or offer a refund or a later date.</p>`,
+          ).catch((err) => console.error("[stripe/webhook] overbooking alert", err instanceof Error ? err.message : err));
+        }
+      }
+    }
   }
 
   if (appointmentId) {
@@ -596,5 +598,43 @@ async function fulfillOneTimePurchases(session: Stripe.Checkout.Session) {
         meetingLink: updated.zoomLink,
       }).catch((err) => console.error("[sendTiweNotification]", err)),
     ]);
+  }
+}
+
+/**
+ * The one-time products paid at checkout: on checkout.session.completed
+ * (cards) and on checkout.session.async_payment_succeeded (bank debits and
+ * other delayed methods, which arrive "unpaid" first). Each handler checks
+ * the payment and claims its record once, so calling it twice is harmless.
+ */
+async function fulfilPaidProducts(session: Stripe.Checkout.Session): Promise<void> {
+  // ── Automation Blueprint (one-time) ──────────────────────────────────
+  if (session.metadata?.product === BLUEPRINT_PRODUCT && session.metadata.blueprintId) {
+    await markBlueprintPaid(session.metadata.blueprintId, session);
+  }
+
+  // ── AI Product Cost Calculator: Full Plan (one-time) ─────────────────
+  if (session.metadata?.product === "calculator-plan" && session.metadata.passId) {
+    const { markPlanPaid } = await import("@/lib/calculator/plan");
+    await markPlanPaid(session);
+  }
+
+  // ── Website scanner: full report (one-time) ──────────────────────────
+  if (session.metadata?.product === SCANNER_PRODUCT && session.metadata.leadId && session.mode === "payment") {
+    const { markReportPaid } = await import("@/lib/scanner/unlock");
+    await markReportPaid(session.metadata.leadId, session);
+  }
+
+  // ── AI Agent Readiness: report or kit (one-time) ─────────────────────
+  if (session.metadata?.product === "agent-ready" && session.metadata.scanId && session.mode === "payment") {
+    const { markPaid } = await import("@/lib/agent-ready/service");
+    await markPaid(session);
+  }
+  // A paid new scan: run it now too, so the report exists even if the
+  // buyer never comes back from Stripe (once per payment).
+  if (session.metadata?.product === "agent-ready" && session.metadata.buy === "scan" && session.mode === "payment") {
+    // Not awaited: a scan takes up to 25 s and Stripe wants a prompt answer.
+    const { runPaidScan } = await import("@/lib/agent-ready/service");
+    void runPaidScan(session).catch((err) => console.error("[stripe/webhook] agent-ready scan", err instanceof Error ? err.message : err));
   }
 }

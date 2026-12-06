@@ -4,6 +4,8 @@ import { getT } from "@/lib/i18n/server";
 import prisma from "@/lib/prisma";
 import { isValidEmail, checkRateLimit, escapeHtml } from "@/lib/require-admin";
 import resend from "@/lib/resend";
+import { getLocale } from "@/lib/i18n/server";
+import { askToResubscribe } from "@/lib/newsletter/reconfirm";
 
 const ADMIN_EMAIL = process.env.ADMIN_NOTIFY_EMAIL || process.env.TIWE_EMAIL || process.env.TITAN_SMTP_USER || "info@tiblogics.com";
 const SITE_URL = (process.env.NEXTAUTH_URL || "https://tiblogics.com").replace(/\/$/, "");
@@ -56,11 +58,8 @@ export async function POST(req: NextRequest) {
     const existing = await prisma.newsletterSubscriber.findUnique({ where: { email: cleanEmail } });
     if (existing) {
       if (!existing.active) {
-        await prisma.newsletterSubscriber.update({
-          where: { email: cleanEmail },
-          data: { active: true, unsubscribedAt: null, firstName: cleanFirst ?? existing.firstName },
-        });
-        notifyAdmin(cleanEmail, cleanFirst, typeof source === "string" ? source : "blog");
+        // Unsubscribed before: only its owner can switch it back on (a signed link by email).
+        await askToResubscribe(cleanEmail, await getLocale());
         return NextResponse.json({ message: t("pages.api.news.subscribed") });
       }
       // Same answer as a new subscription: the form must not reveal who is on the list.

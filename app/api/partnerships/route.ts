@@ -12,7 +12,20 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: t("pages.api.tooMany") }, { status: 429 });
   }
 
-  const { businessName, contactName, email, phone, website, address, description } = await req.json();
+  const body = await req.json().catch(() => null);
+  if (!body || typeof body !== "object") return NextResponse.json({ error: t("pages.api.descriptionRequired") }, { status: 400 });
+  const { businessName, contactName, email, phone, website, address, description } = body as Record<string, unknown>;
+  // Shown to staff as a link: only a real http(s) address is kept.
+  const site = typeof website === "string" ? website.trim().slice(0, 500) : "";
+  const safeWebsite = (() => {
+    if (!site) return null;
+    try {
+      const u = new URL(/^https?:\/\//i.test(site) ? site : `https://${site}`);
+      return u.protocol === "https:" || u.protocol === "http:" ? u.toString() : null;
+    } catch {
+      return null;
+    }
+  })();
 
   if (!businessName || typeof businessName !== "string" || businessName.length > 200) {
     return NextResponse.json({ error: t("pages.api.invalidBusinessName") }, { status: 400 });
@@ -36,7 +49,7 @@ export async function POST(req: NextRequest) {
       contactName: contactName.trim().slice(0, 200),
       email: email.trim().toLowerCase(),
       phone: phone.trim().slice(0, 50),
-      website: typeof website === "string" ? website.slice(0, 500) : null,
+      website: safeWebsite,
       address: typeof address === "string" ? address.slice(0, 500) : null,
       description: description.slice(0, 5000),
     },

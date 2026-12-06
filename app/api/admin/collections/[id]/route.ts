@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cleanCopy, cleanLine } from "@/lib/text/clean-copy";
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/require-admin";
+import { requireAdmin, requirePermission } from "@/lib/require-admin";
 
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const authErr = await requireAdmin();
@@ -15,7 +15,12 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     if (body.description != null) data.description = cleanCopy(String(body.description));
     if (body.image !== undefined) data.image = body.image ? String(body.image) : null;
     if (body.featured != null) data.featured = !!body.featured;
-    if (body.published != null) data.published = !!body.published;
+    if (body.published != null) {
+      // Putting a collection on the store or taking it off: "store.publish".
+      const denied = await requirePermission("store.publish");
+      if (denied) return denied;
+      data.published = !!body.published;
+    }
     if (body.sortOrder != null) data.sortOrder = Math.round(Number(body.sortOrder) || 0);
 
     const collection = await prisma.collection.update({ where: { id }, data });

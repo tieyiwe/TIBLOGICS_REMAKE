@@ -352,8 +352,15 @@ export async function POST(req: Request) {
     }
     await recordAttribution({ kind: "appointment", refId: appointmentId, cookieHeader: req.headers.get("cookie"), headers: req.headers, amountCents: totalAmount });
 
-    const session = await stripe.checkout.sessions.create({
+    // An abandoned checkout must not hold the slot: Stripe expires it after
+    // 30 minutes (checkout.session.expired cancels the booking), and a
+    // failure here cancels it at once.
+    const site = (process.env.NEXT_PUBLIC_APP_URL || process.env.NEXTAUTH_URL || "https://tiblogics.com").replace(/\/$/, "");
+    let session: Awaited<ReturnType<typeof stripe.checkout.sessions.create>>;
+    try {
+    session = await stripe.checkout.sessions.create({
       payment_method_types: ["card"],
+      expires_at: Math.floor(Date.now() / 1000) + 30 * 60,
       line_items: [
         {
           price_data: {
@@ -365,8 +372,8 @@ export async function POST(req: Request) {
         },
       ],
       mode: "payment",
-      success_url: `${process.env.NEXT_PUBLIC_APP_URL}/book/success?appointmentId=${appointmentId}`,
-      cancel_url: `${process.env.NEXT_PUBLIC_APP_URL}/book`,
+      success_url: `${site}/book/success?appointmentId=${appointmentId}`,
+      cancel_url: `${site}/book`,
       metadata: {
         appointmentId,
         serviceType: topic.name,
@@ -374,6 +381,10 @@ export async function POST(req: Request) {
       },
       customer_email: email,
     });
+    } catch (err) {
+      await prisma.appointment.update({ where: { id: appointmentId }, data: { status: "CANCELLED", paymentStatus: "failed" } }).catch(() => {});
+      throw err;
+    }
 
     // Store the Stripe session ID on the appointment
     await prisma.appointment.update({

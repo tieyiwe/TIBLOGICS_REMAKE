@@ -86,3 +86,23 @@ export async function sessionLocks(sessionId: string, studentId: string, mode: Q
     return {};
   }
 }
+
+/**
+ * A quiz session's questions and locked answers, or null if it is not this
+ * learner's session for this quiz. Submissions grade exactly these.
+ */
+export async function sessionState(sessionId: string, studentId: string, mode: QuizMode, refId: string): Promise<{ questionIds: string[]; locks: Record<string, number> } | null> {
+  try {
+    await ensureQuizSessionTable();
+    const rows = await prisma.$queryRawUnsafe<Array<{ questionIds: string[]; locks: Record<string, number> | null }>>(
+      `SELECT "questionIds", "locks" FROM "QuizSession" WHERE "id" = $1 AND "studentId" = $2 AND "mode" = $3 AND "refId" = $4`,
+      sessionId, studentId, mode, refId,
+    );
+    if (!rows[0]) return null;
+    const locks: Record<string, number> = {};
+    for (const [k, v] of Object.entries(rows[0].locks ?? {})) if (Number.isInteger(Number(v))) locks[k] = Number(v);
+    return { questionIds: rows[0].questionIds ?? [], locks };
+  } catch {
+    return null;
+  }
+}

@@ -13,7 +13,7 @@ import { localizeQuestions } from "@/lib/i18n/sources/labs";
 import { gameDelta, gameSnapshot } from "@/lib/learn/badges";
 import { awardSkillBadgesSafe } from "@/lib/learn/skill-badges/engine";
 import { applyTestOut } from "@/lib/learn/mastery/testout";
-import { sessionLocks } from "@/lib/learn/quiz-session";
+import { sessionState } from "@/lib/learn/quiz-session";
 
 // Scores micro-checks (mode: "micro") and module quizzes (mode: "quiz").
 // Correct answers are read here and NOWHERE else — the client never receives
@@ -22,8 +22,8 @@ const Body = z.object({
   mode: z.enum(["micro", "quiz"]),
   id: z.string().min(1),                       // microCheckId | quizId
   answers: z.record(z.string(), z.number().int().min(0).max(10)),
-  /** Instant-feedback session (lib/learn/quiz-session.ts): its locked answers win. */
-  session: z.string().uuid().optional(),
+  /** The quiz session served (lib/learn/quiz-session.ts): only its questions are graded, with the answers locked as they were checked. */
+  session: z.string().uuid(),
 });
 
 export async function POST(req: NextRequest) {
@@ -35,10 +35,15 @@ export async function POST(req: NextRequest) {
   const parsed = Body.safeParse(await req.json().catch(() => ({})));
   if (!parsed.success) return NextResponse.json({ error: t("labs.api.invalidSubmission") }, { status: 400 });
   const { mode, id } = parsed.data;
-  // An answer already shown as right or wrong cannot be changed afterwards.
-  const answers = parsed.data.session
-    ? { ...parsed.data.answers, ...(await sessionLocks(parsed.data.session, student.id, mode, id)) }
-    : parsed.data.answers;
+  // Graded: the questions served in this session, with the answers locked
+  // when each was checked (shown right or wrong). An answer sent without
+  // being checked does not count, nor does a question from another session:
+  // otherwise the instant feedback could be used to collect every answer
+  // first and then submit a perfect score.
+  const state = await sessionState(parsed.data.session, student.id, mode, id);
+  if (!state) return NextResponse.json({ error: t("labs.api.invalidSubmission") }, { status: 400 });
+  const answers: Record<string, number> = {};
+  for (const q of state.questionIds) if (q in state.locks) answers[q] = state.locks[q];
 
   if (mode === "micro") {
     const lt = await trackOfMicroCheck(id);

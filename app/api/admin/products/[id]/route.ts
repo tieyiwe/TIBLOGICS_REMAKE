@@ -73,6 +73,11 @@ export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ 
   if (authErr) return authErr;
 
   const { id } = await params;
+  // Deleting a product on sale takes it off the store: "store.publish".
+  if ((await prisma.product.findUnique({ where: { id }, select: { published: true } }))?.published) {
+    const denied = await requirePermission("store.publish");
+    if (denied) return denied;
+  }
   try {
     await prisma.product.delete({ where: { id } });
     revalidateShop();

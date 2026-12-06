@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { statSync } from "fs";
 import prisma from "@/lib/prisma";
-import { requireAdmin } from "@/lib/require-admin";
+import { requireAdmin, requirePermission } from "@/lib/require-admin";
 import {
   PROMPT_PACKS,
   PROMPT_PACK_COLLECTION,
@@ -20,6 +20,9 @@ import { revalidateShop } from "@/lib/shop/revalidate";
 export async function POST() {
   const authErr = await requireAdmin();
   if (authErr) return authErr;
+  // It creates published products and a published collection.
+  const denied = await requirePermission("store.publish");
+  if (denied) return denied;
 
   const created: string[] = [];
   const updated: string[] = [];

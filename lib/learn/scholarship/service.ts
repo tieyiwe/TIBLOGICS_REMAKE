@@ -658,7 +658,10 @@ export async function pickTrack(student: { id: string }, scholarshipId: string, 
 
   const amountCents = scholarshipPriceCents(track.priceCents, s.coveragePct);
   if (amountCents > 0) {
-    const couponId = await scholarshipCoupon(s.id, s.code, s.coveragePct);
+    // Stripe refuses a total under its minimum: when the discount would go
+    // below it, the (raised) price is charged directly, without the coupon.
+    const belowMin = Math.round((track.priceCents * (100 - s.coveragePct)) / 100) < STRIPE_MIN_CENTS;
+    const couponId = belowMin ? null : await scholarshipCoupon(s.id, s.code, s.coveragePct);
     return { kind: "checkout", track, amountCents, scholarshipId, code: s.code, coveragePct: s.coveragePct, couponId };
   }
 

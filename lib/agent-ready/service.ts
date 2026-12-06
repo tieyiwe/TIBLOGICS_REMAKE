@@ -500,11 +500,13 @@ export async function markPaid(session: Stripe.Checkout.Session): Promise<boolea
   const n =
     buy === "kit"
       ? await prisma.agentReadyScan.updateMany({
-          where: { id, kitSessionId: null, tier: { in: ["free", "report"] } },
+          // Not this session already (a retried webhook, even after a refund),
+          // but a new purchase after a refund does unlock again.
+          where: { id, tier: { in: ["free", "report"] }, OR: [{ kitSessionId: null }, { kitSessionId: { not: session.id } }] },
           data: { tier: "kit", kitSessionId: session.id, amountPaid: { increment: amount }, paidAt: new Date() },
         })
       : await prisma.agentReadyScan.updateMany({
-          where: { id, reportSessionId: null, tier: "free" },
+          where: { id, tier: "free", OR: [{ reportSessionId: null }, { reportSessionId: { not: session.id } }] },
           data: { tier: "report", reportSessionId: session.id, amountPaid: { increment: amount }, paidAt: new Date() },
         });
   if (email) await prisma.agentReadyScan.updateMany({ where: { id, email: null }, data: { email } });

@@ -62,6 +62,11 @@ export async function POST(req: NextRequest) {
     ).replace(/\/$/, "");
 
     const currency = (products[0].currency || "USD").toLowerCase();
+    // One checkout charges one currency: a cart mixing currencies would be
+    // charged every price in the first one's currency.
+    if (products.some((p) => (p.currency || "USD").toLowerCase() !== currency)) {
+      return NextResponse.json({ error: "These items are priced in different currencies. Please check them out separately." }, { status: 400 });
+    }
     const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = [];
     const orderItems: Array<{ productId: string; slug: string; name: string; price: number; quantity: number; image: string | null }> = [];
     let subtotal = 0;

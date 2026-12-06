@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cleanCopy, cleanLine } from "@/lib/text/clean-copy";
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/require-admin";
+import { requireAdmin, requirePermission } from "@/lib/require-admin";
 import { revalidateShop } from "@/lib/shop/revalidate";
 
 function slugify(name: string) {
@@ -31,6 +31,11 @@ export async function POST(req: NextRequest) {
 
   try {
     const body = await req.json();
+    // A new collection is published (on the store) unless asked otherwise: "store.publish".
+    if (body.published !== false) {
+      const denied = await requirePermission("store.publish");
+      if (denied) return denied;
+    }
     const name = cleanLine(String(body.name ?? ""));
     if (!name) return NextResponse.json({ error: "Name is required" }, { status: 400 });
 

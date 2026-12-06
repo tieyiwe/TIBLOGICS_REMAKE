@@ -32,7 +32,8 @@ export async function POST(req: NextRequest) {
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Bad request" }, { status: 400 });
   if ("enabled" in parsed.data) {
-    const denied = await requirePermission("settings");
+    // Turning the weekly email on or off changes a setting: manage level.
+    const denied = await requirePermission("settings:manage");
     if (denied) return denied;
     await setWeeklyEmail(parsed.data.enabled);
     return NextResponse.json({ ok: true, enabled: parsed.data.enabled });

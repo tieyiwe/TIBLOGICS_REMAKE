@@ -137,6 +137,22 @@ export default tri({
     "Utilisez le lien de désabonnement d'un de nos e-mails.",
     "Tumia kiungo cha kujiondoa kilicho kwenye mojawapo ya barua pepe zetu.",
   ],
+  "pages.unsubscribe.resubscribed": [
+    "Welcome back! You will receive the newsletter again.",
+    "Bon retour ! Vous recevrez de nouveau la newsletter.",
+    "Karibu tena! Utapokea jarida tena.",
+  ],
+  "pages.unsubscribe.reconfirm.subject": [
+    "Confirm: receive the TIBLOGICS newsletter again?",
+    "Confirmez : recevoir de nouveau la newsletter TIBLOGICS ?",
+    "Thibitisha: upokee tena jarida la TIBLOGICS?",
+  ],
+  "pages.unsubscribe.reconfirm.body": [
+    "This address unsubscribed from the TIBLOGICS newsletter, and someone just asked to receive it again. If it was you, confirm below. If not, ignore this email: nothing changes.",
+    "Cette adresse s'était désabonnée de la newsletter TIBLOGICS, et quelqu'un vient de demander à la recevoir de nouveau. Si c'est vous, confirmez ci-dessous. Sinon, ignorez cet e-mail : rien ne change.",
+    "Anwani hii ilijiondoa kwenye jarida la TIBLOGICS, na mtu ameomba kulipokea tena. Ikiwa ni wewe, thibitisha hapa chini. Kama sivyo, puuza barua pepe hii: hakuna kinachobadilika.",
+  ],
+  "pages.unsubscribe.reconfirm.button": ["Yes, subscribe me again", "Oui, réabonnez-moi", "Ndiyo, nisajili tena"],
   "pages.unsubscribe.home": ["Back to tiblogics.com", "Retour à tiblogics.com", "Rudi tiblogics.com"],
   "pages.api.news.notFound": [
     "We couldn't find that subscription.",

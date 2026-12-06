@@ -35,7 +35,8 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
   const b = await jsonBody(req);
   if (!b) return NextResponse.json({ error: "Invalid body" }, { status: 400 });
   // A published one is live on the website: changing its content needs publish rights.
-  if (!b.action && (await prisma.acquirePage.findUnique({ where: { id }, select: { status: true } }))?.status === "published") {
+  // (Whatever the body holds: PATCH ignores "action", so it never skips this.)
+  if ((await prisma.acquirePage.findUnique({ where: { id }, select: { status: true } }))?.status === "published") {
     const noPublish = await requireGrowthPublish();
     if (noPublish) return noPublish;
   }
