@@ -17,6 +17,11 @@ export const AgentSettingsInput = z.object({
   helpEmail: z.union([z.literal(""), z.string().trim().email().max(120)]).optional(),
   /** Digits, spaces, + ( ) - only: it goes into an sms: link. */
   helpPhone: z.string().trim().regex(/^\+?[0-9 ()-]{0,24}$/).optional(),
+  /** Regular prices (after the holiday price ends). */
+  regularReportCents: z.number().int().refine((n) => n === 0 || (n >= 100 && n <= 1_000_000)).optional(),
+  regularKitCents: z.number().int().refine((n) => n === 0 || (n >= 100 && n <= 1_000_000)).optional(),
+  /** Last day of the holiday price, or "" for none. */
+  promoLastDay: z.union([z.literal(""), z.string().regex(/^\d{4}-\d{2}-\d{2}$/)]).optional(),
 });
 
 export async function loadAgentSettings(): Promise<AgentSettings> {

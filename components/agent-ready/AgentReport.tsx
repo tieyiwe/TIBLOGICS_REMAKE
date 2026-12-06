@@ -9,6 +9,7 @@ import type { Area, CheckId, Status } from "@/lib/agent-ready/scan";
 import HelpBox from "./HelpBox";
 import PurchaseDialog from "./PurchaseDialog";
 import ShareScore from "./ShareScore";
+import { PromoCountdown, PromoPrice } from "./HolidayPromo";
 import { checkText, friendlyVars } from "@/lib/agent-ready/text";
 import { startPaidScan } from "@/lib/agent-ready/client";
 
@@ -45,7 +46,7 @@ export default function AgentReport({
   canceled,
 }: {
   initial: AgentView;
-  prices: { report: string | null; kit: string | null; scan: string | null };
+  prices: { report: string | null; kit: string | null; scan: string | null; regularReport?: string | null; regularKit?: string | null; allRegularReport?: string | null; allRegularKit?: string | null };
   rescansTotal: number;
   paidReturn: boolean;
   canceled: boolean;
@@ -194,6 +195,7 @@ export default function AgentReport({
               </div>
             ))}
           </div>
+          {view.promo && <div className="mt-6"><PromoCountdown promo={{ endsAt: view.promo.endsAt, regularReport: prices.allRegularReport ?? null, regularKit: perfect ? null : prices.allRegularKit ?? null }} /></div>}
           <BuyButtons view={view} prices={perfect ? { ...prices, kit: null } : prices} rescansTotal={rescansTotal} buying={buying} onBuy={buy} platformName={platformName} />
         </section>
       )}
@@ -354,9 +356,15 @@ export default function AgentReport({
             <ShieldCheck size={20} className="text-[#F47C20]" aria-hidden /> {t("tools.agent.plans.kit")}
           </h2>
           <p className="mt-1 font-dm text-sm text-[#3A4A5C]">{t("tools.agent.buy.upgradeBody", { platform: platformName, n: rescansTotal })}</p>
+          {view.promo && prices.kit && (
+            <div className="mt-4 space-y-3">
+              <PromoCountdown promo={{ endsAt: view.promo.endsAt, regularReport: null, regularKit: prices.allRegularKit ?? null }} />
+              <PromoPrice now={prices.kit} regular={prices.regularKit ?? null} nowCents={view.prices.kit} regularCents={view.promo.regular.kit} />
+            </div>
+          )}
           {prices.kit && (
             <button type="button" onClick={() => buy("kit")} disabled={!!buying} data-testid="buy-kit" data-track="cta-agent-ready-upgrade" className="btn-primary mt-4 justify-center rounded-xl px-5 py-3">
-              {buying === "kit" ? <Loader2 size={16} className="animate-spin" aria-hidden /> : null} {t("tools.agent.buy.upgrade", { price: prices.kit })}
+              {buying === "kit" ? <Loader2 size={16} className="animate-spin" aria-hidden /> : null} {view.promo ? t("tools.agent.promo.getKit", { price: prices.kit }) : t("tools.agent.buy.upgrade", { price: prices.kit })}
             </button>
           )}
           <p className="mt-2 font-dm text-xs text-[#7A8FA6]">{t("tools.agent.buy.secure")}</p>
@@ -377,6 +385,7 @@ export default function AgentReport({
           kind={choosing}
           upgrade={choosing === "kit" && view.tier === "report"}
           price={(choosing === "kit" ? prices.kit : prices.report) ?? ""}
+          regularPrice={view.promo ? ((choosing === "kit" ? prices.regularKit : prices.regularReport) ?? null) : null}
           host={view.host}
           rescans={rescansTotal}
           busy={buying === choosing}
@@ -496,7 +505,7 @@ function ScanAgain({ view, price }: { view: AgentView; price: string | null }) {
   );
 }
 
-function BuyButtons({ view, prices, rescansTotal, buying, onBuy, platformName }: { view: AgentView; prices: { report: string | null; kit: string | null }; rescansTotal: number; buying: "report" | "kit" | null; onBuy: (k: "report" | "kit") => void; platformName: string }) {
+function BuyButtons({ view, prices, rescansTotal, buying, onBuy, platformName }: { view: AgentView; prices: { report: string | null; kit: string | null; regularReport?: string | null; regularKit?: string | null }; rescansTotal: number; buying: "report" | "kit" | null; onBuy: (k: "report" | "kit") => void; platformName: string }) {
   const t = useT();
   return (
     <div className="mt-6 grid gap-3 md:grid-cols-2">
@@ -508,8 +517,9 @@ function BuyButtons({ view, prices, rescansTotal, buying, onBuy, platformName }:
               <li key={n} className="font-dm text-sm text-[#3A4A5C]">· {t(`tools.agent.plans.report.${n}`)}</li>
             ))}
           </ul>
+          {view.promo && <div className="mt-3"><PromoPrice now={prices.report} regular={prices.regularReport ?? null} nowCents={view.prices.report} regularCents={view.promo.regular.report} /></div>}
           <button type="button" onClick={() => onBuy("report")} disabled={!!buying} data-testid="buy-report" data-track="cta-agent-ready-report" className="mt-4 inline-flex items-center justify-center gap-2 rounded-xl border border-[#1B3A6B] px-5 py-3 font-dm text-sm font-semibold text-[#1B3A6B] hover:bg-[#EBF0FA] disabled:opacity-60">
-            {buying === "report" ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <Lock size={15} aria-hidden />} {t("tools.agent.buy.report", { price: prices.report })}
+            {buying === "report" ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <Lock size={15} aria-hidden />} {view.promo ? t("tools.agent.promo.getReport", { price: prices.report }) : t("tools.agent.buy.report", { price: prices.report })}
           </button>
         </div>
       )}
@@ -519,8 +529,9 @@ function BuyButtons({ view, prices, rescansTotal, buying, onBuy, platformName }:
             {t("tools.agent.plans.kit")} <span className="ml-1 rounded-full bg-[#F47C20] px-2 py-0.5 align-middle font-dm text-[11px] font-bold text-white">{t("tools.agent.plans.kitBadge")}</span>
           </p>
           <p className="mt-2 flex-1 font-dm text-sm text-[#3A4A5C]">{t("tools.agent.buy.upgradeBody", { platform: platformName, n: rescansTotal })}</p>
+          {view.promo && <div className="mt-3"><PromoPrice now={prices.kit} regular={prices.regularKit ?? null} nowCents={view.prices.kit} regularCents={view.promo.regular.kit} /></div>}
           <button type="button" onClick={() => onBuy("kit")} disabled={!!buying} data-testid="buy-kit" data-track="cta-agent-ready-kit" className="btn-primary mt-4 justify-center rounded-xl px-5 py-3">
-            {buying === "kit" ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <ShieldCheck size={16} aria-hidden />} {t("tools.agent.buy.kit", { price: prices.kit })}
+            {buying === "kit" ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <ShieldCheck size={16} aria-hidden />} {view.promo ? t("tools.agent.promo.getKit", { price: prices.kit }) : t("tools.agent.buy.kit", { price: prices.kit })}
           </button>
         </div>
       )}

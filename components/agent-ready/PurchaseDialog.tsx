@@ -13,6 +13,7 @@ export default function PurchaseDialog({
   kind,
   upgrade,
   price,
+  regularPrice = null,
   host,
   rescans,
   busy,
@@ -22,6 +23,8 @@ export default function PurchaseDialog({
   kind: "report" | "kit";
   upgrade: boolean;
   price: string;
+  /** The holiday price: the regular price, crossed out beside it. */
+  regularPrice?: string | null;
   host: string;
   rescans: number;
   busy: boolean;
@@ -68,7 +71,9 @@ export default function PurchaseDialog({
             {t(kind === "kit" ? (upgrade ? "tools.agent.dialog.kitUpgradeTitle" : "tools.agent.dialog.kitTitle") : "tools.agent.dialog.reportTitle")}
           </h2>
           <p className="mt-1 font-syne text-3xl font-extrabold text-[#F9A96B]">
+            {regularPrice && <s className="mr-2 font-dm text-base font-normal text-white/50" data-testid="dialog-regular">{regularPrice}</s>}
             {price} <span className="font-dm text-sm font-normal text-white/60">{t("tools.agent.plans.oneTime")}</span>
+            {regularPrice && <span className="ml-2 rounded-full bg-[#F47C20] px-2 py-0.5 align-middle font-dm text-xs font-bold text-white">{t("tools.agent.promo.badge")}</span>}
           </p>
         </div>
         <form onSubmit={submit} className="px-6 pb-6 pt-5 sm:px-8">

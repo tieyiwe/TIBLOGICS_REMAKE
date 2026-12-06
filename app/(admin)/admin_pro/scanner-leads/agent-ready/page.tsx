@@ -8,7 +8,7 @@ import { authOptions } from "@/lib/auth";
 import { canCyber } from "@/lib/cyber/access";
 import { formatMoney } from "@/lib/blueprint/config";
 import { ensureAgentReadyTables } from "@/lib/agent-ready/db";
-import { freeFirstScan, helpEmail, helpPhone, kitCents, reportCents, reuseHours, scanCents } from "@/lib/agent-ready/prices";
+import { freeFirstScan, helpEmail, helpPhone, kitCents, promoKitCents, promoLastDay, promoReportCents, promoRunning, regularKitCents, regularReportCents, reportCents, reuseHours, scanCents } from "@/lib/agent-ready/prices";
 import AgentSettingsForm from "./AgentSettingsForm";
 import { isOwnHost } from "@/lib/agent-ready/service";
 import RowActions from "./RowActions";
@@ -96,13 +96,21 @@ export default async function AgentReadyAdminPage({ searchParams }: Props) {
       {manage ? (
         <AgentSettingsForm
           initial={{
-            reportCents: reportCents() ?? 0,
-            kitCents: kitCents() ?? 0,
+            // The holiday prices as set (reportCents() is what is charged now).
+            reportCents: promoReportCents() ?? 0,
+            kitCents: promoKitCents() ?? 0,
             scanCents: scanCents() ?? 0,
             reuseHours: reuseHours(),
             freeFirstScan: freeFirstScan(),
             helpEmail: helpEmail(),
             helpPhone: helpPhone(),
+            regularReportCents: regularReportCents() ?? 0,
+            regularKitCents: regularKitCents() ?? 0,
+            promoLastDay: promoLastDay(),
+            promoEndsLabel: (() => {
+              const e = promoRunning();
+              return e ? e.toLocaleString("en-US", { timeZone: "America/New_York", dateStyle: "medium", timeStyle: "short" }) + " New York" : null;
+            })(),
           }}
         />
       ) : (

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Bot, Check, DoorOpen, FileSearch, Loader2, Search, ShoppingBag } from "lucide-react";
 import HelpBox from "./HelpBox";
+import { PromoCountdown, PromoPrice } from "./HolidayPromo";
 import PaidScanOffer from "./PaidScanOffer";
 import type { PaidScanOffer as Offer } from "@/lib/agent-ready/client";
 import { useT } from "@/lib/i18n/client";
@@ -12,7 +13,13 @@ import { useT } from "@/lib/i18n/client";
 // ask us for help. The scan runs on the server (/api/tools/agent-ready) and
 // the report lives at /tools/ai-agent-ready/r/<token>.
 
-export default function AgentReadyLanding({ prices, rescans, freeFirst = true }: { prices: { report: string | null; kit: string | null; scan: string | null }; rescans: number; freeFirst?: boolean }) {
+export default function AgentReadyLanding({ prices, rescans, freeFirst = true, promo = null }: {
+  prices: { report: string | null; kit: string | null; scan: string | null; reportCents?: number | null; kitCents?: number | null };
+  rescans: number;
+  freeFirst?: boolean;
+  /** The holiday price while it runs: its end and the regular prices. */
+  promo?: { endsAt: string; regularReport: string | null; regularKit: string | null; regularReportCents: number | null; regularKitCents: number | null } | null;
+}) {
   const t = useT();
   const router = useRouter();
   const [url, setUrl] = useState("");
@@ -145,12 +152,14 @@ export default function AgentReadyLanding({ prices, rescans, freeFirst = true }:
 
         <section className="mt-16" aria-labelledby="agent-plans">
           <h2 id="agent-plans" className="text-center font-syne text-2xl font-bold text-[#0D1B2A]">{t("tools.agent.plans.title")}</h2>
+          {promo && <div className="mx-auto mt-6 max-w-3xl"><PromoCountdown promo={promo} /></div>}
           <div className="mt-6 grid gap-4 md:grid-cols-3">
             <Plan name={t(freeFirst ? "tools.agent.plans.free" : "tools.agent.plans.scanPlan")} price={freeFirst ? t("tools.agent.plans.freePrice") : prices.scan ?? ""} items={(freeFirst ? [1, 2] : [1, 2, 3]).map((n) => t(`tools.agent.plans.free.${n}`, { scan: prices.scan ?? "" }))} />
-            {prices.report && <Plan name={t("tools.agent.plans.report")} items={[1, 2, 3, 4].map((n) => t(`tools.agent.plans.report.${n}`))} />}
+            {prices.report && <Plan name={t("tools.agent.plans.report")} promoPrice={promo ? <PromoPrice now={prices.report} regular={promo.regularReport} nowCents={prices.reportCents} regularCents={promo.regularReportCents} /> : undefined} items={[1, 2, 3, 4].map((n) => t(`tools.agent.plans.report.${n}`))} />}
             {prices.kit && <Plan
               name={t("tools.agent.plans.kit")}
               badge={t("tools.agent.plans.kitBadge")}
+              promoPrice={promo ? <PromoPrice now={prices.kit} regular={promo.regularKit} nowCents={prices.kitCents} regularCents={promo.regularKitCents} /> : undefined}
               highlight
               items={[1, 2, 3, 4, 5].map((n) => t(`tools.agent.plans.kit.${n}`, { n: rescans }))}
             />}
@@ -187,7 +196,7 @@ export default function AgentReadyLanding({ prices, rescans, freeFirst = true }:
   );
 }
 
-function Plan({ name, price, note, items, badge, highlight }: { name: string; price?: string; note?: string; items: string[]; badge?: string; highlight?: boolean }) {
+function Plan({ name, price, note, items, badge, highlight, promoPrice }: { name: string; price?: string; note?: string; items: string[]; badge?: string; highlight?: boolean; promoPrice?: React.ReactNode }) {
   return (
     <div className={`relative flex flex-col rounded-2xl border bg-white p-6 ${highlight ? "border-[#F47C20] shadow-lg shadow-[#F47C20]/10" : "border-[#D2DCE8]"}`}>
       {badge && <span className="absolute -top-3 left-6 rounded-full bg-[#F47C20] px-3 py-0.5 font-dm text-xs font-bold text-white">{badge}</span>}
@@ -197,6 +206,7 @@ function Plan({ name, price, note, items, badge, highlight }: { name: string; pr
           {price} {note && <span className="font-dm text-sm font-normal text-[#7A8FA6]">{note}</span>}
         </p>
       ) : null}
+      {promoPrice && <div className="mt-2">{promoPrice}</div>}
       <ul className="mt-4 space-y-2">
         {items.map((it) => (
           <li key={it} className="flex gap-2 font-dm text-sm text-[#3A4A5C]">

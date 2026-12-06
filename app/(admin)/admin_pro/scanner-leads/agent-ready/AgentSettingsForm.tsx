@@ -7,7 +7,7 @@ import { Loader2 } from "lucide-react";
 // Prices (in dollars here, cents on the server), the free first scan and the
 // reuse window. 0 takes an option off sale. Takes effect at once.
 
-type S = { reportCents: number; kitCents: number; scanCents: number; reuseHours: number; freeFirstScan: boolean; helpEmail: string; helpPhone: string };
+type S = { reportCents: number; kitCents: number; scanCents: number; reuseHours: number; freeFirstScan: boolean; helpEmail: string; helpPhone: string; regularReportCents: number; regularKitCents: number; promoLastDay: string; promoEndsLabel: string | null };
 const input = "w-full rounded-lg border border-[var(--a-border)] bg-[var(--a-surface)] px-3 py-2 font-dm text-sm text-[var(--a-ink)]";
 
 export default function AgentSettingsForm({ initial }: { initial: S }) {
@@ -20,6 +20,9 @@ export default function AgentSettingsForm({ initial }: { initial: S }) {
     free: initial.freeFirstScan,
     email: initial.helpEmail,
     phone: initial.helpPhone,
+    regReport: String(initial.regularReportCents / 100),
+    regKit: String(initial.regularKitCents / 100),
+    lastDay: initial.promoLastDay,
   });
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -35,7 +38,7 @@ export default function AgentSettingsForm({ initial }: { initial: S }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           action: "settings",
-          settings: { reportCents: cents(f.report), kitCents: cents(f.kit), scanCents: cents(f.scan), reuseHours: Math.round(Number(f.reuse)), freeFirstScan: f.free, helpEmail: f.email.trim(), helpPhone: f.phone.trim() },
+          settings: { reportCents: cents(f.report), kitCents: cents(f.kit), scanCents: cents(f.scan), reuseHours: Math.round(Number(f.reuse)), freeFirstScan: f.free, helpEmail: f.email.trim(), helpPhone: f.phone.trim(), regularReportCents: cents(f.regReport), regularKitCents: cents(f.regKit), promoLastDay: f.lastDay },
         }),
       });
       const data = (await res.json().catch(() => ({}))) as { error?: string };
@@ -49,7 +52,7 @@ export default function AgentSettingsForm({ initial }: { initial: S }) {
     }
   }
 
-  const field = (label: string, key: "report" | "kit" | "scan" | "reuse", hint: string, unit: string) => (
+  const field = (label: string, key: "report" | "kit" | "scan" | "reuse" | "regReport" | "regKit", hint: string, unit: string) => (
     <label className="block font-dm text-xs font-semibold text-[var(--a-ink-3)]">
       {label}
       <div className="mt-1 flex items-center gap-1.5">
@@ -65,11 +68,27 @@ export default function AgentSettingsForm({ initial }: { initial: S }) {
     <form onSubmit={save} className="rounded-2xl border border-[var(--a-border)] bg-[var(--a-surface)] p-5" data-testid="agent-settings">
       <h2 className="font-syne text-lg font-bold text-[var(--a-ink)]">Prices and rules</h2>
       <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {field("Full report", "report", "0 = not on sale", "$")}
-        {field("Fix kit", "kit", "After the report: the difference", "$")}
+        {field("Full report: holiday price", "report", "Charged until the last day below. 0 = not on sale", "$")}
+        {field("Fix kit: holiday price", "kit", "After the report: the difference", "$")}
         {field("New scan of the same site", "scan", "0 = every scan free", "$")}
         {field("Show the last result again within", "reuse", "0 = always scan afresh", "h")}
       </div>
+      <fieldset className="mt-4 rounded-xl border border-[var(--a-border)] p-4" data-testid="agent-promo-settings">
+        <legend className="px-1 font-dm text-sm font-semibold text-[var(--a-ink)]">Holiday price</legend>
+        <p className="font-dm text-xs text-[var(--a-ink-3)]">
+          Until the end of the last day (midnight, New York) the holiday prices above are charged, shown with the regular price crossed out and a countdown. Then the regular prices apply everywhere, automatically.
+          {initial.promoEndsLabel ? ` Now running: ends ${initial.promoEndsLabel}.` : " Not running now: the regular prices apply."}
+        </p>
+        <div className="mt-3 grid gap-4 sm:grid-cols-3">
+          {field("Full report: regular price", "regReport", "After the holiday price", "$")}
+          {field("Fix kit: regular price", "regKit", "After the holiday price", "$")}
+          <label className="block font-dm text-xs font-semibold text-[var(--a-ink-3)]">
+            Last day of the holiday price
+            <input name="lastDay" type="date" value={f.lastDay} onChange={(e) => setF({ ...f, lastDay: e.target.value })} className={`${input} mt-1`} />
+            <span className="mt-1 block font-normal">Empty = no holiday price</span>
+          </label>
+        </div>
+      </fieldset>
       <label className="mt-4 flex items-center gap-2 font-dm text-sm text-[var(--a-ink)]">
         <input type="checkbox" name="free" checked={f.free} onChange={(e) => setF({ ...f, free: e.target.checked })} />
         The first scan of a site is free (shown on the home page and the AI Agent Readiness page)

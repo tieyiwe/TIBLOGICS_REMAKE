@@ -12,7 +12,7 @@ import { ensureAgentReadyTables } from "./db";
 import { logAgentScan } from "./scan-log";
 import { scanAgentReady, type AgentScan, type CheckId, type Area, type Status } from "./scan";
 import { fixGuide, guidePlatform, KIT_FILES, type Fix, type KitFileName } from "./kit";
-import { freeFirstScan, kitCents, priceFor, reportCents, reuseHours, scanCents, type Buy, type Tier } from "./prices";
+import { freeFirstScan, kitCents, priceFor, promoRunning, regularPriceFor, reportCents, reuseHours, scanCents, type Buy, type Tier } from "./prices";
 
 export { kitCents, priceFor, reportCents, reuseHours, scanCents };
 export type { Buy, Tier };
@@ -342,6 +342,8 @@ export interface AgentView {
     checks: Array<{ code: string; area: Area }>;
   };
   prices: { report: number | null; kit: number | null; scan: number | null };
+  /** The holiday price while it runs: when it ends, and the regular prices (crossed out). */
+  promo: { endsAt: string; regular: { report: number | null; kit: number | null } } | null;
   /** This report shows a recent check of the same site again (not a new scan). */
   reused: boolean;
   /** When a new (paid) scan of this site can be run (ISO); before that, a check shows this result. */
@@ -393,6 +395,10 @@ export function viewOf(row: AgentReadyScan, staff: boolean): AgentView {
     prices: isOwnHost(row.host)
       ? { report: null, kit: null, scan: null }
       : { report: priceFor(row.tier as Tier, "report"), kit: priceFor(row.tier as Tier, "kit"), scan: scanCents() },
+    promo: (() => {
+      const end = isOwnHost(row.host) ? null : promoRunning();
+      return end ? { endsAt: end.toISOString(), regular: { report: regularPriceFor(row.tier as Tier, "report"), kit: regularPriceFor(row.tier as Tier, "kit") } } : null;
+    })(),
     reused: !!row.reusedFrom,
     scanAgainAt: new Date(row.updatedAt.getTime() + reuseHours() * 3_600_000).toISOString(),
   };

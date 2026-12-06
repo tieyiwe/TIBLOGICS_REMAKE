@@ -7,6 +7,7 @@ import { getLocale, translatorFor } from "@/lib/i18n/server";
 import { formatMoney } from "@/lib/blueprint/config";
 import { isScannerStaff } from "@/lib/scanner/staff";
 import { markPaid, scanByToken, viewOf, KIT_RESCANS } from "@/lib/agent-ready/service";
+import { regularKitCents, regularReportCents } from "@/lib/agent-ready/prices";
 import AgentReport from "@/components/agent-ready/AgentReport";
 
 // One AI Agent Readiness report. The address is the access (like the website
@@ -55,7 +56,16 @@ export default async function AgentReportPage({ params, searchParams }: Props) {
         <h1 className="mb-6 break-words font-syne text-2xl font-extrabold text-[#0D1B2A] sm:text-4xl">{t("tools.agent.r.title", { host: view.host })}</h1>
         <AgentReport
           initial={view}
-          prices={{ report: money(view.prices.report), kit: money(view.prices.kit), scan: money(view.prices.scan) }}
+          prices={{
+            report: money(view.prices.report),
+            kit: money(view.prices.kit),
+            scan: money(view.prices.scan),
+            // The holiday price: what this buyer would pay at regular prices, and the regular list prices.
+            regularReport: view.promo ? money(view.promo.regular.report) : null,
+            regularKit: view.promo ? money(view.promo.regular.kit) : null,
+            allRegularReport: view.promo ? money(regularReportCents()) : null,
+            allRegularKit: view.promo ? money(regularKitCents()) : null,
+          }}
           rescansTotal={KIT_RESCANS}
           paidReturn={sp.paid === "1"}
           canceled={sp.canceled === "1"}
