@@ -77,6 +77,10 @@ const messages: Messages = {
     // Report
     "tools.agent.r.title": "AI agent readiness: {host}",
     "tools.agent.r.back": "Check another site",
+    "tools.agent.staffView.full": "You are signed in as TIBLOGICS staff, so you see this report fully unlocked, with the fix guide. Customers see the free summary and the paid options.",
+    "tools.agent.staffView.asCustomer": "See what the customer sees",
+    "tools.agent.staffView.customer": "Customer view: this is what the site owner sees.",
+    "tools.agent.staffView.backFull": "Back to the full report",
     "tools.agent.r.scanned": "Checked {date}",
     "tools.agent.r.shop": "Online shop",
     "tools.agent.r.score": "AI readiness score",
@@ -654,6 +658,10 @@ const messages: Messages = {
 
     "tools.agent.r.title": "Degré d'aptitude aux agents IA : {host}",
     "tools.agent.r.back": "Tester un autre site",
+    "tools.agent.staffView.full": "Vous êtes connecté en tant qu'équipe TIBLOGICS : vous voyez ce rapport entièrement débloqué, avec le guide de correction. Les clients voient le résumé gratuit et les offres payantes.",
+    "tools.agent.staffView.asCustomer": "Voir ce que voit le client",
+    "tools.agent.staffView.customer": "Vue client : c'est ce que voit le propriétaire du site.",
+    "tools.agent.staffView.backFull": "Retour au rapport complet",
     "tools.agent.r.scanned": "Testé le {date}",
     "tools.agent.r.shop": "Boutique en ligne",
     "tools.agent.r.score": "Score d'aptitude à l'IA",
@@ -1226,6 +1234,10 @@ const messages: Messages = {
 
     "tools.agent.r.title": "Utayari kwa mawakala wa AI: {host}",
     "tools.agent.r.back": "Kagua tovuti nyingine",
+    "tools.agent.staffView.full": "Umeingia kama timu ya TIBLOGICS, kwa hiyo unaona ripoti hii yote ikiwa wazi, pamoja na mwongozo wa marekebisho. Wateja wanaona muhtasari wa bure na chaguo za kulipia.",
+    "tools.agent.staffView.asCustomer": "Ona anachokiona mteja",
+    "tools.agent.staffView.customer": "Mwonekano wa mteja: hiki ndicho mmiliki wa tovuti anachokiona.",
+    "tools.agent.staffView.backFull": "Rudi kwenye ripoti kamili",
     "tools.agent.r.scanned": "Imekaguliwa {date}",
     "tools.agent.r.shop": "Duka la mtandaoni",
     "tools.agent.r.score": "Alama ya utayari wa AI",

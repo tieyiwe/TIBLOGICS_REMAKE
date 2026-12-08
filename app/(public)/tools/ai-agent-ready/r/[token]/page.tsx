@@ -44,7 +44,11 @@ export default async function AgentReportPage({ params, searchParams }: Props) {
 
   const locale = await getLocale();
   const t = translatorFor(locale);
-  const view = viewOf(row, await isScannerStaff());
+  // Staff see every report unlocked. ?view=customer shows them exactly what
+  // the site owner sees (it can only take access away, never add it).
+  const staff = await isScannerStaff();
+  const asCustomer = staff && sp.view === "customer";
+  const view = viewOf(row, staff && !asCustomer);
   const money = (c: number | null) => (c ? formatMoney(c, locale) : null);
 
   return (
@@ -54,7 +58,23 @@ export default async function AgentReportPage({ params, searchParams }: Props) {
           <ArrowLeft size={15} aria-hidden /> {t("tools.agent.r.back")}
         </Link>
         <h1 className="mb-6 break-words font-syne text-2xl font-extrabold text-[#0D1B2A] sm:text-4xl">{t("tools.agent.r.title", { host: view.host })}</h1>
+        {staff && (
+          <div
+            className="mb-6 flex flex-col gap-2 rounded-xl border border-[#1B3A6B]/25 bg-[#EBF0FA] px-4 py-3 font-dm text-sm text-[#1B3A6B] sm:flex-row sm:items-center sm:justify-between"
+            data-testid={asCustomer ? "staff-customer-view" : "staff-full-view"}
+          >
+            <p>{t(asCustomer ? "tools.agent.staffView.customer" : "tools.agent.staffView.full")}</p>
+            <Link
+              href={asCustomer ? `/tools/ai-agent-ready/r/${token}` : `/tools/ai-agent-ready/r/${token}?view=customer`}
+              className="shrink-0 font-semibold text-[#2251A3] underline-offset-2 hover:underline"
+              data-testid="staff-view-switch"
+            >
+              {t(asCustomer ? "tools.agent.staffView.backFull" : "tools.agent.staffView.asCustomer")} →
+            </Link>
+          </div>
+        )}
         <AgentReport
+          key={asCustomer ? "customer" : "full"}
           initial={view}
           prices={{
             report: money(view.prices.report),
