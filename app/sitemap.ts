@@ -53,6 +53,7 @@ const STATIC: Array<[path: string, priority: number, freq: Entry["changeFrequenc
   ["/terms/agr", 0.3, "yearly"],
   ["/support/agr", 0.4, "monthly"],
   ["/tilo-vision-scholarship", 0.6, "monthly"],
+  ["/learning-box/about", 0.6, "monthly"],
   ["/terms", 0.3, "yearly"],
   ["/training-terms", 0.2, "yearly"],
 ];

@@ -218,6 +218,10 @@ export default async function LearningBoxPage({ searchParams }: Props) {
                     </Link>
                   </>
                 )}
+                {/* What ARFA stands for, and the Tilo Vision Scholarship (/learning-box/about) */}
+                <Link href="/learning-box/about" className="ml-auto font-semibold text-[#F9A738] hover:underline" data-testid="hero-about-arfa">
+                  {t("arfaAbout.link")} →
+                </Link>
               </div>
             </div>
             <div style={{ "--stagger-index": 2 } as React.CSSProperties}>
@@ -318,6 +322,11 @@ export default async function LearningBoxPage({ searchParams }: Props) {
           </span>
           <span className="text-sm font-bold text-[var(--orange2)]">{t("learn.scholarApply.cta")} →</span>
         </Link>
+        <p className="mt-3 text-sm text-[var(--ink2)]">
+          <Link href="/learning-box/about#scholarship" className="font-semibold text-[var(--orange2)] hover:underline" data-testid="academy-about-link">
+            {t("arfaAbout.link")}: {t("arfaAbout.menu.scholarship")} →
+          </Link>
+        </p>
         <div className="mt-4">
           <DonateSection from="arfa" />
         </div>

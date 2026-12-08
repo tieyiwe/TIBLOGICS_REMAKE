@@ -34,6 +34,7 @@ const LINK_KEYS = [
   { href: "/learn/team", key: "team.nav" },
   { href: "/learn/referrals", key: "referrals.nav" },
   { href: "/learn/account", key: "learn.nav.account" },
+  { href: "/learning-box/about", key: "learn.nav.aboutArfa" },
 ];
 
 export default function LearnNav({

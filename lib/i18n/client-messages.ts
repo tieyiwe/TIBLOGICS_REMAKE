@@ -28,6 +28,8 @@ const SERVER_ONLY = [
   "reviews.",
   // Article comment emails and the unsubscribe page (lib/blog/engage).
   "engageMail.",
+  // The About ARFA page (server component).
+  "arfaAbout.",
 ];
 
 /**
