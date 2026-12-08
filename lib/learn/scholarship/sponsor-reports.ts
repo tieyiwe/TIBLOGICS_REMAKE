@@ -131,7 +131,8 @@ export async function runSponsorReports(opts: { now?: Date; dry?: boolean; deadl
         continue;
       }
       try {
-        await sendSponsorReport(to, report, { monthly: true });
+        const dashboard = await import("./sponsor-dashboard").then((m) => m.sponsorDashboardUrl(report.sponsor)).catch(() => null);
+        await sendSponsorReport(to, report, { monthly: true, dashboard });
         out.sent++;
       } catch (err) {
         await release(key);

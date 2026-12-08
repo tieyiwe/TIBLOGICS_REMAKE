@@ -8,6 +8,7 @@ export const LEARN_TABS: TabItem[] = [
   { label: "Scholarships", href: "/admin_pro/learn/scholarships" },
   { label: "Youth", href: "/admin_pro/learn/youth" },
   { label: "Teams", href: "/admin_pro/learn/teams" },
+  { label: "Organizations", href: "/admin_pro/learn/organizations" },
   { label: "Cohorts", href: "/admin_pro/learn/cohorts" },
   { label: "Community", href: "/admin_pro/learn/community" },
   { label: "Live", href: "/admin_pro/learn/live" },

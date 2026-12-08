@@ -831,6 +831,91 @@ export function SponsorReportButton({ sponsor, email }: { sponsor: string; email
   );
 }
 
+/** The sponsor's private dashboard: copy the link, email it, or reset it. */
+export function SponsorDashboardButtons({ sponsor, email }: { sponsor: string; email: string | null }) {
+  const { busy, msg, run } = useAction();
+  const [url, setUrl] = useState<string | null>(null);
+  const call = (action: "link" | "send" | "reset") => send("/api/admin/learn/scholarships/sponsors/dashboard", "POST", { sponsor, action, to: email });
+  return (
+    <div className="flex flex-col gap-2" data-testid="sponsor-dashboard-tools">
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          className={ghost}
+          disabled={busy}
+          data-testid="sponsor-dashboard-copy"
+          onClick={() =>
+            void run(async () => {
+              const r = await call("link");
+              setUrl(r.url);
+              await navigator.clipboard?.writeText(r.url).catch(() => {});
+              return "Dashboard link copied.";
+            })
+          }
+        >
+          Copy dashboard link
+        </button>
+        <button
+          type="button"
+          className={ghost}
+          disabled={busy || !email}
+          title={email ? undefined : "Add a sponsor email on their awards first"}
+          data-testid="sponsor-dashboard-send"
+          onClick={() => void run(async () => `Dashboard link sent to ${(await call("send")).sentTo}.`)}
+        >
+          Email the link
+        </button>
+        <button
+          type="button"
+          className={ghost}
+          disabled={busy}
+          data-testid="sponsor-dashboard-reset"
+          onClick={() => {
+            if (!confirm(`Reset the dashboard link for ${sponsor}? The old link stops working.`)) return;
+            void run(async () => {
+              const r = await call("reset");
+              setUrl(r.url);
+              return "New link made: the old one no longer works.";
+            });
+          }}
+        >
+          Reset link
+        </button>
+      </div>
+      {url && (
+        <a href={url} target="_blank" rel="noreferrer" className="break-all font-dm text-[12px] text-[var(--a-blue)] hover:underline" data-testid="sponsor-dashboard-url">
+          {url}
+        </a>
+      )}
+      <Msg msg={msg} />
+    </div>
+  );
+}
+
+/** Follow-up on a "become a sponsor" request. */
+export function SponsorLeadActions({ id, status, note }: { id: string; status: string; note: string | null }) {
+  const { busy, msg, run } = useAction();
+  const [st, setSt] = useState(status);
+  const [n, setN] = useState(note ?? "");
+  return (
+    <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-start" data-testid="sponsor-lead-actions">
+      <select className={input + " mt-0 sm:w-44"} value={st} onChange={(e) => setSt(e.target.value)} aria-label="Status" data-testid="sponsor-lead-status">
+        <option value="new">New</option>
+        <option value="contacted">Contacted</option>
+        <option value="active">Active sponsor</option>
+        <option value="declined">Declined</option>
+      </select>
+      <input className={input + " mt-0 flex-1"} value={n} onChange={(e) => setN(e.target.value)} maxLength={2000} placeholder="Private note" aria-label="Private note" />
+      <div>
+        <button type="button" className={ghost} disabled={busy} data-testid="sponsor-lead-save" onClick={() => void run(async () => (await send(`/api/admin/learn/scholarships/sponsor-leads/${id}`, "PATCH", { status: st, note: n || null }), "Saved."))}>
+          Save
+        </button>
+        <Msg msg={msg} />
+      </div>
+    </div>
+  );
+}
+
 interface MailCheckResult {
   account: string;
   from: string;

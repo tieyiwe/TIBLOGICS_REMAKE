@@ -22,8 +22,12 @@ const SITE = (process.env.NEXT_PUBLIC_APP_URL ?? process.env.NEXTAUTH_URL ?? "ht
 export const DONATE_FROM = { arfa: "/learning-box", scholarship: "/tilo-vision-scholarship", about: "/about", partners: "/contact", products: "/products" } as const;
 export type DonateFrom = keyof typeof DONATE_FROM;
 
-export async function createDonationCheckout(d: { amountCents: number; frequency: Frequency; locale: string; from: DonateFrom }, headers?: Headers | null): Promise<string> {
-  const metadata = { product: DONATION_PRODUCT, frequency: d.frequency, locale: isLocale(d.locale) ? d.locale : "en" };
+export async function createDonationCheckout(
+  d: { amountCents: number; frequency: Frequency; locale: string; from: DonateFrom; name?: string | null; email?: string | null },
+  headers?: Headers | null,
+): Promise<string> {
+  const donorName = d.name?.replace(/[\u0000-\u001F\u007F]/g, "").trim().slice(0, 120) || null;
+  const metadata = { product: DONATION_PRODUCT, frequency: d.frequency, locale: isLocale(d.locale) ? d.locale : "en", ...(donorName ? { donorName } : {}) };
   const product_data = {
     name: "Tilo Vision Scholarship fund",
     description:
@@ -35,6 +39,8 @@ export async function createDonationCheckout(d: { amountCents: number; frequency
     success_url: `${SITE}/tilo-vision-scholarship/thank-you?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${SITE}${DONATE_FROM[d.from]}?donation=cancelled`,
     metadata,
+    // The donor's email from the donate box, filled in on Stripe's page.
+    ...(d.email ? { customer_email: d.email } : {}),
     allow_promotion_codes: false,
     locale: (d.locale === "fr" ? "fr" : d.locale === "sw" ? "auto" : "en") as Stripe.Checkout.SessionCreateParams.Locale,
   };
@@ -88,7 +94,8 @@ export async function recordDonation(session: Stripe.Checkout.Session): Promise<
   await ensureScholarshipTables();
   const frequency: Frequency = session.metadata?.frequency === "monthly" ? "monthly" : "once";
   const email = (session.customer_details?.email ?? session.customer_email ?? "").trim().toLowerCase() || null;
-  const name = session.customer_details?.name?.trim().slice(0, 120) || null;
+  // The name typed in the donate box first, else the one given to Stripe.
+  const name = session.metadata?.donorName?.trim().slice(0, 120) || session.customer_details?.name?.trim().slice(0, 120) || null;
   const locale = isLocale(session.metadata?.locale) ? session.metadata!.locale : "en";
   const amountCents = session.amount_total ?? 0;
   const customerId = idOf(session.customer as string | { id: string } | null);

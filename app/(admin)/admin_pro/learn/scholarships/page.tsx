@@ -11,7 +11,8 @@ import { scholarshipTablesReady } from "@/lib/learn/scholarship/db";
 import ScholarSeal from "@/components/learn/scholarship/ScholarSeal";
 import { LEARN_TABS } from "../tabs";
 import { autoSponsorReportsOn, lastSponsorReports, sponsorKey, type LastSponsorReport } from "@/lib/learn/scholarship/sponsor-reports";
-import { ApplicationActions, ApplicationsToggle, ApproveAll, ApproveButton, AwardActions, AwardForm, DeleteDraft, EditScholarship, MailCheck, SponsorAutoToggle, SponsorReportButton } from "./ScholarshipsAdmin";
+import { ApplicationActions, ApplicationsToggle, ApproveAll, ApproveButton, AwardActions, AwardForm, DeleteDraft, EditScholarship, MailCheck, SponsorAutoToggle, SponsorDashboardButtons, SponsorLeadActions, SponsorReportButton } from "./ScholarshipsAdmin";
+import { listSponsorLeads } from "@/lib/learn/scholarship/sponsor-leads";
 
 export const dynamic = "force-dynamic";
 
@@ -59,6 +60,7 @@ export default async function ScholarshipsPage({ searchParams }: { searchParams:
     ? await Promise.all([autoSponsorReportsOn(), lastSponsorReports().catch(() => new Map<string, LastSponsorReport>())])
     : [true, new Map<string, LastSponsorReport>()];
   const donations = ready ? await donationSummary().catch(() => null) : null;
+  const sponsorLeads = await listSponsorLeads().catch(() => []);
   const editable = (r: ScholarshipRow) => ({
     id: r.id, status: r.status, name: r.name, email: r.email, locale: r.locale, trackCount: r.trackCount, coveragePct: r.coveragePct, trackIds: r.trackIds,
     message: r.message, note: r.note, offerDays: r.offerDays, used: r.picks.length, sponsorName: r.sponsorName, sponsorEmail: r.sponsorEmail, pickDays: r.pickDays, completeDays: r.completeDays,
@@ -345,6 +347,31 @@ export default async function ScholarshipsPage({ searchParams }: { searchParams:
           </ul>
         )}
       </Card>
+      <div id="sponsor-requests" className="scroll-mt-24">
+        <Card title="Sponsor requests" subtitle="From “Become a sponsor” on the scholarship pages. Each one gets a thank-you email and alerts the scholarship inbox. Once they fund awards, put their name on the awards: they then get the dashboard and reports." padded={false}>
+          {sponsorLeads.length === 0 ? (
+            <p className="p-5 font-dm text-[13.5px] text-[var(--a-ink-3)]">No sponsor request yet.</p>
+          ) : (
+            <ul className="divide-y divide-[var(--a-border)]" data-testid="sponsor-leads">
+              {sponsorLeads.map((l) => (
+                <li key={l.id} className="p-4 sm:p-5" data-testid="sponsor-lead">
+                  <p className="font-dm text-[15px] font-semibold text-[var(--a-ink)]">
+                    {l.name}
+                    {l.orgName ? <span className="font-normal text-[var(--a-ink-3)]"> · {l.orgName}</span> : null}
+                  </p>
+                  <p className="break-words font-dm text-[13px] text-[var(--a-ink-2)]">
+                    <a href={`mailto:${l.email}`} className="text-[var(--a-blue)] hover:underline">{l.email}</a> · {l.kind}
+                    {l.country ? ` · ${l.country}` : ""}
+                    {l.support ? ` · would fund: ${l.support}` : ""} · {l.status} · {l.createdAt.toISOString().slice(0, 10)}
+                  </p>
+                  {l.message && <p className="mt-2 whitespace-pre-line rounded-[var(--a-radius-control)] bg-[var(--a-surface-2)] p-3 font-dm text-[13px] text-[var(--a-ink)]">{l.message}</p>}
+                  {award && <SponsorLeadActions id={l.id} status={l.status} note={l.note} />}
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+      </div>
       <div id="donations" className="scroll-mt-24">
         <Card
           title="Donations to the scholarship fund"
@@ -423,6 +450,7 @@ export default async function ScholarshipsPage({ searchParams }: { searchParams:
                   </Link>
                 </div>
                 {award && <SponsorReportButton sponsor={x.name} email={x.email} />}
+                {award && <SponsorDashboardButtons sponsor={x.name} email={x.email} />}
               </li>
             ))}
           </ul>

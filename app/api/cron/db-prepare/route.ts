@@ -48,6 +48,8 @@ const STEPS: Array<[string, () => Promise<unknown>]> = [
   ["lib/learn/quiz-session", () => import("@/lib/learn/quiz-session").then((m) => m.ensureQuizSessionTable())],
   ["lib/learn/purchases", () => import("@/lib/learn/purchases").then((m) => m.ensureTrackPurchaseTable())],
   ["lib/learn/scholarship/db", () => import("@/lib/learn/scholarship/db").then((m) => m.ensureScholarshipTables())],
+  ["lib/learn/scholarship/sponsor-leads", () => import("@/lib/learn/scholarship/sponsor-leads").then((m) => m.ensureSponsorLeadTable())],
+  ["lib/learn/orgs/db", () => import("@/lib/learn/orgs/db").then((m) => m.ensureOrgTables())],
   ["lib/learn/join/pending", () => import("@/lib/learn/join/pending").then((m) => m.ensurePendingEnrollmentTable())],
   ["lib/learn/leaderboard", () => import("@/lib/learn/leaderboard").then((m) => m.ensureLeaderboardColumn())],
   ["lib/reviews/db", () => import("@/lib/reviews/db").then((m) => m.ensureReviewTables())],

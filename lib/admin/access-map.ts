@@ -76,6 +76,8 @@ export const PAGE_RULES: AccessRule[] = [
   { path: "/admin_pro/learn/youth", key: "learners" },
   // Teams show owners, members and billing; the Teams API is admin-only too.
   { path: "/admin_pro/learn/teams", key: "__admin__" },
+  // Organizations (deals and inquiries) show members and contacts: admin only, like Teams.
+  { path: "/admin_pro/learn/organizations", key: "__admin__" },
   { path: "/admin_pro/blog", key: "blog" },
   { path: "/admin_pro/newsletter", key: "blog" },
   { path: "/admin_pro/events", key: "events" },
@@ -145,6 +147,7 @@ export const API_RULES: AccessRule[] = [
   { path: "/api/admin/learn", key: "events" },
   { path: "/api/admin/learn/learners", key: "learners" },
   { path: "/api/admin/learn/scholarships", key: "learners" },
+  { path: "/api/admin/learn/organizations", key: "__admin__" },
   // The message composer's learner picker.
   { path: "/api/admin/learn/learners/search", key: "communications" },
   { path: "/api/admin/finance", key: "finance" },

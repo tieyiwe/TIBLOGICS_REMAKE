@@ -2,7 +2,7 @@ import prisma from "@/lib/prisma";
 import { ensureMasteryTables } from "@/lib/learn/mastery/db";
 import { ensureTeamTables } from "./db";
 import { plansForTeam } from "./plan";
-import { TEAM_TRACKS } from "@/lib/learn/team/tracks";
+import { teamTrackWhere } from "@/lib/learn/team/tracks";
 
 // What a team manager sees about members. PRIVACY: this file is the only
 // reader for manager views, and it reads ONLY these sources:
@@ -23,8 +23,10 @@ export interface TrackRef {
   title: string;
 }
 
-async function liveTracks(): Promise<TrackRef[]> {
-  return prisma.learnTrack.findMany({ where: TEAM_TRACKS, orderBy: { sortOrder: "asc" }, select: { id: true, slug: true, title: true } });
+/** The team's tracks: every team track, or an organization's programs. */
+async function liveTracks(teamId: string): Promise<TrackRef[]> {
+  const team = await prisma.team.findUnique({ where: { id: teamId }, select: { settings: true } });
+  return prisma.learnTrack.findMany({ where: teamTrackWhere(team?.settings), orderBy: { sortOrder: "asc" }, select: { id: true, slug: true, title: true } });
 }
 
 /** Lesson ids per live track. */
@@ -250,7 +252,7 @@ export interface TeamReport {
 }
 
 export async function teamReport(teamId: string): Promise<TeamReport> {
-  const [{ rows, ids, names }, tracks] = await Promise.all([teamMembers(teamId), liveTracks()]);
+  const [{ rows, ids, names }, tracks] = await Promise.all([teamMembers(teamId), liveTracks(teamId)]);
   const activeIds = rows.filter((r) => r.status === "active" && r.studentId).map((r) => r.studentId!);
   const [act, { progress }, quizzes, assignments, plans] = await Promise.all([
     activity(ids),
@@ -383,7 +385,7 @@ export async function memberDetail(teamId: string, memberId: string): Promise<Me
     prisma.quiz.findMany({ select: { id: true, module: { select: { title: true, sortOrder: true, track: { select: { title: true, sortOrder: true } } } } } }),
     prisma.teamAssignment.findMany({ where: { teamId, studentId: sid } }),
   ]);
-  const tracks = await liveTracks();
+  const tracks = await liveTracks(teamId);
   const a = report.get(sid)!;
   const student = await prisma.student.findUnique({ where: { id: sid }, select: { name: true } });
   const qmap = new Map(quizzes.map((q) => [q.id, q]));

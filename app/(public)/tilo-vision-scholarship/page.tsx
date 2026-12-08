@@ -7,7 +7,7 @@ import { liveTracks } from "@/lib/learn/scholarship/service";
 import { applicationsOpen } from "@/lib/learn/scholarship/applications";
 import ScholarSeal from "@/components/learn/scholarship/ScholarSeal";
 import ApplyForm from "@/components/learn/scholarship/ApplyForm";
-import { DonateInline } from "@/components/donate/Donate";
+import { TiloMission, TiloSupport } from "@/components/learn/scholarship/SupportTilo";
 
 export const dynamic = "force-dynamic";
 
@@ -48,6 +48,9 @@ export default async function TiloVisionScholarshipPage() {
               <a href="#donate" className="inline-flex min-h-12 items-center rounded-full border border-[#F9A738] px-6 text-sm font-bold text-[#F9A738] hover:bg-white/10" data-testid="hero-donate">
                 {t("donate.button")}
               </a>
+              <a href="#sponsor" className="inline-flex min-h-12 items-center rounded-full border border-white/30 px-6 text-sm font-bold text-white hover:bg-white/10" data-testid="hero-sponsor">
+                {t("learn.tilo.support.sponsor.title")}
+              </a>
               <Link href="/learning-box" className="inline-flex min-h-12 items-center rounded-full border border-white/30 px-6 text-sm font-bold text-white hover:bg-white/10">
                 {t("learn.scholarApply.seeTracks")}
               </Link>
@@ -60,7 +63,8 @@ export default async function TiloVisionScholarshipPage() {
       </section>
 
       <div className="mx-auto mt-10 max-w-6xl px-4">
-        <div className="grid gap-4 md:grid-cols-3">
+        <TiloMission />
+        <div className="mt-10 grid gap-4 md:grid-cols-3">
           {[1, 2, 3].map((n) => (
             <div key={n} className={card}>
               <p className="text-2xl font-black text-[var(--orange2)]">{t(`learn.scholarApply.cover.${n}.big`)}</p>
@@ -114,17 +118,9 @@ export default async function TiloVisionScholarshipPage() {
           )}
         </section>
 
-        <section id="donate" className="mt-10 scroll-mt-28 grid gap-6 rounded-3xl bg-gradient-to-br from-[#1B2A5E] to-[#27407F] p-6 text-white sm:p-10 lg:grid-cols-[1fr_1.1fr] lg:items-center">
-          <div>
-            <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#F9A738]">{t("donate.kicker")}</p>
-            <h2 className="mt-2 text-2xl font-black sm:text-3xl">{t("donate.title")}</h2>
-            <p className="mt-3 text-sm leading-relaxed text-white/85 sm:text-base">{t("donate.explain")}</p>
-            <p className="mt-3 text-sm leading-relaxed text-white/70">{t("donate.where")}</p>
-          </div>
-          <div className="rounded-2xl bg-white p-5 text-[#0D1B2A] sm:p-6">
-            <DonateInline from="scholarship" />
-          </div>
-        </section>
+        <div className="mt-12">
+          <TiloSupport from="scholarship" />
+        </div>
 
         <section className="mt-10">
           <h2 className="text-xl font-black text-[var(--ink)]">{t("learn.scholarApply.faq.title")}</h2>

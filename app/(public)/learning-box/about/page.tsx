@@ -3,7 +3,7 @@ import Link from "next/link";
 import { getLocale, getT } from "@/lib/i18n/server";
 import { pageMetadata } from "@/lib/seo/meta";
 import ScholarSeal from "@/components/learn/scholarship/ScholarSeal";
-import { DonateInline } from "@/components/donate/Donate";
+import { TiloMission, TiloSupport } from "@/components/learn/scholarship/SupportTilo";
 import { applicationsOpen } from "@/lib/learn/scholarship/applications";
 
 export const dynamic = "force-dynamic";
@@ -32,6 +32,7 @@ export default async function AboutArfaPage() {
     ["how", t("arfaAbout.menu.how")],
     ["who", t("arfaAbout.menu.who")],
     ["scholarship", t("arfaAbout.menu.scholarship")],
+    ["sponsor", t("learn.tilo.support.sponsor.title")],
     ["donate", t("arfaAbout.menu.donate")],
   ] as const;
 
@@ -143,6 +144,9 @@ export default async function AboutArfaPage() {
               <ScholarSeal size={150} />
             </div>
           </div>
+          <div className="px-6 pb-8 sm:px-10">
+            <TiloMission />
+          </div>
           <div className="grid gap-4 px-6 sm:px-10 md:grid-cols-3">
             {[1, 2, 3].map((n) => (
               <div key={n} className={card}>
@@ -194,22 +198,10 @@ export default async function AboutArfaPage() {
           </div>
         </section>
 
-        {/* Donate to the scholarship */}
-        <section
-          id="donate"
-          className="mt-10 grid scroll-mt-40 gap-6 rounded-3xl bg-gradient-to-br from-[#1B2A5E] to-[#27407F] p-6 text-white sm:p-10 lg:grid-cols-[1fr_1.1fr] lg:items-center"
-          data-testid="about-arfa-donate"
-        >
-          <div>
-            <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#F9A738]">{t("arfaAbout.donate.kicker")}</p>
-            <h2 className="mt-2 text-2xl font-black sm:text-3xl">{t("arfaAbout.donate.title")}</h2>
-            <p className="mt-3 text-sm leading-relaxed text-white/85 sm:text-base">{t("arfaAbout.donate.body")}</p>
-            <p className="mt-3 text-sm leading-relaxed text-white/70">{t("donate.where")}</p>
-          </div>
-          <div className="rounded-2xl bg-white p-5 text-[#0D1B2A] sm:p-6">
-            <DonateInline from="arfa" />
-          </div>
-        </section>
+        {/* Support: become a sponsor, or just give */}
+        <div className="mt-12">
+          <TiloSupport from="arfa" />
+        </div>
 
         {/* Start */}
         <section className="mt-10 flex flex-col items-start gap-4 rounded-3xl border border-[var(--border)] bg-white p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">

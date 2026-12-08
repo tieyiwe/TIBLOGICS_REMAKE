@@ -309,6 +309,21 @@ export default async function LearningBoxPage({ searchParams }: Props) {
       {/* Team plans: seats for a company */}
       <div className="mx-auto max-w-6xl px-4 py-14">
         <TeamsOffer mode="link" seatPriceCents={teamPricing.seatPriceCents} minSeats={teamPricing.minSeats} />
+        {/* Organizations: a custom package (governments, NGOs, schools, companies) */}
+        <Link
+          href="/learning-box/organizations"
+          className="mt-5 flex flex-col gap-4 rounded-2xl border border-[var(--border)] bg-gradient-to-r from-[#EEF2FB] to-white p-6 hover:border-[#1B2A5E] sm:flex-row sm:items-center"
+          data-testid="academy-organizations"
+        >
+          <span className="min-w-0 flex-1">
+            <span className="flex items-center gap-2">
+              <span className="text-lg font-black text-[var(--ink)]">{t("learn.org.card.title")}</span>
+              <span className="rounded-full bg-[#1B2A5E] px-2 py-0.5 text-[11px] font-bold text-white">{t("learn.org.card.badge")}</span>
+            </span>
+            <span className="mt-1 block text-sm leading-relaxed text-[var(--ink2)]">{t("learn.org.card.body")}</span>
+          </span>
+          <span className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full bg-[var(--ink)] px-5 text-sm font-bold text-white">{t("learn.org.card.cta")} →</span>
+        </Link>
         {/* The Tilo Vision Scholarship (/tilo-vision-scholarship) */}
         <Link
           href="/tilo-vision-scholarship"

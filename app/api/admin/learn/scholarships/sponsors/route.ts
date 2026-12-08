@@ -5,6 +5,7 @@ import { normEmail } from "@/lib/growth/outreach/normalize";
 import { scholarshipWriter } from "@/lib/learn/scholarship/guard";
 import { sponsorReport } from "@/lib/learn/scholarship/admin";
 import { sendSponsorReport } from "@/lib/learn/scholarship/emails";
+import { sponsorDashboardUrl } from "@/lib/learn/scholarship/sponsor-dashboard";
 import { logManualSponsorReport, setAutoSponsorReports } from "@/lib/learn/scholarship/sponsor-reports";
 
 // Email a sponsor their impact report (to the sponsor email on their awards,
@@ -21,7 +22,8 @@ export async function POST(req: NextRequest) {
   const to = parsed.data.to ? normEmail(parsed.data.to) : r.email;
   if (!to) return NextResponse.json({ error: "Add a sponsor email (on an award or here)." }, { status: 400 });
   try {
-    await sendSponsorReport(to, r);
+    const dashboard = await sponsorDashboardUrl(r.sponsor).catch(() => null);
+    await sendSponsorReport(to, r, { dashboard });
   } catch (err) {
     console.error("[admin/scholarships/sponsors]", err);
     return NextResponse.json({ error: "The email could not be sent." }, { status: 502 });

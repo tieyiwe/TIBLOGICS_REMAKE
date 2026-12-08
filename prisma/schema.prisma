@@ -3592,6 +3592,56 @@ model ScholarshipDonation {
   @@index([stripeSubscriptionId])
 }
 
+/// An organization asking for an ARFA program for its members (public form
+/// /learning-box/organizations; lib/learn/orgs, created at runtime).
+/// status: new | meeting | proposal | won | lost. teamId: the deal made from it.
+model OrgInquiry {
+  id          String   @id
+  orgName     String
+  orgType     String   @default("other")
+  members     String
+  country     String
+  city        String?
+  contactName String
+  contactRole String?
+  email       String
+  phone       String?
+  website     String?
+  goals       String?
+  locale      String   @default("en")
+  status      String   @default("new")
+  note        String?
+  teamId      String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @default(now())
+
+  @@index([status, createdAt])
+  @@index([email])
+}
+
+/// Someone offering to sponsor Tilo Vision Scholarships (public form;
+/// lib/learn/scholarship/sponsor-leads.ts, created at runtime).
+/// kind: individual | company | foundation | government | ngo | other.
+/// status: new | contacted | active | declined.
+model ScholarshipSponsorLead {
+  id          String   @id
+  name        String
+  email       String
+  orgName     String?
+  kind        String   @default("individual")
+  country     String?
+  support     String?
+  message     String?
+  locale      String   @default("en")
+  status      String   @default("new")
+  note        String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @default(now())
+
+  @@index([status, createdAt])
+  @@index([email])
+}
+
 /// A sponsor impact report sent (lib/learn/scholarship/sponsor-reports.ts,
 /// created at runtime). key: "auto:<sponsor>:<YYYY-MM>" for the automatic
 /// monthly report (claimed before sending), "manual:<id>" for one sent from

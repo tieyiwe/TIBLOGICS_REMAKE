@@ -12,6 +12,7 @@ import { ensureLearnEditColumns } from "@/lib/learn/admin/columns";
 import { getT } from "@/lib/i18n/server";
 import { purchasedTrackIds } from "@/lib/learn/purchases";
 import { getMembership } from "@/lib/learn/team/access";
+import { orgTrackLimit } from "@/lib/learn/orgs/config";
 import { getAccountState, isLockedOut } from "@/lib/learn/account-status";
 import { ensureYouthColumns, getYouthProfile, youthGate, type YouthGate } from "@/lib/learn/youth-account";
 
@@ -132,7 +133,7 @@ export type Entitlement = {
   currentPeriodEnd: Date | null;
   cancelAtPeriodEnd: boolean;
   /** Set when access comes from a team seat (lib/learn/team). */
-  team?: { id: string; name: string; role: string };
+  team?: { id: string; name: string; role: string; /** An organization deal limited to these programs (lib/learn/orgs); absent = every track. */ trackIds?: string[] };
   /**
    * Also opens the tracks sold on their own monthly plan
    * (lib/learn/track-monthly.ts): comps, the owner, team seats, and
@@ -164,6 +165,7 @@ export async function getEntitlement(studentId: string | null | undefined): Prom
   // window) counts like a subscription. The learner's own subscription, when
   // healthy, still wins (it carries their billing details).
   const m = await getMembership(studentId);
+  const orgLimit = m ? orgTrackLimit(m.team.settings) : null;
   if (m?.entitled) {
     return {
       entitled: true,
@@ -174,7 +176,7 @@ export async function getEntitlement(studentId: string | null | undefined): Prom
       graceUntil: null,
       currentPeriodEnd: null,
       cancelAtPeriodEnd: false,
-      team: { id: m.team.id, name: m.team.name, role: m.role },
+      team: { id: m.team.id, name: m.team.name, role: m.role, ...(orgLimit ? { trackIds: orgLimit } : {}) },
       includesSeparate: true,
     };
   }
@@ -296,13 +298,17 @@ export const getAccess = cache(async (studentId: string | null | undefined): Pro
       if (entitlement.entitled) excluded = [...new Set([...excluded, ...youth])];
     }
   }
+  // An organization seat limited to some programs: those tracks only, like
+  // tracks of one's own (lib/learn/orgs). Never the youth lanes.
+  const orgTracks = entitlement.entitled ? entitlement.team?.trackIds : undefined;
+  if (orgTracks) subscribed = [...new Set([...subscribed, ...orgTracks.filter((id) => !youth.includes(id))])];
   return {
     entitlement,
-    all: entitlement.entitled,
+    all: entitlement.entitled && !orgTracks,
     excluded,
     purchased,
     subscribed,
-    any: entitlement.entitled || purchased.length > 0 || subscribed.length > 0,
+    any: (entitlement.entitled && !orgTracks) || purchased.length > 0 || subscribed.length > 0,
     youthGate: gate,
     youthHeld,
   };

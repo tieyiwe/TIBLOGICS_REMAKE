@@ -300,8 +300,21 @@ export interface SponsorReport {
 
 const usd = (c: number) => `$${(c / 100).toLocaleString("en-US", { minimumFractionDigits: c % 100 ? 2 : 0, maximumFractionDigits: 2 })}`;
 
+/** The sponsor's private dashboard link (English, like the reports). */
+export async function sendSponsorDashboardLink(to: string, sponsor: string, url: string) {
+  const t = translator("en");
+  const body =
+    p(`Thank you for supporting The Tilo Vision Scholarship. Your private sponsor dashboard is ready: it shows the scholars you fund (first name and initial), the tracks they study, their progress and the certificates they earn, updated live.`) +
+    p(`Keep this link to yourself: anyone with it can open your dashboard. If you need a new link, just reply to this email.`);
+  await scholarshipMailer.emails.send({
+    to,
+    subject: `Your Tilo Vision Scholarship sponsor dashboard: ${sponsor}`,
+    html: shell(t, esc(`Your sponsor dashboard: ${sponsor}`), body, { href: url, label: "Open my sponsor dashboard →" }),
+  });
+}
+
 /** The sponsor's impact report (English): totals and each scholar by first name and initial. */
-export async function sendSponsorReport(to: string, r: SponsorReport, opts: { monthly?: boolean } = {}) {
+export async function sendSponsorReport(to: string, r: SponsorReport, opts: { monthly?: boolean; dashboard?: string | null } = {}) {
   const t = translator("en");
   const monthName = r.month ? new Intl.DateTimeFormat("en", { month: "long", year: "numeric", timeZone: "UTC" }).format(r.month.start) : "";
   const plural = (n: number, one: string, other: string) => `${n} ${n === 1 ? one : other}`;
@@ -320,6 +333,7 @@ export async function sendSponsorReport(to: string, r: SponsorReport, opts: { mo
     r.scholars
       .map((s) => `<p style="font-size:14px;font-weight:800;color:#131A1B;margin:16px 0 2px;">${esc(s.who)}</p>${s.tracks.length ? progressTable(t, s.tracks) : `<p style="font-size:13px;color:#8A9BA0;margin:0 0 8px;">Choosing tracks.</p>`}`)
       .join("") +
+    (opts.dashboard ? p(`Follow your scholars any time on your private dashboard: <a href="${opts.dashboard}" style="color:#1B2A5E;font-weight:700;">open my sponsor dashboard</a>.`) : "") +
     small("Scholars are shown by first name and initial only. Questions: reply to this email.") +
     (opts.monthly ? small("You receive this report at the start of each month. To stop it, reply to this email.") : "");
   await scholarshipMailer.emails.send({
@@ -345,6 +359,7 @@ export async function sendDonationThanks(to: { email: string; name: string | nul
     p(esc(t("donate.email.p2"))) +
     encouragement(t, true) +
     p(esc(t("donate.email.p3"))) +
+    p(t("donate.email.sign")) +
     (to.manage ? p(t("donate.email.manage", { link: `<a href="${to.manage}" style="color:#1B2A5E;font-weight:700;">${esc(t("donate.email.manageLink"))}</a>` })) : "") +
     small(esc(t("donate.email.legal")));
   await scholarshipMailer.emails.send({

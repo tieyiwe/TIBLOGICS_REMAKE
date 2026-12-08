@@ -1,6 +1,7 @@
 import prisma from "@/lib/prisma";
 import { ensureTeamTables } from "./db";
 import type { TeamRole } from "./config";
+import { orgActive, readOrg } from "@/lib/learn/orgs/config";
 
 // Team membership as an entitlement. Read by lib/learn/session.ts (so an
 // active member is treated like a subscriber) and lib/learn/ai-budget.ts (the
@@ -20,6 +21,8 @@ export interface TeamRow {
   graceUntil: Date | null;
   cancelAtPeriodEnd: boolean;
   createdAt: Date;
+  /** Team.settings (JSON): an organization deal keeps its programs and dates here (lib/learn/orgs). */
+  settings?: unknown;
 }
 
 /** Active | trialing | comped, or past_due inside the grace window. */
@@ -58,7 +61,8 @@ export async function getMembership(studentId: string | null | undefined): Promi
     const rows: TeamMembership[] = [];
     for (const s of seats) {
       const team = teams.find((t) => t.id === s.teamId);
-      if (team) rows.push({ memberId: s.id, role: s.role as TeamRole, team, entitled: teamEntitled(team), inGrace: teamInGrace(team) });
+      // An organization deal past its end date no longer opens anything.
+      if (team) rows.push({ memberId: s.id, role: s.role as TeamRole, team, entitled: teamEntitled(team) && orgActive(readOrg(team.settings)), inGrace: teamInGrace(team) });
     }
     rows.sort((a, b) => Number(b.entitled) - Number(a.entitled));
     return rows[0] ?? null;

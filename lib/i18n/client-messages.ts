@@ -30,6 +30,10 @@ const SERVER_ONLY = [
   "engageMail.",
   // The About ARFA page (server component).
   "arfaAbout.",
+  // ARFA for organizations: the page and the emails (the form travels with the learn area).
+  "learn.org.page.", "learn.org.email.", "learn.org.welcome.", "learn.org.card.",
+  // Supporting the scholarship: page texts and the sponsor's thank-you (the form travels with the learn area).
+  "learn.tilo.", "learn.sponsor.email.", "learn.sponsor.dash.",
 ];
 
 /**

@@ -20,6 +20,10 @@ export function DonateBox({ from, compact = false }: { from: From; compact?: boo
   const [custom, setCustom] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // Who is giving: the thank-you email is addressed to them.
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const contactOk = name.trim().length >= 2 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
   const dollars = preset ?? (Number(custom.replace(/[^0-9.]/g, "")) || 0);
   const cents = Math.round(dollars * 100);
   const valid = dollars >= MIN && dollars <= MAX;
@@ -37,13 +41,14 @@ export function DonateBox({ from, compact = false }: { from: From; compact?: boo
       onSubmit={async (e) => {
         e.preventDefault();
         if (!valid) return setError(t("donate.error.amount"));
+        if (!contactOk) return setError(t("donate.error.contact"));
         setBusy(true);
         setError("");
         try {
           const res = await fetch("/api/scholarship/donate", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ amountCents: cents, frequency, from }),
+            body: JSON.stringify({ amountCents: cents, frequency, from, name: name.trim(), email: email.trim() }),
           });
           const data = await res.json().catch(() => ({}));
           if (!res.ok || !data.url) throw new Error(data.error ?? t("donate.error.generic"));
@@ -95,6 +100,29 @@ export function DonateBox({ from, compact = false }: { from: From; compact?: boo
           </label>
         </div>
         <p className="mt-2 min-h-5 text-xs font-semibold text-emerald-800" aria-live="polite">{impact}</p>
+      </div>
+      <div className="grid gap-2 sm:grid-cols-2">
+        <input
+          value={name}
+          onChange={(e) => { setName(e.target.value); setError(""); }}
+          placeholder={t("donate.yourName")}
+          aria-label={t("donate.yourName")}
+          autoComplete="name"
+          maxLength={120}
+          data-testid="donate-name"
+          className="min-h-11 w-full rounded-xl border border-[#D2DCE8] bg-white px-3 text-sm text-[#0D1B2A] outline-none focus:border-[#F47C20]"
+        />
+        <input
+          type="email"
+          value={email}
+          onChange={(e) => { setEmail(e.target.value); setError(""); }}
+          placeholder={t("donate.yourEmail")}
+          aria-label={t("donate.yourEmail")}
+          autoComplete="email"
+          maxLength={254}
+          data-testid="donate-email"
+          className="min-h-11 w-full rounded-xl border border-[#D2DCE8] bg-white px-3 text-sm text-[#0D1B2A] outline-none focus:border-[#F47C20]"
+        />
       </div>
       {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
       <button
