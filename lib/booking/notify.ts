@@ -147,7 +147,7 @@ export function bookingIcs(a: Appointment, method: "REQUEST" | "CANCEL" = "REQUE
     `LOCATION:${icsText(a.zoomLink || "Online")}`,
     ...(a.zoomLink ? [`URL:${a.zoomLink}`] : []),
     `ORGANIZER;CN=TIBLOGICS:mailto:${organizer}`,
-    `ATTENDEE;CN=${icsText(`${a.firstName} ${a.lastName}`)};ROLE=REQ-PARTICIPANT;PARTSTAT=${a.attendance === "yes" ? "ACCEPTED" : a.attendance === "no" ? "DECLINED" : a.attendance === "maybe" ? "TENTATIVE" : "NEEDS-ACTION"};RSVP=TRUE:mailto:${a.email}`,
+    `ATTENDEE;CN="${`${a.firstName} ${a.lastName}`.replace(/["\r\n\\]/g, "").slice(0, 120)}";ROLE=REQ-PARTICIPANT;PARTSTAT=${a.attendance === "yes" ? "ACCEPTED" : a.attendance === "no" ? "DECLINED" : a.attendance === "maybe" ? "TENTATIVE" : "NEEDS-ACTION"};RSVP=TRUE:mailto:${a.email}`,
     `STATUS:${method === "CANCEL" ? "CANCELLED" : "CONFIRMED"}`,
     ...(method === "REQUEST"
       ? ["BEGIN:VALARM", "TRIGGER:-PT30M", "ACTION:DISPLAY", `DESCRIPTION:${icsText("TIBLOGICS meeting in 30 minutes")}`, "END:VALARM"]
