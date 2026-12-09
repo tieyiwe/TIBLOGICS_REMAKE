@@ -94,7 +94,7 @@ export default async function LearningBoxPage({ searchParams }: Props) {
       {/* Hero */}
       {/* pt clears the fixed Nav (5.5rem tall, 7.5rem from sm up) — without it
           the white header sits on top of the eyebrow and headline. */}
-      <section className="bg-[var(--ink)] px-4 pb-12 pt-32 text-white sm:pb-14 sm:pt-44">
+      <section className="bg-[var(--ink)] px-4 pb-12 pt-32 text-white sm:pb-14 sm:pt-36">
         <div className="learn-hero mx-auto max-w-6xl">
           {/* ARFA is the TIBLOGICS AI Academy platform: the brand is the headline,
               on one line from tablet width up. */}

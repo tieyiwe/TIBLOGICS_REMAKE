@@ -3,7 +3,10 @@ import Link from "next/link";
 import Hero from "@/components/public/Hero";
 import AiVsHumans from "@/components/public/AiVsHumans";
 import { trafficEntries } from "@/lib/ai-traffic";
-import AIBanner from "@/components/public/AIBanner";
+import AgentHeroScanner from "@/components/public/AgentHeroScanner";
+import HeroScanner from "@/components/public/HeroScanner";
+import { formatMoney } from "@/lib/blueprint/config";
+import { freeFirstScan, reportCents } from "@/lib/agent-ready/prices";
 import { ArrowRight, Bot, Zap, Brain, BookOpen, HeartPulse, Package, GraduationCap } from "lucide-react";
 import { getLocale, translatorFor } from "@/lib/i18n/server";
 import { pageMetadata } from "@/lib/seo/meta";
@@ -12,8 +15,6 @@ import JsonLd from "@/components/seo/JsonLd";
 import { webPageNode } from "@/lib/seo/jsonld";
 import { ORG_ID } from "@/lib/seo/site";
 import Testimonials from "@/components/reviews/Testimonials";
-
-const SERVICE_COUNT = 9;
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
@@ -58,75 +59,32 @@ const featuredProducts = [
 export default async function HomePage() {
   const locale = await getLocale();
   const t = translatorFor(locale);
-  const serviceCount = SERVICE_COUNT.toLocaleString(locale);
   const traffic = (await trafficEntries())[0];
+  const report = reportCents();
   return (
     <>
       <Hero />
-      {/* StatsBar is not rendered: all four of its values are hardcoded null in
-          components/public/StatsBar.tsx, so it drew a navy band of labels with no
-          numbers above them, directly above a panel that does show real figures.
-          Put the real numbers in that file and restore this line. */}
 
-      {/* AI agents vs humans: a dark band, the latest published figure
-          (Admin > AI Times > AI vs Humans). */}
-      <section className="relative overflow-hidden bg-[#08121D] py-20 sm:py-24" data-testid="home-aivh">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              "radial-gradient(50% 60% at 15% 0%, rgba(244,124,32,0.16), transparent 70%), radial-gradient(45% 55% at 90% 100%, rgba(34,81,163,0.30), transparent 70%)",
-          }}
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 opacity-[0.05]"
-          style={{
-            backgroundImage: "linear-gradient(rgba(255,255,255,0.7) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.7) 1px, transparent 1px)",
-            backgroundSize: "48px 48px",
-            maskImage: "radial-gradient(70% 70% at 50% 50%, black, transparent)",
-            WebkitMaskImage: "radial-gradient(70% 70% at 50% 50%, black, transparent)",
-          }}
-        />
-        <div className="relative mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-          <AiVsHumans entry={traffic} />
-        </div>
-      </section>
-
-      {/* How an engagement starts */}
-      <section className="bg-white py-20 sm:py-28">
+      {/* What we do: three core services and the rest as quick links */}
+      <section className="border-t border-[#ECE6DC] bg-white py-20 sm:py-28" data-testid="home-services">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <AIBanner />
-        </div>
-      </section>
-
-      {/* Services teaser */}
-      <section className="bg-[#F6F8FB] py-20 sm:py-28">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <SectionHead
-            tag={t("home.services.tag")}
-            title={t("home.services.title")}
-            link={{ href: "/services", label: t("home.services.all", { n: serviceCount }) }}
-          />
-          <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
-            {featuredServices.map((svc) => {
+          <SectionHead tag={t("home.p.services.kicker")} title={t("home.p.services.title")} lead={t("home.p.services.lead")} link={{ href: "/services", label: t("home.p.services.all") }} />
+          <div className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-3">
+            {featuredServices.map((svc, i) => {
               const Icon = svc.icon;
               return (
                 <Link
                   key={svc.key}
                   href="/services"
-                  className="group relative flex flex-col rounded-2xl border border-[#E3E9F2] bg-white p-7 shadow-[0_1px_2px_rgba(13,27,42,0.04)] transition-all duration-300 hover:-translate-y-1 hover:border-transparent hover:shadow-[0_24px_48px_-24px_rgba(13,27,42,0.28)]"
+                  className="group relative flex flex-col overflow-hidden rounded-[1.5rem] border border-[#ECE6DC] bg-[#FDFCFA] p-7 transition-all duration-300 hover:-translate-y-1 hover:border-[#DCD2C3] hover:bg-white hover:shadow-[0_32px_64px_-32px_rgba(11,23,38,0.3)] sm:p-8"
                 >
-                  <span
-                    className="flex h-12 w-12 items-center justify-center rounded-2xl"
-                    style={{ background: `linear-gradient(135deg, ${svc.color}1F, ${svc.color}0A)`, boxShadow: `inset 0 0 0 1px ${svc.color}26` }}
-                  >
-                    <Icon size={22} style={{ color: svc.color }} aria-hidden />
+                  <span className="font-dm text-[12px] font-semibold tracking-[0.2em] text-[#B4560F]">0{i + 1}</span>
+                  <span className="mt-6 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#0B1726] text-white">
+                    <Icon size={21} aria-hidden />
                   </span>
-                  <h3 className="mt-6 font-syne text-xl font-bold text-[#0D1B2A]">{t(`home.services.${svc.key}.name`)}</h3>
-                  <p className="mt-2 flex-1 font-dm text-[15px] leading-relaxed text-[#5A6E84]">{t(`home.services.${svc.key}.desc`)}</p>
-                  <span className="mt-6 inline-flex items-center gap-1.5 font-dm text-sm font-semibold text-[#1B3A6B]">
+                  <h3 className="mt-6 font-syne text-[1.35rem] font-semibold tracking-tight text-[#0B1726]">{t(`home.services.${svc.key}.name`)}</h3>
+                  <p className="mt-2.5 flex-1 font-dm text-[15px] leading-relaxed text-[#5A6A7E]">{t(`home.services.${svc.key}.desc`)}</p>
+                  <span className="mt-7 inline-flex items-center gap-1.5 font-dm text-[14px] font-semibold text-[#0B1726]">
                     {t("home.services.more")}
                     <ArrowRight size={15} className="transition-transform duration-300 group-hover:translate-x-1" aria-hidden />
                   </span>
@@ -134,50 +92,108 @@ export default async function HomePage() {
               );
             })}
           </div>
-          <Link href="/services" className="btn-ghost mt-6 text-sm sm:hidden">
-            {t("home.services.viewAll", { n: serviceCount })}
-          </Link>
+          <div className="mt-8 flex flex-wrap items-center gap-2">
+            <span className="mr-1 font-dm text-[13px] font-semibold text-[#7E8DA0]">{t("home.p.services.more")}</span>
+            {MORE_SERVICES.map((k) => (
+              <Link key={k} href={k === "visibility" ? "/ai-visibility" : "/services"} className="rounded-full border border-[#E2DBD0] bg-white px-3.5 py-1.5 font-dm text-[13px] font-medium text-[#3A4A5C] transition-colors hover:border-[#0B1726] hover:text-[#0B1726]">
+                {k === "visibility" ? t("vis.kicker") : t(`site.footer.svc.${k}`)}
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* Products teaser */}
-      <section className="bg-white py-20 sm:py-28">
+      {/* How we work: four steps */}
+      <section className="py-20 sm:py-28" data-testid="home-how">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <SectionHead
-            tag={t("home.products.tag")}
-            title={t("home.products.title")}
-            link={{ href: "/products", label: t("home.products.all") }}
-          />
-          <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <SectionHead tag={t("home.p.how.kicker")} title={t("home.p.how.title")} />
+          <ol className="mt-12 grid grid-cols-1 gap-px overflow-hidden rounded-[1.5rem] border border-[#E7E0D5] bg-[#E7E0D5] sm:grid-cols-2 lg:grid-cols-4">
+            {[1, 2, 3, 4].map((n) => (
+              <li key={n} className="flex flex-col bg-[#FBFAF7] p-7 sm:p-8">
+                <span className="font-display text-[2.4rem] italic leading-none text-[#C2611A]">0{n}</span>
+                <h3 className="mt-5 font-syne text-xl font-semibold text-[#0B1726]">{t(`home.p.how.${n}.title`)}</h3>
+                <p className="mt-2 font-dm text-[14.5px] leading-relaxed text-[#5A6A7E]">{t(`home.p.how.${n}.body`)}</p>
+              </li>
+            ))}
+          </ol>
+          <div className="mt-10 flex justify-center">
+            <Link href="/book" className="btn-primary" data-track="cta-book-call-how">
+              {t("home.p.ctaBook")} <ArrowRight size={16} aria-hidden />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* AI agents vs humans: the latest published figure (Admin > AI Times > AI vs Humans). */}
+      <section className="relative overflow-hidden bg-[#0B1726] py-20 sm:py-24" data-testid="home-aivh">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0"
+          style={{ background: "radial-gradient(50% 60% at 15% 0%, rgba(232,115,28,0.14), transparent 70%), radial-gradient(45% 55% at 90% 100%, rgba(34,81,163,0.28), transparent 70%)" }}
+        />
+        <div className="relative mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+          <AiVsHumans entry={traffic} />
+        </div>
+      </section>
+
+      {/* Free tools: the two scans */}
+      <section className="py-20 sm:py-28" data-testid="home-tools">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <SectionHead tag={t("home.p.scan.kicker")} title={t("home.p.scan.title")} lead={t("home.p.scan.lead")} />
+          <div className="mt-12 grid grid-cols-1 items-stretch gap-5 md:grid-cols-2 lg:gap-6" data-testid="home-scanners">
+            <AgentHeroScanner reportPrice={report ? formatMoney(report, locale) : null} freeFirst={freeFirstScan()} />
+            <HeroScanner compact />
+          </div>
+        </div>
+      </section>
+
+      {/* Built in-house: our own products */}
+      <section className="border-y border-[#ECE6DC] bg-white py-20 sm:py-28">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <SectionHead tag={t("home.p.products.kicker")} title={t("home.p.products.title")} lead={t("home.p.products.lead")} link={{ href: "/products", label: t("home.products.all").replace(/\s*→\s*$/, "") }} />
+          <div className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {featuredProducts.map((p) => (
               <Link
                 key={p.name}
                 href="/products"
-                className="group flex flex-col rounded-2xl border border-[#E3E9F2] bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:border-transparent hover:shadow-[0_24px_48px_-24px_rgba(13,27,42,0.28)]"
+                className="group flex flex-col rounded-[1.5rem] border border-[#ECE6DC] bg-[#FDFCFA] p-6 transition-all duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-[0_32px_64px_-32px_rgba(11,23,38,0.3)]"
               >
                 <div className="flex items-center justify-between">
-                  <span
-                    className="flex h-11 w-11 items-center justify-center rounded-xl"
-                    style={{ background: `linear-gradient(135deg, ${p.color}1F, ${p.color}0A)`, boxShadow: `inset 0 0 0 1px ${p.color}26` }}
-                  >
-                    <p.icon size={20} style={{ color: p.color }} aria-hidden />
+                  <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#EFE7DB] bg-white" style={{ color: p.color }}>
+                    <p.icon size={20} aria-hidden />
                   </span>
-                  <span className="rounded-full bg-[#F6F8FB] px-2.5 py-1 font-dm text-[11px] font-semibold uppercase tracking-[0.12em] text-[#5A6E84]">
-                    {t(`home.products.tag.${p.tag}`)}
-                  </span>
+                  <span className="font-dm text-[11px] font-semibold uppercase tracking-[0.16em] text-[#7E8DA0]">{t(`home.products.tag.${p.tag}`)}</span>
                 </div>
-                <h3 className="mt-6 font-syne text-lg font-bold text-[#0D1B2A]">{p.name}</h3>
-                <p className="mt-1.5 flex-1 font-dm text-sm leading-relaxed text-[#5A6E84]">{t(`home.products.${p.key}`)}</p>
-                <span className="mt-5 inline-flex items-center gap-1.5 font-dm text-sm font-semibold text-[#1B3A6B]">
+                <h3 className="mt-6 font-syne text-lg font-semibold text-[#0B1726]">{p.name}</h3>
+                <p className="mt-1.5 flex-1 font-dm text-[14px] leading-relaxed text-[#5A6A7E]">{t(`home.products.${p.key}`)}</p>
+                <span className="mt-5 inline-flex items-center gap-1.5 font-dm text-[14px] font-semibold text-[#0B1726]">
                   {t("home.products.more")}
                   <ArrowRight size={15} className="transition-transform duration-300 group-hover:translate-x-1" aria-hidden />
                 </span>
               </Link>
             ))}
           </div>
-          <Link href="/products" className="btn-ghost mt-6 text-sm sm:hidden">
-            {t("home.products.viewAll")}
-          </Link>
+        </div>
+      </section>
+
+      {/* Train your people: the academy and the organizations program */}
+      <section className="py-20 sm:py-24" data-testid="home-academy">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 items-center gap-8 overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#13294B] to-[#0B1726] p-8 text-white sm:p-12 lg:grid-cols-[1.3fr_1fr]">
+            <div>
+              <p className="font-dm text-[11px] font-semibold uppercase tracking-[0.18em] text-[#F4A261]">{t("home.p.academy.kicker")}</p>
+              <h2 className="mt-3 font-syne text-3xl font-semibold tracking-tight sm:text-4xl">{t("home.p.academy.title")}</h2>
+              <p className="mt-4 max-w-xl font-dm text-[15.5px] leading-relaxed text-[#C3CDD9]">{t("home.p.academy.body")}</p>
+            </div>
+            <div className="flex flex-col gap-3 sm:flex-row lg:flex-col lg:items-end">
+              <Link href="/learning-box" className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-6 py-3 font-dm text-[15px] font-semibold text-[#0B1726] transition-colors hover:bg-[#F6F1EA]">
+                {t("home.p.academy.cta")} <ArrowRight size={16} aria-hidden />
+              </Link>
+              <Link href="/learning-box/organizations" className="inline-flex items-center justify-center gap-2 rounded-full border border-white/25 px-6 py-3 font-dm text-[15px] font-semibold text-white transition-colors hover:border-white/60">
+                {t("home.p.academy.org")}
+              </Link>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -185,88 +201,37 @@ export default async function HomePage() {
       <Testimonials scope="site" locale={locale} />
 
       {/* FAQ: heading beside the answers; repeated as FAQPage structured data */}
-      <section className="bg-[#F6F8FB] py-20 sm:py-28">
+      <section className="border-t border-[#ECE6DC] bg-white py-20 sm:py-28">
         <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 sm:px-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16 lg:px-8">
           <div>
-            <Eyebrow>{t("home.faq.tag")}</Eyebrow>
-            <h2 className="mt-4 font-syne text-3xl font-extrabold tracking-tight text-[#0D1B2A] sm:text-4xl">{t("seo.faq")}</h2>
-            <p className="mt-4 max-w-md font-dm text-base leading-relaxed text-[#5A6E84]">{t("home.faq.intro")}</p>
-            <Link href="/contact" className="mt-6 inline-flex items-center gap-1.5 font-dm text-sm font-semibold text-[#1B3A6B] hover:text-[#B8500A]">
+            <p className="section-tag">{t("home.faq.tag")}</p>
+            <h2 className="mt-4 font-syne text-3xl font-semibold tracking-tight text-[#0B1726] sm:text-4xl">{t("seo.faq")}</h2>
+            <p className="mt-4 max-w-md font-dm text-base leading-relaxed text-[#5A6A7E]">{t("home.faq.intro")}</p>
+            <Link href="/contact" className="mt-6 inline-flex items-center gap-1.5 font-dm text-sm font-semibold text-[#0B1726] hover:text-[#B4560F]">
               {t("home.faq.contact")} <ArrowRight size={15} aria-hidden />
             </Link>
           </div>
-          <FaqBlock
-            bare
-            title={t("seo.faq")}
-            path="/"
-            items={HOME_FAQ.map((n) => ({ q: t(`seo.home.faq.${n}.q`), a: t(`seo.home.faq.${n}.a`) }))}
-          />
+          <FaqBlock bare title={t("seo.faq")} path="/" items={HOME_FAQ.map((n) => ({ q: t(`seo.home.faq.${n}.q`), a: t(`seo.home.faq.${n}.a`) }))} />
         </div>
       </section>
       <JsonLd data={webPageNode({ path: "/", name: t("home.meta.ogTitle"), description: t("home.meta.description"), about: ORG_ID, inLanguage: locale })} />
-
-      {/* Booking CTA: a dark card with a warm glow */}
-      <section className="bg-white py-20 sm:py-28">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <div className="relative overflow-hidden rounded-[28px] bg-[#0D1B2A] px-6 py-14 text-center sm:px-12 sm:py-20">
-            <div
-              aria-hidden
-              className="pointer-events-none absolute inset-0"
-              style={{
-                background:
-                  "radial-gradient(45% 70% at 50% 0%, rgba(244,124,32,0.28), transparent 70%), radial-gradient(40% 60% at 100% 100%, rgba(34,81,163,0.45), transparent 70%)",
-              }}
-            />
-            <div className="relative mx-auto max-w-2xl">
-              <Eyebrow light center>{t("home.cta.tag")}</Eyebrow>
-              <h2 className="mt-4 font-syne text-3xl font-extrabold tracking-tight text-white sm:text-5xl">{t("home.cta.title")}</h2>
-              <p className="mt-5 font-dm text-lg leading-relaxed text-white/70">{t("home.cta.body")}</p>
-              <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
-                <Link
-                  href="/book"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#F47C20] px-7 py-3.5 font-dm text-[15px] font-bold text-white shadow-[0_12px_30px_-10px_rgba(244,124,32,0.8)] transition hover:bg-[#E06A0E]"
-                  data-track="cta-book-call-home"
-                >
-                  {t("home.cta.book")}
-                </Link>
-                <Link
-                  href="/services"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/25 px-7 py-3.5 font-dm text-[15px] font-semibold text-white transition hover:border-white/60 hover:bg-white/5"
-                >
-                  {t("home.cta.explore")}
-                </Link>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
     </>
   );
 }
 
-/** Section label: small caps with a short orange rule. */
-function Eyebrow({ children, light = false, center = false }: { children: React.ReactNode; light?: boolean; center?: boolean }) {
-  return (
-    <p className={`flex items-center gap-3 font-dm text-xs font-bold uppercase tracking-[0.2em] ${light ? "text-[#F9A96B]" : "text-[#B8500A]"} ${center ? "justify-center" : ""}`}>
-      <span aria-hidden className="h-px w-8 bg-current opacity-70" />
-      {children}
-    </p>
-  );
-}
+const MORE_SERVICES = ["web", "mobile", "security", "data", "visibility", "training"] as const;
 
-function SectionHead({ tag, title, link }: { tag: string; title: string; link?: { href: string; label: string } }) {
+function SectionHead({ tag, title, lead, link }: { tag: string; title: string; lead?: string; link?: { href: string; label: string } }) {
   return (
-    <div className="flex items-end justify-between gap-6">
+    <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
       <div className="max-w-2xl">
-        <Eyebrow>{tag}</Eyebrow>
-        <h2 className="mt-4 font-syne text-3xl font-extrabold tracking-tight text-[#0D1B2A] sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]">{title}</h2>
+        <p className="section-tag">{tag}</p>
+        <h2 className="mt-4 font-syne text-[2rem] font-semibold leading-[1.1] tracking-[-0.015em] text-[#0B1726] sm:text-[2.6rem]">{title}</h2>
+        {lead && <p className="mt-4 max-w-xl font-dm text-[16px] leading-relaxed text-[#5A6A7E]">{lead}</p>}
       </div>
       {link && (
-        <Link
-          href={link.href}
-          className="group hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#D2DCE8] px-4 py-2 font-dm text-sm font-semibold text-[#1B3A6B] transition hover:border-[#1B3A6B] sm:inline-flex"
-        >
-          {link.label.replace(/\s*→\s*$/, "")}
+        <Link href={link.href} className="group inline-flex shrink-0 items-center gap-1.5 self-start whitespace-nowrap rounded-full border border-[#E2DBD0] bg-white px-4 py-2 font-dm text-[14px] font-semibold text-[#0B1726] transition hover:border-[#0B1726] sm:self-auto">
+          {link.label}
           <ArrowRight size={15} className="transition-transform duration-300 group-hover:translate-x-0.5" aria-hidden />
         </Link>
       )}

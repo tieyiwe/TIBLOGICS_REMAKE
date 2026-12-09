@@ -36,7 +36,7 @@ export default async function SponsorDashboardPage({ params }: { params: Promise
   ];
 
   return (
-    <div className="bg-[var(--s2)] pb-20 pt-28 sm:pt-40" data-testid="sponsor-dashboard">
+    <div className="bg-[var(--s2)] pb-20 pt-28 sm:pt-36" data-testid="sponsor-dashboard">
       <div className="mx-auto max-w-5xl px-4">
         <section className="flex flex-col gap-6 rounded-3xl bg-gradient-to-br from-[#1B2A5E] to-[#27407F] p-6 text-white sm:flex-row sm:items-center sm:p-10">
           <div className="min-w-0 flex-1">

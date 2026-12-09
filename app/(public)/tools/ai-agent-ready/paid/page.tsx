@@ -33,7 +33,7 @@ export default async function PaidScanPage({ searchParams }: Props) {
   }
   const key = ["unreachable", "refused", "timeout", "private", "invalid", "unpaid"].includes(error) ? error : "unreachable";
   return (
-    <div className="min-h-screen bg-[#F4F7FB] pb-20 pt-32 sm:pt-44">
+    <div className="min-h-screen bg-[#F4F7FB] pb-20 pt-28 sm:pt-36">
       <div className="mx-auto max-w-xl px-4 sm:px-6" data-testid="paid-scan-error">
         <div className="rounded-2xl border border-[#D2DCE8] bg-white p-6 sm:p-8">
           <AlertTriangle className="text-[#C77700]" size={26} aria-hidden />

@@ -89,7 +89,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default function AgrSupportPage() {
   return (
     <div className="min-h-screen bg-[#F4F7FB]" lang="en">
-      <section className="bg-[#0D1B2A] px-4 pb-12 pt-28 text-white sm:pb-14 sm:pt-40">
+      <section className="bg-[#0D1B2A] px-4 pb-12 pt-28 text-white sm:pb-14 sm:pt-36">
         <div className="mx-auto max-w-3xl">
           <p className="font-dm text-xs font-bold uppercase tracking-[0.2em] text-[#F9A738]">Support</p>
           <h1 className="mt-3 font-syne text-4xl font-extrabold leading-tight sm:text-5xl">

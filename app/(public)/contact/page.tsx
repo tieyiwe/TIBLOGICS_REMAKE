@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import PageHero from "@/components/public/PageHero";
 import { Mail, Clock, MessageSquare, Handshake, Building2, User, Phone, Globe, MapPin, FileText } from "lucide-react";
 import { useState } from "react";
 import OpenTiboButton from "@/components/public/OpenTiboButton";
@@ -253,15 +254,11 @@ export default function ContactPage() {
   const [showPartnership, setShowPartnership] = useState(false);
 
   return (
-    <div className="pt-32 sm:pt-44 pb-20 min-h-screen bg-[#F4F7FB]">
+    <div className="pb-20 min-h-screen">
       {showPartnership && <PartnershipModal onClose={() => setShowPartnership(false)} />}
+      <PageHero kicker={t("pages.contact.tag")} title={t("pages.contact.title")} lead={t("pages.contact.subtitle")} center />
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-12">
-          <span className="section-tag">{t("pages.contact.tag")}</span>
-          <h1 className="font-syne font-extrabold text-4xl text-[#0D1B2A] mt-2">{t("pages.contact.title")}</h1>
-          <p className="font-dm text-[#3A4A5C] text-lg mt-3">{t("pages.contact.subtitle")}</p>
-        </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* Contact info */}

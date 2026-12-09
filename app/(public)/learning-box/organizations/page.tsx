@@ -25,7 +25,7 @@ export default async function OrganizationsPage() {
   const card = "rounded-2xl border border-[var(--border)] bg-white p-6";
   return (
     <div className="bg-[var(--s2)] pb-20" data-testid="org-page">
-      <section className="bg-[var(--ink)] px-4 pb-12 pt-32 text-white sm:pb-14 sm:pt-44">
+      <section className="bg-[var(--ink)] px-4 pb-12 pt-32 text-white sm:pb-14 sm:pt-36">
         <div className="mx-auto max-w-6xl">
           <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#F9A738]">{t("learn.org.page.kicker")}</p>
           <h1 className="mt-3 max-w-4xl text-3xl font-black leading-tight sm:text-5xl">{t("learn.org.page.title")}</h1>

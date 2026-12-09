@@ -27,6 +27,24 @@ const RULES: Array<[string, string, number, string]> = [
   // AI Agent Readiness checks nobody bought: each holds the site's robots.txt
   // and links. Paid reports are kept (the buyer's link must keep working).
   ["AgentReadyScan", "createdAt", 45, `AND "tier" = 'free'`],
+  // Storage (2026-12): logs that only grow.
+  ["StaffEvent", "at", 365, ""],
+  ["AdminAuditLog", "at", 730, ""],
+  ["GrowthLeadEvent", "createdAt", 400, ""],
+  ["TouchAttribution", "createdAt", 400, ""],
+  // Send-once markers: Stripe retries a webhook for 3 days, the team digest is weekly.
+  ["SaleAlert", "createdAt", 60, ""],
+  ["TeamEmailClaim", "createdAt", 120, ""],
+  // Rate-limit windows that ended a day ago.
+  ["RateLimit", "resetAt", 1, ""],
+];
+
+// Heavy columns emptied once they are old, keeping the row (the record and
+// its status stay; only the bulk goes). A paid delivery's copy of the email
+// (up to 400 KB of HTML) after 6 months: "Resend" rebuilds the email from the
+// purchase itself, so nothing breaks.
+const SLIMS: Array<[string, string, number, string]> = [
+  ["PaidDelivery", "createdAt", 180, `"html" = '', "text" = NULL`],
 ];
 
 export async function GET(req: NextRequest) {
@@ -50,5 +68,16 @@ export async function GET(req: NextRequest) {
       errors.push(`${table}: ${err instanceof Error ? err.message.slice(0, 120) : String(err)}`);
     }
   }
-  return NextResponse.json({ deleted, errors }, { status: errors.length ? 207 : 200 });
+  const slimmed: Record<string, number> = {};
+  for (const [table, col, days, set] of SLIMS) {
+    try {
+      const present = await prisma.$queryRawUnsafe<Array<{ ok: boolean }>>(`SELECT to_regclass(quote_ident($1)) IS NOT NULL AS ok`, table);
+      if (!present[0]?.ok) continue;
+      // Only constants from SLIMS are spliced in; the date is a parameter.
+      slimmed[table] = await prisma.$executeRawUnsafe(`UPDATE "${table}" SET ${set} WHERE "${col}" < $1 AND "html" <> ''`, new Date(Date.now() - days * DAY));
+    } catch (err) {
+      errors.push(`${table}: ${err instanceof Error ? err.message.slice(0, 120) : String(err)}`);
+    }
+  }
+  return NextResponse.json({ deleted, slimmed, errors }, { status: errors.length ? 207 : 200 });
 }

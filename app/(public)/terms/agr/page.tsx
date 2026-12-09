@@ -23,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function AgrTermsPage() {
   return (
-    <div className="pt-32 sm:pt-44 pb-20 min-h-screen bg-[#F4F7FB]" lang="en">
+    <div className="pt-28 sm:pt-36 pb-20 min-h-screen bg-[#F4F7FB]" lang="en">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="mb-10">
           <div className="flex items-center mb-4">

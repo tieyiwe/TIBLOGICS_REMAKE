@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Bot, Zap, Brain, Globe, Shield, BarChart3, Smartphone, GraduationCap, Cpu, ArrowRight } from "lucide-react";
 import SmartRecommendations from "@/components/public/SmartRecommendations";
 import VideoEmbed from "@/components/video/LazyVideoEmbed";
+import PageHero from "@/components/public/PageHero";
 import { trackPageVisit } from "@/lib/recommendations";
 import OpenTiboButton from "@/components/public/OpenTiboButton";
 import { useT } from "@/lib/i18n/client";
@@ -40,34 +41,18 @@ export default function ServicesClient() {
   }, []);
 
   return (
-    <div className="pt-32 sm:pt-44 pb-20 min-h-screen">
-      {/* Hero */}
-      <div className="bg-[#1B3A6B] py-16">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <span className="section-tag">{t("pages.services.hero.tag")}</span>
-          <h1 className="font-syne font-extrabold text-4xl md:text-5xl text-white mt-3 leading-tight">
-            {t("pages.services.hero.title")} <span className="text-[#F47C20]">{t("pages.services.hero.titleAccent")}</span>
-          </h1>
-          <p className="font-dm text-white/70 text-lg mt-4 max-w-2xl mx-auto">
-            {t("pages.services.hero.body")}
-          </p>
-          <div className="flex flex-wrap justify-center gap-3 mt-6">
-            <Link href="/book" className="btn-primary" data-track="cta-book-call-services">{t("pages.services.hero.book")}</Link>
-            <OpenTiboButton className="bg-white text-[#1B3A6B] hover:bg-[#EBF0FA] font-semibold rounded-lg px-5 py-2.5 transition-colors inline-flex items-center gap-2">
-              {t("pages.services.hero.tibo")}
-            </OpenTiboButton>
-          </div>
-        </div>
-      </div>
-
-      {/* Video Showcase */}
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="text-center mb-6">
-          <span className="section-tag">{t("pages.services.video.tag")}</span>
-          <h2 className="font-syne font-bold text-xl text-[#0D1B2A] mt-2">{t("pages.services.video.title")}</h2>
-        </div>
-        <VideoEmbed />
-      </div>
+    <div className="pb-20 min-h-screen">
+      <PageHero
+        kicker={t("pages.services.hero.tag")}
+        title={`${t("pages.services.hero.title")} <em>${t("pages.services.hero.titleAccent")}</em>`}
+        lead={t("pages.services.hero.body")}
+        actions={
+          <>
+            <Link href="/book" className="btn-primary justify-center" data-track="cta-book-call-services">{t("pages.services.hero.book")}</Link>
+            <OpenTiboButton className="btn-secondary justify-center">{t("pages.services.hero.tibo")}</OpenTiboButton>
+          </>
+        }
+      />
 
       {/* What we do — core three, then the rest */}
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-16">
@@ -170,6 +155,14 @@ export default function ServicesClient() {
           <Link href="/book" className="btn-primary mt-5 inline-flex">{t("pages.services.cta.button")}</Link>
         </div>
         <SmartRecommendations currentPage="/services" compact />
+      </div>
+      {/* The showcase (animated), after the services */}
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="text-center mb-6">
+          <span className="section-tag justify-center">{t("pages.services.video.tag")}</span>
+          <h2 className="font-syne font-semibold text-2xl text-[#0B1726] mt-3">{t("pages.services.video.title")}</h2>
+        </div>
+        <VideoEmbed />
       </div>
     </div>
   );

@@ -163,7 +163,7 @@ export default async function AgrPage() {
   return (
     <div className="min-h-screen bg-[#F4F7FB]">
       {/* Hero: the download first, for people arriving from a QR code. */}
-      <section className="bg-[#0D1B2A] px-4 pb-12 pt-28 text-white sm:pb-16 sm:pt-40">
+      <section className="bg-[#0D1B2A] px-4 pb-12 pt-28 text-white sm:pb-16 sm:pt-36">
         <div className="mx-auto max-w-3xl">
           <p className="font-dm text-xs font-bold uppercase tracking-[0.2em] text-[#F9A738]">{c.eyebrow}</p>
           <h1 className="mt-3 font-syne text-5xl font-extrabold leading-none tracking-tight sm:text-7xl">

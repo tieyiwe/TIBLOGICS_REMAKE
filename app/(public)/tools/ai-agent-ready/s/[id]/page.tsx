@@ -55,7 +55,7 @@ export default async function SharedScorePage({ params }: Props) {
   return (
     // Phones: heading, then the website field, then the card, so the field is
     // in the first screen. Desktop: card on the left, the field beside it.
-    <div className="min-h-screen bg-[#F4F7FB] pb-16 pt-[6.5rem] sm:pb-20 sm:pt-40" data-testid="agent-share-page">
+    <div className="min-h-screen bg-[#F4F7FB] pb-16 pt-[6.5rem] sm:pb-20 sm:pt-36" data-testid="agent-share-page">
       <div className="mx-auto grid max-w-6xl gap-5 px-4 sm:gap-8 sm:px-6 lg:grid-cols-[1.35fr_1fr] lg:items-start lg:px-8">
         <div className="lg:col-start-1 lg:row-start-1" data-testid="agent-share-welcome">
           <p className="font-dm text-sm font-semibold text-[#F47C20]">{t("tools.agent.share.page.goneTitle")}</p>

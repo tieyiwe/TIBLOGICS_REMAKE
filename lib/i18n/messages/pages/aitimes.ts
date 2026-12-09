@@ -175,7 +175,7 @@ export default tri({
     "Nous construisons les systèmes d'IA dont vous venez de lire la description. Parlons du vôtre.",
     "Tunajenga mifumo ya AI uliyosoma hivi punde. Tuzungumze kuhusu wako.",
   ],
-  "pages.article.widget.book": ["Book a Consulting", "Réserver une consultation", "Weka Miadi ya Ushauri"],
+  "pages.article.widget.book": ["Book a consultation", "Réserver une consultation", "Weka Miadi ya Ushauri"],
   "pages.article.widget.contact": ["Contact Us", "Nous contacter", "Wasiliana Nasi"],
   "pages.article.error.title": ["Something went wrong", "Un problème est survenu", "Hitilafu imetokea"],
   "pages.article.error.body": [

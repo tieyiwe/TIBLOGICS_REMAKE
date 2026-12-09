@@ -53,7 +53,7 @@ export default async function AiVisibilityPage() {
       />
 
       {/* Hero, with the check itself */}
-      <section className="bg-[#0D1B2A] pb-14 pt-32 text-white sm:pt-44">
+      <section className="bg-[#0D1B2A] pb-14 pt-32 text-white sm:pt-36">
         <div className="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-[1.2fr_1fr] lg:items-center lg:px-8">
           <div>
             <p className="font-dm text-xs font-bold uppercase tracking-[0.18em] text-[#F47C20]">{t("vis.kicker")}</p>

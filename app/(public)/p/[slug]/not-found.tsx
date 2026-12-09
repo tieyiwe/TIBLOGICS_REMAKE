@@ -6,7 +6,7 @@ import { getT } from "@/lib/i18n/server";
 export default async function PortfolioNotFound() {
   const t = await getT();
   return (
-    <div className="flex min-h-[70vh] items-center justify-center bg-[var(--s2)] px-4 pb-16 pt-32 sm:pt-44">
+    <div className="flex min-h-[70vh] items-center justify-center bg-[var(--s2)] px-4 pb-16 pt-28 sm:pt-36">
       <div className="w-full max-w-md rounded-2xl border border-[var(--border)] bg-white p-8 text-center">
         <span aria-hidden="true" className="text-4xl">
           🔒

@@ -4,36 +4,53 @@ import PromoBanner from "@/components/promo/PromoBanner";
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, MessageCircle, X } from "lucide-react";
+import { ChevronDown, Menu, MessageCircle, X, ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useT } from "@/lib/i18n/client";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { useFocusTrap } from "@/lib/a11y/useFocusTrap";
 import Image from "next/image";
 
-const NEW_LOGO = "/logo.png";
-
-// `key` is the dictionary key (site.nav.*); labels are looked up at render.
-const navLinks = [
+// The site header: a quiet bar (the mark and a crisp wordmark, five main
+// links, a "Resources" menu, the language and one call to action), and the
+// phone menu. `key` is the dictionary key (site.nav.*).
+const mainLinks = [
   { key: "services", href: "/services" },
   { key: "products", href: "/products" },
-  { key: "tools", href: "/tools" },
-  { key: "aiTimes", href: "/ai-times" },
-  { key: "events", href: "/events" },
   { key: "learningBox", href: "/learning-box" },
-  { key: "store", href: "/store" },
+  { key: "aiTimes", href: "/ai-times" },
   { key: "about", href: "/about" },
 ];
+const resourceLinks = [
+  { key: "tools", href: "/tools", desc: "site.nav.toolsDesc" },
+  { key: "events", href: "/events", desc: "site.nav.eventsDesc" },
+  { key: "store", href: "/store", desc: "site.nav.storeDesc" },
+];
+// The phone menu lists everything, in this order.
+const drawerLinks = [...mainLinks.slice(0, 2), resourceLinks[0], mainLinks[2], mainLinks[3], resourceLinks[1], resourceLinks[2], mainLinks[4]];
+
+/** The mark and the wordmark: sharp at any size (the old logo was a square image with small text). */
+export function Wordmark({ dark = false, className = "" }: { dark?: boolean; className?: string }) {
+  return (
+    <span className={cn("inline-flex items-center gap-2", className)}>
+      <Image src="/logo-mark.png" alt="" width={44} height={26} priority className="h-[22px] w-auto sm:h-[26px]" />
+      <span className="font-dm text-[17px] font-bold tracking-[0.06em] sm:text-[19px]" aria-hidden="true">
+        <span className={dark ? "text-white" : "text-[#13294B]"}>TIB</span>
+        <span className="text-[#E8731C]">LOGICS</span>
+      </span>
+    </span>
+  );
+}
 
 // "AI Academy" runs on ARFA (AI Readiness For All): the small tag makes the
 // platform name visible wherever the academy is linked.
 function ArfaPill() {
   return (
     <span
-      className="ml-1.5 inline-block rounded-full border border-[#F47C20]/40 bg-[#FFF4EA] px-1.5 py-px align-middle text-[10px] font-black leading-tight tracking-tight text-[#1B2A5E]"
+      className="ml-1.5 inline-block rounded-full border border-[#E8731C]/30 bg-[#FFF6EE] px-1.5 py-px align-middle text-[9.5px] font-black leading-tight tracking-tight text-[#13294B]"
       title="ARFA: AI Readiness For All"
     >
-      AR<span className="text-[#F47C20]">FA</span>
+      AR<span className="text-[#E8731C]">FA</span>
     </span>
   );
 }
@@ -43,20 +60,39 @@ export default function Nav() {
   const t = useT();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [resOpen, setResOpen] = useState(false);
+  const resRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const handler = () => setScrolled(window.scrollY > 10);
+    const handler = () => setScrolled(window.scrollY > 8);
+    handler();
     window.addEventListener("scroll", handler, { passive: true });
     return () => window.removeEventListener("scroll", handler);
   }, []);
 
   useEffect(() => {
     setMobileOpen(false);
+    setResOpen(false);
   }, [pathname]);
+
+  // The Resources menu closes on a click outside or Escape.
+  useEffect(() => {
+    if (!resOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (!resRef.current?.contains(e.target as Node)) setResOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setResOpen(false);
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [resOpen]);
 
   // The header's real height (it changes with the promotion banner, the
   // screen width and zoom) as --site-header-h, so bars that stick below it
-  // (the article reading bar) sit flush against it with no gap or overlap.
+  // (the article reading bar, page menus) sit flush against it.
   const headerRef = useRef<HTMLElement>(null);
   useEffect(() => {
     const el = headerRef.current;
@@ -89,188 +125,138 @@ export default function Nav() {
     if (href === "/") return pathname === "/";
     return pathname === href || pathname.startsWith(href + "/");
   }
+  const resActive = resourceLinks.some((l) => isActive(l.href));
+
+  const linkCls = (active: boolean) =>
+    cn(
+      "relative whitespace-nowrap rounded-full px-3 py-2 font-dm text-[14px] font-medium transition-colors duration-200",
+      active ? "text-[#0B1726]" : "text-[#4A5A6E] hover:text-[#0B1726]",
+    );
 
   return (
     <>
       <header
         ref={headerRef}
         className={cn(
-          "fixed top-0 left-0 right-0 z-50 transition-all duration-300 bg-white",
-          scrolled
-            ? "border-b border-[#D2DCE8] shadow-sm"
-            : "border-b border-transparent"
+          "fixed top-0 left-0 right-0 z-50 transition-[background,box-shadow,border-color] duration-300",
+          scrolled ? "border-b border-[#E7E2DA] bg-[#FBFAF7]/90 shadow-[0_1px_0_rgba(11,23,38,0.02),0_8px_24px_-16px_rgba(11,23,38,0.18)] backdrop-blur-md" : "border-b border-transparent bg-[#FBFAF7]/80 backdrop-blur-sm",
         )}
       >
         {/* Live promotion banner (admin: /admin_pro/promotions). */}
         <PromoBanner />
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-10">
-          <div className="flex items-center justify-between min-h-[5.5rem] sm:min-h-[7.5rem] py-0 sm:py-2">
-            <Link href="/" className="flex items-center flex-shrink-0" aria-label={t("site.nav.home")}>
-              {/* Intrinsic size reserves the space (no layout shift); the logo is in
-                every first screen, so it is fetched first. */}
-              <Image src={NEW_LOGO} alt="TIBLOGICS" width={120} height={120} priority className="h-[5.5rem] sm:h-[7.5rem] w-auto" />
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex h-16 items-center justify-between gap-4 sm:h-[76px]">
+            <Link href="/" className="flex flex-shrink-0 items-center" aria-label={t("site.nav.home")} data-testid="site-logo">
+              <Wordmark />
             </Link>
 
-            {/* Desktop Nav */}
-            {/* Gaps tighten below xl: French and Swahili labels run 20-40%
-                longer than English, and the row must not overflow at 1024px. */}
-            <nav aria-label={t("site.nav.main")} className="hidden lg:flex flex-1 min-w-0 flex-wrap items-center justify-center gap-x-4 gap-y-1 2xl:gap-x-6 px-2">
-              {navLinks.map((link) => {
-                const label = t(`site.nav.${link.key}`);
-                const isAITimes = link.key === "aiTimes";
-                if (isAITimes) {
-                  return (
-                    <Link
-                      key={link.key}
-                      href={link.href}
-                      className={cn(
-                        "whitespace-nowrap font-dm font-semibold text-sm px-3 py-1.5 rounded-full transition-all duration-200",
-                        "bg-gradient-to-r from-emerald-600 via-green-500 to-teal-600 text-white shadow-sm hover:from-emerald-700 hover:to-teal-700",
-                        isActive(link.href) && "ring-2 ring-[#F47C20] ring-offset-1"
-                      )}
-                    >
-                      {label}
-                    </Link>
-                  );
-                }
-                return (
-                  <Link
-                    key={link.key}
-                    href={link.href}
-                    className={cn(
-                      "whitespace-nowrap font-dm font-medium text-sm transition-colors duration-200",
-                      isActive(link.href)
-                        ? "text-[#1B3A6B] font-semibold"
-                        : "text-[#3A4A5C] hover:text-[#1B3A6B]"
-                    )}
-                  >
-                    {label}
-                    {link.key === "learningBox" && <ArfaPill />}
-                    {isActive(link.href) && (
-                      <span className="block h-0.5 bg-[#F47C20] rounded-full mt-0.5" />
-                    )}
-                  </Link>
-                );
-              })}
-            </nav>
-
-            {/* Desktop CTA — single button so the nav links have room to
-                breathe. Tibo is still one click away from the floating
-                launcher on larger screens, and from the menu on phones. */}
-            {/* The language picker sits above the button rather than beside
-                it, so it costs the link row no width. */}
-            <div className="hidden lg:flex flex-shrink-0 flex-col items-end gap-1.5">
-              <LanguageSwitcher />
-              <Link href="/book" className="btn-primary whitespace-nowrap text-sm py-2 px-4" data-track="cta-book-call-nav">
-                {t("site.nav.cta")}
-              </Link>
-            </div>
-
-            {/* Mobile Hamburger */}
+            {/* Phone menu button (first in the page order after the logo; hidden from lg up) */}
             <button
-              className="lg:hidden p-2 rounded-lg text-[#1B3A6B] hover:bg-[#EBF0FA] transition-colors"
+              className="order-last rounded-full p-2 text-[#0B1726] transition-colors hover:bg-[#F1ECE4] lg:hidden"
               onClick={() => setMobileOpen(true)}
               aria-label={t("site.nav.openMenu")}
               aria-expanded={mobileOpen}
             >
               <Menu size={22} />
             </button>
+
+            {/* Desktop navigation */}
+            <nav aria-label={t("site.nav.main")} className="hidden min-w-0 flex-1 items-center justify-center gap-0.5 lg:flex">
+              {mainLinks.slice(0, 3).map((link) => (
+                <Link key={link.key} href={link.href} className={linkCls(isActive(link.href))} aria-current={isActive(link.href) ? "page" : undefined}>
+                  {t(`site.nav.${link.key}`)}
+                  {link.key === "learningBox" && <ArfaPill />}
+                  {isActive(link.href) && <span aria-hidden className="absolute inset-x-3 -bottom-0.5 h-[2px] rounded-full bg-[#E8731C]" />}
+                </Link>
+              ))}
+              <div className="relative" ref={resRef}>
+                <button
+                  type="button"
+                  onClick={() => setResOpen((v) => !v)}
+                  aria-expanded={resOpen}
+                  aria-controls="nav-resources"
+                  className={cn(linkCls(resActive), "inline-flex items-center gap-1")}
+                  data-testid="nav-resources"
+                >
+                  {t("site.nav.resources")}
+                  <ChevronDown size={14} aria-hidden className={cn("transition-transform", resOpen && "rotate-180")} />
+                  {resActive && <span aria-hidden className="absolute inset-x-3 -bottom-0.5 h-[2px] rounded-full bg-[#E8731C]" />}
+                </button>
+                {resOpen && (
+                  <div id="nav-resources" className="absolute left-1/2 top-full z-50 mt-2 w-80 -translate-x-1/2 rounded-2xl border border-[#E7E2DA] bg-white p-2 shadow-[0_24px_48px_-20px_rgba(11,23,38,0.35)]">
+                    {resourceLinks.map((l) => (
+                      <Link key={l.key} href={l.href} className="group flex flex-col rounded-xl px-3.5 py-3 transition-colors hover:bg-[#F6F3EE]">
+                        <span className="font-dm text-[14px] font-semibold text-[#0B1726]">{t(`site.nav.${l.key}`)}</span>
+                        <span className="mt-0.5 font-dm text-[12.5px] leading-snug text-[#5A6A7E]">{t(l.desc)}</span>
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
+              {mainLinks.slice(3).map((link) => (
+                <Link key={link.key} href={link.href} className={linkCls(isActive(link.href))} aria-current={isActive(link.href) ? "page" : undefined}>
+                  {t(`site.nav.${link.key}`)}
+                  {isActive(link.href) && <span aria-hidden className="absolute inset-x-3 -bottom-0.5 h-[2px] rounded-full bg-[#E8731C]" />}
+                </Link>
+              ))}
+            </nav>
+
+            <div className="hidden flex-shrink-0 items-center gap-3 lg:flex">
+              <LanguageSwitcher compact />
+              <Link href="/book" className="btn-primary whitespace-nowrap !px-4 !py-2.5 text-[14px]" data-track="cta-book-call-nav">
+                {t("site.nav.cta")}
+              </Link>
+            </div>
+
           </div>
         </div>
       </header>
 
-      {/* Mobile Drawer */}
-      <div
-        className={cn(
-          "fixed inset-0 z-50 lg:hidden transition-all duration-300",
-          mobileOpen ? "pointer-events-auto visible" : "pointer-events-none invisible"
-        )}
-      >
-        <div
-          className={cn(
-            "absolute inset-0 bg-black/40 backdrop-blur-sm transition-opacity duration-300",
-            mobileOpen ? "opacity-100" : "opacity-0"
-          )}
-          onClick={() => setMobileOpen(false)}
-        />
-
+      {/* Phone menu */}
+      <div className={cn("fixed inset-0 z-50 transition-all duration-300 lg:hidden", mobileOpen ? "pointer-events-auto visible" : "pointer-events-none invisible")}>
+        <div className={cn("absolute inset-0 bg-[#0B1726]/40 backdrop-blur-sm transition-opacity duration-300", mobileOpen ? "opacity-100" : "opacity-0")} onClick={() => setMobileOpen(false)} />
         <div
           ref={drawerRef}
           role="dialog"
           aria-modal="true"
           aria-label={t("site.nav.main")}
-          className={cn(
-            "absolute right-0 top-0 bottom-0 w-72 bg-white shadow-2xl transition-transform duration-300 ease-out flex flex-col",
-            mobileOpen ? "translate-x-0" : "translate-x-full"
-          )}
+          className={cn("absolute bottom-0 right-0 top-0 flex w-[19rem] flex-col bg-[#FBFAF7] shadow-2xl transition-transform duration-300 ease-out", mobileOpen ? "translate-x-0" : "translate-x-full")}
         >
-          <div className="flex items-center justify-between gap-3 p-4 border-b border-[#D2DCE8]">
-            {/* The language picker sits at the top of the drawer so it is
-                reachable on phones without scrolling the link list. */}
+          <div className="flex items-center justify-between gap-3 border-b border-[#E7E2DA] p-4">
+            {/* The language picker sits at the top so it is reachable without scrolling. */}
             <LanguageSwitcher />
-            <button
-              onClick={() => setMobileOpen(false)}
-              aria-label={t("site.nav.closeMenu")}
-              className="p-2 rounded-lg hover:bg-[#F4F7FB] transition-colors"
-            >
-              <X size={20} className="text-[#3A4A5C]" />
+            <button onClick={() => setMobileOpen(false)} aria-label={t("site.nav.closeMenu")} className="rounded-full p-2 transition-colors hover:bg-[#F1ECE4]">
+              <X size={20} className="text-[#0B1726]" />
             </button>
           </div>
 
-          <nav aria-label={t("site.nav.main")} className="p-4 flex flex-col gap-1 flex-1 overflow-y-auto">
+          <nav aria-label={t("site.nav.main")} className="flex flex-1 flex-col gap-0.5 overflow-y-auto p-3">
             <Link
               href="/"
               onClick={() => setMobileOpen(false)}
               data-testid="drawer-home"
-              className={cn(
-                "flex items-center px-3 py-3 rounded-xl font-dm font-medium transition-colors",
-                pathname === "/"
-                  ? "bg-[#EBF0FA] text-[#1B3A6B] font-semibold border-l-2 border-[#F47C20]"
-                  : "text-[#3A4A5C] hover:bg-[#F4F7FB] hover:text-[#1B3A6B]"
-              )}
+              className={cn("flex items-center rounded-xl px-3 py-3 font-dm text-[15px] font-medium transition-colors", pathname === "/" ? "bg-white font-semibold text-[#0B1726] shadow-sm" : "text-[#3A4A5C] hover:bg-white")}
             >
               {t("site.tabs.home")}
             </Link>
-            {navLinks.map((link) => {
-              const label = t(`site.nav.${link.key}`);
-              const isAITimes = link.key === "aiTimes";
-              if (isAITimes) {
-                return (
-                  <Link
-                    key={link.key}
-                    href={link.href}
-                    onClick={() => setMobileOpen(false)}
-                    className={cn(
-                      "flex items-center px-3 py-3 rounded-xl font-dm font-semibold transition-all",
-                      "bg-gradient-to-r from-emerald-600 via-green-500 to-teal-600 text-white",
-                      isActive(link.href) && "ring-2 ring-[#F47C20] ring-offset-1"
-                    )}
-                  >
-                    {label}
-                  </Link>
-                );
-              }
-              return (
-                <Link
-                  key={link.key}
-                  href={link.href}
-                  onClick={() => setMobileOpen(false)}
-                  className={cn(
-                    "flex items-center px-3 py-3 rounded-xl font-dm font-medium transition-colors",
-                    isActive(link.href)
-                      ? "bg-[#EBF0FA] text-[#1B3A6B] font-semibold border-l-2 border-[#F47C20]"
-                      : "text-[#3A4A5C] hover:bg-[#F4F7FB] hover:text-[#1B3A6B]"
-                  )}
-                >
-                  {label}
-                  {link.key === "learningBox" && <ArfaPill />}
-                </Link>
-              );
-            })}
+            {drawerLinks.map((link) => (
+              <Link
+                key={link.key}
+                href={link.href}
+                onClick={() => setMobileOpen(false)}
+                className={cn(
+                  "flex items-center rounded-xl px-3 py-3 font-dm text-[15px] font-medium transition-colors",
+                  isActive(link.href) ? "bg-white font-semibold text-[#0B1726] shadow-sm" : "text-[#3A4A5C] hover:bg-white",
+                )}
+              >
+                {t(`site.nav.${link.key}`)}
+                {link.key === "learningBox" && <ArfaPill />}
+              </Link>
+            ))}
           </nav>
 
-          <div className="p-4 border-t border-[#D2DCE8] flex flex-col gap-3">
-            {/* Phones have no bottom bar: the chat with Tibo opens from here. */}
+          <div className="flex flex-col gap-2.5 border-t border-[#E7E2DA] p-4">
+            {/* Phones have no floating chat button: Tibo opens from here. */}
             <button
               type="button"
               data-testid="drawer-tibo"
@@ -278,21 +264,16 @@ export default function Nav() {
                 setMobileOpen(false);
                 window.dispatchEvent(new CustomEvent("tibo:open"));
               }}
-              className="flex items-center justify-center gap-2 rounded-xl border border-[#D2DCE8] px-4 py-2.5 font-dm text-sm font-semibold text-[#1B3A6B] transition-colors hover:bg-[#F4F7FB]"
+              className="flex items-center justify-center gap-2 rounded-full border border-[#D9D2C6] bg-white px-4 py-2.5 font-dm text-sm font-semibold text-[#0B1726] transition-colors hover:bg-[#F6F3EE]"
             >
               <span className="relative">
                 <MessageCircle size={18} aria-hidden />
-                <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full border border-white bg-green-400" aria-hidden />
+                <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full border border-white bg-green-500" aria-hidden />
               </span>
               {t("site.tabs.openTibo")}
             </button>
-            <Link
-              data-track="cta-book-call-nav-mobile"
-              href="/book"
-              onClick={() => setMobileOpen(false)}
-              className="btn-primary justify-center text-sm"
-            >
-              {t("site.nav.ctaMobile")}
+            <Link data-track="cta-book-call-nav-mobile" href="/book" onClick={() => setMobileOpen(false)} className="btn-primary justify-center">
+              {t("site.nav.ctaMobile")} <ArrowRight size={16} aria-hidden />
             </Link>
           </div>
         </div>

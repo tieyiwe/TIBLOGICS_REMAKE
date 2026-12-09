@@ -77,7 +77,7 @@ export default async function ScannerReportPage({ params, searchParams }: Props)
   const view = await buildView(lead, t, locale, { staff: await isScannerStaff() });
 
   return (
-    <div className="min-h-screen bg-[#F4F7FB] pb-20 pt-32 sm:pt-40">
+    <div className="min-h-screen bg-[#F4F7FB] pb-20 pt-32 sm:pt-36">
       <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
         <Link href="/tools/scanner" className="mb-4 inline-flex items-center gap-1.5 font-dm text-sm text-[#2251A3] hover:underline">
           <ArrowLeft size={15} aria-hidden /> {t("tools.sr.page.back")}

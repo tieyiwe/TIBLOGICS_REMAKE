@@ -1,7 +1,9 @@
 // Same values as lib/fonts/brand.ts (the faces are loaded by the root layout);
 // written out here so client components do not import next/font modules.
-const SYNE = "var(--font-brand-syne), 'Syne', sans-serif";
-const DM = "var(--font-brand-dm), 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif";
+// The site's own faces (root layout): the serif headings and the sans body,
+// so the store reads as part of TIBLOGICS (it used a different display face).
+const SYNE = "var(--font-syne), Georgia, serif";
+const DM = "var(--font-dm-sans), -apple-system, BlinkMacSystemFont, sans-serif";
 
 /**
  * The store's look, in one place: TIBLOGICS navy and orange, Syne headings,
@@ -11,7 +13,7 @@ const DM = "var(--font-brand-dm), 'DM Sans', -apple-system, BlinkMacSystemFont, 
  * Contrast (WCAG, on `bg`): ink 17:1, text 11:1, muted 7:1, orange 6.6:1.
  */
 export const C = {
-  bg: "#0A1420",
+  bg: "#0B1726",
   surface: "#0F1E30",
   raised: "#14273F",
   navy: "#1B3A6B",
@@ -36,12 +38,10 @@ export const FONT_BODY = DM;
  */
 export const STORE_CSS = `
 .st-page{background:${C.bg};color:${C.ink};font-family:${DM};min-height:100vh;overflow-x:clip}
-/* The public layout pads <main> under the mobile bottom nav; carry the page colour into it */
-@media(max-width:639px){.st-page{margin-bottom:-76px;padding-bottom:76px}}
 .st-wrap{max-width:1180px;margin:0 auto;padding-left:24px;padding-right:24px}
 @media(max-width:560px){.st-wrap{padding-left:16px;padding-right:16px}}
 .st-kicker{font-family:${DM};font-size:.72rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:${C.orange}}
-.st-h{font-family:${SYNE};font-weight:700;letter-spacing:-.02em;color:${C.ink};margin:0}
+.st-h{font-family:${SYNE};font-weight:600;letter-spacing:-.02em;color:${C.ink};margin:0}
 .st-muted{color:${C.muted}}
 .st-link{color:${C.muted};text-decoration:none;transition:color .2s}
 .st-link:hover{color:${C.ink}}

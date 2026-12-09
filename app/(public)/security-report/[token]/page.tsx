@@ -24,7 +24,7 @@ export default async function SecurityReportPage({ params }: { params: Promise<{
   const { aiFixes: _omit, ...pub } = r as CyberResult & { aiFixes?: unknown };
   void _omit;
   return (
-    <div className="min-h-screen bg-[#F4F7FB] pb-20 pt-32 sm:pt-40">
+    <div className="min-h-screen bg-[#F4F7FB] pb-20 pt-32 sm:pt-36">
       <div className="mx-auto max-w-5xl space-y-6 px-4 sm:px-6">
         <div>
           <span className="section-tag">Security report{row.company ? ` · ${row.company}` : ""}</span>

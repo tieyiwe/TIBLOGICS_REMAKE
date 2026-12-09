@@ -34,6 +34,8 @@ const SERVER_ONLY = [
   "learn.org.page.", "learn.org.email.", "learn.org.welcome.", "learn.org.card.",
   // Supporting the scholarship: page texts and the sponsor's thank-you (the form travels with the learn area).
   "learn.tilo.", "learn.sponsor.email.", "learn.sponsor.dash.",
+  // The home page (server components).
+  "home.p.",
 ];
 
 /**

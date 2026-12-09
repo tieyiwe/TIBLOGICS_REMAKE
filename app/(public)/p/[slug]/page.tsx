@@ -72,7 +72,7 @@ export default async function PublicPortfolioPage({ params }: { params: Promise<
 
   const { data, settings, scholar, skills } = hit;
   return (
-    <div className="bg-[var(--s2)] px-4 pb-16 pt-32 sm:pt-44">
+    <div className="bg-[var(--s2)] px-4 pb-16 pt-28 sm:pt-36">
       <div className="mx-auto max-w-5xl">
         <header className="rounded-3xl bg-[var(--ink)] p-6 text-white sm:p-10">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--orange)]">{t("method.public.eyebrow")}</p>

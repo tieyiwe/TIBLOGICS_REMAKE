@@ -42,8 +42,8 @@ export default tri({
     "Dakika 30. Bila kukushawishi kununua. Tunasikiliza changamoto zako na kukuambia hasa tunachopendekeza.",
   ],
 
-  "pages.book.tag": ["Book a Consulting", "Réserver une consultation", "Weka Miadi ya Ushauri"],
-  "pages.book.title": ["Book a Consulting", "Réserver une consultation", "Weka Miadi ya Ushauri"],
+  "pages.book.tag": ["30 minutes · Free · No obligation", "30 minutes · Gratuit · Sans engagement", "Dakika 30 · Bure · Bila wajibu"],
+  "pages.book.title": ["Book your free consultation", "Réservez votre consultation gratuite", "Weka mashauriano yako ya bure"],
   "pages.book.subtitle": [
     "Free, no obligation. Pick what you'd like to discuss and a time that suits you.",
     "Gratuit et sans engagement. Choisissez le sujet à aborder et le moment qui vous convient.",

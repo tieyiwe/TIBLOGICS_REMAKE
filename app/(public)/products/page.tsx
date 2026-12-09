@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import PageHero from "@/components/public/PageHero";
 import Link from "next/link";
 import { ArrowRight, Lightbulb, Compass, Hammer, Rocket } from "lucide-react";
 import { getLocale, getT } from "@/lib/i18n/server";
@@ -73,31 +74,18 @@ const HOW = [
 export default async function ProductsPage() {
   const t = await getT();
   return (
-    <div className="min-h-screen bg-white">
-      {/* Hero */}
-      <div className="bg-[#1B3A6B] pt-32 sm:pt-44 pb-20">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <span className="section-tag">{t("pages.products.hero.tag")}</span>
-          <h1 className="font-syne font-extrabold text-4xl md:text-5xl text-white mt-3 leading-tight">
-            {t("pages.products.hero.title")}{" "}
-            <span className="text-[#F47C20]">{t("pages.products.hero.titleAccent")}</span>
-          </h1>
-          <p className="font-dm text-white/70 text-lg mt-5 max-w-2xl mx-auto leading-relaxed">
-            {t("pages.products.hero.body", { n: DOMAINS.length })}
-          </p>
-          <div className="flex justify-center gap-3 mt-8 flex-wrap">
-            <Link href="#startup-idea" className="btn-primary">
-              {t("pages.products.hero.idea")}
-            </Link>
-            <Link
-              href="#domains"
-              className="bg-white/10 text-white hover:bg-white/15 font-semibold rounded-lg px-5 py-2.5 transition-colors inline-flex items-center gap-2 backdrop-blur"
-            >
-              {t("pages.products.hero.where")}
-            </Link>
-          </div>
-        </div>
-      </div>
+    <div className="min-h-screen">
+      <PageHero
+        kicker={t("pages.products.hero.tag")}
+        title={`${t("pages.products.hero.title")} <em>${t("pages.products.hero.titleAccent")}</em>`}
+        lead={t("pages.products.hero.body", { n: DOMAINS.length })}
+        actions={
+          <>
+            <Link href="#startup-idea" className="btn-primary justify-center">{t("pages.products.hero.idea")}</Link>
+            <Link href="#domains" className="btn-secondary justify-center">{t("pages.products.hero.where")}</Link>
+          </>
+        }
+      />
 
       {/* Compact founder CTA, directly under the hero.
           The full section lives at the bottom of the page, which a visitor only

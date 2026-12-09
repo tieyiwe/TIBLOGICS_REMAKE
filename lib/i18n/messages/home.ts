@@ -104,7 +104,7 @@ const messages: Messages = {
     "home.cta.tag": "Work With Us",
     "home.cta.title": "Ready to move fast?",
     "home.cta.body": "Book a free 30-minute discovery meeting. We'll listen to your challenges and tell you exactly what we'd recommend.",
-    "home.cta.book": "Book a Free Consulting →",
+    "home.cta.book": "Book a free consultation →",
     "home.cta.explore": "Explore Services",
 
     // AfricaSection (the French motto and paragraph are the design; the gloss is in the visitor's language)

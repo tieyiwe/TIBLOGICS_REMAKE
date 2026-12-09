@@ -77,7 +77,7 @@ export default async function ToolkitLivePage({ searchParams }: { searchParams: 
   parts.push({ text: DEMO.slice(cursor) });
 
   return (
-    <div className="pt-32 sm:pt-44 pb-20 min-h-screen bg-[#F4F7FB]">
+    <div className="pt-28 sm:pt-36 pb-20 min-h-screen bg-[#F4F7FB]">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         {sp.canceled && (
           <div className="mb-8 rounded-2xl border border-[#D2DCE8] bg-white p-5 font-dm text-sm text-[#3A4A5C]">

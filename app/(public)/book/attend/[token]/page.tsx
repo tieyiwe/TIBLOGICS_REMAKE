@@ -27,7 +27,7 @@ export default async function AttendPage({ params, searchParams }: { params: Pro
   const when = `${a.date.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone: "UTC" })} · ${a.timeSlot} ET`;
   const pick = (ANSWERS as readonly string[]).includes(r ?? "") ? (r as (typeof ANSWERS)[number]) : null;
   return (
-    <div className="min-h-screen bg-[#F4F7FB] px-4 pb-20 pt-32 sm:pt-44">
+    <div className="min-h-screen bg-[#F4F7FB] px-4 pb-20 pt-28 sm:pt-36">
       <div className="mx-auto max-w-xl rounded-3xl border border-[#D2DCE8] bg-white p-6 shadow-sm sm:p-8" data-testid="attend-page">
         <p className="font-dm text-xs font-bold uppercase tracking-[0.14em] text-[#F47C20]">TIBLOGICS</p>
         <h1 className="mt-1 font-syne text-2xl font-extrabold text-[#0D1B2A]">{a.serviceType.replace(/_/g, " ").toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase())}</h1>

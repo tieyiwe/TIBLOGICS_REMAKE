@@ -6,7 +6,7 @@ import { useT } from "@/lib/i18n/client";
 export default function ArticleError() {
   const t = useT();
   return (
-    <div className="pt-32 sm:pt-44 min-h-screen bg-[#F4F7FB] flex items-center justify-center">
+    <div className="pt-28 sm:pt-36 min-h-screen bg-[#F4F7FB] flex items-center justify-center">
       <div className="text-center px-4">
         <p className="text-5xl mb-4">📰</p>
         <h1 className="font-syne font-bold text-2xl text-[#0D1B2A] mb-2">{t("pages.article.error.title")}</h1>

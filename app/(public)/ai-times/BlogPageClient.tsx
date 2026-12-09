@@ -205,7 +205,7 @@ export default function BlogPageClient({
   }
 
   return (
-    <div className="pt-32 sm:pt-44 pb-36 sm:pb-20 min-h-screen bg-[#F4F7FB]">
+    <div className="pt-28 sm:pt-36 pb-36 sm:pb-20 min-h-screen bg-[#F4F7FB]">
       {/* Breaking news ticker */}
       {breaking && (
         <div className="bg-red-600 text-white py-2.5 px-4 flex items-center gap-3">

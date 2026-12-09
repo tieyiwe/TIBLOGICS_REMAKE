@@ -1,111 +1,124 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-import AgentHeroScanner from "./AgentHeroScanner";
-import HeroScanner from "./HeroScanner";
-import { formatMoney } from "@/lib/blueprint/config";
-import { freeFirstScan, reportCents } from "@/lib/agent-ready/prices";
-import { getLocale, getT } from "@/lib/i18n/server";
+import { ArrowRight, Check, FileText, Eye, KeyRound, LifeBuoy } from "lucide-react";
+import { getT } from "@/lib/i18n/server";
 import { accent } from "./accent";
 
 // Products built in-house, the same list the footer carries. Worded as "built
-// in-house" to match what the rest of the site already says, rather than
-// "trusted by", which would imply client logos we don't show. Only names with a
-// real destination are links; the rest are plain text rather than dead links.
+// in-house" rather than "trusted by", which would imply client logos we don't
+// show. Only names with a real destination are links.
 const BUILT: { name: string; href?: string }[] = [
   { name: "InStory" },
   { name: "CareFlow AI" },
   { name: "ShipFrica" },
-  { name: "AI Academy" },
+  { name: "ARFA Academy", href: "/learning-box" },
   { name: "RoofGuard" },
   { name: "Tibintel", href: "https://tibintel.com" },
   { name: "AI Central" },
   { name: "Blindwhisper", href: "https://blindwhisper.com" },
 ];
 
+const PROMISES = [
+  { n: 1, Icon: FileText },
+  { n: 2, Icon: Eye },
+  { n: 3, Icon: KeyRound },
+  { n: 4, Icon: LifeBuoy },
+];
+
+/** The home hero: one promise, one main action, and four commitments that are true of every project. */
 export default async function Hero() {
-  const [t, locale] = await Promise.all([getT(), getLocale()]);
-  const report = reportCents();
+  const t = await getT();
   return (
-    <section className="relative overflow-hidden bg-white pt-28 sm:pt-36 lg:pt-40 pb-14 sm:pb-20">
-      {/* Backdrop: a warm glow top right, a cool one left, and a faint dot
-          field fading out, so the white has depth without competing. */}
+    <section className="relative overflow-hidden pt-28 pb-16 sm:pt-36 sm:pb-24" data-testid="home-hero">
+      {/* Backdrop: warm ivory with a soft glow and a faint grid, quiet but deep. */}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "radial-gradient(40% 45% at 88% 8%, rgba(244,124,32,0.10), transparent 70%), radial-gradient(35% 40% at 0% 40%, rgba(34,81,163,0.08), transparent 70%), linear-gradient(180deg, #FFFFFF 0%, #FBFCFE 100%)",
+            "radial-gradient(42% 48% at 92% 4%, rgba(232,115,28,0.10), transparent 70%), radial-gradient(38% 46% at 0% 30%, rgba(34,81,163,0.07), transparent 70%), linear-gradient(180deg, #FBFAF7 0%, #F6F2EC 100%)",
         }}
       />
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0"
+        className="pointer-events-none absolute inset-0 opacity-[0.5]"
         style={{
-          backgroundImage: "radial-gradient(rgba(27,58,107,0.09) 1px, transparent 1px)",
-          backgroundSize: "24px 24px",
-          maskImage: "radial-gradient(60% 50% at 80% 15%, black, transparent 75%)",
-          WebkitMaskImage: "radial-gradient(60% 50% at 80% 15%, black, transparent 75%)",
+          backgroundImage: "linear-gradient(rgba(11,23,38,0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(11,23,38,0.045) 1px, transparent 1px)",
+          backgroundSize: "56px 56px",
+          maskImage: "radial-gradient(55% 60% at 75% 20%, black, transparent 75%)",
+          WebkitMaskImage: "radial-gradient(55% 60% at 75% 20%, black, transparent 75%)",
         }}
       />
 
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Headline left, the promise and the two buttons right; below, the two
-            scanners side by side (stacked on phones, AI Agent Readiness first). */}
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.15fr_1fr] lg:items-end lg:gap-14">
-          <div className="flex flex-col gap-5">
-            <p className="anim-fade-in inline-flex items-center gap-2 self-start rounded-full border border-[#E3E9F2] bg-white/90 px-3.5 py-1.5 font-dm text-xs font-semibold tracking-wide text-[#3A4A5C] shadow-[0_1px_2px_rgba(13,27,42,0.06)] backdrop-blur">
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-[1.25fr_1fr] lg:items-center lg:gap-16">
+          <div>
+            <p className="anim-fade-in inline-flex items-center gap-2 rounded-full border border-[#E2DBD0] bg-white/80 px-3.5 py-1.5 font-dm text-[12px] font-semibold tracking-wide text-[#3A4A5C] shadow-[0_1px_2px_rgba(11,23,38,0.05)] backdrop-blur">
               <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full rounded-full bg-[#F47C20] opacity-40 motion-safe:animate-ping" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-[#F47C20]" />
+                <span className="absolute inline-flex h-full w-full rounded-full bg-[#E8731C] opacity-40 motion-safe:animate-ping" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-[#E8731C]" />
               </span>
-              {t("home.hero.badge")}
+              {t("home.p.badge")}
             </p>
             <h1
-              className="anim-fade-up font-syne font-extrabold tracking-tight text-[#0D1B2A] text-[2.2rem] leading-[1.08] [text-wrap:balance] sm:text-5xl lg:text-[3.3rem]"
-              style={{ animationDelay: "0.08s" }}
+              className="anim-fade-up mt-6 font-syne text-[2.55rem] font-semibold leading-[1.05] tracking-[-0.02em] text-[#0B1726] [text-wrap:balance] sm:text-[3.6rem] lg:text-[4.1rem]"
+              style={{ animationDelay: "0.06s" }}
             >
-              {accent(t("home.hero.title"), (words, i) => (
-                <span key={i} className="font-display italic font-semibold text-[#F47C20]">
+              {accent(t("home.p.title"), (words, i) => (
+                <span key={i} className="font-display italic font-semibold text-[#C2611A]">
                   {words}
                 </span>
               ))}
             </h1>
+            <p className="anim-fade-up mt-6 max-w-xl font-dm text-[17px] leading-relaxed text-[#43546A] sm:text-lg" style={{ animationDelay: "0.12s" }}>
+              {t("home.p.lead")}
+            </p>
+            <div className="anim-fade-up mt-8 flex flex-col gap-3 sm:flex-row" style={{ animationDelay: "0.18s" }}>
+              <Link href="/book" className="btn-primary justify-center text-[15px]" data-track="cta-book-call-hero">
+                {t("home.p.ctaBook")} <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+              <Link href="/services" className="btn-secondary justify-center text-[15px]">
+                {t("home.p.ctaServices")}
+              </Link>
+            </div>
+            <ul className="anim-fade-up mt-6 flex flex-wrap gap-x-5 gap-y-2" style={{ animationDelay: "0.22s" }}>
+              {[1, 2, 3].map((n) => (
+                <li key={n} className="inline-flex items-center gap-1.5 font-dm text-[13.5px] text-[#4A5A6E]">
+                  <Check size={15} className="text-[#2E7D5B]" aria-hidden /> {t(`home.p.reassure.${n}`)}
+                </li>
+              ))}
+            </ul>
           </div>
 
-          <div className="flex flex-col gap-5 lg:pb-2">
-            <p className="anim-fade-up max-w-xl font-dm text-lg leading-relaxed text-[#3A4A5C]" style={{ animationDelay: "0.16s" }}>
-              {t("home.hero.subtitle")}
-            </p>
-            <div className="anim-fade-up flex flex-col gap-3 sm:flex-row sm:flex-wrap" style={{ animationDelay: "0.24s" }}>
-              <Link href="/book" className="btn-primary justify-center" data-track="cta-book-call-hero">
-                {t("home.hero.ctaBook")} <ArrowRight size={16} aria-hidden="true" />
-              </Link>
-              <Link href="/services" className="btn-secondary justify-center">
-                {t("home.hero.ctaServices")}
-              </Link>
+          {/* What every client can count on: true of every project, no invented numbers. */}
+          <div className="anim-fade-up relative" style={{ animationDelay: "0.2s" }}>
+            <div aria-hidden className="absolute -inset-4 rounded-[2rem] bg-gradient-to-br from-white/60 to-transparent blur-2xl" />
+            <div className="relative rounded-[1.75rem] border border-[#E7E0D5] bg-white/90 p-6 shadow-[0_40px_80px_-40px_rgba(11,23,38,0.35)] backdrop-blur sm:p-8" data-testid="home-promises">
+              <p className="section-tag">{t("home.p.promise.kicker")}</p>
+              <ul className="mt-6 space-y-5">
+                {PROMISES.map(({ n, Icon }) => (
+                  <li key={n} className="flex gap-4">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#EFE7DB] bg-[#FBF7F1] text-[#C2611A]">
+                      <Icon size={18} aria-hidden />
+                    </span>
+                    <span>
+                      <span className="block font-dm text-[15px] font-semibold text-[#0B1726]">{t(`home.p.promise.${n}.title`)}</span>
+                      <span className="mt-0.5 block font-dm text-[14px] leading-relaxed text-[#5A6A7E]">{t(`home.p.promise.${n}.body`)}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         </div>
 
-        {/* The two scanners: AI Agent Readiness (navy) and the live website
-            scan (royal blue), equal height side by side from md up. */}
-        <div className="anim-fade-up mt-10 grid grid-cols-1 items-stretch gap-5 md:grid-cols-2 lg:mt-12 lg:gap-6" style={{ animationDelay: "0.2s" }} data-testid="home-scanners">
-          <AgentHeroScanner reportPrice={report ? formatMoney(report, locale) : null} freeFirst={freeFirstScan()} />
-          <HeroScanner compact />
-        </div>
-
-        {/* Proof strip */}
-        <div className="mt-16 sm:mt-20">
-          <div className="flex items-center gap-4">
-            <span aria-hidden className="h-px flex-1 bg-gradient-to-r from-transparent to-[#E3E9F2]" />
-            <p className="font-dm text-[11px] font-bold uppercase tracking-[0.22em] text-[#7A8FA6]">{t("home.hero.built")}</p>
-            <span aria-hidden className="h-px flex-1 bg-gradient-to-l from-transparent to-[#E3E9F2]" />
-          </div>
-          <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 sm:gap-x-12">
+        {/* Proof: products we designed, built and run */}
+        <div className="mt-20 sm:mt-24">
+          <p className="text-center font-dm text-[11px] font-semibold uppercase tracking-[0.22em] text-[#7E8DA0]">{t("home.p.built")}</p>
+          <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-10 gap-y-4 sm:gap-x-14">
             {BUILT.map(({ name, href }) => (
-              <li key={name} className="font-syne text-lg font-bold tracking-tight text-[#0D1B2A]/35 transition-colors hover:text-[#0D1B2A]/70">
+              <li key={name} className="font-syne text-[19px] font-semibold tracking-tight text-[#0B1726]/45">
                 {href ? (
-                  <a href={href} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-[#0D1B2A]">
+                  <a href={href} {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="transition-colors hover:text-[#0B1726]">
                     {name}
                   </a>
                 ) : (
@@ -113,7 +126,6 @@ export default async function Hero() {
                 )}
               </li>
             ))}
-            <li className="font-dm text-sm font-medium italic text-[#7A8FA6]">{t("home.hero.builtMore")}</li>
           </ul>
         </div>
       </div>

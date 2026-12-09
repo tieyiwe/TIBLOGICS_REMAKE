@@ -43,7 +43,7 @@ export default async function ReadinessMonitorPage({
   const [before, after] = t("tools.monitor.sameChecks").split("{link}");
 
   return (
-    <div className="pt-32 sm:pt-44 pb-20 min-h-screen bg-[#F4F7FB]">
+    <div className="pt-28 sm:pt-36 pb-20 min-h-screen bg-[#F4F7FB]">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         {sp.welcome && (
           <div className="mb-8 rounded-2xl border border-green-200 bg-green-50 p-5 font-dm text-sm text-green-800">

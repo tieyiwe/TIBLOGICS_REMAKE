@@ -19,14 +19,14 @@ export default tri({
   ],
 
   "pages.services.hero.tag": ["Services", "Services", "Huduma"],
-  "pages.services.hero.title": ["AI-first.", "L'IA d'abord.", "AI kwanza."],
-  "pages.services.hero.titleAccent": ["Tech-complete.", "La tech au complet.", "Teknolojia kamili."],
+  "pages.services.hero.title": ["Everything you need to put AI", "Tout ce qu'il faut pour mettre l'IA", "Kila unachohitaji kuweka AI"],
+  "pages.services.hero.titleAccent": ["to work.", "au travail.", "kazini."],
   "pages.services.hero.body": [
     "Every service we offer starts with an AI lens. We identify automation opportunities, recommend AI tools, and architect systems that scale.",
     "Chacun de nos services commence par un regard IA. Nous repérons les possibilités d'automatisation, recommandons des outils d'IA et concevons des systèmes qui passent à l'échelle.",
     "Kila huduma tunayotoa huanza kwa mtazamo wa AI. Tunabaini fursa za otomatiki, tunapendekeza zana za AI, na tunasanifu mifumo inayoweza kukua.",
   ],
-  "pages.services.hero.book": ["Book a Consulting", "Réserver une consultation", "Weka Miadi ya Ushauri"],
+  "pages.services.hero.book": ["Book a consultation", "Réserver une consultation", "Weka Miadi ya Ushauri"],
   "pages.services.hero.tibo": ["Talk to Tibo", "Parler à Tibo", "Ongea na Tibo"],
   "pages.services.video.tag": ["See It in Action", "Voyez-le en action", "Ione Ikifanya Kazi"],
   "pages.services.video.title": ["What We Do", "Ce que nous faisons", "Tunachofanya"],

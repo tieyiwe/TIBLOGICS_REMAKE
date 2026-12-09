@@ -53,7 +53,9 @@
     @apply border-[#D2DCE8];
   }
   body {
-    @apply bg-white text-[#0D1B2A] font-dm;
+    @apply bg-[#FBFAF7] text-[#0B1726] font-dm;
+    font-feature-settings: "ss01", "cv11";
+    text-rendering: optimizeLegibility;
   }
   h1, h2, h3, h4, h5, h6 {
     @apply font-syne;
@@ -61,16 +63,27 @@
 }
 
 @layer components {
+  /* Premium system (2026-12): a deep ink button, a hairline outline button,
+     small spaced labels with an orange rule; orange is the accent, not the fill. */
   .section-tag {
-    @apply text-[0.8125rem] font-bold tracking-[0.13em] uppercase text-[#B8500A];
+    @apply inline-flex items-center gap-2.5 text-[0.75rem] font-semibold tracking-[0.18em] uppercase text-[#B4560F];
+  }
+  .section-tag::before {
+    content: "";
+    @apply inline-block h-px w-6 bg-[#E8731C];
   }
 
   .btn-primary {
-    @apply bg-[#B8500A] hover:bg-[#E05F00] text-white font-semibold rounded-lg px-5 py-2.5 transition-colors duration-200 inline-flex items-center gap-2;
+    @apply bg-[#0B1726] hover:bg-[#13294B] text-white font-semibold rounded-full px-6 py-3 transition-all duration-200 inline-flex items-center gap-2 shadow-[0_1px_0_rgba(255,255,255,0.08)_inset,0_10px_24px_-12px_rgba(11,23,38,0.55)] hover:shadow-[0_1px_0_rgba(255,255,255,0.08)_inset,0_14px_28px_-12px_rgba(11,23,38,0.6)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8731C] focus-visible:ring-offset-2;
   }
 
   .btn-secondary {
-    @apply border-2 border-[#1B3A6B] text-[#1B3A6B] hover:bg-[#1B3A6B] hover:text-white rounded-lg px-5 py-2.5 font-semibold transition-colors duration-200 inline-flex items-center gap-2;
+    @apply border border-[#CFC6B8] bg-white/60 text-[#0B1726] hover:border-[#0B1726] hover:bg-white rounded-full px-6 py-3 font-semibold transition-all duration-200 inline-flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8731C] focus-visible:ring-offset-2;
+  }
+
+  /* The accent button, kept for the few places orange is the point (a sale, a scan). */
+  .btn-accent {
+    @apply bg-[#C2611A] hover:bg-[#A9520F] text-white font-semibold rounded-full px-6 py-3 transition-colors duration-200 inline-flex items-center gap-2;
   }
 
   .btn-ghost {
@@ -98,7 +111,7 @@
     background: #F4F7FB;
   }
   ::-webkit-scrollbar-thumb {
-    background: #D2DCE8;
+    background: #D9D2C6;
     border-radius: 3px;
   }
   ::-webkit-scrollbar-thumb:hover {
@@ -648,4 +661,27 @@ html[data-rp-focus="on"] [data-focus-grid] {
   display: block !important;
   max-width: 48rem;
   margin-inline: auto;
+}
+
+/* ── Premium public site (2026-12) ─────────────────────────────────────────
+   One look across every public page without rewriting each one: refined
+   serif headline weights, warm ivory in place of the cool greys, deep ink in
+   place of the older royal navy. Scoped to the public site's <main>. */
+#main-content :is(h1, h2, h3)[class~="font-syne"] {
+  letter-spacing: -0.015em;
+}
+#main-content :is(h1, h2)[class~="font-syne"]:is([class~="font-extrabold"], [class~="font-black"], [class~="font-bold"]) {
+  font-weight: 600;
+}
+#main-content :is(.bg-\[\#F4F7FB\], .bg-\[\#F6F8FB\], .bg-\[var\(--s2\)\]) {
+  background-color: #F6F2EC;
+}
+#main-content :is(.bg-\[\#1B3A6B\], .bg-\[\#0D1B2A\]) {
+  background-color: #0B1726;
+}
+#main-content :is(.border-\[\#D2DCE8\], .border-\[\#E3E9F2\], .border-\[\#E8EFF8\]) {
+  border-color: #E7E0D5;
+}
+#main-content .text-\[\#0D1B2A\] {
+  color: #0B1726;
 }

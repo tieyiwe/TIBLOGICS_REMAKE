@@ -67,7 +67,7 @@ export default function AgentReadyLanding({ prices, rescans, freeFirst = true, p
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#F4F7FB] pb-20 pt-32 sm:pt-44">
+    <div className="min-h-screen bg-[#F4F7FB] pb-20 pt-28 sm:pt-36">
       <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
         <div className="mb-8 text-center">
           <span className="section-tag">{t("tools.agent.hero.eyebrow")}</span>

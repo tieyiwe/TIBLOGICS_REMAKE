@@ -26,7 +26,7 @@ export default async function TermsPage() {
   const note = locale === "en" ? "" : t("pages.legal.bindingNote");
 
   return (
-    <div className="pt-32 sm:pt-44 pb-20 min-h-screen bg-[#F4F7FB]">
+    <div className="pt-28 sm:pt-36 pb-20 min-h-screen bg-[#F4F7FB]">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
 
         {/* Header */}

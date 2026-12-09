@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
+import PageHero from "@/components/public/PageHero";
 import Link from "next/link";
 import { Calendar, MapPin, Users, Clock, ArrowRight, Bell, X, ExternalLink } from "lucide-react";
 import { useLocale, useT } from "@/lib/i18n/client";
@@ -731,39 +732,31 @@ export default function EventsPage() {
     <div className="min-h-screen bg-[#F4F7FB]">
       {notifyGeneral && <NotifyModal eventName={t("pages.events.ours.nextSession")} eventSlug="next-live-session" onClose={() => setNotifyGeneral(false)} />}
 
-      {/* Hero */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#0D1B2A] via-[#1B3A6B] to-[#2251A3] px-4 pb-14 pt-28 text-white sm:pt-36 lg:pt-44">
-        <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-[#F47C20]/15 blur-3xl" />
-        <div className="relative mx-auto max-w-5xl">
-          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5">
-            <Calendar size={14} className="text-[#F9B47A]" aria-hidden />
-            <span className="font-dm text-sm text-white/85">{t("pages.events.hero.badge")}</span>
-          </div>
-          <h1 className="max-w-3xl font-syne text-4xl font-extrabold leading-tight sm:text-5xl lg:text-6xl">{t("pages.events.hero.title")}</h1>
-          <p className="mt-4 max-w-2xl font-dm text-lg leading-relaxed text-white/75 sm:text-xl">{t("pages.events.hero.body")}</p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <a href="#live-sessions" className="inline-flex items-center gap-2 rounded-xl bg-[#F47C20] px-5 py-3 font-dm text-sm font-semibold text-white hover:bg-[#e06a10]">
-              {t("pages.events.hero.ctaSessions")} <ArrowRight size={16} aria-hidden />
-            </a>
-            <a href="#conferences" className="inline-flex items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-5 py-3 font-dm text-sm font-semibold text-white hover:bg-white/20">
-              {t("pages.events.hero.ctaCalendar")}
-            </a>
-          </div>
-          <dl className="mt-10 flex max-w-xl flex-wrap gap-3">
-            {/* Only when there is something to count: "0 live sessions" says the wrong thing. */}
-            {!loading && ours.live.length > 0 && (
-              <div className="min-w-[10rem] flex-1 rounded-2xl border border-white/15 bg-white/5 px-4 py-3">
-                <dt className="font-dm text-xs uppercase tracking-wide text-white/60">{t("pages.events.stats.sessions")}</dt>
-                <dd className="font-syne text-2xl font-extrabold">{ours.live.length}</dd>
-              </div>
-            )}
-            <div className="min-w-[10rem] flex-1 rounded-2xl border border-white/15 bg-white/5 px-4 py-3">
-              <dt className="font-dm text-xs uppercase tracking-wide text-white/60">{t("pages.events.stats.conferences")}</dt>
-              <dd className="font-syne text-2xl font-extrabold">{conferences.length}</dd>
+      <PageHero
+        kicker={t("pages.events.hero.badge")}
+        title={t("pages.events.hero.title")}
+        lead={t("pages.events.hero.body")}
+        actions={
+          <>
+            <a href="#live-sessions" className="btn-primary justify-center">{t("pages.events.hero.ctaSessions")} <ArrowRight size={16} aria-hidden /></a>
+            <a href="#conferences" className="btn-secondary justify-center">{t("pages.events.hero.ctaCalendar")}</a>
+          </>
+        }
+      >
+        <dl className="mt-10 flex max-w-xl flex-wrap gap-3">
+          {/* Only when there is something to count: "0 live sessions" says the wrong thing. */}
+          {!loading && ours.live.length > 0 && (
+            <div className="min-w-[10rem] flex-1 rounded-2xl border border-[#E7E0D5] bg-white px-4 py-3">
+              <dt className="font-dm text-xs uppercase tracking-wide text-[#7E8DA0]">{t("pages.events.stats.sessions")}</dt>
+              <dd className="font-syne text-2xl font-semibold text-[#0B1726]">{ours.live.length}</dd>
             </div>
-          </dl>
-        </div>
-      </section>
+          )}
+          <div className="min-w-[10rem] flex-1 rounded-2xl border border-[#E7E0D5] bg-white px-4 py-3">
+            <dt className="font-dm text-xs uppercase tracking-wide text-[#7E8DA0]">{t("pages.events.stats.conferences")}</dt>
+            <dd className="font-syne text-2xl font-semibold text-[#0B1726]">{conferences.length}</dd>
+          </div>
+        </dl>
+      </PageHero>
 
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         {/* Our live sessions */}
@@ -845,7 +838,7 @@ export default function EventsPage() {
             <div className="mt-6 space-y-8">
               {byMonth.map(([k, list]) => (
                 <div key={k}>
-                  <h3 className="sticky top-[76px] z-10 -mx-1 mb-3 bg-[#F4F7FB]/95 px-1 py-1 font-syne text-lg font-bold capitalize text-[#1B3A6B] backdrop-blur lg:top-[120px]">{monthTitle(k)}</h3>
+                  <h3 className="sticky top-[var(--site-header-h,76px)] z-10 -mx-1 mb-3 bg-[#F6F2EC]/95 px-1 py-1 font-syne text-lg font-semibold capitalize text-[#0B1726] backdrop-blur">{monthTitle(k)}</h3>
                   <ul className="space-y-3">
                     {list.map((ev) => (
                       <TechEventRow key={ev.id} ev={ev} />

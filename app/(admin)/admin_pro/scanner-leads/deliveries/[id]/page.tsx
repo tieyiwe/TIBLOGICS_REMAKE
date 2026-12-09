@@ -40,7 +40,14 @@ export default async function DeliveryPage({ params }: { params: Promise<{ id: s
         ))}
         {manage && <ResendButton id={d.id} />}
       </div>
-      <iframe title="Email as sent" sandbox="" srcDoc={d.html} className="h-[75vh] w-full rounded-2xl border border-[var(--a-border)] bg-white" data-testid="delivery-frame" />
+      {d.html ? (
+        <iframe title="Email as sent" sandbox="" srcDoc={d.html} className="h-[75vh] w-full rounded-2xl border border-[var(--a-border)] bg-white" data-testid="delivery-frame" />
+      ) : (
+        // Copies older than 6 months are emptied to save storage (app/api/cron/maintenance).
+        <p className="rounded-2xl border border-[var(--a-border)] bg-white p-6 font-dm text-sm text-[var(--a-ink-3)]" data-testid="delivery-frame-cleared">
+          The copy of this email was cleared after 6 months to save storage. The record above is kept, and Resend sends the email again in full.
+        </p>
+      )}
     </div>
   );
 }

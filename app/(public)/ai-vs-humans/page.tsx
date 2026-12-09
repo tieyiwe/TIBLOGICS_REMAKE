@@ -29,7 +29,7 @@ export default async function AiVsHumansPage() {
   const nf = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
   const fmt = (d: string) => new Intl.DateTimeFormat(locale, { dateStyle: "long" }).format(new Date(`${d}T12:00:00Z`));
   return (
-    <div className="min-h-screen bg-[#F4F7FB] pb-20 pt-32 sm:pt-44">
+    <div className="min-h-screen bg-[#F4F7FB] pb-20 pt-28 sm:pt-36">
       <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
         <p className="mx-auto mb-6 max-w-2xl text-center font-dm text-base text-[#3A4A5C] sm:text-lg">{t("aivh.page.intro")}</p>
         <AiVsHumans entry={latest} variant="page" />

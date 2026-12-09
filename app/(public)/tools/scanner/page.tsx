@@ -119,7 +119,7 @@ export default function ScannerPage() {
   const mine = limit ? recent.filter((r) => r.domain === limit.domain) : [];
 
   return (
-    <div className="pt-32 sm:pt-44 pb-20 min-h-screen bg-[#F4F7FB]">
+    <div className="pt-28 sm:pt-36 pb-20 min-h-screen bg-[#F4F7FB]">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-10">
           <span className="section-tag">{t("tools.scanner.tag")}</span>

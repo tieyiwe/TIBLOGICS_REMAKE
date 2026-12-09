@@ -106,7 +106,7 @@ export default async function FactsPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#F4F7FB] pb-20 pt-32 sm:pt-44">
+    <div className="min-h-screen bg-[#F4F7FB] pb-20 pt-28 sm:pt-36">
       <JsonLd
         data={[
           webPageNode({ path: "/about/facts", type: "AboutPage", name: t("seo.meta.facts.title"), description: t("seo.meta.facts.description"), about: ORG_ID, inLanguage: locale }),
