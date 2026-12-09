@@ -6,6 +6,7 @@ import {
   Brain, Mic, MicOff, RefreshCw, Sparkles, MessageSquare, CalendarDays, Settings2,
 } from "lucide-react";
 import { Button, DataTable, EmptyState, PageHeader, SearchInput, Segmented, Toolbar } from "@/components/admin/ui";
+import BookingCalendar from "./BookingCalendar";
 
 interface Appointment {
   id: string;
@@ -32,6 +33,16 @@ interface Appointment {
   addOnActionPlan: boolean;
   addOnSlackAccess: boolean;
   createdAt: string;
+  /** The client's answer to "Will you attend?" (lib/booking/notify.ts). */
+  attendance?: "pending" | "yes" | "maybe" | "no";
+  attendanceAt?: string | null;
+  attendanceNote?: string | null;
+  /** The owner's new-booking alert: when it went out, or the last error. */
+  alertSentAt?: string | null;
+  alertError?: string | null;
+  reminder24At?: string | null;
+  reminder1At?: string | null;
+  cancelNotifiedAt?: string | null;
   /** The website scan this booking came from, if any (admin scan page has the fix plan). */
   scan?: { id: string; site: string; score: number } | null;
 }
@@ -54,6 +65,15 @@ const STATUS_COLOR: Record<string, string> = {
   CANCELLED: "bg-[var(--a-surface-2)] text-[var(--a-ink-3)] ring-[var(--a-border)]",
   NO_SHOW:   "bg-[var(--a-danger-bg)] text-[var(--a-danger)] ring-[#f6cccc]",
 };
+
+// Like a calendar's guest status: going, maybe, not going, awaiting an answer.
+export const ATTEND: Record<string, { label: string; cls: string; icon: string }> = {
+  yes: { label: "Attending", cls: "bg-[var(--a-success-bg)] text-[var(--a-success)] ring-[#c8ead6]", icon: "✓" },
+  maybe: { label: "Maybe", cls: "bg-[var(--a-info-bg)] text-[var(--a-info)] ring-[#d3def3]", icon: "?" },
+  no: { label: "Not attending", cls: "bg-[var(--a-danger-bg)] text-[var(--a-danger)] ring-[#f6cccc]", icon: "✕" },
+  pending: { label: "Awaiting answer", cls: "bg-[var(--a-surface-2)] text-[var(--a-ink-3)] ring-[var(--a-border)]", icon: "…" },
+};
+const when = (d: string | null | undefined) => (d ? new Date(d).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "");
 
 function Badge({ label, cls }: { label: string; cls: string }) {
   return (
@@ -115,6 +135,7 @@ function DetailPanel({
 }) {
   const [meetingLink, setMeetingLink] = useState(appt.zoomLink ?? "");
   const [cancelReason, setCancelReason] = useState("");
+  const [notifyCancel, setNotifyCancel] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
   const [toast, setToast] = useState<{ type: "ok" | "err"; msg: string } | null>(null);
   const [showReschedule, setShowReschedule] = useState(false);
@@ -263,14 +284,48 @@ function DetailPanel({
   }
 
   async function handleCancel() {
+    if (notifyCancel && !cancelReason.trim() && !confirm("Cancel without a reason? The client is emailed either way.")) return;
     setBusy("cancel");
     try {
-      const res = await patch({ status: "CANCELLED", cancelReason: cancelReason || "Cancelled by admin" });
-      if (!res.ok) throw new Error();
-      onUpdated({ ...appt, status: "CANCELLED", cancelReason: cancelReason || "Cancelled by admin" });
-      showToast("ok", "Appointment cancelled.");
+      const res = await fetch(`/api/admin/appointments/${appt.id}/cancel`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reason: cancelReason.trim() || null, notify: notifyCancel }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error);
+      onUpdated({ ...appt, status: "CANCELLED", cancelReason: cancelReason.trim() || "Cancelled by TIBLOGICS", cancelNotifiedAt: data.notified ? new Date().toISOString() : null });
+      showToast(data.notifyError ? "err" : "ok", data.notified ? `Cancelled. ${appt.firstName} was emailed the reason.` : data.notifyError ? `Cancelled, but the email failed: ${data.notifyError}` : "Cancelled (client not emailed).");
     } catch {
       showToast("err", "Failed to cancel.");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function handleAttendance(value: "pending" | "yes" | "maybe" | "no") {
+    setBusy("attend");
+    try {
+      const res = await patch({ attendance: value });
+      if (!res.ok) throw new Error();
+      onUpdated({ ...appt, attendance: value, attendanceAt: new Date().toISOString() });
+      showToast("ok", `Attendance set: ${ATTEND[value].label}.`);
+    } catch {
+      showToast("err", "Failed to update attendance.");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function handleRemind() {
+    setBusy("remind");
+    try {
+      const res = await fetch(`/api/admin/appointments/${appt.id}/remind`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error);
+      showToast("ok", `Reminder sent to ${data.sentTo}.`);
+    } catch (e) {
+      showToast("err", e instanceof Error && e.message ? e.message : "Failed to send the reminder.");
     } finally {
       setBusy(null);
     }
@@ -549,6 +604,45 @@ function DetailPanel({
             )}
           </section>
 
+          {/* Attendance (like a calendar invitation's guest answer) */}
+          <section className="rounded-[var(--a-radius-card)] border border-[var(--a-border)] p-4 space-y-3" data-testid="appt-attendance">
+            <div className="flex items-center justify-between gap-2">
+              <p className="font-dm text-sm font-semibold text-[var(--a-ink)]">Will they attend?</p>
+              <Badge label={ATTEND[appt.attendance ?? "pending"].label} cls={ATTEND[appt.attendance ?? "pending"].cls} />
+            </div>
+            <p className="font-dm text-xs text-[var(--a-ink-3)]">
+              {appt.attendance && appt.attendance !== "pending" && appt.attendanceAt ? `Answered ${when(appt.attendanceAt)}. ` : "The client got Yes / Maybe / No buttons in their emails. "}
+              Set it yourself if they told you another way.
+            </p>
+            {appt.attendanceNote && <p className="font-dm text-sm italic text-[var(--a-ink-2)]">“{appt.attendanceNote}”</p>}
+            <div className="flex flex-wrap gap-2">
+              {(["yes", "maybe", "no", "pending"] as const).map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  disabled={!!busy || appt.status === "CANCELLED"}
+                  onClick={() => handleAttendance(v)}
+                  aria-pressed={(appt.attendance ?? "pending") === v}
+                  data-testid={`appt-attend-${v}`}
+                  className={`px-3 py-1.5 rounded-full text-xs font-dm font-semibold border transition-colors disabled:opacity-50 ${(appt.attendance ?? "pending") === v ? "bg-[var(--a-navy)] text-white border-[var(--a-navy)]" : "bg-white text-[var(--a-ink-2)] border-[var(--a-border)] hover:border-[var(--a-blue)]"}`}
+                >
+                  {ATTEND[v].icon} {ATTEND[v].label}
+                </button>
+              ))}
+            </div>
+            <div className="font-dm text-xs text-[var(--a-ink-3)] space-y-0.5 border-t border-[var(--a-border)] pt-2">
+              <p data-testid="appt-alert-status">
+                Your booking alert: {appt.alertSentAt ? `sent ${when(appt.alertSentAt)}` : appt.alertError ? <span className="text-red-600">not sent yet ({appt.alertError}); retried automatically</span> : "–"}
+              </p>
+              <p>Reminders: {[appt.reminder24At && `24 h sent ${when(appt.reminder24At)}`, appt.reminder1At && `1 h sent ${when(appt.reminder1At)}`].filter(Boolean).join(" · ") || "none sent yet (they go out automatically)"}</p>
+            </div>
+            {["CONFIRMED", "PENDING"].includes(appt.status) && (
+              <button type="button" onClick={handleRemind} disabled={!!busy} className="flex items-center gap-1.5 text-xs font-dm font-semibold text-[var(--a-blue)] hover:underline disabled:opacity-50" data-testid="appt-remind">
+                {busy === "remind" ? <Loader2 size={12} className="animate-spin" /> : <Send size={12} />} Send a reminder now
+              </button>
+            )}
+          </section>
+
           {/* Meeting Link */}
           <section>
             <p className="font-dm text-sm font-semibold text-[var(--a-ink)] mb-2 flex items-center gap-1.5">
@@ -599,7 +693,8 @@ function DetailPanel({
           {appt.status === "CANCELLED" && appt.cancelReason && (
             <section className="bg-red-50 border border-red-100 rounded-[var(--a-radius-control)] p-4">
               <p className="font-dm text-xs font-semibold text-red-400 uppercase mb-1">Cancellation Reason</p>
-              <p className="font-dm text-sm text-red-700">{appt.cancelReason}</p>
+              <p className="font-dm text-sm text-red-700 whitespace-pre-line">{appt.cancelReason}</p>
+              <p className="mt-1 font-dm text-xs text-red-400">{appt.cancelNotifiedAt ? `${appt.firstName} was emailed ${when(appt.cancelNotifiedAt)}.` : "The client was not emailed."}</p>
             </section>
           )}
 
@@ -709,14 +804,22 @@ function DetailPanel({
 
             {/* Cancel */}
             {isActive && (
-              <div className="space-y-2">
-                <input
-                  type="text"
+              <div className="space-y-2 rounded-[var(--a-radius-control)] border border-red-100 p-3" data-testid="appt-cancel-box">
+                <label className="block font-dm text-xs font-semibold text-[var(--a-ink-2)]" htmlFor="cancel-reason">Reason for cancelling (sent to the client)</label>
+                <textarea
+                  id="cancel-reason"
                   value={cancelReason}
                   onChange={(e) => setCancelReason(e.target.value)}
-                  placeholder="Cancellation reason (optional)"
-                  className="w-full px-3 py-2.5 text-sm font-dm border border-[var(--a-border)] rounded-[var(--a-radius-control)] focus:outline-none focus:ring-2 focus:ring-red-200 focus:border-red-300 bg-white"
+                  rows={3}
+                  maxLength={1000}
+                  placeholder="For example: I'm sorry, an urgent matter came up. Please pick another time that suits you."
+                  data-testid="appt-cancel-reason"
+                  className="w-full px-3 py-2.5 text-sm font-dm border border-[var(--a-border)] rounded-[var(--a-radius-control)] focus:outline-none focus:ring-2 focus:ring-red-200 focus:border-red-300 bg-white resize-y"
                 />
+                <label className="flex items-center gap-2 font-dm text-xs text-[var(--a-ink-2)]">
+                  <input type="checkbox" checked={notifyCancel} onChange={(e) => setNotifyCancel(e.target.checked)} data-testid="appt-cancel-notify" />
+                  Email {appt.firstName} the cancellation with this reason and a link to book again
+                </label>
                 <button
                   onClick={handleCancel}
                   disabled={!!busy}
@@ -778,6 +881,19 @@ export default function AppointmentsClient({
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
   const [selected, setSelected] = useState<Appointment | null>(null);
+  // List or calendar; remembered for this browser.
+  const [view, setView] = useState<"list" | "calendar">("list");
+  useEffect(() => {
+    try {
+      if (localStorage.getItem("appointments_view") === "calendar") setView("calendar");
+    } catch {}
+  }, []);
+  const changeView = (v: string) => {
+    setView(v as "list" | "calendar");
+    try {
+      localStorage.setItem("appointments_view", v);
+    } catch {}
+  };
 
   // A server re-render (router.refresh, or navigating back to this page) hands
   // down a new list; adopt it so the table does not keep showing a stale one.
@@ -865,6 +981,19 @@ export default function AppointmentsClient({
         className="mb-0"
       />
 
+      <Segmented
+        ariaLabel="View"
+        value={view}
+        onChange={changeView}
+        options={[
+          { value: "list", label: "List" },
+          { value: "calendar", label: "Calendar" },
+        ]}
+      />
+
+      {view === "calendar" && <BookingCalendar items={appointments} onOpen={(id) => setSelected(appointments.find((a) => a.id === id) ?? null)} />}
+
+      {view === "list" && <>
       <Toolbar
         className="mb-0"
         end={
@@ -956,6 +1085,14 @@ export default function AppointmentsClient({
             render: (a) => <Badge label={a.status} cls={STATUS_COLOR[a.status] ?? "bg-gray-100 text-gray-500"} />,
           },
           {
+            key: "attendance",
+            header: "Attending?",
+            render: (a) => {
+              const k = a.status === "CANCELLED" ? null : a.attendance ?? "pending";
+              return k ? <span data-testid="row-attendance"><Badge label={`${ATTEND[k].icon} ${ATTEND[k].label}`} cls={ATTEND[k].cls} /></span> : <span className="font-dm text-xs text-[var(--a-ink-3)]">–</span>;
+            },
+          },
+          {
             key: "meeting",
             header: "Meeting",
             render: (a) =>
@@ -985,6 +1122,7 @@ export default function AppointmentsClient({
           },
         ]}
       />
+      </>}
     </div>
   );
 }

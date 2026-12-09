@@ -7,6 +7,7 @@ import { X, Send, ChevronLeft, Loader2 } from "lucide-react";
 import { useLocale, useT } from "@/lib/i18n/client";
 import type { Locale } from "@/lib/i18n/config";
 import { useFocusTrap } from "@/lib/a11y/useFocusTrap";
+import { slotsForDate } from "@/lib/booking/slots";
 
 type Message = { role: "user" | "assistant"; content: string };
 
@@ -46,7 +47,7 @@ function slotLabel(slot: string, locale: Locale): string {
   return d.toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" });
 }
 
-function getAvailableDates(blockedSet: Set<string>, locale: Locale): Array<{ value: string; label: string }> {
+function getAvailableDates(blockedSet: Set<string>, locale: Locale, avail: { week: Record<string, string[]>; dates: Record<string, string[]> } | null): Array<{ value: string; label: string }> {
   const dates: Array<{ value: string; label: string }> = [];
   const d = new Date();
   d.setDate(d.getDate() + 1);
@@ -55,7 +56,9 @@ function getAvailableDates(blockedSet: Set<string>, locale: Locale): Array<{ val
     checked++;
     const day = d.getDay();
     const iso = d.toISOString().split("T")[0];
-    if (day !== 0 && day !== 6 && !blockedSet.has(iso)) {
+    // The owner's plan when loaded (times per weekday, date exceptions); else weekdays.
+    const open = avail ? slotsForDate(avail, iso).length > 0 : day !== 0 && day !== 6;
+    if (open && !blockedSet.has(iso)) {
       dates.push({
         value: iso,
         label: d.toLocaleDateString(locale, { weekday: "short", month: "short", day: "numeric" }),
@@ -223,6 +226,15 @@ export default function EchelonFloat() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname, isAdmin]);
 
+  // The owner's plan (times per weekday and date exceptions).
+  const [availPlan, setAvailPlan] = useState<{ week: Record<string, string[]>; dates: Record<string, string[]> } | null>(null);
+  useEffect(() => {
+    fetch("/api/appointments/availability")
+      .then((r) => r.json())
+      .then((a) => { if (a?.week && typeof a.week === "object") setAvailPlan({ week: a.week, dates: a.dates ?? {} }); })
+      .catch(() => {});
+  }, []);
+
   // Pre-load blocked dates
   useEffect(() => {
     fetch("/api/appointments/blocked-dates")
@@ -389,7 +401,8 @@ export default function EchelonFloat() {
       const res = await fetch(`/api/appointments/available?date=${date}`);
       const data = await res.json();
       const booked: string[] = data.bookedSlots ?? [];
-      setAvailableSlots(ALL_SLOTS.filter((s) => !booked.includes(s)));
+      // The server lists the times still open that date (the owner's plan).
+      setAvailableSlots(Array.isArray(data.slots) ? data.slots : ALL_SLOTS.filter((s) => !booked.includes(s)));
     } catch {
       setAvailableSlots(ALL_SLOTS);
     } finally {
@@ -467,7 +480,7 @@ export default function EchelonFloat() {
       );
     }
     if (bookingStep === "date") {
-      const dates = getAvailableDates(blockedDateSet, locale);
+      const dates = getAvailableDates(blockedDateSet, locale, availPlan);
       return (
         <div className="px-4 pb-4 pt-3 space-y-2">
           <div className="flex items-center gap-2">

@@ -7,7 +7,8 @@ import { markTrackSubscriptionPastDue, upsertTrackSubscription } from "@/lib/lea
 import { confirmEventRegistration } from "@/lib/events/confirm";
 import { handleChargeReversal } from "@/lib/payments/refunds";
 import { groupNotePrefix } from "@/lib/events/seat-pricing";
-import { sendConfirmationEmail, sendTiweNotification, sendOrderConfirmationEmail, sendAdminOrderAlert, sendSalesAlertEmail } from "@/lib/resend";
+import { sendOrderConfirmationEmail, sendAdminOrderAlert, sendSalesAlertEmail } from "@/lib/resend";
+import { sendClientConfirmation, sendOwnerAlert } from "@/lib/booking/notify";
 import { recordScholarshipPayment } from "@/lib/learn/scholarship/service";
 import { DONATION_PRODUCT, markDonationCanceled, recordDonation, recordDonationRenewal } from "@/lib/learn/scholarship/donations";
 import Stripe from "stripe";
@@ -568,35 +569,11 @@ async function fulfillOneTimePurchases(session: Stripe.Checkout.Session) {
       },
     });
 
+    // The client's confirmation (with "Will you attend?" and the calendar
+    // invite) and the owner's alert, at once (lib/booking/notify.ts).
     await Promise.allSettled([
-      sendConfirmationEmail({
-        firstName: updated.firstName,
-        lastName: updated.lastName,
-        email: updated.email,
-        serviceType: updated.serviceType,
-        date: updated.date,
-        timeSlot: updated.timeSlot,
-        serviceDuration: updated.serviceDuration,
-        zoomLink: updated.zoomLink,
-        totalAmount: updated.totalAmount,
-      }).catch((err) => console.error("[sendConfirmationEmail]", err)),
-
-      sendTiweNotification({
-        firstName: updated.firstName,
-        lastName: updated.lastName,
-        email: updated.email,
-        company: updated.company,
-        serviceType: updated.serviceType,
-        date: updated.date,
-        timeSlot: updated.timeSlot,
-        totalAmount: updated.totalAmount,
-        goalNotes: updated.goalNotes,
-        paymentStatus: updated.paymentStatus,
-        addOnRecording: updated.addOnRecording,
-        addOnActionPlan: updated.addOnActionPlan,
-        addOnSlackAccess: updated.addOnSlackAccess,
-        meetingLink: updated.zoomLink,
-      }).catch((err) => console.error("[sendTiweNotification]", err)),
+      sendClientConfirmation(updated).catch((err) => console.error("[booking] client confirmation", err)),
+      sendOwnerAlert(updated),
     ]);
   }
 }

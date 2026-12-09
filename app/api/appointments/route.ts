@@ -3,17 +3,17 @@ import { NextResponse } from "next/server";
 import { isPastSlot } from "@/lib/booking/past-slot";
 import { getT } from "@/lib/i18n/server";
 import prisma from "@/lib/prisma";
-import resend from "@/lib/resend";
-import { sendTiweNotification } from "@/lib/resend";
-import { createMeeting, calcEndTime } from "@/lib/meeting-providers";
-import { isValidEmail, escapeHtml, requireAdmin, checkRateLimit } from "@/lib/require-admin";
+import { sendClientConfirmation, sendOwnerAlert } from "@/lib/booking/notify";
+import { ensureBookingColumns } from "@/lib/booking/db";
+import { createMeeting } from "@/lib/meeting-providers";
+import { isValidEmail, requireAdmin, checkRateLimit } from "@/lib/require-admin";
 import { listLimit } from "@/lib/admin/list-limit";
 import { findTopicByName } from "@/lib/booking/services";
 import { recordAttribution } from "@/lib/growth/attribution";
 import {
   getAvailability,
   parseBookingDate,
-  bookingDayOfWeek,
+  slotsForDate,
   BOOKING_TIMEZONE,
 } from "@/lib/booking/availability";
 import stripe from "@/lib/stripe";
@@ -82,6 +82,8 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
+  // The attendance, alert and reminder columns (lib/booking/db.ts) before any booking is written.
+  await ensureBookingColumns().catch(() => {});
   const t = await getT();
   try {
     // Unauthenticated, and every accepted booking sends two emails — one of
@@ -173,12 +175,15 @@ export async function POST(req: Request) {
     // The form only ever offers configured days and slots, but nothing stopped
     // a direct POST: a Saturday at "3:17 AM" was accepted, which is a slot no
     // one is there for.
+    // Only the times the owner offers on that date: its weekday plan, or the
+    // date's own exception (lib/booking/availability.ts).
     const availability = await getAvailability();
-    if (typeof timeSlot !== "string" || !availability.slots.includes(timeSlot)) {
-      return NextResponse.json({ error: t("pages.api.book.slotNotOffered") }, { status: 400 });
-    }
-    if (!availability.days.includes(bookingDayOfWeek(bookingDate))) {
+    const offered = slotsForDate(availability, bookingDate.toISOString().slice(0, 10));
+    if (!offered.length) {
       return NextResponse.json({ error: t("pages.api.book.dayClosed") }, { status: 400 });
+    }
+    if (typeof timeSlot !== "string" || !offered.includes(timeSlot)) {
+      return NextResponse.json({ error: t("pages.api.book.slotNotOffered") }, { status: 400 });
     }
 
     const dayStart = bookingDate;
@@ -299,15 +304,11 @@ export async function POST(req: Request) {
       // Sending continues in the background after the timeout — this runs on a
       // long-lived server, not a function that gets frozen on response.
       await withTimeout(
+        // The client's confirmation (with "Will you attend?" and the calendar
+        // invite) and the owner's alert, sent at once (lib/booking/notify.ts).
         Promise.allSettled([
-          sendBookingConfirmation({ firstName, lastName, email, serviceType: topic.name, serviceDuration, date: bookingDate, timeSlot, meetingLink }),
-          sendTiweNotification({
-            firstName, lastName, email, company: company ?? null,
-            serviceType: topic.name, date: bookingDate, timeSlot,
-            totalAmount: 0, paymentStatus: "free",
-            addOnRecording: false, addOnActionPlan: false, addOnSlackAccess: false,
-            goalNotes: goalNotes ?? null, meetingLink,
-          }),
+          sendClientConfirmation(appointment).catch((err) => console.error("[booking] client confirmation", err)),
+          sendOwnerAlert(appointment),
         ]),
         EMAIL_TIMEOUT_MS,
       );
@@ -414,75 +415,3 @@ export async function POST(req: Request) {
   }
 }
 
-async function sendBookingConfirmation(data: {
-  firstName: string; lastName: string; email: string;
-  serviceType: string; serviceDuration?: string; date: Date; timeSlot: string;
-  meetingLink?: string | null;
-}) {
-  const serviceLabel = data.serviceType.replace(/_/g, " ").toLowerCase().replace(/\b\w/g, (c: string) => c.toUpperCase());
-  // Booked dates are stored at UTC midnight, so the label has to be read in
-  // UTC — a local-zone read prints the previous day on any server west of it.
-  const dateLabel = data.date.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
-  const endTime = data.serviceDuration ? calcEndTime(data.timeSlot, data.serviceDuration) : "";
-
-  const safeFirst = escapeHtml(data.firstName);
-  const safeService = escapeHtml(serviceLabel);
-  const providerName = "Jitsi Meet";
-  const providerColor = "#1D76BA";
-
-  const meetingSection = data.meetingLink
-    ? `<div style="margin:24px 0;text-align:center;">
-        <p style="margin:0 0 12px;font-size:11px;color:#7A8FA6;text-transform:uppercase;letter-spacing:1px;font-weight:700;">Your Meeting Link</p>
-        <a href="${data.meetingLink}"
-           style="display:inline-block;background:${providerColor};color:white;text-decoration:none;padding:14px 32px;border-radius:12px;font-size:15px;font-weight:700;">
-          🎥 Join on ${providerName}
-        </a>
-        <p style="color:#7A8FA6;font-size:12px;margin:10px 0 0;word-break:break-all;">${data.meetingLink}</p>
-      </div>`
-    : `<div style="background:#FEF0E3;border-radius:12px;padding:16px 20px;margin:24px 0;border-left:4px solid #F47C20;">
-        <p style="margin:0;color:#F47C20;font-size:14px;">📅 Your meeting link will be sent at least 24 hours before your session.</p>
-      </div>`;
-
-  await resend.emails.send({
-    from: process.env.FROM_EMAIL ?? "hello@tiblogics.com",
-    to: data.email,
-    subject: `✅ Your TIBLOGICS meeting is confirmed — ${dateLabel}`,
-    html: `<!DOCTYPE html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="margin:0;padding:0;background:#F4F7FB;font-family:Arial,sans-serif;">
-  <div style="max-width:580px;margin:32px auto;background:white;border-radius:20px;overflow:hidden;box-shadow:0 4px 24px rgba(27,58,107,0.10);">
-    <div style="background:linear-gradient(135deg,#1B3A6B,#2251A3);padding:40px 32px;text-align:center;">
-      <h1 style="color:white;margin:0 0 6px;font-size:28px;">TIB<span style="color:#F47C20;">LOGICS</span></h1>
-      <p style="color:rgba(255,255,255,0.65);margin:0;font-size:13px;">Meeting Confirmed ✓</p>
-    </div>
-    <div style="padding:36px 32px;">
-      <h2 style="color:#0D1B2A;font-size:22px;margin:0 0 10px;font-weight:700;">You're confirmed, ${safeFirst}! 🎉</h2>
-      <p style="color:#3A4A5C;font-size:15px;line-height:1.7;margin:0 0 24px;">
-        We're looking forward to speaking with you. Here are your session details.
-      </p>
-      <div style="background:#F4F7FB;border-radius:14px;padding:22px 24px;">
-        <p style="margin:0 0 12px;font-size:11px;color:#7A8FA6;text-transform:uppercase;letter-spacing:1px;font-weight:700;">Session Details</p>
-        <table style="width:100%;border-collapse:collapse;">
-          <tr><td style="padding:5px 0;color:#7A8FA6;font-size:14px;width:90px;">Service</td><td style="padding:5px 0;color:#0D1B2A;font-size:14px;font-weight:600;">${serviceLabel}</td></tr>
-          <tr><td style="padding:5px 0;color:#7A8FA6;font-size:14px;">Date</td><td style="padding:5px 0;color:#0D1B2A;font-size:14px;font-weight:600;">${dateLabel}</td></tr>
-          <tr><td style="padding:5px 0;color:#7A8FA6;font-size:14px;">Time</td><td style="padding:5px 0;color:#0D1B2A;font-size:14px;font-weight:600;">${data.timeSlot}${endTime ? ` – ${endTime}` : ""} EST</td></tr>
-          ${data.serviceDuration ? `<tr><td style="padding:5px 0;color:#7A8FA6;font-size:14px;">Duration</td><td style="padding:5px 0;color:#0D1B2A;font-size:14px;font-weight:600;">${data.serviceDuration}</td></tr>` : ""}
-        </table>
-      </div>
-      ${meetingSection}
-      <div style="background:#EBF5FF;border-radius:12px;padding:16px 20px;margin-top:8px;">
-        <p style="margin:0;color:#2251A3;font-size:13px;line-height:1.65;">
-          💡 <strong>Prepare:</strong> Jot down 2–3 specific challenges you want to tackle so we can make every minute count.
-        </p>
-      </div>
-    </div>
-    <div style="background:#F4F7FB;padding:20px 32px;text-align:center;border-top:1px solid #E8EFF8;">
-      <p style="color:#7A8FA6;font-size:12px;margin:0;line-height:2;">
-        Questions? Reply or email <a href="mailto:info@tiblogics.com" style="color:#2251A3;text-decoration:none;">info@tiblogics.com</a><br>
-        TIBLOGICS · <a href="${process.env.NEXT_PUBLIC_APP_URL ?? "https://tiblogics.com"}" style="color:#2251A3;text-decoration:none;">tiblogics.com</a>
-      </p>
-    </div>
-  </div>
-</body></html>`,
-  }).catch(() => {});
-}

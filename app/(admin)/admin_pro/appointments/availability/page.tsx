@@ -1,22 +1,33 @@
 "use client";
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { ChevronLeft, Plus, Trash2, Check, AlertCircle } from "lucide-react";
+import { ChevronLeft, Plus, Trash2, Check, AlertCircle, Copy, Bell, Send } from "lucide-react";
 
-const ALL_DAYS = [
-  { value: 0, label: "Sun" },
-  { value: 1, label: "Mon" },
-  { value: 2, label: "Tue" },
-  { value: 3, label: "Wed" },
-  { value: 4, label: "Thu" },
-  { value: 5, label: "Fri" },
-  { value: 6, label: "Sat" },
+// Availability (what the public booking page offers, and nothing else):
+//   - weekly hours: each day open or closed, with its own times
+//   - dates with different hours (or closed): exceptions to the week
+//   - days off (blocked dates, with a private reason)
+//   - booking alerts (who gets the instant email) and the client reminders.
+// Times are New York time, like the booking page shows them.
+
+const DAYS = [
+  { value: 1, label: "Monday" },
+  { value: 2, label: "Tuesday" },
+  { value: 3, label: "Wednesday" },
+  { value: 4, label: "Thursday" },
+  { value: 5, label: "Friday" },
+  { value: 6, label: "Saturday" },
+  { value: 0, label: "Sunday" },
 ];
 
-const ALL_SLOTS = [
-  "9:00 AM","10:00 AM","11:00 AM","12:00 PM",
-  "1:00 PM","2:00 PM","3:00 PM","4:00 PM","5:00 PM",
-];
+/** Every half hour from 6:00 AM to 9:30 PM. */
+const TIMES = Array.from({ length: 32 }, (_, i) => {
+  const mins = 6 * 60 + i * 30;
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
+});
+const order = (list: string[]) => [...list].sort((a, b) => TIMES.indexOf(a) - TIMES.indexOf(b));
 
 interface BlockedDate {
   id: string;
@@ -26,18 +37,48 @@ interface BlockedDate {
 
 function Toast({ msg, type }: { msg: string; type: "ok" | "err" }) {
   return (
-    <div className={`flex items-center gap-2 text-sm font-dm px-3 py-2 rounded-[var(--a-radius-control)] mt-2 ${type === "ok" ? "bg-green-50 text-green-700" : "bg-red-50 text-red-600"}`}>
+    <div role="status" className={`flex items-center gap-2 text-sm font-dm px-3 py-2 rounded-[var(--a-radius-control)] mt-2 ${type === "ok" ? "bg-green-50 text-green-700" : "bg-red-50 text-red-600"}`} data-testid="avail-toast">
       {type === "ok" ? <Check size={14} /> : <AlertCircle size={14} />}
       {msg}
     </div>
   );
 }
 
+const card = "bg-[var(--a-surface)] border border-[var(--a-border)] rounded-[var(--a-radius-card)] shadow-[var(--a-shadow-card)] p-5 sm:p-6 space-y-4";
+const inputCls = "w-full border border-[var(--a-border)] rounded-[var(--a-radius-control)] px-3 py-2 text-sm font-dm text-[var(--a-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--a-blue)]/20 focus:border-[var(--a-blue)]";
+
+function TimeGrid({ value, onChange, testid }: { value: string[]; onChange: (v: string[]) => void; testid?: string }) {
+  return (
+    <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-6" data-testid={testid}>
+      {TIMES.map((t) => {
+        const on = value.includes(t);
+        return (
+          <button
+            key={t}
+            type="button"
+            aria-pressed={on}
+            onClick={() => onChange(on ? value.filter((x) => x !== t) : order([...value, t]))}
+            className={`rounded-[var(--a-radius-control)] border py-1.5 font-dm text-[12px] font-medium transition-colors ${on ? "border-[#F47C20] bg-[var(--a-orange-text)] text-white" : "border-[var(--a-border)] bg-white text-[var(--a-ink-2)] hover:border-[#F47C20]"}`}
+          >
+            {t}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 export default function AvailabilityPage() {
-  const [days, setDays] = useState<number[]>([1, 2, 3, 4, 5]);
-  const [slots, setSlots] = useState<string[]>(["9:00 AM","10:00 AM","11:00 AM","2:00 PM","3:00 PM","4:00 PM"]);
+  const [week, setWeek] = useState<Record<string, string[]>>({});
+  const [dates, setDates] = useState<Record<string, string[]>>({});
+  const [loaded, setLoaded] = useState(false);
+  const [editing, setEditing] = useState<number | null>(null);
   const [scheduleToast, setScheduleToast] = useState<{ msg: string; type: "ok" | "err" } | null>(null);
-  const [savingSchedule, setSavingSchedule] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  const [exDate, setExDate] = useState("");
+  const [exClosed, setExClosed] = useState(false);
+  const [exTimes, setExTimes] = useState<string[]>([]);
 
   const [blocked, setBlocked] = useState<BlockedDate[]>([]);
   const [newDate, setNewDate] = useState("");
@@ -45,38 +86,74 @@ export default function AvailabilityPage() {
   const [blockToast, setBlockToast] = useState<{ msg: string; type: "ok" | "err" } | null>(null);
   const [addingBlock, setAddingBlock] = useState(false);
 
-  // Load current settings
+  const [alertTo, setAlertTo] = useState("");
+  const [rem24, setRem24] = useState(true);
+  const [rem1, setRem1] = useState(true);
+  const [alertToast, setAlertToast] = useState<{ msg: string; type: "ok" | "err" } | null>(null);
+  const [savingAlerts, setSavingAlerts] = useState(false);
+
+  // Load what is saved (the page used to show defaults and could overwrite the real schedule).
   useEffect(() => {
-    fetch("/api/appointments/blocked-dates")
-      .then(r => r.json())
-      .then(d => {
-        if (d.blocked) setBlocked(d.blocked);
-      });
+    Promise.all([
+      fetch("/api/appointments/availability", { cache: "no-store" }).then((r) => r.json()),
+      fetch("/api/appointments/blocked-dates?admin=1").then((r) => r.json()),
+      fetch("/api/admin/booking-settings").then((r) => (r.ok ? r.json() : null)),
+    ])
+      .then(([a, b, s]) => {
+        if (a?.week) setWeek(a.week);
+        if (a?.dates) setDates(a.dates);
+        if (b?.blocked) setBlocked(b.blocked);
+        if (s?.alertTo) {
+          setAlertTo(s.alertTo.join("\n"));
+          setRem24(s.reminder24 !== false);
+          setRem1(s.reminder1 !== false);
+        }
+      })
+      .finally(() => setLoaded(true));
   }, []);
 
-  function toggleDay(d: number) {
-    setDays(prev => prev.includes(d) ? prev.filter(x => x !== d) : [...prev, d].sort((a, b) => a - b));
-  }
-  function toggleSlot(s: string) {
-    setSlots(prev => prev.includes(s) ? prev.filter(x => x !== s) : [...prev, s]);
-  }
+  const setDay = (d: number, times: string[]) =>
+    setWeek((w) => {
+      const next = { ...w };
+      if (times.length) next[String(d)] = order(times);
+      else delete next[String(d)];
+      return next;
+    });
 
-  async function saveSchedule() {
-    setSavingSchedule(true);
+  async function saveSchedule(nextWeek = week, nextDates = dates) {
+    setSaving(true);
     setScheduleToast(null);
     try {
       const res = await fetch("/api/appointments/availability", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ days, slots }),
+        body: JSON.stringify({ week: nextWeek, dates: nextDates }),
       });
-      setScheduleToast(res.ok ? { msg: "Schedule saved!", type: "ok" } : { msg: "Failed to save", type: "err" });
-    } catch {
-      setScheduleToast({ msg: "Failed to save", type: "err" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Failed to save");
+      setWeek(data.week);
+      setDates(data.dates);
+      setScheduleToast({ msg: "Saved. The booking page now offers exactly these times.", type: "ok" });
+    } catch (e) {
+      setScheduleToast({ msg: e instanceof Error ? e.message : "Failed to save", type: "err" });
     } finally {
-      setSavingSchedule(false);
-      setTimeout(() => setScheduleToast(null), 3000);
+      setSaving(false);
     }
+  }
+
+  async function addException() {
+    if (!exDate || (!exClosed && exTimes.length === 0)) return;
+    const next = { ...dates, [exDate]: exClosed ? [] : order(exTimes) };
+    setExDate("");
+    setExTimes([]);
+    setExClosed(false);
+    await saveSchedule(week, next);
+  }
+
+  async function removeException(k: string) {
+    const next = { ...dates };
+    delete next[k];
+    await saveSchedule(week, next);
   }
 
   async function blockDate() {
@@ -91,160 +168,242 @@ export default function AvailabilityPage() {
       });
       const data = await res.json();
       if (res.ok && data.blocked) {
-        setBlocked(prev => [...prev, data.blocked].sort((a, b) => a.date.localeCompare(b.date)));
+        setBlocked((prev) => [...prev, data.blocked].sort((a, b) => a.date.localeCompare(b.date)));
         setNewDate("");
         setNewReason("");
-        setBlockToast({ msg: "Date blocked.", type: "ok" });
-      } else {
-        setBlockToast({ msg: "Failed to block date", type: "err" });
-      }
+        setBlockToast({ msg: "Day off added.", type: "ok" });
+      } else setBlockToast({ msg: "Failed to block date", type: "err" });
     } catch {
       setBlockToast({ msg: "Failed to block date", type: "err" });
     } finally {
       setAddingBlock(false);
-      setTimeout(() => setBlockToast(null), 3000);
     }
   }
 
   async function unblockDate(id: string) {
-    await fetch("/api/appointments/blocked-dates", {
-      method: "DELETE",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id }),
-    });
-    setBlocked(prev => prev.filter(b => b.id !== id));
+    await fetch("/api/appointments/blocked-dates", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) });
+    setBlocked((prev) => prev.filter((b) => b.id !== id));
   }
 
-  function formatDate(iso: string) {
-    return new Date(iso).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+  const alertList = alertTo.split(/[\s,;]+/).map((x) => x.trim()).filter(Boolean);
+
+  async function saveAlerts() {
+    setSavingAlerts(true);
+    setAlertToast(null);
+    try {
+      const res = await fetch("/api/admin/booking-settings", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ alertTo: alertList, reminder24: rem24, reminder1: rem1 }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Failed to save");
+      setAlertTo(data.alertTo.join("\n"));
+      setAlertToast({ msg: "Saved.", type: "ok" });
+    } catch (e) {
+      setAlertToast({ msg: e instanceof Error ? e.message : "Failed to save", type: "err" });
+    } finally {
+      setSavingAlerts(false);
+    }
   }
+
+  async function testAlert() {
+    setAlertToast(null);
+    const res = await fetch("/api/admin/booking-settings", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+    const data = await res.json().catch(() => ({}));
+    setAlertToast(res.ok ? { msg: `Test alert sent to ${data.sentTo.join(", ")}. Check your inbox (and spam).`, type: "ok" } : { msg: `The mail server refused it: ${data.error ?? "unknown error"}`, type: "err" });
+  }
+
+  const formatDate = (iso: string) => new Date(iso.length === 10 ? `${iso}T12:00:00Z` : iso).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+  const today = new Date().toISOString().slice(0, 10);
 
   return (
-    <div className="space-y-6 max-w-4xl">
-      {/* Header */}
+    <div className="space-y-6 max-w-5xl" data-testid="availability-page">
       <div className="flex items-center gap-3">
-        <Link href="/admin_pro/appointments" className="text-[var(--a-ink-3)] hover:text-[#1B3A6B] transition-colors">
+        <Link href="/admin_pro/appointments" className="text-[var(--a-ink-3)] hover:text-[#1B3A6B] transition-colors" aria-label="Back to appointments">
           <ChevronLeft size={20} />
         </Link>
         <div>
-          <h1 className="font-syne font-bold text-[24px] leading-tight sm:text-[26px] text-[var(--a-ink)]">Availability Management</h1>
-          <p className="font-dm text-sm text-[var(--a-ink-3)] mt-0.5">Control which days and times are open for booking.</p>
+          <h1 className="font-syne font-bold text-[24px] leading-tight sm:text-[26px] text-[var(--a-ink)]">Availability</h1>
+          <p className="font-dm text-sm text-[var(--a-ink-3)] mt-0.5">The booking page offers exactly the days and times you set here (New York time).</p>
         </div>
       </div>
+
+      {/* Weekly hours */}
+      <section className={card} data-testid="weekly-hours">
+        <div>
+          <span className="section-tag">Weekly hours</span>
+          <h2 className="font-syne font-bold text-lg text-[var(--a-ink)] mt-1">Which days, and which times each day</h2>
+        </div>
+        {!loaded ? (
+          <p className="font-dm text-sm text-[var(--a-ink-3)]">Loading…</p>
+        ) : (
+          <ul className="divide-y divide-[var(--a-border)]">
+            {DAYS.map((d) => {
+              const times = week[String(d.value)] ?? [];
+              const open = times.length > 0;
+              return (
+                <li key={d.value} className="py-3" data-testid={`day-${d.value}`}>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <label className="flex w-36 items-center gap-2 font-dm text-sm font-semibold text-[var(--a-ink)]">
+                      <input
+                        type="checkbox"
+                        checked={open}
+                        onChange={(e) => {
+                          setDay(d.value, e.target.checked ? ["9:00 AM", "10:00 AM", "11:00 AM", "2:00 PM", "3:00 PM", "4:00 PM"] : []);
+                          if (e.target.checked) setEditing(d.value);
+                        }}
+                        data-testid={`day-open-${d.value}`}
+                      />
+                      {d.label}
+                    </label>
+                    <p className="min-w-0 flex-1 font-dm text-[13px] text-[var(--a-ink-2)]">{open ? times.join(" · ") : <span className="text-[var(--a-ink-3)]">Closed</span>}</p>
+                    {open && (
+                      <div className="flex gap-2">
+                        <button type="button" onClick={() => setEditing(editing === d.value ? null : d.value)} className="font-dm text-xs font-semibold text-[var(--a-blue)] hover:underline" data-testid={`day-edit-${d.value}`}>
+                          {editing === d.value ? "Done" : "Edit times"}
+                        </button>
+                        <button
+                          type="button"
+                          title="Use these times on every open day"
+                          onClick={() => setWeek((w) => Object.fromEntries(Object.keys(w).map((k) => [k, times])))}
+                          className="flex items-center gap-1 font-dm text-xs text-[var(--a-ink-3)] hover:text-[var(--a-ink)]"
+                        >
+                          <Copy size={12} /> Copy to open days
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                  {open && editing === d.value && (
+                    <div className="mt-3">
+                      <TimeGrid value={times} onChange={(v) => setDay(d.value, v)} testid={`day-times-${d.value}`} />
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        <button
+          type="button"
+          onClick={() => saveSchedule()}
+          disabled={saving || !loaded}
+          className="w-full bg-[var(--a-navy)] hover:bg-[var(--a-blue)] text-white font-dm font-semibold text-sm py-2.5 rounded-[var(--a-radius-control)] transition-colors disabled:opacity-50"
+          data-testid="save-week"
+        >
+          {saving ? "Saving…" : "Save weekly hours"}
+        </button>
+        {scheduleToast && <Toast msg={scheduleToast.msg} type={scheduleToast.type} />}
+      </section>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Working Schedule */}
-        <div className="bg-[var(--a-surface)] border border-[var(--a-border)] rounded-[var(--a-radius-card)] shadow-[var(--a-shadow-card)] p-6 space-y-5">
+        {/* Date exceptions */}
+        <section className={card} data-testid="date-exceptions">
           <div>
-            <span className="section-tag">Working Schedule</span>
-            <h2 className="font-syne font-bold text-lg text-[var(--a-ink)] mt-1">Available days &amp; times</h2>
+            <span className="section-tag">Specific dates</span>
+            <h2 className="font-syne font-bold text-lg text-[var(--a-ink)] mt-1">Different hours on a date</h2>
+            <p className="font-dm text-xs text-[var(--a-ink-3)] mt-1">Open a date that is normally closed, or change its times. These replace the weekly hours for that date.</p>
           </div>
-
-          {/* Days */}
-          <div>
-            <p className="font-dm text-sm font-semibold text-[var(--a-ink-2)] mb-2">Working days</p>
-            <div className="flex gap-2 flex-wrap">
-              {ALL_DAYS.map(d => (
-                <button
-                  key={d.value}
-                  onClick={() => toggleDay(d.value)}
-                  className={`w-12 py-1.5 rounded-[var(--a-radius-control)] text-xs font-dm font-semibold border transition-colors ${
-                    days.includes(d.value)
-                      ? "bg-[var(--a-navy)] text-white border-[#1B3A6B]"
-                      : "bg-white text-[var(--a-ink-2)] border-[var(--a-border)] hover:border-[#2251A3]"
-                  }`}
-                >
-                  {d.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Time slots */}
-          <div>
-            <p className="font-dm text-sm font-semibold text-[var(--a-ink-2)] mb-2">Available time slots (EST)</p>
-            <div className="grid grid-cols-3 gap-2">
-              {ALL_SLOTS.map(s => (
-                <button
-                  key={s}
-                  onClick={() => toggleSlot(s)}
-                  className={`py-2 rounded-[var(--a-radius-control)] text-xs font-dm font-medium border transition-colors ${
-                    slots.includes(s)
-                      ? "bg-[var(--a-orange-text)] text-white border-[#F47C20]"
-                      : "bg-white text-[var(--a-ink-2)] border-[var(--a-border)] hover:border-[#F47C20]"
-                  }`}
-                >
-                  {s}
-                </button>
-              ))}
-            </div>
-          </div>
-
+          <input type="date" value={exDate} min={today} onChange={(e) => setExDate(e.target.value)} className={inputCls} data-testid="ex-date" aria-label="Date" />
+          <label className="flex items-center gap-2 font-dm text-sm text-[var(--a-ink-2)]">
+            <input type="checkbox" checked={exClosed} onChange={(e) => setExClosed(e.target.checked)} /> Closed that day
+          </label>
+          {!exClosed && <TimeGrid value={exTimes} onChange={setExTimes} testid="ex-times" />}
           <button
-            onClick={saveSchedule}
-            disabled={savingSchedule}
-            className="w-full bg-[var(--a-navy)] hover:bg-[var(--a-blue)] text-white font-dm font-semibold text-sm py-2.5 rounded-[var(--a-radius-control)] transition-colors disabled:opacity-50"
+            type="button"
+            onClick={addException}
+            disabled={!exDate || (!exClosed && exTimes.length === 0) || saving}
+            className="w-full flex items-center justify-center gap-2 bg-[var(--a-info-bg)] text-[var(--a-blue)] font-dm font-semibold text-sm py-2.5 rounded-[var(--a-radius-control)] disabled:opacity-40"
+            data-testid="ex-add"
           >
-            {savingSchedule ? "Saving…" : "Save Schedule"}
+            <Plus size={15} /> Save this date
           </button>
-          {scheduleToast && <Toast msg={scheduleToast.msg} type={scheduleToast.type} />}
-        </div>
+          <ul className="space-y-2" data-testid="ex-list">
+            {Object.keys(dates).length === 0 ? (
+              <p className="font-dm text-sm text-[var(--a-ink-3)] text-center py-2">No special dates.</p>
+            ) : (
+              Object.entries(dates).map(([k, v]) => (
+                <li key={k} className="flex items-center justify-between gap-2 rounded-[var(--a-radius-control)] border border-[var(--a-border)] px-3 py-2">
+                  <div className="min-w-0">
+                    <p className="font-dm text-sm font-medium text-[var(--a-ink)]">{formatDate(k)}</p>
+                    <p className="font-dm text-xs text-[var(--a-ink-3)]">{v.length ? v.join(" · ") : "Closed"}</p>
+                  </div>
+                  <button type="button" onClick={() => removeException(k)} className="p-1 text-[var(--a-ink-3)] hover:text-red-600" aria-label={`Remove ${k}`}>
+                    <Trash2 size={15} />
+                  </button>
+                </li>
+              ))
+            )}
+          </ul>
+        </section>
 
-        {/* Blocked Dates */}
-        <div className="bg-[var(--a-surface)] border border-[var(--a-border)] rounded-[var(--a-radius-card)] shadow-[var(--a-shadow-card)] p-6 space-y-5">
+        {/* Days off */}
+        <section className={card}>
           <div>
-            <span className="section-tag">Blocked Dates</span>
-            <h2 className="font-syne font-bold text-lg text-[var(--a-ink)] mt-1">Days unavailable for booking</h2>
+            <span className="section-tag">Days off</span>
+            <h2 className="font-syne font-bold text-lg text-[var(--a-ink)] mt-1">Dates no one can book</h2>
+            <p className="font-dm text-xs text-[var(--a-ink-3)] mt-1">The reason stays private.</p>
           </div>
-
-          {/* Add new block */}
-          <div className="space-y-2">
-            <input
-              type="date"
-              value={newDate}
-              onChange={e => setNewDate(e.target.value)}
-              min={new Date().toISOString().split("T")[0]}
-              className="w-full border border-[var(--a-border)] rounded-[var(--a-radius-control)] px-3 py-2 text-sm font-dm text-[var(--a-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--a-blue)]/20 focus:border-[var(--a-blue)]"
-            />
-            <input
-              type="text"
-              value={newReason}
-              onChange={e => setNewReason(e.target.value)}
-              placeholder="Reason (optional) — e.g. Holiday, Out of office"
-              className="w-full border border-[var(--a-border)] rounded-[var(--a-radius-control)] px-3 py-2 text-sm font-dm text-[var(--a-ink)] placeholder:text-[var(--a-ink-3)] focus:outline-none focus:ring-2 focus:ring-[var(--a-blue)]/20 focus:border-[var(--a-blue)]"
-            />
-            <button
-              onClick={blockDate}
-              disabled={!newDate || addingBlock}
-              className="w-full flex items-center justify-center gap-2 bg-red-50 hover:bg-red-100 text-red-600 font-dm font-semibold text-sm py-2.5 rounded-[var(--a-radius-control)] border border-red-100 transition-colors disabled:opacity-40"
-            >
-              <Plus size={15} /> Block This Date
-            </button>
-            {blockToast && <Toast msg={blockToast.msg} type={blockToast.type} />}
-          </div>
-
-          {/* Blocked list */}
+          <input type="date" value={newDate} onChange={(e) => setNewDate(e.target.value)} min={today} className={inputCls} aria-label="Day off" />
+          <input type="text" value={newReason} onChange={(e) => setNewReason(e.target.value)} placeholder="Reason (optional): holiday, travel…" className={inputCls} />
+          <button
+            type="button"
+            onClick={blockDate}
+            disabled={!newDate || addingBlock}
+            className="w-full flex items-center justify-center gap-2 bg-red-50 hover:bg-red-100 text-red-600 font-dm font-semibold text-sm py-2.5 rounded-[var(--a-radius-control)] border border-red-100 transition-colors disabled:opacity-40"
+          >
+            <Plus size={15} /> Add day off
+          </button>
+          {blockToast && <Toast msg={blockToast.msg} type={blockToast.type} />}
           <div className="space-y-2 max-h-72 overflow-y-auto pr-0.5">
             {blocked.length === 0 ? (
-              <p className="font-dm text-sm text-[var(--a-ink-3)] text-center py-4">No dates blocked.</p>
-            ) : blocked.map(b => (
-              <div key={b.id} className="flex items-center justify-between bg-red-50 border border-red-100 rounded-[var(--a-radius-control)] px-3 py-2.5">
-                <div>
-                  <p className="font-dm text-sm font-medium text-[var(--a-ink)]">{formatDate(b.date)}</p>
-                  {b.reason && <p className="font-dm text-xs text-[var(--a-ink-3)] mt-0.5">{b.reason}</p>}
+              <p className="font-dm text-sm text-[var(--a-ink-3)] text-center py-2">No days off.</p>
+            ) : (
+              blocked.map((b) => (
+                <div key={b.id} className="flex items-center justify-between bg-red-50 border border-red-100 rounded-[var(--a-radius-control)] px-3 py-2.5">
+                  <div>
+                    <p className="font-dm text-sm font-medium text-[var(--a-ink)]">{formatDate(b.date)}</p>
+                    {b.reason && <p className="font-dm text-xs text-[var(--a-ink-3)] mt-0.5">{b.reason}</p>}
+                  </div>
+                  <button type="button" onClick={() => unblockDate(b.id)} className="text-red-400 hover:text-red-600 transition-colors p-1" aria-label="Remove day off">
+                    <Trash2 size={15} />
+                  </button>
                 </div>
-                <button
-                  onClick={() => unblockDate(b.id)}
-                  className="text-red-400 hover:text-red-600 transition-colors p-1"
-                  title="Remove block"
-                >
-                  <Trash2 size={15} />
-                </button>
-              </div>
-            ))}
+              ))
+            )}
           </div>
-        </div>
+        </section>
       </div>
+
+      {/* Alerts and reminders */}
+      <section className={card} data-testid="booking-alerts">
+        <div>
+          <span className="section-tag">Alerts &amp; reminders</span>
+          <h2 className="font-syne font-bold text-lg text-[var(--a-ink)] mt-1 flex items-center gap-2"><Bell size={18} /> Your booking alerts and the client reminders</h2>
+        </div>
+        <label className="block font-dm text-sm font-semibold text-[var(--a-ink-2)]">
+          Email me at these addresses the moment someone books (one per line)
+          <textarea value={alertTo} onChange={(e) => setAlertTo(e.target.value)} rows={3} className={`${inputCls} mt-1 font-normal`} data-testid="alert-to" />
+        </label>
+        <p className="font-dm text-xs text-[var(--a-ink-3)]">You also get an email when a client answers “Will you attend?”. A personal inbox (Gmail…) is the safest: mail sent from info@ to info@ is often filed away unseen.</p>
+        <div className="space-y-1.5">
+          <label className="flex items-center gap-2 font-dm text-sm text-[var(--a-ink-2)]">
+            <input type="checkbox" checked={rem24} onChange={(e) => setRem24(e.target.checked)} data-testid="rem24" /> Remind the client 24 hours before
+          </label>
+          <label className="flex items-center gap-2 font-dm text-sm text-[var(--a-ink-2)]">
+            <input type="checkbox" checked={rem1} onChange={(e) => setRem1(e.target.checked)} data-testid="rem1" /> Remind the client 1 hour before (with the join link)
+          </label>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={saveAlerts} disabled={savingAlerts || alertList.length === 0} className="bg-[var(--a-navy)] hover:bg-[var(--a-blue)] text-white font-dm font-semibold text-sm px-4 py-2.5 rounded-[var(--a-radius-control)] disabled:opacity-50" data-testid="alerts-save">
+            {savingAlerts ? "Saving…" : "Save"}
+          </button>
+          <button type="button" onClick={testAlert} className="flex items-center gap-1.5 border border-[var(--a-border)] font-dm font-semibold text-sm px-4 py-2.5 rounded-[var(--a-radius-control)] hover:bg-[var(--a-surface-2)]" data-testid="alerts-test">
+            <Send size={14} /> Send me a test alert
+          </button>
+        </div>
+        {alertToast && <Toast msg={alertToast.msg} type={alertToast.type} />}
+      </section>
     </div>
   );
 }

@@ -62,6 +62,7 @@ const JOBS = {
   // each learner's chosen local time. At most one a day, claimed before
   // sending; a no-op for WhatsApp until the WHATSAPP_* variables are set.
   reminders: { path: "/api/cron/reminders", suggested: "hourly" },
+  bookings: { path: "/api/cron/bookings", suggested: "every 15 minutes (booking reminders 24 h and 1 h before; retries failed booking alerts)" },
   // Live expert sessions: 24h and 1h reminders, "recording available"
   // emails. Idempotent (each send is claimed per learner before it goes out).
   live: { path: "/api/cron/live", suggested: "every 15 minutes" },

@@ -17,6 +17,8 @@ export default async function AppointmentsPage() {
   // it repeats the staff check requireAdmin() applies to the API routes rather
   // than trusting proxy.ts or the client-side layout guard.
   await requireAdminPage();
+  // The attendance, alert and reminder columns (lib/booking/db.ts).
+  await import("@/lib/booking/db").then((m) => m.ensureBookingColumns()).catch(() => {});
 
   // A database outage renders the page's own empty state instead of throwing
   // into the error boundary, matching how the public store page degrades.
@@ -70,6 +72,14 @@ export default async function AppointmentsPage() {
     addOnActionPlan: a.addOnActionPlan,
     addOnSlackAccess: a.addOnSlackAccess,
     createdAt: a.createdAt.toISOString(),
+    attendance: (a.attendance ?? "pending") as "pending" | "yes" | "maybe" | "no",
+    attendanceAt: a.attendanceAt ? a.attendanceAt.toISOString() : null,
+    attendanceNote: a.attendanceNote,
+    alertSentAt: a.alertSentAt ? a.alertSentAt.toISOString() : null,
+    alertError: a.alertError,
+    reminder24At: a.reminder24At ? a.reminder24At.toISOString() : null,
+    reminder1At: a.reminder1At ? a.reminder1At.toISOString() : null,
+    cancelNotifiedAt: a.cancelNotifiedAt ? a.cancelNotifiedAt.toISOString() : null,
     scan: (() => {
       const s = scanFor(a);
       return s ? { id: s.id, site: s.domain ?? s.url, score: s.overallScore } : null;

@@ -768,12 +768,13 @@ export async function sendSessionReminder(reg: {
 // Drop-in replacement for `resend.emails.send({from, to, subject, html})`
 const resendCompat = {
   emails: {
-    send(msg: { from?: string; to: string | string[]; subject: string; html: string }) {
+    send(msg: { from?: string; to: string | string[]; subject: string; html: string; attachments?: Array<{ filename: string; content: Buffer; contentType?: string; cid?: string }> }) {
       return getTransport().sendMail({
         from: FROM, // always use configured Titan sender; ignore any passed from value
         to: Array.isArray(msg.to) ? msg.to.join(", ") : msg.to,
         subject: msg.subject,
         html: msg.html,
+        ...(msg.attachments?.length ? { attachments: msg.attachments } : {}),
       });
     },
   },

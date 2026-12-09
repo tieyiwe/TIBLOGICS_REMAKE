@@ -43,6 +43,20 @@ model Appointment {
   confirmedAt      DateTime?
   cancelledAt      DateTime?
   cancelReason     String?
+  /// Added at runtime (lib/booking/db.ts). The client's answer to "Will you
+  /// attend?": pending | yes | maybe | no (lib/booking/attendance.ts).
+  attendance       String            @default("pending")
+  attendanceAt     DateTime?
+  attendanceNote   String?
+  /// The owner's new-booking alert: when it went out, or the last error (retried by the bookings job).
+  alertSentAt      DateTime?
+  alertError       String?
+  alertTries       Int               @default(0)
+  /// Reminders sent to the client (claimed before sending).
+  reminder24At     DateTime?
+  reminder1At      DateTime?
+  /// The client was told of the cancellation (with the reason).
+  cancelNotifiedAt DateTime?
 
   @@index([email])
   @@index([date])

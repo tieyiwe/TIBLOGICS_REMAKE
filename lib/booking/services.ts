@@ -106,7 +106,15 @@ export const DEFAULT_AVAIL_SLOTS = [
 ];
 
 export interface Availability {
-  /** Day-of-week numbers, 0 = Sunday. */
+  /** Day-of-week numbers with at least one time, 0 = Sunday. */
   days: number[];
+  /** Every time offered on some day (older readers). */
   slots: string[];
+  /** The times offered on each weekday ("0" = Sunday … "6" = Saturday). */
+  week: Record<string, string[]>;
+  /**
+   * Exceptions for one date ("YYYY-MM-DD"): these times instead of the
+   * weekday's, or [] to close that date. Past dates are dropped.
+   */
+  dates: Record<string, string[]>;
 }

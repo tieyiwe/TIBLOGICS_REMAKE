@@ -132,6 +132,8 @@ export const API_RULES: AccessRule[] = [
   { path: "/api/admin/appointments", key: "appointments" },
   { path: "/api/admin/reviews", key: "contacts" },
   { path: "/api/admin/meeting-settings", key: "appointments" },
+  // Booking alerts and reminders (who is emailed when someone books).
+  { path: "/api/admin/booking-settings", key: "appointments" },
   { path: "/api/admin/audit", key: "audit" },
   { path: "/api/admin/blog", key: "blog" },
   { path: "/api/admin/blueprints", key: "tools" },

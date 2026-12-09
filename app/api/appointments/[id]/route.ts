@@ -33,6 +33,12 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     for (const field of allowedFields) {
       if (field in body) data[field] = body[field];
     }
+    // The owner can set the attendance by hand (the client answered by phone or email).
+    if ("attendance" in body) {
+      if (!["pending", "yes", "maybe", "no"].includes(body.attendance)) return NextResponse.json({ error: "Invalid attendance" }, { status: 400 });
+      data.attendance = body.attendance;
+      data.attendanceAt = new Date();
+    }
     if (data.status === "CANCELLED" && !("cancelledAt" in data)) {
       data.cancelledAt = new Date();
     }

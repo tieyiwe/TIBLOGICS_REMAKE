@@ -1,6 +1,7 @@
 "use client";
 
 import { isPastSlot as isPastSlotEt } from "@/lib/booking/past-slot";
+import { slotsForDate } from "@/lib/booking/slots";
 import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -82,8 +83,9 @@ export default function BookPage() {
   // slot list, so anything set in admin_pro/appointments/availability had no
   // effect on what visitors could pick — and the server now rejects slots
   // outside it, which would have turned that mismatch into a failed booking.
-  const [availDays, setAvailDays] = useState<number[]>(DEFAULT_AVAIL_DAYS);
-  const [availSlots, setAvailSlots] = useState<string[]>(DEFAULT_AVAIL_SLOTS);
+  // The owner's plan: times per weekday and date exceptions (lib/booking/availability.ts).
+  const [availWeek, setAvailWeek] = useState<Record<string, string[]>>(() => Object.fromEntries(DEFAULT_AVAIL_DAYS.map((d) => [String(d), DEFAULT_AVAIL_SLOTS])));
+  const [availDates, setAvailDates] = useState<Record<string, string[]>>({});
   const [blockedKeys, setBlockedKeys] = useState<string[]>([]);
   const [formData, setFormData] = useState({ firstName: "", lastName: "", email: "", phone: "", company: "", goalNotes: "" });
   // From a website scanner report (/book?scan=<token>): the form is
@@ -128,8 +130,8 @@ export default function BookPage() {
           fetch("/api/appointments/blocked-dates").then((r) => r.json()).catch(() => ({ blocked: [] })),
         ]);
         if (cancelled) return;
-        if (Array.isArray(a?.days) && a.days.length) setAvailDays(a.days);
-        if (Array.isArray(a?.slots) && a.slots.length) setAvailSlots(a.slots);
+        if (a?.week && typeof a.week === "object" && Object.keys(a.week).length) setAvailWeek(a.week);
+        if (a?.dates && typeof a.dates === "object") setAvailDates(a.dates);
         if (Array.isArray(b?.blocked)) {
           setBlockedKeys(
             b.blocked
@@ -278,8 +280,8 @@ export default function BookPage() {
     const d = new Date(year, month, day);
     d.setHours(0, 0, 0, 0);
     if (d < today) return false;
-    if (!availDays.includes(d.getDay())) return false;
-    return !blockedKeys.includes(toDateKey(d));
+    if (blockedKeys.includes(toDateKey(d))) return false;
+    return slotsForDate({ week: availWeek, dates: availDates }, toDateKey(d)).length > 0;
   }
 
   function isSameDay(a: Date, b: Date) {
@@ -415,7 +417,7 @@ export default function BookPage() {
                         <p className="text-sm text-[#7A8FA6] font-dm">{t("pages.book.dateBlocked")}</p>
                       ) : (
                         <div className="grid grid-cols-3 gap-2">
-                          {availSlots.map(slot => {
+                          {slotsForDate({ week: availWeek, dates: availDates }, toDateKey(selectedDate!)).map(slot => {
                             const booked = bookedSlots.includes(slot);
                             const past = isPastSlot(selectedDate!, slot);
                             const unavailable = booked || past;

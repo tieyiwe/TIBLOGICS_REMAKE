@@ -21,7 +21,10 @@ export async function GET(req: NextRequest) {
     // The owner's weekly growth email rides on this hourly job: it goes out
     // once, on Monday from 8:00 owner time (lib/analytics/weekly-email.ts).
     const weeklyGrowthEmail = await import("@/lib/analytics/weekly-email").then((m) => m.maybeSendWeeklyEmail()).catch(() => "failed");
-    return NextResponse.json({ ...report, weeklyGrowthEmail }, { status: report.errors.length > 0 ? 207 : 200 });
+    // Booking reminders and alert retries also ride here, in case the
+    // 15-minute bookings job is not scheduled (lib/booking/cron.ts).
+    const bookings = await import("@/lib/booking/cron").then((m) => m.runBookingJobs()).catch((e) => ({ error: e instanceof Error ? e.message : String(e) }));
+    return NextResponse.json({ ...report, weeklyGrowthEmail, bookings }, { status: report.errors.length > 0 ? 207 : 200 });
   } catch (err) {
     console.error("[cron/reminders]", err);
     return NextResponse.json({ error: err instanceof Error ? err.message : String(err) }, { status: 500 });

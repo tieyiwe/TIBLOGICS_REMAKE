@@ -1,6 +1,26 @@
 import { tri } from "./_tri";
 
 export default tri({
+  // Attendance answer (/book/attend/<token>, lib/booking/notify.ts)
+  "pages.book.attend.meta": ["Your meeting", "Votre rendez-vous", "Miadi yako"],
+  "pages.book.attend.question": ["Will you attend?", "Serez-vous présent ?", "Utahudhuria?"],
+  "pages.book.attend.yes": ["Yes, I'll be there", "Oui, je serai là", "Ndiyo, nitakuwepo"],
+  "pages.book.attend.maybe": ["Maybe", "Peut-être", "Labda"],
+  "pages.book.attend.no": ["No, I can't make it", "Non, je ne pourrai pas", "Hapana, sitaweza"],
+  "pages.book.attend.saving": ["Saving your answer…", "Enregistrement de votre réponse…", "Inahifadhi jibu lako…"],
+  "pages.book.attend.saved.yes": ["Thank you! We've noted that you'll attend. See you then.", "Merci ! Nous avons noté votre présence. À bientôt.", "Asante! Tumeandika kwamba utahudhuria. Tutaonana."],
+  "pages.book.attend.saved.maybe": ["Thank you, we've noted maybe. Please confirm when you know.", "Merci, nous avons noté « peut-être ». Confirmez dès que vous savez.", "Asante, tumeandika labda. Tafadhali thibitisha ukijua."],
+  "pages.book.attend.saved.no": ["Thank you for letting us know. Would another time suit you?", "Merci de nous avoir prévenus. Un autre moment vous conviendrait-il ?", "Asante kwa kutujulisha. Je, muda mwingine utakufaa?"],
+  "pages.book.attend.rebook": ["Choose another time", "Choisir un autre moment", "Chagua muda mwingine"],
+  "pages.book.attend.note": ["Add a note for us (optional)", "Ajoutez un mot pour nous (facultatif)", "Ongeza ujumbe kwetu (hiari)"],
+  "pages.book.attend.notePh": ["For example: I may join 5 minutes late.", "Par exemple : je risque d'avoir 5 minutes de retard.", "Kwa mfano: huenda nichelewe dakika 5."],
+  "pages.book.attend.sendNote": ["Send", "Envoyer", "Tuma"],
+  "pages.book.attend.noteSent": ["Thanks, we've got your note.", "Merci, nous avons bien reçu votre mot.", "Asante, tumepokea ujumbe wako."],
+  "pages.book.attend.current": ["Your answer: {answer}", "Votre réponse : {answer}", "Jibu lako: {answer}"],
+  "pages.book.attend.change": ["You can change it any time:", "Vous pouvez la modifier à tout moment :", "Unaweza kulibadilisha wakati wowote:"],
+  "pages.book.attend.cancelled": ["This meeting was cancelled.", "Ce rendez-vous a été annulé.", "Miadi hii imeghairiwa."],
+  "pages.book.attend.join": ["Join the meeting", "Rejoindre la réunion", "Jiunge na mkutano"],
+  "pages.book.attend.error": ["Something went wrong. Please try again, or reply to our email.", "Une erreur est survenue. Réessayez ou répondez à notre e-mail.", "Kuna tatizo. Tafadhali jaribu tena, au jibu barua pepe yetu."],
   "pages.book.meta.title": [
     "Book a Free AI Discovery Meeting",
     "Réservez un rendez-vous découverte IA gratuit",
