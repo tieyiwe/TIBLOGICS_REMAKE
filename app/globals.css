@@ -685,3 +685,33 @@ html[data-rp-focus="on"] [data-focus-grid] {
 #main-content .text-\[\#0D1B2A\] {
   color: #0B1726;
 }
+
+/* Holiday snowfall (components/public/HolidaySnow.tsx): soft blue-white
+   flakes, visible on ivory and on the dark sections alike. */
+.snowflake {
+  position: absolute;
+  top: -24px;
+  display: block;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 35%, #ffffff 0%, #E3ECF7 55%, rgba(186,206,232,0.6) 100%);
+  box-shadow: 0 0 6px rgba(120,150,195,0.35);
+  animation-name: snowfall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+.snowflake[data-glyph] {
+  background: none;
+  box-shadow: none;
+  color: #A9C0DE;
+  line-height: 1;
+  text-shadow: 0 0 6px rgba(255,255,255,0.9);
+}
+@keyframes snowfall {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(calc(var(--drift, 0px) * 0.6), 52vh, 0) rotate(180deg); }
+  100% { transform: translate3d(var(--drift, 0px), 106vh, 0) rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .snowflake { display: none; }
+}

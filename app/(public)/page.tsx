@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Hero from "@/components/public/Hero";
+import Spotlight, { type SpotSlide } from "@/components/public/Spotlight";
 import AiVsHumans from "@/components/public/AiVsHumans";
 import { trafficEntries } from "@/lib/ai-traffic";
 import AgentHeroScanner from "@/components/public/AgentHeroScanner";
@@ -64,6 +65,34 @@ export default async function HomePage() {
   return (
     <>
       <Hero />
+
+      {/* Spotlight: the AI agent scan, ARFA, the scholarship, our services */}
+      <Spotlight
+        slides={(
+          [
+            ["agent", "/tools/ai-agent-ready"],
+            ["arfa", "/learning-box"],
+            ["tilo", "/tilo-vision-scholarship"],
+            ["services", "/services"],
+          ] as const
+        ).map(([id, href]): SpotSlide => ({
+          id,
+          href,
+          kicker: t(`home.p.spot.${id}.kicker`),
+          title: t(`home.p.spot.${id}.title`),
+          body: t(`home.p.spot.${id}.body`),
+          cta: t(`home.p.spot.${id}.cta`),
+          points: [1, 2, 3].map((n) => t(`home.p.spot.${id}.p${n}`)),
+        }))}
+        labels={{
+          region: t("home.p.spot.region"),
+          prev: t("home.p.spot.prev"),
+          next: t("home.p.spot.next"),
+          pause: t("home.p.spot.pause"),
+          play: t("home.p.spot.play"),
+          slide: t("home.p.spot.slide"),
+        }}
+      />
 
       {/* What we do: three core services and the rest as quick links */}
       <section className="border-t border-[#ECE6DC] bg-white py-20 sm:py-28" data-testid="home-services">

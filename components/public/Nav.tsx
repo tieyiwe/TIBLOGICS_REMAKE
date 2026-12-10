@@ -4,12 +4,13 @@ import PromoBanner from "@/components/promo/PromoBanner";
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronDown, Menu, MessageCircle, X, ArrowRight } from "lucide-react";
+import { ChevronDown, Menu, MessageCircle, X, ArrowRight, Radar } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useT } from "@/lib/i18n/client";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { useFocusTrap } from "@/lib/a11y/useFocusTrap";
 import Image from "next/image";
+import ScanDialog, { openScan } from "./ScanDialog";
 
 // The site header: a quiet bar (the mark and a crisp wordmark, five main
 // links, a "Resources" menu, the language and one call to action), and the
@@ -26,6 +27,16 @@ const resourceLinks = [
   { key: "events", href: "/events", desc: "site.nav.eventsDesc" },
   { key: "store", href: "/store", desc: "site.nav.storeDesc" },
 ];
+/** The scan button's live dot: a quiet signal that this is something to try now. */
+function LiveDot() {
+  return (
+    <span className="relative flex h-2 w-2" aria-hidden>
+      <span className="absolute inline-flex h-full w-full rounded-full bg-[#E8731C] opacity-50 motion-safe:animate-ping" />
+      <span className="relative inline-flex h-2 w-2 rounded-full bg-[#E8731C]" />
+    </span>
+  );
+}
+
 // The phone menu lists everything, in this order.
 const drawerLinks = [...mainLinks.slice(0, 2), resourceLinks[0], mainLinks[2], mainLinks[3], resourceLinks[1], resourceLinks[2], mainLinks[4]];
 
@@ -150,9 +161,9 @@ export default function Nav() {
               <Wordmark />
             </Link>
 
-            {/* Phone menu button (first in the page order after the logo; hidden from lg up) */}
+            {/* Phone menu button (first in the page order after the logo; hidden from xl up) */}
             <button
-              className="order-last rounded-full p-2 text-[#0B1726] transition-colors hover:bg-[#F1ECE4] lg:hidden"
+              className="order-last rounded-full p-2 text-[#0B1726] transition-colors hover:bg-[#F1ECE4] xl:hidden"
               onClick={() => setMobileOpen(true)}
               aria-label={t("site.nav.openMenu")}
               aria-expanded={mobileOpen}
@@ -160,8 +171,21 @@ export default function Nav() {
               <Menu size={22} />
             </button>
 
+            {/* Phones: the scan button stays in the bar, next to the menu. */}
+            <button
+              type="button"
+              onClick={openScan}
+              aria-haspopup="dialog"
+              data-testid="nav-scan-mobile"
+              data-track="cta-scan-nav-mobile"
+              className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-[#E8731C]/35 bg-[#FFF6EE] px-3 py-1.5 font-dm text-[13px] font-semibold text-[#0B1726] transition-colors hover:bg-[#FDEBDC] xl:hidden"
+            >
+              <LiveDot />
+              {t("site.scan.navShort")}
+            </button>
+
             {/* Desktop navigation */}
-            <nav aria-label={t("site.nav.main")} className="hidden min-w-0 flex-1 items-center justify-center gap-0.5 lg:flex">
+            <nav aria-label={t("site.nav.main")} className="hidden min-w-0 flex-1 items-center justify-center gap-0.5 xl:flex">
               {mainLinks.slice(0, 3).map((link) => (
                 <Link key={link.key} href={link.href} className={linkCls(isActive(link.href))} aria-current={isActive(link.href) ? "page" : undefined}>
                   {t(`site.nav.${link.key}`)}
@@ -201,7 +225,18 @@ export default function Nav() {
               ))}
             </nav>
 
-            <div className="hidden flex-shrink-0 items-center gap-3 lg:flex">
+            <div className="hidden flex-shrink-0 items-center gap-3 xl:flex">
+              <button
+                type="button"
+                onClick={openScan}
+                aria-haspopup="dialog"
+                data-testid="nav-scan"
+                data-track="cta-scan-nav"
+                className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-[#E8731C]/35 bg-[#FFF6EE] px-3.5 py-2 font-dm text-[14px] font-semibold text-[#0B1726] transition-colors hover:border-[#E8731C]/60 hover:bg-[#FDEBDC]"
+              >
+                <LiveDot />
+                {t("site.scan.nav")}
+              </button>
               <LanguageSwitcher compact />
               <Link href="/book" className="btn-primary whitespace-nowrap !px-4 !py-2.5 text-[14px]" data-track="cta-book-call-nav">
                 {t("site.nav.cta")}
@@ -213,7 +248,7 @@ export default function Nav() {
       </header>
 
       {/* Phone menu */}
-      <div className={cn("fixed inset-0 z-50 transition-all duration-300 lg:hidden", mobileOpen ? "pointer-events-auto visible" : "pointer-events-none invisible")}>
+      <div className={cn("fixed inset-0 z-50 transition-all duration-300 xl:hidden", mobileOpen ? "pointer-events-auto visible" : "pointer-events-none invisible")}>
         <div className={cn("absolute inset-0 bg-[#0B1726]/40 backdrop-blur-sm transition-opacity duration-300", mobileOpen ? "opacity-100" : "opacity-0")} onClick={() => setMobileOpen(false)} />
         <div
           ref={drawerRef}
@@ -231,6 +266,26 @@ export default function Nav() {
           </div>
 
           <nav aria-label={t("site.nav.main")} className="flex flex-1 flex-col gap-0.5 overflow-y-auto p-3">
+            {/* The scan, first and unmissable */}
+            <button
+              type="button"
+              data-testid="drawer-scan"
+              data-track="cta-scan-drawer"
+              onClick={() => {
+                setMobileOpen(false);
+                openScan();
+              }}
+              className="mb-2 flex items-center gap-3 rounded-2xl bg-[#0B1726] px-4 py-3.5 text-left text-white shadow-[0_12px_30px_-18px_rgba(11,23,38,0.8)]"
+            >
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/10 text-[#F9A96B]">
+                <Radar size={18} aria-hidden />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-dm text-[15px] font-semibold">{t("site.scan.nav")}</span>
+                <span className="block font-dm text-[12.5px] text-white/65">{t("site.scan.drawerSub")}</span>
+              </span>
+              <ArrowRight size={16} aria-hidden className="text-[#F9A96B]" />
+            </button>
             <Link
               href="/"
               onClick={() => setMobileOpen(false)}
@@ -278,6 +333,7 @@ export default function Nav() {
           </div>
         </div>
       </div>
+      <ScanDialog />
     </>
   );
 }

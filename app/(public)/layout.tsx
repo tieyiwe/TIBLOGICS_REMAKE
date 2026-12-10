@@ -3,6 +3,7 @@ import SkipLink from "@/components/a11y/SkipLink";
 import Footer from "@/components/public/Footer";
 import UtmCapture from "@/components/public/UtmCapture";
 import EchelonFloatClient from "@/components/public/EchelonFloatClient";
+import HolidaySnow from "@/components/public/HolidaySnow";
 
 // Google Analytics 4 on the public website only (never in ARFA's member area,
 // where young learners are). TIBLOGICS' property by default; the Secret
@@ -35,6 +36,7 @@ export default function PublicLayout({
       <main id="main-content" tabIndex={-1} className="min-h-screen pt-[var(--promo-bar,0px)] focus:outline-none">{children}</main>
       <Footer />
       <EchelonFloatClient />
+      <HolidaySnow />
     </>
   );
 }

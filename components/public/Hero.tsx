@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowRight, Check, FileText, Eye, KeyRound, LifeBuoy } from "lucide-react";
+import { ArrowRight, Check, FileText, Eye, KeyRound, LifeBuoy, Radar } from "lucide-react";
+import ScanLauncher from "./ScanLauncher";
 import { getT } from "@/lib/i18n/server";
 import { accent } from "./accent";
 
@@ -15,6 +16,7 @@ const BUILT: { name: string; href?: string }[] = [
   { name: "Tibintel", href: "https://tibintel.com" },
   { name: "AI Central" },
   { name: "Blindwhisper", href: "https://blindwhisper.com" },
+  { name: "Goal Tester", href: "https://goaltester.com" },
 ];
 
 const PROMISES = [
@@ -72,7 +74,14 @@ export default async function Hero() {
             <p className="anim-fade-up mt-6 max-w-xl font-dm text-[17px] leading-relaxed text-[#43546A] sm:text-lg" style={{ animationDelay: "0.12s" }}>
               {t("home.p.lead")}
             </p>
-            <div className="anim-fade-up mt-8 flex flex-col gap-3 sm:flex-row" style={{ animationDelay: "0.18s" }}>
+            {/* The scanners, in the first screen: type a site, scan now. */}
+            <div className="anim-fade-up mt-8 max-w-xl" style={{ animationDelay: "0.16s" }} data-testid="home-hero-scan">
+              <p className="mb-2.5 inline-flex items-center gap-2 font-dm text-[13px] font-semibold text-[#0B1726]">
+                <Radar size={15} className="text-[#C2611A]" aria-hidden /> {t("site.scan.heroKicker")}
+              </p>
+              <ScanLauncher variant="hero" />
+            </div>
+            <div className="anim-fade-up mt-6 flex flex-col gap-3 sm:flex-row" style={{ animationDelay: "0.18s" }}>
               <Link href="/book" className="btn-primary justify-center text-[15px]" data-track="cta-book-call-hero">
                 {t("home.p.ctaBook")} <ArrowRight size={16} aria-hidden="true" />
               </Link>
@@ -126,6 +135,11 @@ export default async function Hero() {
                 )}
               </li>
             ))}
+            <li>
+              <Link href="/products" className="group inline-flex items-center gap-1.5 font-display text-[20px] font-semibold italic text-[#C2611A] transition-colors hover:text-[#A9520F]" data-testid="home-built-more">
+                {t("home.p.builtMore")} <ArrowRight size={15} aria-hidden className="transition-transform group-hover:translate-x-0.5" />
+              </Link>
+            </li>
           </ul>
         </div>
       </div>
