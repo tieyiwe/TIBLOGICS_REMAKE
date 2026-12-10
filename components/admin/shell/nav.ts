@@ -128,7 +128,7 @@ export const NAV_SECTIONS: NavSection[] = [
         ],
       },
       {
-        label: "Projects",
+        label: "Command Center",
         href: "/admin_pro/command-center",
         icon: Rocket,
         keywords: "command center projects tasks kanban timeline gantt my work notes milestones",
