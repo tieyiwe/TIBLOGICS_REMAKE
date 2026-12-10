@@ -206,7 +206,7 @@ export default function SessionForm({
         </div>
       </fieldset>
       <div className="flex items-center gap-3 sm:col-span-2">
-        <button onClick={save} disabled={busy} className="inline-flex h-9 items-center rounded-[var(--a-radius-control)] bg-[var(--a-orange-text)] px-4 font-dm text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#9c4408] disabled:opacity-60">
+        <button onClick={save} disabled={busy} className="inline-flex h-9 items-center rounded-[var(--a-radius-control)] bg-[var(--a-orange-text)] px-4 font-dm text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#93460F] disabled:opacity-60">
           {busy ? "Saving…" : sessionId ? "Save changes" : "Create session"}
         </button>
         {msg && <span role="status" className={`text-sm ${msg.ok ? "text-green-700" : "text-red-700"}`}>{msg.text}</span>}

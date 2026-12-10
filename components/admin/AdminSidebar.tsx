@@ -3,13 +3,18 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { signOut, useSession } from "next-auth/react";
+import { useSession } from "next-auth/react";
 import { useEffect, useMemo, useState } from "react";
-import { ChevronDown, ExternalLink, LogOut, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
+import { BellRing, ChevronDown, ExternalLink, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Drawer } from "@/components/admin/ui";
 import { activeHref, flattenNav, visibleSections, type NavItem, type NavSection } from "@/components/admin/shell/nav";
 import { useAdminShell } from "@/components/admin/shell/AdminShellContext";
+import { useAdminApp } from "@/components/admin/app/AdminApp";
+
+// The admin sidebar: a light, quiet column (ivory, hairline edge), the
+// current page lifted on a white card with an orange icon. Sections fold and
+// remember it; one entry with sub-pages is open at a time.
 
 const GROUPS_KEY = "tib.admin.navGroups";
 
@@ -48,26 +53,31 @@ function NavRow({
   // the first sub-item). Icons-only sidebar: the name still opens the page.
   const folds = hasSubs && !collapsed && subs.some((s) => s.href === item.href);
   const rowCls = cn(
-    // Main menu rows: larger, bolder and brighter than their sub-items.
-    "relative flex min-h-[44px] flex-1 items-center gap-3 rounded-[8px] text-left lg:min-h-[38px] font-dm text-[14px] font-semibold tracking-[.005em] transition-colors duration-150",
+    "relative flex min-h-[44px] flex-1 items-center gap-3 rounded-[10px] text-left font-dm text-[14px] tracking-[-0.003em] transition-[background-color,color,box-shadow] duration-150 lg:min-h-[38px]",
     collapsed ? "justify-center px-0" : "px-2.5",
-    inBranch ? "bg-white/[.10] text-white" : "text-white/85 hover:bg-white/[.07] hover:text-white",
+    inBranch
+      ? "bg-white font-semibold text-[var(--a-ink)] shadow-[0_1px_2px_rgba(11,23,38,.06),0_0_0_1px_rgba(11,23,38,.05)]"
+      : "font-medium text-[var(--a-ink-2)] hover:bg-[var(--a-surface-3)]/70 hover:text-[var(--a-ink)]",
   );
   const inner = (
     <>
-      {inBranch ? <span className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r bg-[var(--a-orange)]" aria-hidden /> : null}
-      <Icon size={18} className={cn("shrink-0", inBranch ? "text-[var(--a-orange)]" : "text-white/70 group-hover:text-white")} aria-hidden />
+      <Icon
+        size={17}
+        strokeWidth={inBranch ? 2.1 : 1.8}
+        className={cn("shrink-0", inBranch ? "text-[var(--a-orange-text)]" : "text-[var(--a-ink-3)] group-hover:text-[var(--a-ink-2)]")}
+        aria-hidden
+      />
       {!collapsed ? <span className="min-w-0 flex-1 truncate">{item.label}</span> : null}
       {badge && badge > 0 ? (
         collapsed ? (
           <span className="absolute right-2 top-1.5 h-2 w-2 rounded-full bg-[var(--a-orange)]" aria-label={`${badge} new`} />
         ) : (
-          <span className={cn("rounded-full bg-[var(--a-orange)] px-1.5 text-[11px] font-bold leading-[18px] text-[#0D1B2A] tabular-nums", hasSubs && !folds && "mr-10 lg:mr-7")}>
+          <span className={cn("rounded-full bg-[var(--a-orange-text)] px-1.5 text-[11px] font-bold leading-[18px] text-white tabular-nums", hasSubs && !folds && "mr-10 lg:mr-7")}>
             {badge > 99 ? "99+" : badge}
           </span>
         )
       ) : null}
-      {folds ? <ChevronDown size={14} className={cn("mr-0.5 shrink-0 text-white/50 transition-transform duration-150", !expanded && "-rotate-90")} aria-hidden /> : null}
+      {folds ? <ChevronDown size={14} className={cn("mr-0.5 shrink-0 text-[var(--a-ink-3)] transition-transform duration-150", !expanded && "-rotate-90")} aria-hidden /> : null}
     </>
   );
 
@@ -96,14 +106,14 @@ function NavRow({
             onClick={onToggleExpand}
             aria-expanded={expanded}
             aria-label={`${expanded ? "Collapse" : "Expand"} ${item.label}`}
-            className="absolute right-1 flex h-10 w-10 items-center justify-center rounded-md text-white/50 lg:h-7 lg:w-7 hover:bg-white/10 hover:text-white"
+            className="absolute right-1 flex h-10 w-10 items-center justify-center rounded-md text-[var(--a-ink-3)] hover:bg-[var(--a-surface-3)] hover:text-[var(--a-ink)] lg:h-7 lg:w-7"
           >
             <ChevronDown size={14} className={cn("transition-transform duration-150", !expanded && "-rotate-90")} aria-hidden />
           </button>
         ) : null}
       </div>
       {hasSubs && !collapsed && expanded ? (
-        <ul className="mb-1.5 ml-[19px] mt-0.5 flex flex-col gap-px border-l border-white/15 pl-3" data-testid="nav-sub">
+        <ul className="mb-2 ml-[19px] mt-1 flex flex-col gap-px border-l border-[var(--a-border)] pl-3" data-testid="nav-sub">
           {subs.map((sub) => {
             const on = current === sub.href;
             return (
@@ -113,12 +123,13 @@ function NavRow({
                   onClick={onNavigate}
                   aria-current={on ? "page" : undefined}
                   className={cn(
-                    // Sub-items: smaller, lighter and indented with a dot, so they read as part of the menu above.
-                    "flex min-h-[40px] items-center gap-2.5 rounded-[7px] px-2 font-dm text-[12.5px] font-normal lg:min-h-[30px] transition-colors duration-150",
-                    on ? "bg-white/[.08] text-white" : "text-white/60 hover:bg-white/[.05] hover:text-white",
+                    "flex min-h-[40px] items-center gap-2.5 rounded-[8px] px-2 font-dm text-[13px] transition-colors duration-150 lg:min-h-[31px]",
+                    on
+                      ? "bg-white font-semibold text-[var(--a-ink)] shadow-[0_0_0_1px_rgba(11,23,38,.05)]"
+                      : "text-[var(--a-ink-3)] hover:bg-[var(--a-surface-3)]/70 hover:text-[var(--a-ink)]",
                   )}
                 >
-                  <span aria-hidden className={cn("h-1.5 w-1.5 shrink-0 rounded-full", on ? "bg-[var(--a-orange)]" : "bg-white/30")} />
+                  <span aria-hidden className={cn("h-1.5 w-1.5 shrink-0 rounded-full", on ? "bg-[var(--a-orange)]" : "bg-[var(--a-border-strong)]")} />
                   <span className="truncate">{sub.label}</span>
                 </Link>
               </li>
@@ -127,6 +138,44 @@ function NavRow({
         </ul>
       ) : null}
     </li>
+  );
+}
+
+/** "Never miss a booking": shown until this device has alerts on. */
+function AlertsNudge({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: () => void }) {
+  const { push } = useAdminApp();
+  const pathname = usePathname();
+  if (push === "on" || push === "loading" || push === "unsupported" || pathname === "/admin_pro/alerts") return null;
+  if (collapsed)
+    return (
+      <Link
+        href="/admin_pro/alerts"
+        onClick={onNavigate}
+        aria-label="Turn on alerts"
+        title="Turn on alerts"
+        className="relative flex h-9 w-full items-center justify-center rounded-[10px] text-[var(--a-orange-text)] hover:bg-[var(--a-orange-bg)]"
+      >
+        <BellRing size={17} aria-hidden />
+        <span className="absolute right-3 top-2 h-1.5 w-1.5 rounded-full bg-[var(--a-orange)]" aria-hidden />
+      </Link>
+    );
+  return (
+    <Link
+      href="/admin_pro/alerts"
+      onClick={onNavigate}
+      data-testid="sidebar-alerts-nudge"
+      className="mb-2 flex items-start gap-3 rounded-[14px] border border-[#F1D9C3] bg-gradient-to-br from-[#FFF8F1] to-[#FCEEDF] p-3 transition-shadow hover:shadow-[var(--a-shadow-raise)]"
+    >
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-white text-[var(--a-orange-text)] shadow-sm">
+        <BellRing size={16} aria-hidden />
+      </span>
+      <span className="min-w-0">
+        <span className="block font-dm text-[13px] font-semibold text-[var(--a-ink)]">Never miss a booking</span>
+        <span className="mt-0.5 block font-dm text-[12px] leading-snug text-[var(--a-ink-3)]">
+          {push === "needs-install" ? "Add the app to your Home Screen to get alerts." : "Turn on alerts on this device."}
+        </span>
+      </span>
+    </Link>
   );
 }
 
@@ -144,9 +193,7 @@ function SidebarBody({
   mobile?: boolean;
 }) {
   const pathname = usePathname();
-  const { data: session } = useSession();
   const { counts } = useAdminShell();
-  const isAdmin = session?.user?.isAdmin ?? false;
 
   const allHrefs = useMemo(() => flattenNav(sections).map((x) => x.href), [sections]);
   const current = activeHref(pathname, allHrefs);
@@ -187,44 +234,34 @@ function SidebarBody({
       ? counts.appointments
       : href === "/admin_pro/service-requests"
         ? counts.serviceRequests
-        : href === "/admin_pro/communications/support" || href === "/admin_pro/communications"
+        : href === "/admin_pro/communications"
           ? counts.support || undefined
           : undefined;
 
   return (
-    <div className="a-sidebar flex h-full flex-col bg-[var(--a-navy-deep)] text-white">
+    <div className="a-sidebar flex h-full flex-col border-r border-[var(--a-border)] bg-[#FBFAF7] text-[var(--a-ink)]">
       {/* Brand */}
-      <div className={cn("flex h-16 shrink-0 items-center border-b border-white/[.08]", collapsed ? "justify-center px-2" : "justify-between px-4")}>
-        <Link
-          href="/admin_pro"
-          onClick={onNavigate}
-          className="flex items-center gap-2 rounded-md transition-opacity hover:opacity-90"
-          aria-label="TIBLOGICS admin home"
-        >
-          {collapsed ? (
-            <Image src="/tiblogics-icon.svg" alt="" width={34} height={34} className="h-[34px] w-[34px]" priority />
-          ) : (
+      <div className={cn("flex h-16 shrink-0 items-center", collapsed ? "justify-center px-2" : "justify-between pl-5 pr-3")}>
+        <Link href="/admin_pro" onClick={onNavigate} className="flex items-center gap-2 rounded-md transition-opacity hover:opacity-90" aria-label="TIBLOGICS admin home">
+          <Image src="/logo-mark.png" alt="" width={44} height={26} className="h-[22px] w-auto" priority />
+          {!collapsed ? (
             <>
-              <Image
-                src="/footer-logo-light.png"
-                alt="TIBLOGICS"
-                width={600}
-                height={173}
-                className="h-9 w-auto"
-                priority
-              />
-              <span className="rounded-md bg-white/10 px-1.5 py-0.5 font-dm text-[10px] font-bold uppercase tracking-[.1em] text-white/70">
+              <span className="font-dm text-[16px] font-bold tracking-[0.06em]" aria-hidden>
+                <span className="text-[#13294B]">TIB</span>
+                <span className="text-[#E8731C]">LOGICS</span>
+              </span>
+              <span className="rounded-md border border-[var(--a-border)] bg-white px-1.5 py-px font-dm text-[10px] font-semibold uppercase tracking-[.12em] text-[var(--a-ink-3)]">
                 Admin
               </span>
             </>
-          )}
+          ) : null}
         </Link>
         {mobile && onNavigate ? (
           <button
             type="button"
             onClick={onNavigate}
             aria-label="Close navigation"
-            className="flex h-11 w-11 items-center justify-center rounded-md text-white/70 hover:bg-white/10 hover:text-white"
+            className="flex h-11 w-11 items-center justify-center rounded-md text-[var(--a-ink-3)] hover:bg-[var(--a-surface-3)] hover:text-[var(--a-ink)]"
           >
             <X size={20} aria-hidden />
           </button>
@@ -235,38 +272,30 @@ function SidebarBody({
             onClick={onToggleCollapsed}
             aria-label="Collapse sidebar"
             title="Collapse sidebar"
-            className="flex h-8 w-8 items-center justify-center rounded-md text-white/50 hover:bg-white/10 hover:text-white"
+            className="flex h-8 w-8 items-center justify-center rounded-md text-[var(--a-ink-3)] hover:bg-[var(--a-surface-3)] hover:text-[var(--a-ink)]"
           >
             <PanelLeftClose size={17} aria-hidden />
           </button>
         ) : null}
       </div>
 
-      {!isAdmin && session?.user && !collapsed ? (
-        <div className="border-b border-white/[.08] px-4 py-3">
-          <p className="truncate font-dm text-xs text-white/70">{session.user.name}</p>
-          <span className="mt-1 inline-block rounded-full bg-white/10 px-2 py-0.5 font-dm text-xs font-semibold text-white/80">
-            {(session.user as { role?: string }).role ?? "Collaborator"}
-          </span>
-        </div>
-      ) : null}
-
       {/* Navigation */}
-      <nav aria-label="Admin" className={cn("a-scroll-thin flex-1 overflow-y-auto py-3", collapsed ? "px-2" : "px-3")}>
+      <nav aria-label="Admin" className={cn("a-scroll-thin flex-1 overflow-y-auto pb-4 pt-1", collapsed ? "px-2" : "px-3")}>
         {sections.map((s, idx) => {
           const closed = !collapsed && !!closedGroups[s.id];
-          const single = s.items.length === 1 && s.items[0].label === s.label;
+          // "Home" is one entry: no heading.
+          const bare = s.id === "home";
           return (
-            <div key={s.id} className={cn(idx > 0 && (collapsed ? "mt-2 border-t border-white/[.08] pt-2" : "mt-4"))}>
-              {!collapsed && !single ? (
+            <div key={s.id} className={cn(idx > 0 && (collapsed ? "mt-2 border-t border-[var(--a-border)] pt-2" : "mt-5"))}>
+              {!collapsed && !bare ? (
                 <button
                   type="button"
                   onClick={() => toggleGroup(s.id)}
                   aria-expanded={!closed}
-                  className="mb-1 flex min-h-[40px] w-full items-center justify-between rounded-md px-2.5 py-1 text-left lg:min-h-0 font-dm text-[11px] font-semibold uppercase tracking-[.08em] text-white/50 hover:text-white/80"
+                  className="group/sec mb-1 flex min-h-[40px] w-full items-center justify-between rounded-md px-2.5 py-1 text-left font-dm text-[10.5px] font-semibold uppercase tracking-[.14em] text-[var(--a-ink-3)] hover:text-[var(--a-ink)] lg:min-h-0"
                 >
                   {s.label}
-                  <ChevronDown size={12} className={cn("transition-transform duration-150", closed && "-rotate-90")} aria-hidden />
+                  <ChevronDown size={12} className={cn("transition-[transform,opacity] duration-150 lg:opacity-0 lg:group-hover/sec:opacity-100", closed && "-rotate-90 lg:opacity-100")} aria-hidden />
                 </button>
               ) : null}
               {!closed ? (
@@ -293,45 +322,35 @@ function SidebarBody({
         })}
       </nav>
 
-      {/* Bottom */}
-      <div className={cn("shrink-0 space-y-1 border-t border-white/[.08]", collapsed ? "p-2" : "p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]")}>
+      {/* Bottom: alerts nudge (until alerts are on here), site link, collapse */}
+      <div className={cn("shrink-0 space-y-1 border-t border-[var(--a-border)]", collapsed ? "p-2" : "p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]")}>
+        <AlertsNudge collapsed={collapsed} onNavigate={onNavigate} />
         {collapsed && onToggleCollapsed ? (
           <button
             type="button"
             onClick={onToggleCollapsed}
             aria-label="Expand sidebar"
             title="Expand sidebar"
-            className="flex h-9 w-full items-center justify-center rounded-[8px] text-white/60 hover:bg-white/10 hover:text-white"
+            className="flex h-9 w-full items-center justify-center rounded-[10px] text-[var(--a-ink-3)] hover:bg-[var(--a-surface-3)] hover:text-[var(--a-ink)]"
           >
             <PanelLeftOpen size={17} aria-hidden />
           </button>
         ) : null}
-        <Link
+        <a
           href="/"
+          target="_blank"
+          rel="noopener"
           onClick={onNavigate}
           aria-label={collapsed ? "View website" : undefined}
           title={collapsed ? "View website" : undefined}
           className={cn(
-            "flex h-11 items-center gap-2.5 rounded-[8px] font-dm text-[13px] font-medium text-white/70 hover:bg-white/[.06] hover:text-white lg:h-9",
+            "flex h-11 items-center gap-2.5 rounded-[10px] font-dm text-[13px] font-medium text-[var(--a-ink-3)] hover:bg-[var(--a-surface-3)]/70 hover:text-[var(--a-ink)] lg:h-9",
             collapsed ? "justify-center" : "px-2.5",
           )}
         >
           <ExternalLink size={16} aria-hidden />
           {!collapsed ? "View website" : null}
-        </Link>
-        <button
-          type="button"
-          onClick={() => signOut({ callbackUrl: "/admin_pro/login" })}
-          aria-label={collapsed ? "Sign out" : undefined}
-          title={collapsed ? "Sign out" : undefined}
-          className={cn(
-            "flex h-11 w-full items-center gap-2.5 rounded-[8px] font-dm text-[13px] font-medium text-white/70 hover:bg-white/[.06] hover:text-[#fca5a5] lg:h-9",
-            collapsed ? "justify-center" : "px-2.5",
-          )}
-        >
-          <LogOut size={16} aria-hidden />
-          {!collapsed ? "Sign out" : null}
-        </button>
+        </a>
       </div>
     </div>
   );
@@ -342,9 +361,10 @@ export default function AdminSidebar() {
   const { collapsed, toggleCollapsed, mobileNavOpen, setMobileNavOpen } = useAdminShell();
   const viewer = {
     isAdmin: session?.user?.isAdmin ?? false,
+    isOwner: session?.user?.isOwner ?? false,
     permissions: (session?.user?.permissions as string[] | undefined) ?? [],
   };
-  const sections = useMemo(() => visibleSections(viewer), [viewer.isAdmin, viewer.permissions.join(",")]); // eslint-disable-line react-hooks/exhaustive-deps
+  const sections = useMemo(() => visibleSections(viewer), [viewer.isAdmin, viewer.isOwner, viewer.permissions.join(",")]); // eslint-disable-line react-hooks/exhaustive-deps
   const pathname = usePathname();
 
   // Close the mobile drawer on navigation.
@@ -352,10 +372,7 @@ export default function AdminSidebar() {
 
   return (
     <>
-      <aside
-        className="hidden shrink-0 transition-[width] duration-150 lg:block"
-        style={{ width: collapsed ? "var(--a-sidebar-w-collapsed)" : "var(--a-sidebar-w)" }}
-      >
+      <aside className="hidden shrink-0 transition-[width] duration-150 lg:block" style={{ width: collapsed ? "var(--a-sidebar-w-collapsed)" : "var(--a-sidebar-w)" }}>
         <SidebarBody sections={sections} collapsed={collapsed} onToggleCollapsed={toggleCollapsed} />
       </aside>
       <Drawer
@@ -365,7 +382,7 @@ export default function AdminSidebar() {
         width="min(300px, 86vw)"
         hideHeader
         ariaLabel="Admin navigation"
-        className="bg-[var(--a-navy-deep)] lg:hidden"
+        className="bg-[#FBFAF7] lg:hidden"
       >
         <SidebarBody sections={sections} collapsed={false} mobile onNavigate={() => setMobileNavOpen(false)} />
       </Drawer>

@@ -193,7 +193,7 @@ function ModuleCard({ module: m, index, last, labs }: { module: ModuleRow; index
   const [quiz, setQuiz] = useState({ passScore: m.quiz?.passScore ?? 80, questionsServed: m.quiz?.questionsServed ?? 8 });
 
   return (
-    <div className="rounded-[var(--a-radius-control)] border border-[#E6EBF1]">
+    <div className="rounded-[var(--a-radius-control)] border border-[var(--a-border)]">
       <div className="flex flex-wrap items-start justify-between gap-2 bg-[var(--a-surface-2)] rounded-t-xl px-4 py-3">
         {editing ? (
           <div className="flex-[1_1_240px] space-y-2">
@@ -272,7 +272,7 @@ function ModuleCard({ module: m, index, last, labs }: { module: ModuleRow; index
           <ListChecks size={14} /> {showQuiz ? "Hide" : "Edit"} module quiz ({m.quiz?.questions.length ?? 0} questions)
         </button>
         {showQuiz && (
-          <div className="rounded-[var(--a-radius-control)] border border-[#E6EBF1] p-4 space-y-4">
+          <div className="rounded-[var(--a-radius-control)] border border-[var(--a-border)] p-4 space-y-4">
             <div className="flex flex-wrap items-end gap-3">
               <div><label className={labelCls}>Pass score %</label><input className={`${inputCls} w-24`} type="number" min="0" max="100" value={quiz.passScore} onChange={(e) => setQuiz({ ...quiz, passScore: Number(e.target.value) })} /></div>
               <div><label className={labelCls}>Questions per attempt</label><input className={`${inputCls} w-24`} type="number" min="1" value={quiz.questionsServed} onChange={(e) => setQuiz({ ...quiz, questionsServed: Number(e.target.value) })} /></div>

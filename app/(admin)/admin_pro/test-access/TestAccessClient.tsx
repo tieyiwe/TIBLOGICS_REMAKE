@@ -80,7 +80,7 @@ export default function TestAccessClient({ canGrant, learn, toolkit, monitors }:
             {busy === "learn" && <Loader2 size={14} className="animate-spin" />} Grant
           </button>
         </form>
-        {msg.learn && <p className="font-dm text-sm text-[#1B3A6B]">{msg.learn}</p>}
+        {msg.learn && <p className="font-dm text-sm text-[var(--a-navy)]">{msg.learn}</p>}
         {learn.length > 0 && (
           <ul className="divide-y divide-[var(--a-border)] border border-[var(--a-border)] rounded-[var(--a-radius-control)]">
             {learn.map((em) => (
@@ -127,7 +127,7 @@ export default function TestAccessClient({ canGrant, learn, toolkit, monitors }:
             {busy === "toolkit" && <Loader2 size={14} className="animate-spin" />} Grant
           </button>
         </form>
-        {msg.toolkit && <p className="font-dm text-sm text-[#1B3A6B]">{msg.toolkit}</p>}
+        {msg.toolkit && <p className="font-dm text-sm text-[var(--a-navy)]">{msg.toolkit}</p>}
         {toolkit.length > 0 && (
           <ul className="divide-y divide-[var(--a-border)] border border-[var(--a-border)] rounded-[var(--a-radius-control)]">
             {toolkit.map((t) => (
@@ -148,7 +148,7 @@ export default function TestAccessClient({ canGrant, learn, toolkit, monitors }:
 
       <section className={card}>
         <div className="flex items-center gap-2">
-          <Radar size={18} className="text-[#1B3A6B]" />
+          <Radar size={18} className="text-[var(--a-navy)]" />
           <h2 className="font-syne font-bold text-lg text-[var(--a-ink)]">Readiness Monitor</h2>
         </div>
         <p className="font-dm text-sm text-[var(--a-ink-2)]">
@@ -182,7 +182,7 @@ export default function TestAccessClient({ canGrant, learn, toolkit, monitors }:
             </button>
           </div>
         </form>
-        {msg.monitor && <p className="font-dm text-sm text-[#1B3A6B]">{msg.monitor}</p>}
+        {msg.monitor && <p className="font-dm text-sm text-[var(--a-navy)]">{msg.monitor}</p>}
         {monLink && (
           <p className="font-dm text-sm break-all">
             Dashboard: <a href={monLink} target="_blank" rel="noreferrer" className="underline text-[var(--a-blue)]">{monLink}</a>

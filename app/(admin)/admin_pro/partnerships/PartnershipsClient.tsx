@@ -14,7 +14,7 @@ function ApplicationCard({ app }: { app: App }) {
     <div className="bg-[var(--a-surface)] border border-[var(--a-border)] rounded-[var(--a-radius-card)] shadow-[var(--a-shadow-card)] overflow-hidden">
       <button
         onClick={() => setOpen(v => !v)}
-        className="w-full flex items-center justify-between px-6 py-4 hover:bg-[#FAFBFD] transition-colors text-left"
+        className="w-full flex items-center justify-between px-6 py-4 hover:bg-[var(--a-surface-2)] transition-colors text-left"
       >
         <div className="flex items-center gap-4">
           <div className="w-10 h-10 bg-[var(--a-info-bg)] rounded-[var(--a-radius-control)] flex items-center justify-center shrink-0">

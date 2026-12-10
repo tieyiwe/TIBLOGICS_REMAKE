@@ -73,6 +73,7 @@ const STEPS: Array<[string, () => Promise<unknown>]> = [
   ["lib/cache/public-data", () => import("@/lib/cache/public-data").then((m) => m.ensureTable())],
   ["lib/admin/command-center/db (pm)", () => import("@/lib/admin/command-center/db").then((m) => m.ensurePmTables())],
   ["lib/admin/command-center/db (finance)", () => import("@/lib/admin/command-center/db").then((m) => m.ensureFinanceTables())],
+  ["lib/admin/push/db", () => import("@/lib/admin/push/db").then((m) => m.ensurePushTables())],
   ["lib/db/warm", () => import("@/lib/db/warm").then((m) => m.warmDatabase())],
 ];
 

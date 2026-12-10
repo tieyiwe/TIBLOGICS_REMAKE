@@ -108,7 +108,7 @@ export default function IncomeClient({ rows, range, projects, fx }: { rows: Inco
             </thead>
             <tbody>
               {visible.map((r) => (
-                <tr key={r.id} className="border-t border-[var(--a-border)] hover:bg-[#f8fafd]" data-income={r.id}>
+                <tr key={r.id} className="border-t border-[var(--a-border)] hover:bg-[var(--a-surface-2)]" data-income={r.id}>
                   <td className="whitespace-nowrap px-4 py-3 text-[var(--a-ink-2)]">{fmtDay(r.dateKey, { withYear: r.dateKey.slice(0, 4) !== today.slice(0, 4) })}</td>
                   <td className="max-w-[320px] px-4 py-3">
                     <span className="block truncate font-semibold text-[var(--a-ink)]">{r.client}</span>

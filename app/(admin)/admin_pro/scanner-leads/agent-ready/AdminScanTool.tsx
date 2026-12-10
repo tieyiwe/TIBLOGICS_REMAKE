@@ -106,7 +106,7 @@ export default function AdminScanTool() {
             </button>
           </div>
           <div className="mt-4 flex flex-wrap gap-2">
-            <a href={`/api/tools/agent-ready/${res.token}/pdf`} className={`${btn} bg-[#F47C20] text-white`} data-testid="admin-agent-pdf">
+            <a href={`/api/tools/agent-ready/${res.token}/pdf`} className={`${btn} bg-[var(--a-orange)] text-white`} data-testid="admin-agent-pdf">
               <FileText size={15} aria-hidden /> Download fix guide (PDF)
             </a>
             <a href={`/tools/ai-agent-ready/r/${res.token}`} target="_blank" rel="noopener" className={`${btn} border border-[var(--a-border)] bg-[var(--a-surface)] text-[var(--a-ink)]`}>

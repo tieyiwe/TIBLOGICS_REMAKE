@@ -4078,3 +4078,30 @@ model PaidDelivery {
   @@index([createdAt])
   @@index([toEmail])
 }
+
+// Admin app push alerts (lib/admin/push). One row per installed browser or
+// phone of a staff member; `muted` holds the alert kinds they turned off.
+model AdminPushDevice {
+  id         String    @id
+  staffId    String // "owner" or a Collaborator id
+  endpoint   String    @unique
+  p256dh     String
+  auth       String
+  label      String?
+  muted      String[]  @default([])
+  failCount  Int       @default(0)
+  lastSentAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([staffId])
+}
+
+// The VAPID key pair that signs push messages (lib/admin/push/keys.ts), made
+// once on first use. Kept apart from AdminSettings so no settings screen can
+// read the private key.
+model AdminPushKey {
+  id         String   @id
+  publicKey  String
+  privateKey String
+  createdAt  DateTime @default(now())
+}

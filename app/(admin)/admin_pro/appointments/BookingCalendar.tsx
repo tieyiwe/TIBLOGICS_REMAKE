@@ -30,13 +30,13 @@ function chipClass(a: CalItem): string {
   if (a.status === "COMPLETED") return "border border-[#c8ead6] bg-[var(--a-success-bg)] text-[var(--a-success)]";
   switch (a.attendance) {
     case "yes":
-      return "border border-[#1B3A6B] bg-[#1B3A6B] text-white";
+      return "border border-[var(--a-navy)] bg-[var(--a-navy)] text-white";
     case "maybe":
-      return "border border-dashed border-[#1B3A6B] bg-[#EEF2FB] text-[#1B3A6B]";
+      return "border border-dashed border-[var(--a-navy)] bg-[#EEF2FB] text-[var(--a-navy)]";
     case "no":
       return "border border-red-300 bg-red-50 text-red-700 line-through";
     default:
-      return "border border-[#1B3A6B] bg-white text-[#1B3A6B]";
+      return "border border-[var(--a-navy)] bg-white text-[var(--a-navy)]";
   }
 }
 const mark = (a: CalItem) => (a.status === "CANCELLED" ? "⊘" : a.attendance === "yes" ? "✓" : a.attendance === "maybe" ? "?" : a.attendance === "no" ? "✕" : "…");
@@ -124,7 +124,7 @@ export default function BookingCalendar({ items, onOpen }: { items: CalItem[]; o
             const other = d.getMonth() !== month.getMonth();
             return (
               <div key={k} className={`min-h-24 border-b border-r border-[var(--a-border)] p-1 ${other ? "bg-[var(--a-surface-2)]/60" : ""}`} data-day={k}>
-                <p className={`mb-1 font-dm text-[11px] font-semibold ${k === today ? "inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#F47C20] text-white" : other ? "text-[var(--a-ink-3)]" : "text-[var(--a-ink-2)]"}`}>{d.getDate()}</p>
+                <p className={`mb-1 font-dm text-[11px] font-semibold ${k === today ? "inline-flex h-5 w-5 items-center justify-center rounded-full bg-[var(--a-orange)] text-white" : other ? "text-[var(--a-ink-3)]" : "text-[var(--a-ink-2)]"}`}>{d.getDate()}</p>
                 <div className="space-y-0.5">
                   {list.slice(0, 4).map((a) => chip(a, true))}
                   {list.length > 4 && <p className="font-dm text-[10px] text-[var(--a-ink-3)]">+{list.length - 4} more</p>}
@@ -142,7 +142,7 @@ export default function BookingCalendar({ items, onOpen }: { items: CalItem[]; o
         ) : (
           inMonth.map(([k, list]) => (
             <div key={k}>
-              <p className={`mb-1 font-dm text-xs font-bold ${k === today ? "text-[#F47C20]" : "text-[var(--a-ink-2)]"}`}>
+              <p className={`mb-1 font-dm text-xs font-bold ${k === today ? "text-[var(--a-orange)]" : "text-[var(--a-ink-2)]"}`}>
                 {new Date(`${k}T12:00:00`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}
               </p>
               <div className="space-y-1">{list.map((a) => chip(a, false))}</div>

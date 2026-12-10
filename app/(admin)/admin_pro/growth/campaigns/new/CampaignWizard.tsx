@@ -225,7 +225,7 @@ export default function CampaignWizard({
             </div>
             <div>
               <label className={label} htmlFor="cw-hours">Your time: <b>{hours} h/week</b></label>
-              <input id="cw-hours" type="range" min={1} max={15} value={hours} onChange={(e) => setHours(Number(e.target.value))} className="w-full accent-[#F47C20]" />
+              <input id="cw-hours" type="range" min={1} max={15} value={hours} onChange={(e) => setHours(Number(e.target.value))} className="w-full accent-[var(--a-orange)]" />
             </div>
             <div>
               <label className={label} htmlFor="cw-ads">Ad budget, total (USD, 0 for none)</label>

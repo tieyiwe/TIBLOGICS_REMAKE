@@ -3,28 +3,31 @@ import { LoaderCircle } from "lucide-react";
 import { forwardRef, type ButtonHTMLAttributes, type ElementType, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
+export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "accent";
 export type ButtonSize = "sm" | "md";
 
+// primary: deep ink (the site's main button). accent: the orange, for the one
+// action a screen exists for. secondary: white with a hairline. ghost: text.
 const VARIANT: Record<ButtonVariant, string> = {
   primary:
-    "bg-[var(--a-orange-text)] text-white hover:bg-[#9c4408] border border-transparent shadow-[0_1px_2px_rgba(13,27,42,.08)]",
+    "bg-[var(--a-ink)] text-white hover:bg-[var(--a-navy)] border border-transparent shadow-[0_1px_2px_rgba(11,23,38,.12),inset_0_1px_0_rgba(255,255,255,.06)]",
+  accent:
+    "bg-[var(--a-orange-text)] text-white hover:bg-[#93460F] border border-transparent shadow-[0_1px_2px_rgba(11,23,38,.12)]",
   secondary:
-    "bg-[var(--a-surface)] text-[var(--a-ink)] border border-[var(--a-border-strong)] hover:bg-[var(--a-surface-2)]",
+    "bg-[var(--a-surface)] text-[var(--a-ink)] border border-[var(--a-border-strong)] hover:border-[var(--a-ink-3)]/40 hover:bg-[var(--a-surface-2)] shadow-[0_1px_1px_rgba(11,23,38,.04)]",
   ghost: "bg-transparent text-[var(--a-ink-2)] border border-transparent hover:bg-[var(--a-surface-2)] hover:text-[var(--a-ink)]",
-  danger: "bg-[var(--a-danger)] text-white border border-transparent hover:bg-[#991b1b]",
+  danger: "bg-[var(--a-danger)] text-white border border-transparent hover:bg-[#912018]",
 };
 
-// Phones get 40px-tall targets; sm and up keep the compact desktop sizes.
 const SIZE: Record<ButtonSize, string> = {
   sm: "h-10 sm:h-8 px-3 text-[13px] gap-1.5",
-  md: "h-10 sm:h-9 px-4 text-sm gap-2",
+  md: "h-10 sm:h-9 px-4 text-[13.5px] gap-2",
 };
 
 export function buttonClasses(variant: ButtonVariant = "secondary", size: ButtonSize = "md", className?: string) {
   return cn(
     "inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-[var(--a-radius-control)] font-dm font-semibold",
-    "transition-colors duration-150 disabled:opacity-60 disabled:pointer-events-none select-none",
+    "transition-[background-color,border-color,color,box-shadow] duration-150 active:translate-y-px disabled:opacity-60 disabled:pointer-events-none select-none",
     VARIANT[variant],
     SIZE[size],
     className,

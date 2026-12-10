@@ -44,14 +44,14 @@ function ScalarField({ label, value, onChange }: { label: string; value: string 
           value={str}
           onChange={(e) => onChange(e.target.value)}
           rows={Math.min(6, Math.max(2, Math.ceil(str.length / 60)))}
-          className="w-full border border-[var(--a-border)] rounded-lg px-3 py-2 font-dm text-sm text-[var(--a-ink)] focus:outline-none focus:ring-2 focus:ring-[#2251A3]/30 focus:border-[var(--a-blue)] resize-y"
+          className="w-full border border-[var(--a-border)] rounded-lg px-3 py-2 font-dm text-sm text-[var(--a-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--a-blue)]/30 focus:border-[var(--a-blue)] resize-y"
         />
       ) : (
         <input
           type={isNumber ? "number" : "text"}
           value={str}
           onChange={(e) => onChange(isNumber ? Number(e.target.value) : e.target.value)}
-          className="w-full border border-[var(--a-border)] rounded-lg px-3 py-2 font-dm text-sm text-[var(--a-ink)] focus:outline-none focus:ring-2 focus:ring-[#2251A3]/30 focus:border-[var(--a-blue)]"
+          className="w-full border border-[var(--a-border)] rounded-lg px-3 py-2 font-dm text-sm text-[var(--a-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--a-blue)]/30 focus:border-[var(--a-blue)]"
         />
       )}
     </label>
@@ -77,10 +77,10 @@ function Node({ label, value, onChange, depth }: { label: string; value: Json; o
   // Arrays
   if (Array.isArray(value)) {
     return (
-      <div className="border border-[#E2E8F0] rounded-[var(--a-radius-control)] overflow-hidden">
+      <div className="border border-[var(--a-border)] rounded-[var(--a-radius-control)] overflow-hidden">
         <button type="button" onClick={() => setOpen((o) => !o)}
           className="w-full flex items-center justify-between px-3 py-2 bg-[var(--a-surface-2)] hover:bg-[var(--a-info-bg)] transition-colors">
-          <span className="font-dm text-sm font-semibold text-[#1B3A6B] flex items-center gap-1.5">
+          <span className="font-dm text-sm font-semibold text-[var(--a-navy)] flex items-center gap-1.5">
             {open ? <ChevronDown size={13} /> : <ChevronRight size={13} />}{label}
             <span className="text-[var(--a-ink-3)] font-normal">({value.length})</span>
           </span>
@@ -88,7 +88,7 @@ function Node({ label, value, onChange, depth }: { label: string; value: Json; o
         {open && (
           <div className="p-3 flex flex-col gap-3">
             {value.map((item, i) => (
-              <div key={i} className="relative border border-[#E2E8F0] rounded-lg p-3 pt-3">
+              <div key={i} className="relative border border-[var(--a-border)] rounded-lg p-3 pt-3">
                 <div className="flex items-center justify-between mb-2">
                   <span className="font-dm text-[11px] font-semibold uppercase tracking-wider text-[var(--a-ink-3)]">{humanize(label.replace(/s$/, ""))} {i + 1}</span>
                   <button type="button" aria-label="Remove" onClick={() => onChange(value.filter((_, j) => j !== i))}
@@ -102,7 +102,7 @@ function Node({ label, value, onChange, depth }: { label: string; value: Json; o
             ))}
             <button type="button"
               onClick={() => onChange([...value, value.length ? cloneTemplate(value[0]) : ""])}
-              className="inline-flex items-center gap-1.5 self-start text-xs font-dm font-semibold px-3 py-1.5 rounded-lg border border-dashed border-[#2251A3]/40 text-[var(--a-blue)] hover:bg-[var(--a-info-bg)] transition-colors">
+              className="inline-flex items-center gap-1.5 self-start text-xs font-dm font-semibold px-3 py-1.5 rounded-lg border border-dashed border-[var(--a-blue)]/40 text-[var(--a-blue)] hover:bg-[var(--a-info-bg)] transition-colors">
               <Plus size={12} /> Add {humanize(label.replace(/s$/, ""))}
             </button>
           </div>
@@ -129,11 +129,11 @@ function Node({ label, value, onChange, depth }: { label: string; value: Json; o
   if (allScalar && depth > 0) return body;
 
   return (
-    <div className="border border-[#E2E8F0] rounded-[var(--a-radius-control)] overflow-hidden">
+    <div className="border border-[var(--a-border)] rounded-[var(--a-radius-control)] overflow-hidden">
       <button type="button" onClick={() => setOpen((o) => !o)}
         className="w-full flex items-center gap-1.5 px-3 py-2 bg-[var(--a-surface-2)] hover:bg-[var(--a-info-bg)] transition-colors">
         {open ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
-        <span className="font-dm text-sm font-semibold text-[#1B3A6B]">{label}</span>
+        <span className="font-dm text-sm font-semibold text-[var(--a-navy)]">{label}</span>
       </button>
       {open && <div className="p-3">{body}</div>}
     </div>

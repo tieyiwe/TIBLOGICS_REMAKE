@@ -1,7 +1,20 @@
+import type { Metadata, Viewport } from "next";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import AdminShell from "./AdminShell";
 import "../admin.css";
+
+// The installable admin app (app/admin-app.webmanifest, public/admin-sw.js):
+// the manifest is linked only here, so installing from an admin page installs
+// the console. iOS reads appleWebApp instead of the manifest.
+export const metadata: Metadata = {
+  title: { default: "TIBLOGICS Admin", template: "%s · TIBLOGICS Admin" },
+  robots: { index: false, follow: false },
+  manifest: "/admin-app.webmanifest",
+  appleWebApp: { capable: true, title: "TIB Admin", statusBarStyle: "default" },
+  icons: { apple: "/pwa/admin-apple-touch.png" },
+};
+export const viewport: Viewport = { themeColor: "#0B1726", viewportFit: "cover" };
 
 // Reads the session on the server (a JWT decode, no database) and hands it to
 // the client shell, which used to show "Loading admin" until the browser had

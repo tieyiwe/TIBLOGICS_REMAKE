@@ -22,7 +22,7 @@ export interface ServiceRequest {
 
 const STATUS_COLORS: Record<string, string> = {
   NEW: "bg-blue-100 text-blue-700",
-  IN_PROGRESS: "bg-[#FEF0E3] text-[#F47C20]",
+  IN_PROGRESS: "bg-[#FEF0E3] text-[var(--a-orange)]",
   COMPLETED: "bg-green-100 text-green-700",
   CLOSED: "bg-gray-100 text-gray-500",
 };
@@ -141,7 +141,7 @@ export default function ServiceRequestsClient({ initial }: { initial: ServiceReq
             <div className="flex justify-center py-16"><Loader2 size={20} className="animate-spin text-[var(--a-ink-3)]" /></div>
           ) : requests.length === 0 ? (
             <div className="text-center py-16 px-6">
-              <Briefcase size={32} className="text-[#D2DCE8] mx-auto mb-3" />
+              <Briefcase size={32} className="text-[var(--a-border)] mx-auto mb-3" />
               <p className="font-dm text-sm text-[var(--a-ink-3)]">No service requests yet.</p>
             </div>
           ) : (

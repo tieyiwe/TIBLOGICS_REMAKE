@@ -33,11 +33,15 @@ export function Card({
       )}
     >
       {title || action ? (
-        <header className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2.5 border-b border-[var(--a-border)] px-5 py-3.5">
+        <header className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2.5 border-b border-[var(--a-border)] px-5 py-4">
           <div className="min-w-0 flex-1 basis-[12rem]">
             {title ? (
-              <h2 className="flex items-center gap-2 font-dm text-[14px] font-semibold text-[var(--a-ink)]">
-                {Icon ? <Icon size={16} className="text-[var(--a-ink-3)]" aria-hidden /> : null}
+              <h2 className="flex items-center gap-2 font-dm text-[14.5px] font-semibold tracking-[-0.005em] text-[var(--a-ink)]">
+                {Icon ? (
+                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--a-surface-2)] text-[var(--a-ink-2)]">
+                    <Icon size={15} aria-hidden />
+                  </span>
+                ) : null}
                 {title}
               </h2>
             ) : null}
@@ -127,27 +131,31 @@ export function StatCard({
       </span>
     );
   }
-  const accent =
-    tone === "navy"
-      ? "before:bg-[var(--a-navy)]"
-      : tone === "orange"
-        ? "before:bg-[var(--a-orange)]"
+  const chip =
+    tone === "orange"
+      ? "bg-[var(--a-orange-bg)] text-[var(--a-orange-text)]"
+      : tone === "navy"
+        ? "bg-[var(--a-info-bg)] text-[var(--a-navy)]"
         : tone === "success"
-          ? "before:bg-[var(--a-success)]"
+          ? "bg-[var(--a-success-bg)] text-[var(--a-success)]"
           : tone === "warn"
-            ? "before:bg-[var(--a-warn)]"
+            ? "bg-[var(--a-warn-bg)] text-[var(--a-warn)]"
             : tone === "danger"
-              ? "before:bg-[var(--a-danger)]"
-              : "before:bg-transparent";
+              ? "bg-[var(--a-danger-bg)] text-[var(--a-danger)]"
+              : "bg-[var(--a-surface-2)] text-[var(--a-ink-2)]";
   const inner = (
     <>
       <div className="flex items-center justify-between gap-2">
-        <p className="a-micro min-w-0 leading-snug">{label}</p>
-        {Icon ? <Icon size={16} className="shrink-0 text-[var(--a-ink-3)]" aria-hidden /> : null}
+        <p className="min-w-0 font-dm text-[12.5px] font-medium leading-snug text-[var(--a-ink-3)]">{label}</p>
+        {Icon ? (
+          <span className={cn("flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px]", chip)}>
+            <Icon size={15} aria-hidden />
+          </span>
+        ) : null}
       </div>
       <div className="mt-2">
         <div className="min-w-0">
-          <p className="truncate font-dm text-[26px] font-bold leading-none tracking-tight text-[var(--a-ink)] tabular-nums">{value}</p>
+          <p className="truncate font-dm text-[28px] font-semibold leading-none tracking-[-0.02em] text-[var(--a-ink)] tabular-nums">{value}</p>
           {deltaEl || hint ? (
             <div className="mt-2 flex flex-wrap items-center gap-1.5 font-dm text-[12px] text-[var(--a-ink-3)]">
               {deltaEl}
@@ -166,9 +174,7 @@ export function StatCard({
     </>
   );
   const cls = cn(
-    "relative block min-w-0 overflow-hidden rounded-[var(--a-radius-card)] border border-[var(--a-border)] bg-[var(--a-surface)] p-4 shadow-[var(--a-shadow-card)]",
-    "before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:content-['']",
-    accent,
+    "relative block min-w-0 overflow-hidden rounded-[var(--a-radius-card)] border border-[var(--a-border)] bg-[var(--a-surface)] p-[18px] shadow-[var(--a-shadow-card)]",
     href && "a-lift hover:border-[var(--a-border-strong)]",
     className,
   );

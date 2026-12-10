@@ -9,7 +9,9 @@ import AdminSidebar from "@/components/admin/AdminSidebar";
 import AdminHeader from "@/components/admin/AdminHeader";
 import { AdminShellProvider } from "@/components/admin/shell/AdminShellContext";
 import { StaffPageView } from "@/components/admin/shell/StaffPageView";
+import { MobileTabBar } from "@/components/admin/shell/MobileTabBar";
 import { ConfirmProvider, ToastProvider } from "@/components/admin/ui";
+import { AdminAppProvider } from "@/components/admin/app/AdminApp";
 
 // Routes inside the (admin) group that must render WITHOUT the auth guard
 const PUBLIC_ADMIN_ROUTES = ["/admin_pro/login", "/admin_pro/accept-invite"];
@@ -47,6 +49,7 @@ function AdminGuard({ children }: { children: React.ReactNode }) {
 
   return (
     <AdminShellProvider>
+      <AdminAppProvider>
       <div className="admin-root flex h-[100dvh] overflow-hidden">
         <ToastProvider>
         <ConfirmProvider>
@@ -60,13 +63,19 @@ function AdminGuard({ children }: { children: React.ReactNode }) {
           <AdminSidebar />
           <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
             <AdminHeader />
-            <main id="admin-main" tabIndex={-1} className="relative min-w-0 flex-1 overflow-y-auto overflow-x-hidden p-4 focus:outline-none sm:p-6">
-              {children}
+            <main
+              id="admin-main"
+              tabIndex={-1}
+              className="relative min-w-0 flex-1 overflow-y-auto overflow-x-hidden px-4 pb-[calc(84px+env(safe-area-inset-bottom))] pt-5 focus:outline-none sm:px-6 sm:pt-7 lg:px-8 lg:pb-10"
+            >
+              <div className="mx-auto w-full max-w-[1400px]">{children}</div>
             </main>
+            <MobileTabBar />
           </div>
         </ConfirmProvider>
         </ToastProvider>
       </div>
+      </AdminAppProvider>
     </AdminShellProvider>
   );
 }

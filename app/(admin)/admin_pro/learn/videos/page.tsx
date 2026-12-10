@@ -195,7 +195,7 @@ export default async function LessonVideosPage({ searchParams }: { searchParams:
                   if (!rows.length) return null;
                   return [
                     <tr key={m.id}>
-                      <td colSpan={7} className="a-micro border-b border-[var(--a-border)] bg-[#fafbfd] px-4 pb-1.5 pt-3">
+                      <td colSpan={7} className="a-micro border-b border-[var(--a-border)] bg-[var(--a-surface-2)] px-4 pb-1.5 pt-3">
                         {m.sortOrder + 1}. {m.title}
                       </td>
                     </tr>,

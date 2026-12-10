@@ -48,6 +48,11 @@ async function claim(id: string): Promise<boolean> {
 async function send(a: { id: string; what: string; amountCents: number; currency: string; email: string | null; name: string | null; detail: string[] }) {
   if (!(await claim(a.id))) return;
   const amount = money(a.amountCents, a.currency);
+  // Admin app alert (lib/admin/push). The tag makes a Stripe retry replace,
+  // not repeat, it on the device.
+  void import("@/lib/admin/push/send")
+    .then((m) => m.pushAdminAlert({ kind: "sale", title: `New payment: ${amount}`, body: a.what, href: "/admin_pro/revenue", tag: `sale-${a.id}` }))
+    .catch(() => {});
   const row = (k: string, v: string) => `<tr><td style="padding:6px 0;color:#8A9BA0;">${k}</td><td style="padding:6px 0;text-align:right;">${v}</td></tr>`;
   const html = `
   <div style="font-family:Arial,Helvetica,sans-serif;max-width:520px;margin:0 auto;padding:24px;">

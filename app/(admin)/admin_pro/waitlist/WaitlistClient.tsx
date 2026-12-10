@@ -52,7 +52,7 @@ export default function WaitlistClient({ entries }: { entries: Entry[] }) {
             </thead>
             <tbody>
               {filtered.map((e, i) => (
-                <tr key={e.id} className={i % 2 === 0 ? "bg-white" : "bg-[#FAFBFD]"}>
+                <tr key={e.id} className={i % 2 === 0 ? "bg-white" : "bg-[var(--a-surface-2)]"}>
                   <td className="px-5 py-3 font-dm text-sm text-[var(--a-ink)] flex items-center gap-2">
                     <Mail size={13} className="text-[var(--a-ink-3)]" /> {e.email}
                   </td>

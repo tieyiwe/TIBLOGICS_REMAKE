@@ -161,11 +161,11 @@ export default function NewsAgentPage() {
           <Link
             href="/admin_pro/blog"
             aria-label="Back to the blog"
-            className="-m-3 shrink-0 p-3 text-[var(--a-ink-3)] hover:text-[#1B3A6B] transition-colors"
+            className="-m-3 shrink-0 p-3 text-[var(--a-ink-3)] hover:text-[var(--a-navy)] transition-colors"
           >
             <ArrowLeft size={18} />
           </Link>
-          <div className="w-9 h-9 rounded-[var(--a-radius-control)] bg-gradient-to-br from-[#1B3A6B] to-[#2251A3] flex items-center justify-center">
+          <div className="w-9 h-9 rounded-[var(--a-radius-control)] bg-gradient-to-br from-[var(--a-navy)] to-[var(--a-blue)] flex items-center justify-center">
             <Bot size={18} className="text-white" />
           </div>
           <div>
@@ -188,7 +188,7 @@ export default function NewsAgentPage() {
             key={qa.label}
             onClick={() => sendMessage(qa.msg)}
             disabled={loading}
-            className="flex items-center gap-2 bg-white border border-[var(--a-border)] rounded-[var(--a-radius-control)] px-3 py-2.5 text-xs font-dm font-medium text-[var(--a-ink-2)] hover:border-[#2251A3] hover:text-[var(--a-blue)] hover:bg-[var(--a-info-bg)] transition-all disabled:opacity-50 text-left"
+            className="flex items-center gap-2 bg-white border border-[var(--a-border)] rounded-[var(--a-radius-control)] px-3 py-2.5 text-xs font-dm font-medium text-[var(--a-ink-2)] hover:border-[var(--a-blue)] hover:text-[var(--a-blue)] hover:bg-[var(--a-info-bg)] transition-all disabled:opacity-50 text-left"
           >
             <qa.icon size={13} className="flex-shrink-0" />
             {qa.label}
@@ -199,7 +199,7 @@ export default function NewsAgentPage() {
       {/* Action feedback */}
       {actionFeedback && (
         <div
-          className="bg-[var(--a-info-bg)] border border-[var(--a-border)] rounded-[var(--a-radius-control)] px-4 py-2.5 text-sm font-dm text-[#1B3A6B] mb-3 flex-shrink-0"
+          className="bg-[var(--a-info-bg)] border border-[var(--a-border)] rounded-[var(--a-radius-control)] px-4 py-2.5 text-sm font-dm text-[var(--a-navy)] mb-3 flex-shrink-0"
           dangerouslySetInnerHTML={{ __html: actionFeedback }}
         />
       )}
@@ -212,7 +212,7 @@ export default function NewsAgentPage() {
             className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}
           >
             {msg.role === "assistant" && (
-              <div className="w-7 h-7 rounded-full bg-gradient-to-br from-[#1B3A6B] to-[#2251A3] flex items-center justify-center flex-shrink-0 mr-2 mt-0.5">
+              <div className="w-7 h-7 rounded-full bg-gradient-to-br from-[var(--a-navy)] to-[var(--a-blue)] flex items-center justify-center flex-shrink-0 mr-2 mt-0.5">
                 <Bot size={13} className="text-white" />
               </div>
             )}
@@ -229,7 +229,7 @@ export default function NewsAgentPage() {
         ))}
         {loading && (
           <div className="flex justify-start">
-            <div className="w-7 h-7 rounded-full bg-gradient-to-br from-[#1B3A6B] to-[#2251A3] flex items-center justify-center mr-2 mt-0.5">
+            <div className="w-7 h-7 rounded-full bg-gradient-to-br from-[var(--a-navy)] to-[var(--a-blue)] flex items-center justify-center mr-2 mt-0.5">
               <Bot size={13} className="text-white" />
             </div>
             <div className="bg-[var(--a-surface-2)] rounded-[var(--a-radius-card)] shadow-[var(--a-shadow-card)] rounded-tl-sm px-4 py-3 border border-[var(--a-border)] flex items-center gap-1">
@@ -260,7 +260,7 @@ export default function NewsAgentPage() {
         <button
           onClick={() => sendMessage()}
           disabled={loading || !input.trim()}
-          className="w-12 h-12 rounded-[var(--a-radius-control)] bg-[var(--a-navy)] flex items-center justify-center hover:bg-[#2251A3] disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex-shrink-0"
+          className="w-12 h-12 rounded-[var(--a-radius-control)] bg-[var(--a-navy)] flex items-center justify-center hover:bg-[var(--a-blue)] disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex-shrink-0"
         >
           {loading ? (
             <Loader2 size={16} className="text-white animate-spin" />

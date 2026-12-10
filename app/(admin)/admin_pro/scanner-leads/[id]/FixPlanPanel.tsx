@@ -38,7 +38,7 @@ export default function FixPlanPanel({ id, initial }: { id: string; initial: Fix
           type="button"
           onClick={run}
           disabled={busy}
-          className="rounded-lg bg-[#F47C20] px-4 py-2 font-dm text-sm font-bold text-white hover:brightness-105 disabled:opacity-60"
+          className="rounded-lg bg-[var(--a-orange)] px-4 py-2 font-dm text-sm font-bold text-white hover:brightness-105 disabled:opacity-60"
           data-testid="fix-plan-run"
         >
           {busy ? "Writing the plan… (about a minute)" : plan ? "Rewrite fix plan" : "Generate fix plan"}

@@ -6,45 +6,49 @@
  * e.g. bg-[var(--a-surface)].
  */
 .admin-root {
-  --a-bg: #f6f8fb;
+  /* Warm, quiet premium palette shared with the public site: ivory canvas,
+     white surfaces, deep ink text, one orange accent used sparingly. */
+  --a-bg: #f7f5f1;
   --a-surface: #ffffff;
-  --a-surface-2: #f1f4f9;
-  --a-border: #e3e9f1;
-  --a-border-strong: #cbd5e3;
+  --a-surface-2: #f4f1eb;
+  --a-surface-3: #efebe3;
+  --a-border: #e9e3d9;
+  --a-border-strong: #d6cdbf;
 
-  --a-ink: #0d1b2a;
-  --a-ink-2: #3a4a5c;
-  --a-ink-3: #5a6e84;
+  --a-ink: #0b1726;
+  --a-ink-2: #3a4a5e;
+  --a-ink-3: #6b7889;
 
-  --a-navy: #1b3a6b;
-  --a-navy-deep: #0d1b2a;
+  --a-navy: #13294b;
+  --a-navy-deep: #0b1726;
   --a-blue: #2251a3;
 
-  --a-orange: #f47c20;
-  --a-orange-text: #b8500a;
+  --a-orange: #e8731c;
+  --a-orange-text: #b4561a;
 
-  --a-success: #15803d;
-  --a-success-bg: #e8f6ee;
-  --a-warn: #b45309;
-  --a-warn-bg: #fef3e2;
-  --a-danger: #b91c1c;
-  --a-danger-bg: #fdecec;
+  --a-success: #1e7a4f;
+  --a-success-bg: #e9f5ee;
+  --a-warn: #a35a0a;
+  --a-warn-bg: #fbf1e1;
+  --a-danger: #b42318;
+  --a-danger-bg: #fdeeec;
   --a-info: #2251a3;
-  --a-info-bg: #ebf0fa;
-  --a-orange-bg: #fef0e3;
+  --a-info-bg: #edf2fb;
+  --a-orange-bg: #fbeee2;
 
   --a-radius-control: 10px;
-  --a-radius-card: 14px;
-  --a-radius-hero: 20px;
+  --a-radius-card: 16px;
+  --a-radius-hero: 22px;
 
-  --a-shadow-card: 0 1px 2px rgba(13, 27, 42, 0.04);
-  --a-shadow-pop: 0 12px 32px rgba(13, 27, 42, 0.14);
+  --a-shadow-card: 0 1px 2px rgba(11, 23, 38, 0.04), 0 0 0 1px rgba(11, 23, 38, 0.01);
+  --a-shadow-raise: 0 1px 2px rgba(11, 23, 38, 0.05), 0 12px 28px -16px rgba(11, 23, 38, 0.22);
+  --a-shadow-pop: 0 24px 60px -20px rgba(11, 23, 38, 0.35), 0 2px 6px rgba(11, 23, 38, 0.06);
 
-  --a-sidebar-w: 256px;
-  --a-sidebar-w-collapsed: 68px;
+  --a-sidebar-w: 268px;
+  --a-sidebar-w-collapsed: 72px;
 
   --a-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --a-dur: 150ms;
+  --a-dur: 160ms;
 
   /* Older admin screens (Learn editors, forms) use the public-site tokens.
      Map them onto the admin palette so every screen shares one look. */
@@ -57,6 +61,34 @@
 
   background: var(--a-bg);
   color: var(--a-ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Page titles and section titles: the site's serif, set like the public pages. */
+.admin-root h1[class~="font-syne"],
+.admin-root h2[class~="font-syne"] {
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+/* Older screens written with the previous palette: one look everywhere. */
+.admin-root #admin-main :is([class~="bg-[#F4F7FB]"], [class~="bg-[#f4f7fb]"], [class~="bg-[#F6F8FB]"], [class~="bg-[#f6f8fb]"], [class~="bg-[#F1F4F9]"]) {
+  background-color: var(--a-surface-2);
+}
+.admin-root #admin-main :is([class~="border-[#E3E9F1]"], [class~="border-[#e3e9f1]"], [class~="border-[#D2DCE8]"], [class~="border-[#E6EBF1]"], [class~="border-[#E2E8F0]"], [class~="border-[#DDE3EA]"]) {
+  border-color: var(--a-border);
+}
+.admin-root #admin-main :is([class~="text-[#0D1B2A]"], [class~="text-[#0d1b2a]"]) {
+  color: var(--a-ink);
+}
+.admin-root #admin-main :is([class~="text-[#7A8FA6]"], [class~="text-[#7a8fa6]"], [class~="text-[#5A6E84]"]) {
+  color: var(--a-ink-3);
+}
+/* Plain tables written without the kit: quiet header row, hairlines. */
+.admin-root #admin-main table thead th {
+  font-weight: 600;
+  color: var(--a-ink-3);
 }
 
 /* Native form controls inside admin get the kit focus treatment. */
@@ -77,7 +109,7 @@
 }
 .admin-root .a-lift:hover {
   transform: translateY(-1px);
-  box-shadow: 0 6px 18px rgba(13, 27, 42, 0.07);
+  box-shadow: var(--a-shadow-raise);
 }
 
 /* Focus ring: 2px blue at 2px offset, keyboard only. */
@@ -87,7 +119,7 @@
   outline-offset: 2px;
 }
 .admin-root .a-sidebar :where(:focus-visible) {
-  outline-color: #9ec0ff;
+  outline-offset: 0;
 }
 
 .admin-root .tabular-nums,
@@ -105,7 +137,7 @@
 
 .admin-root .a-scroll-thin {
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+  scrollbar-color: rgba(11, 23, 38, 0.16) transparent;
 }
 
 @keyframes a-pop-in {
@@ -163,7 +195,7 @@
   animation: a-slide-in-left 200ms var(--a-ease);
 }
 .admin-root .a-skeleton {
-  background: linear-gradient(90deg, var(--a-surface-2) 25%, #e8edf4 37%, var(--a-surface-2) 63%);
+  background: linear-gradient(90deg, var(--a-surface-2) 25%, var(--a-surface-3) 37%, var(--a-surface-2) 63%);
   background-size: 400% 100%;
   animation: a-shimmer 1.4s ease infinite;
 }

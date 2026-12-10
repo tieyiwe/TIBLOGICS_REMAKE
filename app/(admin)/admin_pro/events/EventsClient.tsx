@@ -56,7 +56,7 @@ const EMPTY_FORM: FormData = {
 };
 
 const TYPE_COLORS: Record<string, string> = {
-  TRAINING: "bg-[#2251A3]/10 text-[var(--a-blue)]",
+  TRAINING: "bg-[var(--a-blue)]/10 text-[var(--a-blue)]",
   EVENT: "bg-purple-100 text-purple-700",
   WORKSHOP: "bg-emerald-100 text-emerald-700",
   WEBINAR: "bg-teal-100 text-teal-700",
@@ -88,7 +88,7 @@ function useCopy(text: string, ms = 1500) {
 function CopyBtn({ text, label }: { text: string; label?: string }) {
   const { copied, copy } = useCopy(text);
   return (
-    <button onClick={copy} className="inline-flex items-center gap-1.5 text-xs font-dm font-semibold px-3 py-1.5 rounded-lg border border-[var(--a-border)] text-[var(--a-ink-2)] hover:border-[#2251A3] hover:text-[var(--a-blue)] transition-colors">
+    <button onClick={copy} className="inline-flex items-center gap-1.5 text-xs font-dm font-semibold px-3 py-1.5 rounded-lg border border-[var(--a-border)] text-[var(--a-ink-2)] hover:border-[var(--a-blue)] hover:text-[var(--a-blue)] transition-colors">
       {copied ? <Check size={12} className="text-green-600" /> : <Copy size={12} />}
       {copied ? "Copied!" : (label ?? "Copy")}
     </button>
@@ -558,9 +558,9 @@ export default function EventsClient({
   // ─── Stats ────────────────────────────────────────────────────────────────
   const totalRegs = regCounts.reduce((s, r) => s + r._count.id, 0);
   const stats = [
-    { label: "Events", value: events.length, color: "text-[#1B3A6B]" },
+    { label: "Events", value: events.length, color: "text-[var(--a-navy)]" },
     { label: "Published", value: events.filter(e => e.published).length, color: "text-green-600" },
-    { label: "Registrations", value: totalRegs, color: "text-[#F47C20]" },
+    { label: "Registrations", value: totalRegs, color: "text-[var(--a-orange)]" },
     { label: "Open Now", value: events.filter(e => e.registrationOpen && e.published).length, color: "text-emerald-600" },
   ];
 
@@ -614,7 +614,7 @@ export default function EventsClient({
               </div>
               <span className="font-dm text-xs text-[var(--a-ink-3)]">{filteredEvents.length} of {events.length}</span>
               <button onClick={syncDatabase} disabled={syncing}
-                className="inline-flex items-center gap-1.5 text-xs font-dm font-semibold px-3 py-2 rounded-[var(--a-radius-control)] border border-[var(--a-border)] hover:bg-[var(--a-surface-2)] text-[#1B3A6B] transition-colors disabled:opacity-60 whitespace-nowrap">
+                className="inline-flex items-center gap-1.5 text-xs font-dm font-semibold px-3 py-2 rounded-[var(--a-radius-control)] border border-[var(--a-border)] hover:bg-[var(--a-surface-2)] text-[var(--a-navy)] transition-colors disabled:opacity-60 whitespace-nowrap">
                 {syncing ? <Loader2 size={13} className="animate-spin" /> : <AlertCircle size={13} />}
                 {syncing ? "Syncing…" : "Sync DB"}
               </button>
@@ -629,7 +629,7 @@ export default function EventsClient({
 
             {events.length === 0 ? (
               <div className="bg-[var(--a-surface)] border border-[var(--a-border)] rounded-[var(--a-radius-card)] shadow-[var(--a-shadow-card)] p-12 text-center">
-                <Calendar size={40} className="text-[#D2DCE8] mx-auto mb-4" />
+                <Calendar size={40} className="text-[var(--a-border)] mx-auto mb-4" />
                 <h3 className="font-syne font-bold text-lg text-[var(--a-ink)] mb-2">No events showing</h3>
                 <p className="font-dm text-sm text-[var(--a-ink-3)] mb-6 max-w-sm mx-auto">
                   Click <strong>Sync Database</strong> to load the current event and sync the database schema. Only needed once.
@@ -641,7 +641,7 @@ export default function EventsClient({
                     {syncing ? "Syncing…" : "Sync Database"}
                   </button>
                   <button onClick={openCreate}
-                    className="inline-flex items-center gap-2 bg-[#F47C20] hover:bg-[#e06a10] text-white font-dm font-semibold text-sm px-4 py-2.5 rounded-[var(--a-radius-control)] transition-colors">
+                    className="inline-flex items-center gap-2 bg-[var(--a-orange)] hover:bg-[#e06a10] text-white font-dm font-semibold text-sm px-4 py-2.5 rounded-[var(--a-radius-control)] transition-colors">
                     <Plus size={16} /> Create New Event
                   </button>
                 </div>
@@ -675,7 +675,7 @@ export default function EventsClient({
                             <span className={`text-xs font-dm font-semibold px-2 py-0.5 rounded-full ${TYPE_COLORS[event.type] ?? "bg-gray-100 text-gray-700"}`}>
                               {event.type}
                             </span>
-                            {event.featured && <span className="text-xs font-dm font-semibold px-2 py-0.5 rounded-full bg-[#F47C20]/10 text-[#F47C20]">Featured</span>}
+                            {event.featured && <span className="text-xs font-dm font-semibold px-2 py-0.5 rounded-full bg-[var(--a-orange)]/10 text-[var(--a-orange)]">Featured</span>}
                             {isSoldOut && <span className="text-xs font-dm font-semibold px-2 py-0.5 rounded-full bg-red-100 text-red-600">Sold Out</span>}
                             {isPast && !isSoldOut && <span className="text-xs font-dm font-semibold px-2 py-0.5 rounded-full bg-gray-100 text-gray-500">Past</span>}
                             {isUpcoming && <span className="text-xs font-dm font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Upcoming</span>}
@@ -726,28 +726,28 @@ export default function EventsClient({
 
                           {/* View link */}
                           <a href={`/events/${event.slug}`} target="_blank" rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 text-xs font-dm text-[var(--a-blue)] hover:text-[#1B3A6B] px-2 py-1.5 rounded-lg hover:bg-[var(--a-info-bg)] transition-colors">
+                            className="inline-flex items-center gap-1 text-xs font-dm text-[var(--a-blue)] hover:text-[var(--a-navy)] px-2 py-1.5 rounded-lg hover:bg-[var(--a-info-bg)] transition-colors">
                             <ExternalLink size={11} /> View
                           </a>
 
                           {/* Registrations expand */}
                           <button onClick={() => toggleEventRegs(event)}
-                            className="inline-flex items-center gap-1.5 text-xs font-dm font-semibold px-2.5 py-1.5 rounded-lg border border-[var(--a-border)] text-[var(--a-ink-2)] hover:border-[#2251A3] hover:text-[var(--a-blue)] transition-colors">
+                            className="inline-flex items-center gap-1.5 text-xs font-dm font-semibold px-2.5 py-1.5 rounded-lg border border-[var(--a-border)] text-[var(--a-ink-2)] hover:border-[var(--a-blue)] hover:text-[var(--a-blue)] transition-colors">
                             <UserCheck size={11} />
                             {isExpanded ? "Hide" : "Registrations"}
-                            {counts.total > 0 && !isExpanded && <span className="bg-[#2251A3]/10 text-[var(--a-blue)] text-xs px-1.5 rounded-full">{counts.total}</span>}
+                            {counts.total > 0 && !isExpanded && <span className="bg-[var(--a-blue)]/10 text-[var(--a-blue)] text-xs px-1.5 rounded-full">{counts.total}</span>}
                             {isExpanded ? <ChevronUp size={10} /> : <ChevronDown size={10} />}
                           </button>
 
                           {/* Message */}
                           <button onClick={() => { setMsgModal(event); setMsgStatus("idle"); setMsgForm({ subject: "", body: "", recipients: "all" }); setMsgResult(""); }}
-                            className="inline-flex items-center gap-1.5 text-xs font-dm font-semibold px-2.5 py-1.5 rounded-lg border border-[var(--a-border)] text-[var(--a-ink-2)] hover:border-[#F47C20] hover:text-[#F47C20] transition-colors">
+                            className="inline-flex items-center gap-1.5 text-xs font-dm font-semibold px-2.5 py-1.5 rounded-lg border border-[var(--a-border)] text-[var(--a-ink-2)] hover:border-[var(--a-orange)] hover:text-[var(--a-orange)] transition-colors">
                             <MessageSquare size={11} /> Message
                           </button>
 
                           {/* Clone */}
                           <button onClick={() => cloneEvent(event)} aria-label="Duplicate event" title="Duplicate event"
-                            className="p-1.5 rounded-lg text-[var(--a-ink-3)] hover:text-[#F47C20] hover:bg-[#FEF0E3] transition-colors">
+                            className="p-1.5 rounded-lg text-[var(--a-ink-3)] hover:text-[var(--a-orange)] hover:bg-[#FEF0E3] transition-colors">
                             <Layers size={14} />
                           </button>
 
@@ -794,12 +794,12 @@ export default function EventsClient({
                                   }}
                                   className={`inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-dm font-medium border-b-2 -mb-px transition-colors whitespace-nowrap ${
                                     subTab === t.id
-                                      ? "border-[#F47C20] text-[#F47C20]"
+                                      ? "border-[var(--a-orange)] text-[var(--a-orange)]"
                                       : "border-transparent text-[var(--a-ink-3)] hover:text-[var(--a-ink-2)]"
                                   }`}>
                                   {t.label}
                                   {t.badge != null && t.badge > 0 && (
-                                    <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full ${subTab === t.id ? "bg-[#F47C20]/10 text-[#F47C20]" : "bg-[var(--a-surface-2)] text-[var(--a-ink-2)]"}`}>
+                                    <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full ${subTab === t.id ? "bg-[var(--a-orange)]/10 text-[var(--a-orange)]" : "bg-[var(--a-surface-2)] text-[var(--a-ink-2)]"}`}>
                                       {t.badge}
                                     </span>
                                   )}
@@ -814,11 +814,11 @@ export default function EventsClient({
                                   <span className="font-dm text-xs text-[var(--a-ink-3)]">{counts.total} total · {counts.confirmed} confirmed · {counts.pending} pending</span>
                                   <div className="flex items-center gap-2">
                                     <button onClick={() => { setReminderModal(event); setReminderSession(1); setReminderResult(""); }}
-                                      className="inline-flex items-center gap-1.5 text-xs font-dm font-semibold text-[var(--a-blue)] hover:text-[#1B3A6B] px-2.5 py-1.5 rounded-lg border border-[var(--a-border)] hover:border-[#2251A3] transition-colors">
+                                      className="inline-flex items-center gap-1.5 text-xs font-dm font-semibold text-[var(--a-blue)] hover:text-[var(--a-navy)] px-2.5 py-1.5 rounded-lg border border-[var(--a-border)] hover:border-[var(--a-blue)] transition-colors">
                                       <Mail size={11} /> Send Reminder
                                     </button>
                                     <button onClick={() => { setMsgModal(event); setMsgStatus("idle"); setMsgForm({ subject: "", body: "", recipients: "all" }); setMsgResult(""); }}
-                                      className="inline-flex items-center gap-1.5 text-xs font-dm font-semibold text-[#F47C20] hover:text-[#e06a10] transition-colors">
+                                      className="inline-flex items-center gap-1.5 text-xs font-dm font-semibold text-[var(--a-orange)] hover:text-[#e06a10] transition-colors">
                                       <Send size={11} /> Email All
                                     </button>
                                   </div>
@@ -827,7 +827,7 @@ export default function EventsClient({
                                   <div className="flex items-center justify-center py-8"><Loader2 size={18} className="animate-spin text-[var(--a-blue)]" /></div>
                                 ) : regs.length === 0 ? (
                                   <div className="py-10 text-center">
-                                    <Users size={28} className="text-[#D2DCE8] mx-auto mb-2" />
+                                    <Users size={28} className="text-[var(--a-border)] mx-auto mb-2" />
                                     <p className="font-dm text-sm text-[var(--a-ink-3)]">No registrations yet.</p>
                                   </div>
                                 ) : (
@@ -847,7 +847,7 @@ export default function EventsClient({
                                             <td className="px-4 py-2.5">
                                               {r.confirmationNumber
                                                 ? <span className="font-mono text-xs font-semibold text-[var(--a-blue)] bg-[var(--a-info-bg)] px-2 py-0.5 rounded-full whitespace-nowrap">{r.confirmationNumber}</span>
-                                                : <span className="text-[#D2DCE8] text-xs">—</span>}
+                                                : <span className="text-[var(--a-border)] text-xs">—</span>}
                                             </td>
                                             <td className="px-4 py-2.5">
                                               <a href={`mailto:${r.email}`} className="font-dm text-xs text-[var(--a-blue)] hover:underline flex items-center gap-1">{r.email}</a>
@@ -880,15 +880,15 @@ export default function EventsClient({
                                 <div className="px-4 py-2.5 bg-white border-b border-[var(--a-border)] flex items-center justify-between gap-2">
                                   <span className="font-dm text-xs text-[var(--a-ink-3)]">People who asked to be notified when registration opens</span>
                                   <button onClick={() => loadWaitlist(event.id, event.slug)} disabled={waitlistLoading[event.id]}
-                                    className="inline-flex items-center gap-1 text-xs font-dm text-[var(--a-blue)] hover:text-[#1B3A6B] px-2 py-1.5 rounded-lg border border-[var(--a-border)] hover:border-[#2251A3] transition-colors">
+                                    className="inline-flex items-center gap-1 text-xs font-dm text-[var(--a-blue)] hover:text-[var(--a-navy)] px-2 py-1.5 rounded-lg border border-[var(--a-border)] hover:border-[var(--a-blue)] transition-colors">
                                     <Loader2 size={11} className={waitlistLoading[event.id] ? "animate-spin" : ""} /> Refresh
                                   </button>
                                 </div>
                                 {waitlistLoading[event.id] ? (
-                                  <div className="flex items-center justify-center py-8"><Loader2 size={18} className="animate-spin text-[#F47C20]" /></div>
+                                  <div className="flex items-center justify-center py-8"><Loader2 size={18} className="animate-spin text-[var(--a-orange)]" /></div>
                                 ) : !eventWaitlists[event.id] || eventWaitlists[event.id].length === 0 ? (
                                   <div className="py-10 text-center">
-                                    <Users size={28} className="text-[#D2DCE8] mx-auto mb-2" />
+                                    <Users size={28} className="text-[var(--a-border)] mx-auto mb-2" />
                                     <p className="font-dm text-sm text-[var(--a-ink-3)]">No waitlist entries yet.</p>
                                   </div>
                                 ) : (
@@ -929,11 +929,11 @@ export default function EventsClient({
                                   <h4 className="font-syne font-bold text-sm text-[var(--a-ink)]">Event Details</h4>
                                   <div className="flex items-center gap-2">
                                     <a href={`/events/${event.slug}`} target="_blank" rel="noopener noreferrer"
-                                      className="inline-flex items-center gap-1 text-xs font-dm font-semibold text-[var(--a-blue)] hover:text-[#1B3A6B] px-2.5 py-1.5 rounded-lg border border-[var(--a-border)] hover:border-[#2251A3] transition-colors">
+                                      className="inline-flex items-center gap-1 text-xs font-dm font-semibold text-[var(--a-blue)] hover:text-[var(--a-navy)] px-2.5 py-1.5 rounded-lg border border-[var(--a-border)] hover:border-[var(--a-blue)] transition-colors">
                                       <ExternalLink size={11} /> Open Page
                                     </a>
                                     <button onClick={() => openEdit(event)}
-                                      className="inline-flex items-center gap-1.5 text-xs font-dm font-semibold text-white bg-[#2251A3] hover:bg-[var(--a-navy)] px-2.5 py-1.5 rounded-lg transition-colors">
+                                      className="inline-flex items-center gap-1.5 text-xs font-dm font-semibold text-white bg-[var(--a-blue)] hover:bg-[var(--a-navy)] px-2.5 py-1.5 rounded-lg transition-colors">
                                       <Pencil size={11} /> Edit Event
                                     </button>
                                   </div>
@@ -1014,11 +1014,11 @@ export default function EventsClient({
                                 </div>
                                 <div className="flex items-center gap-2 flex-wrap">
                                   <button onClick={() => { setReminderModal(event); setReminderSession(1); setReminderResult(""); }}
-                                    className="inline-flex items-center gap-1.5 text-xs font-dm font-semibold text-[var(--a-blue)] hover:text-[#1B3A6B] px-3 py-2 rounded-[var(--a-radius-control)] border border-[var(--a-border)] hover:border-[#2251A3] bg-white transition-colors">
+                                    className="inline-flex items-center gap-1.5 text-xs font-dm font-semibold text-[var(--a-blue)] hover:text-[var(--a-navy)] px-3 py-2 rounded-[var(--a-radius-control)] border border-[var(--a-border)] hover:border-[var(--a-blue)] bg-white transition-colors">
                                     <Mail size={12} /> Send Session Reminder
                                   </button>
                                   <button onClick={() => { setMsgModal(event); setMsgStatus("idle"); setMsgForm({ subject: `Update: ${event.title}`, body: "", recipients: "all" }); setMsgResult(""); }}
-                                    className="inline-flex items-center gap-1.5 text-xs font-dm font-semibold text-white bg-[#F47C20] hover:bg-[#e06a10] px-3 py-2 rounded-[var(--a-radius-control)] transition-colors">
+                                    className="inline-flex items-center gap-1.5 text-xs font-dm font-semibold text-white bg-[var(--a-orange)] hover:bg-[#e06a10] px-3 py-2 rounded-[var(--a-radius-control)] transition-colors">
                                     <Send size={12} /> Email All Participants
                                   </button>
                                 </div>
@@ -1043,7 +1043,7 @@ export default function EventsClient({
             {["all", "paid", "pending", "confirmed", "cancelled", "waitlisted"].map(f => (
               <button key={f} onClick={() => setRegFilter(f)}
                 className={`px-3 py-1.5 rounded-full text-xs font-dm font-medium transition-colors capitalize ${
-                  regFilter === f ? "bg-[var(--a-navy)] text-white" : "bg-white border border-[var(--a-border)] text-[var(--a-ink-2)] hover:border-[#2251A3]"
+                  regFilter === f ? "bg-[var(--a-navy)] text-white" : "bg-white border border-[var(--a-border)] text-[var(--a-ink-2)] hover:border-[var(--a-blue)]"
                 }`}>
                 {f === "all"
                 ? `Active (${registrations.filter(r => r.status !== "cancelled").length})`
@@ -1053,7 +1053,7 @@ export default function EventsClient({
             ))}
             <div className="ml-auto flex items-center gap-2">
               <button onClick={() => setShowExportModal(true)} title="Export CSV"
-                className="inline-flex items-center gap-1.5 text-xs font-dm font-semibold px-3 py-1.5 rounded-lg border border-[var(--a-border)] text-[var(--a-ink-2)] hover:border-[#2251A3] hover:text-[var(--a-blue)] transition-colors">
+                className="inline-flex items-center gap-1.5 text-xs font-dm font-semibold px-3 py-1.5 rounded-lg border border-[var(--a-border)] text-[var(--a-ink-2)] hover:border-[var(--a-blue)] hover:text-[var(--a-blue)] transition-colors">
                 <Download size={12} /> Export CSV
               </button>
               <button onClick={loadAllRegs} title="Refresh" className="p-1.5 rounded-lg text-[var(--a-ink-3)] hover:text-[var(--a-blue)] hover:bg-[var(--a-info-bg)] transition-colors">
@@ -1074,7 +1074,7 @@ export default function EventsClient({
 
           {/* Bulk actions bar */}
           {selectedRegIds.size > 0 && (
-            <div className="flex items-center gap-3 mb-3 bg-[var(--a-info-bg)] border border-[#2251A3]/20 rounded-[var(--a-radius-control)] px-4 py-2.5">
+            <div className="flex items-center gap-3 mb-3 bg-[var(--a-info-bg)] border border-[var(--a-blue)]/20 rounded-[var(--a-radius-control)] px-4 py-2.5">
               <span className="font-dm text-sm font-semibold text-[var(--a-blue)]">{selectedRegIds.size} selected</span>
               <div className="flex items-center gap-2 ml-2">
                 <button onClick={() => bulkUpdateRegs("confirmed")} disabled={bulkUpdating}
@@ -1100,7 +1100,7 @@ export default function EventsClient({
             <div className="flex justify-center py-20"><Loader2 size={24} className="animate-spin text-[var(--a-blue)]" /></div>
           ) : regsByEvent.length === 0 ? (
             <div className="bg-[var(--a-surface)] border border-[var(--a-border)] rounded-[var(--a-radius-card)] shadow-[var(--a-shadow-card)] p-12 text-center">
-              <Users size={36} className="text-[#D2DCE8] mx-auto mb-3" />
+              <Users size={36} className="text-[var(--a-border)] mx-auto mb-3" />
               <p className="font-dm text-[var(--a-ink-3)]">No registrations found.</p>
             </div>
           ) : (
@@ -1144,7 +1144,7 @@ export default function EventsClient({
                       <div className="overflow-x-auto">
                         <table className="w-full">
                           <thead>
-                            <tr className="border-b border-[var(--a-border)] bg-[#FAFBFD]">
+                            <tr className="border-b border-[var(--a-border)] bg-[var(--a-surface-2)]">
                               <th className="px-4 py-2.5 w-8">
                                 <input type="checkbox"
                                   checked={allSelected}
@@ -1184,7 +1184,7 @@ export default function EventsClient({
                                   {r.confirmationNumber ? (
                                     <span className="font-mono text-xs font-semibold text-[var(--a-blue)] bg-[var(--a-info-bg)] px-2 py-0.5 rounded-full whitespace-nowrap">{r.confirmationNumber}</span>
                                   ) : (
-                                    <span className="font-dm text-xs text-[#D2DCE8]">—</span>
+                                    <span className="font-dm text-xs text-[var(--a-border)]">—</span>
                                   )}
                                 </td>
                                 <td className="px-4 py-3">
@@ -1214,7 +1214,7 @@ export default function EventsClient({
                             ))}
                           </tbody>
                         </table>
-                        <div className="px-5 py-2.5 border-t border-[var(--a-border)] flex items-center gap-4 bg-[#FAFBFD]">
+                        <div className="px-5 py-2.5 border-t border-[var(--a-border)] flex items-center gap-4 bg-[var(--a-surface-2)]">
                           <span className="font-dm text-xs text-[var(--a-ink-3)]">{gTotal} registration{gTotal !== 1 ? "s" : ""}</span>
                           {gPaid > 0 && <span className="font-dm text-xs font-semibold text-emerald-700">{gPaid} paid ✓</span>}
                           {gConfirmed > 0 && <span className="font-dm text-xs text-blue-700">{gConfirmed} confirmed</span>}
@@ -1239,7 +1239,7 @@ export default function EventsClient({
         <div className="flex flex-col gap-6">
           {events.filter(e => e.published).length === 0 ? (
             <div className="bg-[var(--a-surface)] border border-[var(--a-border)] rounded-[var(--a-radius-card)] shadow-[var(--a-shadow-card)] p-12 text-center">
-              <Megaphone size={36} className="text-[#D2DCE8] mx-auto mb-3" />
+              <Megaphone size={36} className="text-[var(--a-border)] mx-auto mb-3" />
               <p className="font-dm text-[var(--a-ink-3)]">Publish an event to get promotion tools.</p>
             </div>
           ) : events.filter(e => e.published).map(event => {
@@ -1258,11 +1258,11 @@ export default function EventsClient({
                   </div>
                   <div className="flex items-center gap-2">
                     <a href={url} target="_blank" rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-xs font-dm text-[var(--a-blue)] hover:text-[#1B3A6B] px-2.5 py-1.5 rounded-lg border border-[var(--a-border)] hover:border-[#2251A3] transition-colors">
+                      className="inline-flex items-center gap-1.5 text-xs font-dm text-[var(--a-blue)] hover:text-[var(--a-navy)] px-2.5 py-1.5 rounded-lg border border-[var(--a-border)] hover:border-[var(--a-blue)] transition-colors">
                       <ExternalLink size={11} /> Open Page
                     </a>
                     <button onClick={() => { setMsgModal(event); setMsgStatus("idle"); setMsgForm({ subject: `Update: ${event.title}`, body: "", recipients: "all" }); setMsgResult(""); }}
-                      className="inline-flex items-center gap-1.5 text-xs font-dm font-semibold text-white bg-[#F47C20] hover:bg-[#e06a10] px-2.5 py-1.5 rounded-lg transition-colors">
+                      className="inline-flex items-center gap-1.5 text-xs font-dm font-semibold text-white bg-[var(--a-orange)] hover:bg-[#e06a10] px-2.5 py-1.5 rounded-lg transition-colors">
                       <Send size={11} /> Email Participants
                     </button>
                   </div>
@@ -1326,14 +1326,14 @@ export default function EventsClient({
                 <label className="block font-dm font-semibold text-sm text-[var(--a-ink)] mb-1.5">Title *</label>
                 <input type="text" value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))}
                   placeholder="e.g. AI Practical Training — Cohort 2"
-                  className="w-full border border-[var(--a-border)] rounded-[var(--a-radius-control)] px-3 py-2.5 font-dm text-sm text-[var(--a-ink)] focus:outline-none focus:ring-2 focus:ring-[#2251A3]/30 focus:border-[var(--a-blue)]" />
+                  className="w-full border border-[var(--a-border)] rounded-[var(--a-radius-control)] px-3 py-2.5 font-dm text-sm text-[var(--a-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--a-blue)]/30 focus:border-[var(--a-blue)]" />
               </div>
 
               {/* Type */}
               <div>
                 <label className="block font-dm font-semibold text-sm text-[var(--a-ink)] mb-1.5">Type</label>
                 <select value={form.type} onChange={e => setForm(f => ({ ...f, type: e.target.value }))}
-                  className="w-full border border-[var(--a-border)] rounded-[var(--a-radius-control)] px-3 py-2.5 font-dm text-sm text-[var(--a-ink)] focus:outline-none focus:ring-2 focus:ring-[#2251A3]/30 focus:border-[var(--a-blue)]">
+                  className="w-full border border-[var(--a-border)] rounded-[var(--a-radius-control)] px-3 py-2.5 font-dm text-sm text-[var(--a-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--a-blue)]/30 focus:border-[var(--a-blue)]">
                   <option value="TRAINING">Training</option>
                   <option value="EVENT">Event</option>
                   <option value="WORKSHOP">Workshop</option>
@@ -1346,7 +1346,7 @@ export default function EventsClient({
                 <label className="block font-dm font-semibold text-sm text-[var(--a-ink)] mb-1.5">Description</label>
                 <textarea value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
                   placeholder="Short description shown on listing..." rows={3}
-                  className="w-full border border-[var(--a-border)] rounded-[var(--a-radius-control)] px-3 py-2.5 font-dm text-sm text-[var(--a-ink)] focus:outline-none focus:ring-2 focus:ring-[#2251A3]/30 focus:border-[var(--a-blue)] resize-none" />
+                  className="w-full border border-[var(--a-border)] rounded-[var(--a-radius-control)] px-3 py-2.5 font-dm text-sm text-[var(--a-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--a-blue)]/30 focus:border-[var(--a-blue)] resize-none" />
               </div>
 
               {/* Dates */}
@@ -1354,12 +1354,12 @@ export default function EventsClient({
                 <div>
                   <label className="block font-dm font-semibold text-sm text-[var(--a-ink)] mb-1.5">Start Date</label>
                   <input type="datetime-local" value={form.date} onChange={e => setForm(f => ({ ...f, date: e.target.value }))}
-                    className="w-full border border-[var(--a-border)] rounded-[var(--a-radius-control)] px-3 py-2.5 font-dm text-sm text-[var(--a-ink)] focus:outline-none focus:ring-2 focus:ring-[#2251A3]/30 focus:border-[var(--a-blue)]" />
+                    className="w-full border border-[var(--a-border)] rounded-[var(--a-radius-control)] px-3 py-2.5 font-dm text-sm text-[var(--a-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--a-blue)]/30 focus:border-[var(--a-blue)]" />
                 </div>
                 <div>
                   <label className="block font-dm font-semibold text-sm text-[var(--a-ink)] mb-1.5">End Date</label>
                   <input type="datetime-local" value={form.endDate} onChange={e => setForm(f => ({ ...f, endDate: e.target.value }))}
-                    className="w-full border border-[var(--a-border)] rounded-[var(--a-radius-control)] px-3 py-2.5 font-dm text-sm text-[var(--a-ink)] focus:outline-none focus:ring-2 focus:ring-[#2251A3]/30 focus:border-[var(--a-blue)]" />
+                    className="w-full border border-[var(--a-border)] rounded-[var(--a-radius-control)] px-3 py-2.5 font-dm text-sm text-[var(--a-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--a-blue)]/30 focus:border-[var(--a-blue)]" />
                 </div>
               </div>
 
@@ -1369,13 +1369,13 @@ export default function EventsClient({
                   <label className="block font-dm font-semibold text-sm text-[var(--a-ink)] mb-1.5">Time Slot</label>
                   <input type="text" value={form.timeSlot} onChange={e => setForm(f => ({ ...f, timeSlot: e.target.value }))}
                     placeholder="9:30AM – 1PM ET (Saturdays)"
-                    className="w-full border border-[var(--a-border)] rounded-[var(--a-radius-control)] px-3 py-2.5 font-dm text-sm text-[var(--a-ink)] focus:outline-none focus:ring-2 focus:ring-[#2251A3]/30 focus:border-[var(--a-blue)]" />
+                    className="w-full border border-[var(--a-border)] rounded-[var(--a-radius-control)] px-3 py-2.5 font-dm text-sm text-[var(--a-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--a-blue)]/30 focus:border-[var(--a-blue)]" />
                 </div>
                 <div>
                   <label className="block font-dm font-semibold text-sm text-[var(--a-ink)] mb-1.5">Location</label>
                   <input type="text" value={form.location} onChange={e => setForm(f => ({ ...f, location: e.target.value }))}
                     placeholder="Live on Zoom / City, State"
-                    className="w-full border border-[var(--a-border)] rounded-[var(--a-radius-control)] px-3 py-2.5 font-dm text-sm text-[var(--a-ink)] focus:outline-none focus:ring-2 focus:ring-[#2251A3]/30 focus:border-[var(--a-blue)]" />
+                    className="w-full border border-[var(--a-border)] rounded-[var(--a-radius-control)] px-3 py-2.5 font-dm text-sm text-[var(--a-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--a-blue)]/30 focus:border-[var(--a-blue)]" />
                 </div>
               </div>
 
@@ -1385,20 +1385,20 @@ export default function EventsClient({
                   <label className="block font-dm font-semibold text-sm text-[var(--a-ink)] mb-1.5">Price (cents)</label>
                   <input type="number" min="0" value={form.price} onChange={e => setForm(f => ({ ...f, price: e.target.value }))}
                     placeholder="84900 = $849"
-                    className="w-full border border-[var(--a-border)] rounded-[var(--a-radius-control)] px-3 py-2.5 font-dm text-sm text-[var(--a-ink)] focus:outline-none focus:ring-2 focus:ring-[#2251A3]/30 focus:border-[var(--a-blue)]" />
+                    className="w-full border border-[var(--a-border)] rounded-[var(--a-radius-control)] px-3 py-2.5 font-dm text-sm text-[var(--a-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--a-blue)]/30 focus:border-[var(--a-blue)]" />
                   <p className="text-xs font-dm text-[var(--a-ink-3)] mt-0.5">0 = free</p>
                 </div>
                 <div>
                   <label className="block font-dm font-semibold text-sm text-[var(--a-ink)] mb-1.5">Capacity</label>
                   <input type="number" min="1" value={form.capacity} onChange={e => setForm(f => ({ ...f, capacity: e.target.value }))}
                     placeholder="30"
-                    className="w-full border border-[var(--a-border)] rounded-[var(--a-radius-control)] px-3 py-2.5 font-dm text-sm text-[var(--a-ink)] focus:outline-none focus:ring-2 focus:ring-[#2251A3]/30 focus:border-[var(--a-blue)]" />
+                    className="w-full border border-[var(--a-border)] rounded-[var(--a-radius-control)] px-3 py-2.5 font-dm text-sm text-[var(--a-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--a-blue)]/30 focus:border-[var(--a-blue)]" />
                 </div>
                 <div>
                   <label className="block font-dm font-semibold text-sm text-[var(--a-ink)] mb-1.5">Spots Left</label>
                   <input type="number" min="0" value={form.spots} onChange={e => setForm(f => ({ ...f, spots: e.target.value }))}
                     placeholder="30"
-                    className="w-full border border-[var(--a-border)] rounded-[var(--a-radius-control)] px-3 py-2.5 font-dm text-sm text-[var(--a-ink)] focus:outline-none focus:ring-2 focus:ring-[#2251A3]/30 focus:border-[var(--a-blue)]" />
+                    className="w-full border border-[var(--a-border)] rounded-[var(--a-radius-control)] px-3 py-2.5 font-dm text-sm text-[var(--a-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--a-blue)]/30 focus:border-[var(--a-blue)]" />
                 </div>
               </div>
 
@@ -1409,7 +1409,7 @@ export default function EventsClient({
                 </label>
                 <input type="text" value={form.tags} onChange={e => setForm(f => ({ ...f, tags: e.target.value }))}
                   placeholder="ai, training, cohort, zoom, live"
-                  className="w-full border border-[var(--a-border)] rounded-[var(--a-radius-control)] px-3 py-2.5 font-dm text-sm text-[var(--a-ink)] focus:outline-none focus:ring-2 focus:ring-[#2251A3]/30 focus:border-[var(--a-blue)]" />
+                  className="w-full border border-[var(--a-border)] rounded-[var(--a-radius-control)] px-3 py-2.5 font-dm text-sm text-[var(--a-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--a-blue)]/30 focus:border-[var(--a-blue)]" />
               </div>
 
               {/* Cover Image */}
@@ -1417,7 +1417,7 @@ export default function EventsClient({
                 <label className="block font-dm font-semibold text-sm text-[var(--a-ink)] mb-1.5">Cover Image URL <span className="text-[var(--a-ink-3)] font-normal">(optional)</span></label>
                 <input type="url" value={form.coverImage} onChange={e => setForm(f => ({ ...f, coverImage: e.target.value }))}
                   placeholder="https://images.unsplash.com/..."
-                  className="w-full border border-[var(--a-border)] rounded-[var(--a-radius-control)] px-3 py-2.5 font-dm text-sm text-[var(--a-ink)] focus:outline-none focus:ring-2 focus:ring-[#2251A3]/30 focus:border-[var(--a-blue)]" />
+                  className="w-full border border-[var(--a-border)] rounded-[var(--a-radius-control)] px-3 py-2.5 font-dm text-sm text-[var(--a-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--a-blue)]/30 focus:border-[var(--a-blue)]" />
               </div>
 
               {/* Payment Link */}
@@ -1425,7 +1425,7 @@ export default function EventsClient({
                 <label className="block font-dm font-semibold text-sm text-[var(--a-ink)] mb-1.5">Payment Link <span className="text-[var(--a-ink-3)] font-normal">(Stripe, PayPal, etc.)</span></label>
                 <input type="url" value={form.stripePaymentLink} onChange={e => setForm(f => ({ ...f, stripePaymentLink: e.target.value }))}
                   placeholder="https://buy.stripe.com/..."
-                  className="w-full border border-[var(--a-border)] rounded-[var(--a-radius-control)] px-3 py-2.5 font-dm text-sm text-[var(--a-ink)] focus:outline-none focus:ring-2 focus:ring-[#2251A3]/30 focus:border-[var(--a-blue)]" />
+                  className="w-full border border-[var(--a-border)] rounded-[var(--a-radius-control)] px-3 py-2.5 font-dm text-sm text-[var(--a-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--a-blue)]/30 focus:border-[var(--a-blue)]" />
               </div>
 
               {/* Zoom Link */}
@@ -1433,7 +1433,7 @@ export default function EventsClient({
                 <label className="block font-dm font-semibold text-sm text-[var(--a-ink)] mb-1.5">Zoom Link <span className="text-[var(--a-ink-3)] font-normal">(used in session reminder emails)</span></label>
                 <input type="url" value={form.zoomLink} onChange={e => setForm(f => ({ ...f, zoomLink: e.target.value }))}
                   placeholder="https://us05web.zoom.us/j/..."
-                  className="w-full border border-[var(--a-border)] rounded-[var(--a-radius-control)] px-3 py-2.5 font-dm text-sm text-[var(--a-ink)] focus:outline-none focus:ring-2 focus:ring-[#2251A3]/30 focus:border-[var(--a-blue)]" />
+                  className="w-full border border-[var(--a-border)] rounded-[var(--a-radius-control)] px-3 py-2.5 font-dm text-sm text-[var(--a-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--a-blue)]/30 focus:border-[var(--a-blue)]" />
               </div>
 
               {/* Checkboxes */}
@@ -1446,14 +1446,14 @@ export default function EventsClient({
                   <label key={key} className="flex items-center gap-2 cursor-pointer">
                     <input type="checkbox" checked={Boolean(form[key])}
                       onChange={e => setForm(f => ({ ...f, [key]: e.target.checked }))}
-                      className="w-4 h-4 rounded border-[var(--a-border)] text-[var(--a-blue)] focus:ring-[#2251A3]/30" />
+                      className="w-4 h-4 rounded border-[var(--a-border)] text-[var(--a-blue)] focus:ring-[var(--a-blue)]/30" />
                     <span className="font-dm text-sm text-[var(--a-ink-2)]">{label}</span>
                   </label>
                 ))}
               </div>
 
               {/* Page content (all landing-page text) */}
-              <div className="border-t border-[#E2E8F0] pt-5">
+              <div className="border-t border-[var(--a-border)] pt-5">
                 <button type="button" onClick={() => setShowContentEditor(s => !s)}
                   className="w-full flex items-center justify-between gap-2 text-left">
                   <span className="flex items-center gap-2">
@@ -1466,13 +1466,13 @@ export default function EventsClient({
                   Every section of the live event page — hero, sessions, pricing, FAQs, footer. Layout & styling stay standard; only the words change.
                 </p>
                 {showContentEditor && (
-                  <div className="mt-4 bg-[#FBFCFE] border border-[#E2E8F0] rounded-[var(--a-radius-control)] p-3 max-h-[420px] overflow-y-auto">
+                  <div className="mt-4 bg-[#FBFCFE] border border-[var(--a-border)] rounded-[var(--a-radius-control)] p-3 max-h-[420px] overflow-y-auto">
                     <ContentEditor
                       value={pageContent as unknown as Record<string, never>}
                       onChange={(v) => setPageContent(v as unknown as TrainingContent)}
                     />
                     <button type="button" onClick={() => setPageContent(DEFAULT_TRAINING_CONTENT)}
-                      className="mt-3 inline-flex items-center gap-1.5 text-xs font-dm font-semibold px-3 py-1.5 rounded-lg border border-[var(--a-border)] text-[var(--a-ink-3)] hover:text-[var(--a-ink-2)] hover:border-[#2251A3] transition-colors">
+                      className="mt-3 inline-flex items-center gap-1.5 text-xs font-dm font-semibold px-3 py-1.5 rounded-lg border border-[var(--a-border)] text-[var(--a-ink-3)] hover:text-[var(--a-ink-2)] hover:border-[var(--a-blue)] transition-colors">
                       Reset to default copy
                     </button>
                   </div>
@@ -1485,7 +1485,7 @@ export default function EventsClient({
                 Cancel
               </button>
               <button onClick={handleSave} disabled={saving || !form.title.trim()}
-                className="inline-flex items-center gap-2 bg-[#F47C20] hover:bg-[#e06a10] disabled:opacity-50 disabled:cursor-not-allowed text-white font-dm font-semibold text-sm px-5 py-2.5 rounded-[var(--a-radius-control)] transition-colors">
+                className="inline-flex items-center gap-2 bg-[var(--a-orange)] hover:bg-[#e06a10] disabled:opacity-50 disabled:cursor-not-allowed text-white font-dm font-semibold text-sm px-5 py-2.5 rounded-[var(--a-radius-control)] transition-colors">
                 {saving ? <Loader2 size={14} className="animate-spin" /> : null}
                 {editId ? "Save Changes" : "Create Event"}
               </button>
@@ -1532,8 +1532,8 @@ export default function EventsClient({
                     </div>
                   ) : (
                     <div className="flex items-center gap-2.5">
-                      <Phone size={14} className="text-[#D2DCE8] shrink-0" />
-                      <span className="font-dm text-sm text-[#D2DCE8]">No WhatsApp provided</span>
+                      <Phone size={14} className="text-[var(--a-border)] shrink-0" />
+                      <span className="font-dm text-sm text-[var(--a-border)]">No WhatsApp provided</span>
                     </div>
                   )}
                 </div>
@@ -1609,7 +1609,7 @@ export default function EventsClient({
                   value={regNotes} onChange={e => setRegNotes(e.target.value)}
                   placeholder="Add internal notes (payment confirmed, follow-up needed, etc.)..."
                   rows={4}
-                  className="w-full border border-[var(--a-border)] rounded-[var(--a-radius-control)] px-3 py-2.5 font-dm text-sm text-[var(--a-ink)] focus:outline-none focus:ring-2 focus:ring-[#2251A3]/30 focus:border-[var(--a-blue)] resize-none"
+                  className="w-full border border-[var(--a-border)] rounded-[var(--a-radius-control)] px-3 py-2.5 font-dm text-sm text-[var(--a-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--a-blue)]/30 focus:border-[var(--a-blue)] resize-none"
                 />
                 <button
                   onClick={async () => {
@@ -1619,7 +1619,7 @@ export default function EventsClient({
                     setSavingNotes(false);
                   }}
                   disabled={savingNotes}
-                  className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-dm font-semibold text-[var(--a-blue)] hover:text-[#1B3A6B] disabled:opacity-50">
+                  className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-dm font-semibold text-[var(--a-blue)] hover:text-[var(--a-navy)] disabled:opacity-50">
                   {savingNotes ? <Loader2 size={11} className="animate-spin" /> : <Check size={11} />}
                   {savingNotes ? "Saving…" : "Save notes"}
                 </button>
@@ -1628,7 +1628,7 @@ export default function EventsClient({
               {/* Actions */}
               <div className="flex gap-2 pt-2 border-t border-[var(--a-border)] mt-auto">
                 <a href={`mailto:${selectedReg.email}`}
-                  className="flex-1 inline-flex items-center justify-center gap-2 bg-[var(--a-info-bg)] text-[var(--a-blue)] font-dm font-semibold text-sm px-4 py-2.5 rounded-[var(--a-radius-control)] hover:bg-[#D2DCE8] transition-colors">
+                  className="flex-1 inline-flex items-center justify-center gap-2 bg-[var(--a-info-bg)] text-[var(--a-blue)] font-dm font-semibold text-sm px-4 py-2.5 rounded-[var(--a-radius-control)] hover:bg-[var(--a-border)] transition-colors">
                   <Mail size={14} /> Email
                 </a>
                 {selectedReg.whatsapp && (
@@ -1676,7 +1676,7 @@ export default function EventsClient({
                     ].map(r => (
                       <button key={r.id} onClick={() => setMsgForm(f => ({ ...f, recipients: r.id }))}
                         className={`px-3 py-1.5 rounded-full text-xs font-dm font-medium transition-colors ${
-                          msgForm.recipients === r.id ? "bg-[var(--a-navy)] text-white" : "bg-[var(--a-surface-2)] border border-[var(--a-border)] text-[var(--a-ink-2)] hover:border-[#2251A3]"
+                          msgForm.recipients === r.id ? "bg-[var(--a-navy)] text-white" : "bg-[var(--a-surface-2)] border border-[var(--a-border)] text-[var(--a-ink-2)] hover:border-[var(--a-blue)]"
                         }`}>
                         {r.label}
                       </button>
@@ -1687,14 +1687,14 @@ export default function EventsClient({
                   <label className="block font-dm font-semibold text-sm text-[var(--a-ink)] mb-1.5">Subject *</label>
                   <input type="text" value={msgForm.subject} onChange={e => setMsgForm(f => ({ ...f, subject: e.target.value }))}
                     placeholder="e.g. Session 1 details — Saturday June 20"
-                    className="w-full border border-[var(--a-border)] rounded-[var(--a-radius-control)] px-3 py-2.5 font-dm text-sm text-[var(--a-ink)] focus:outline-none focus:ring-2 focus:ring-[#2251A3]/30 focus:border-[var(--a-blue)]" />
+                    className="w-full border border-[var(--a-border)] rounded-[var(--a-radius-control)] px-3 py-2.5 font-dm text-sm text-[var(--a-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--a-blue)]/30 focus:border-[var(--a-blue)]" />
                 </div>
                 <div>
                   <label className="block font-dm font-semibold text-sm text-[var(--a-ink)] mb-1.5">Message *</label>
                   <textarea value={msgForm.body} onChange={e => setMsgForm(f => ({ ...f, body: e.target.value }))}
                     placeholder={"Hi {{firstName}},\n\nYour Zoom link for Session 1 is:\nhttps://zoom.us/...\n\nSee you Saturday!\n\nTIBLOGICS Team"}
                     rows={10}
-                    className="w-full border border-[var(--a-border)] rounded-[var(--a-radius-control)] px-3 py-2.5 font-dm text-sm text-[var(--a-ink)] focus:outline-none focus:ring-2 focus:ring-[#2251A3]/30 focus:border-[var(--a-blue)] resize-none" />
+                    className="w-full border border-[var(--a-border)] rounded-[var(--a-radius-control)] px-3 py-2.5 font-dm text-sm text-[var(--a-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--a-blue)]/30 focus:border-[var(--a-blue)] resize-none" />
                   <p className="font-dm text-xs text-[var(--a-ink-3)] mt-1">Use <code className="bg-[var(--a-surface-2)] px-1 rounded">{"{{firstName}}"}</code> to personalise each message.</p>
                 </div>
                 <div className="flex items-center justify-end gap-3 pt-2">
@@ -1703,7 +1703,7 @@ export default function EventsClient({
                     Cancel
                   </button>
                   <button onClick={sendMessage} disabled={msgStatus === "sending" || !msgForm.subject.trim() || !msgForm.body.trim()}
-                    className="inline-flex items-center gap-2 bg-[#F47C20] hover:bg-[#e06a10] disabled:opacity-50 disabled:cursor-not-allowed text-white font-dm font-semibold text-sm px-5 py-2.5 rounded-[var(--a-radius-control)] transition-colors">
+                    className="inline-flex items-center gap-2 bg-[var(--a-orange)] hover:bg-[#e06a10] disabled:opacity-50 disabled:cursor-not-allowed text-white font-dm font-semibold text-sm px-5 py-2.5 rounded-[var(--a-radius-control)] transition-colors">
                     {msgStatus === "sending" ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
                     {msgStatus === "sending" ? "Sending…" : "Send Message"}
                   </button>
@@ -1740,7 +1740,7 @@ export default function EventsClient({
                     { n: 3, date: "July 11", topic: "Build Income with AI" },
                     { n: 4, date: "July 18", topic: "AI Agents & Vibe Coding" },
                   ].map(s => (
-                    <label key={s.n} className={`flex items-center gap-3 px-3 py-2.5 rounded-[var(--a-radius-control)] border cursor-pointer transition-colors ${reminderSession === s.n ? "border-[#2251A3] bg-[var(--a-info-bg)]" : "border-[var(--a-border)] hover:bg-[var(--a-surface-2)]"}`}>
+                    <label key={s.n} className={`flex items-center gap-3 px-3 py-2.5 rounded-[var(--a-radius-control)] border cursor-pointer transition-colors ${reminderSession === s.n ? "border-[var(--a-blue)] bg-[var(--a-info-bg)]" : "border-[var(--a-border)] hover:bg-[var(--a-surface-2)]"}`}>
                       <input type="radio" name="session" value={s.n} checked={reminderSession === s.n} onChange={() => setReminderSession(s.n)} className="text-[var(--a-blue)]" />
                       <div>
                         <span className="font-dm text-sm font-semibold text-[var(--a-ink)]">Session {s.n} · {s.date}</span>
@@ -1755,7 +1755,7 @@ export default function EventsClient({
               )}
               <div className="flex gap-3">
                 <button onClick={sendReminder} disabled={reminderSending}
-                  className="flex-1 inline-flex items-center justify-center gap-2 bg-[#2251A3] hover:bg-[var(--a-navy)] text-white font-dm font-semibold text-sm px-4 py-2.5 rounded-[var(--a-radius-control)] transition-colors disabled:opacity-50">
+                  className="flex-1 inline-flex items-center justify-center gap-2 bg-[var(--a-blue)] hover:bg-[var(--a-navy)] text-white font-dm font-semibold text-sm px-4 py-2.5 rounded-[var(--a-radius-control)] transition-colors disabled:opacity-50">
                   {reminderSending ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
                   {reminderSending ? "Sending…" : "Send Reminder"}
                 </button>
@@ -1788,7 +1788,7 @@ export default function EventsClient({
                   { label: "📋 Full export",       cols: EXPORT_COLUMNS.map(c => c.key) as ExportKey[] },
                 ].map(preset => (
                   <button key={preset.label} onClick={() => setExportCols(new Set(preset.cols))}
-                    className="px-3 py-1.5 text-xs font-dm font-semibold rounded-full border border-[var(--a-border)] text-[var(--a-ink-2)] hover:border-[#2251A3] hover:text-[var(--a-blue)] transition-colors whitespace-nowrap">
+                    className="px-3 py-1.5 text-xs font-dm font-semibold rounded-full border border-[var(--a-border)] text-[var(--a-ink-2)] hover:border-[var(--a-blue)] hover:text-[var(--a-blue)] transition-colors whitespace-nowrap">
                     {preset.label}
                   </button>
                 ))}

@@ -69,7 +69,7 @@ export default function ToolsClient() {
           </button>
         </form>
         {err && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 font-dm text-sm text-red-800" data-testid="tool-error">{err}</p>}
-        {out !== null && <pre className="max-h-[520px] overflow-auto rounded-2xl bg-[#0D1B2A] p-4 font-mono text-[12px] leading-relaxed text-[#E4EAF2]" data-testid="tool-output">{JSON.stringify(out, null, 2)}</pre>}
+        {out !== null && <pre className="max-h-[520px] overflow-auto rounded-2xl bg-[var(--a-ink)] p-4 font-mono text-[12px] leading-relaxed text-[#E4EAF2]" data-testid="tool-output">{JSON.stringify(out, null, 2)}</pre>}
       </div>
     </div>
   );

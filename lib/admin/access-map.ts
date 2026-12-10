@@ -33,6 +33,8 @@ export const PAGE_RULES: AccessRule[] = [
   { path: "/admin_pro/login", key: "__pass__" },
   { path: "/admin_pro/accept-invite", key: "__pass__" },
   { path: "/admin_pro/no-access", key: "__staff__" },
+  // Alerts & app (installing the admin, push alerts): each person, their own devices.
+  { path: "/admin_pro/alerts", key: "__staff__" },
   // SOPs: every staff member may read them (starting a project from one is
   // checked by the Command Center API).
   { path: "/admin_pro/sops", key: "__staff__" },
@@ -111,6 +113,8 @@ export const API_RULES: AccessRule[] = [
   // Any staff member; the handler filters by permission itself.
   { path: "/api/admin/search", key: "__staff__" },
   { path: "/api/admin/notifications", key: "__staff__" },
+  // Admin app alerts (lib/admin/push): each person manages their own devices.
+  { path: "/api/admin/push", key: "__staff__", write: "__staff__" },
   // Team & Roles: the handlers apply the finer rules (owner, admins, escalation).
   { path: "/api/admin/team", key: "team", write: "team" },
   { path: "/api/admin/team/pageview", key: "__staff__", write: "__staff__" },

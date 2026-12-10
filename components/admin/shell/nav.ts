@@ -57,12 +57,15 @@ import {
   BadgeCheck,
   MessageSquareQuote,
   MousePointerClick,
+  BellRing,
 } from "lucide-react";
 
 export interface NavSubItem {
   label: string;
   href: string;
   icon: ElementType;
+  /** Extra words the command palette matches on. */
+  keywords?: string;
 }
 
 export interface NavItem {
@@ -80,106 +83,63 @@ export interface NavSection {
   items: NavItem[];
 }
 
+// The menu: nine short sections, related pages folded under one entry (its
+// first sub-item is its own page). Every admin page stays reachable here and
+// in the command palette (Ctrl K), which also matches the keywords.
 export const NAV_SECTIONS: NavSection[] = [
   {
-    id: "overview",
-    label: "Overview",
+    id: "home",
+    label: "Home",
+    items: [{ label: "Today", href: "/admin_pro", icon: LayoutDashboard, keywords: "home dashboard today inbox needs you" }],
+  },
+  {
+    id: "work",
+    label: "Work",
     items: [
-      { label: "Dashboard", href: "/admin_pro", icon: LayoutDashboard, keywords: "home today" },
       {
-        label: "Command Center",
+        label: "Appointments",
+        href: "/admin_pro/appointments",
+        icon: Calendar,
+        keywords: "bookings meetings calendar consultation",
+        subItems: [
+          { label: "All appointments", href: "/admin_pro/appointments", icon: Calendar },
+          { label: "Availability", href: "/admin_pro/appointments/availability", icon: Settings, keywords: "hours days blocked dates" },
+        ],
+      },
+      {
+        label: "Inbox",
+        href: "/admin_pro/communications",
+        icon: MessageSquareText,
+        keywords: "message learners email broadcast inbox communications",
+        subItems: [
+          { label: "Messages", href: "/admin_pro/communications", icon: MessageSquareText },
+          { label: "Learner support", href: "/admin_pro/communications/support", icon: LifeBuoy, keywords: "help desk tickets need help questions" },
+        ],
+      },
+      {
+        label: "Requests",
+        href: "/admin_pro/service-requests",
+        icon: Briefcase,
+        keywords: "service requests partnerships waitlist",
+        subItems: [
+          { label: "Service requests", href: "/admin_pro/service-requests", icon: Briefcase },
+          { label: "Partnerships", href: "/admin_pro/partnerships", icon: Handshake },
+          { label: "Waitlist", href: "/admin_pro/waitlist", icon: Hourglass },
+        ],
+      },
+      {
+        label: "Projects",
         href: "/admin_pro/command-center",
         icon: Rocket,
-        keywords: "projects tasks kanban timeline gantt my work notes milestones",
+        keywords: "command center projects tasks kanban timeline gantt my work notes milestones",
         subItems: [
-          { label: "Projects", href: "/admin_pro/command-center", icon: FolderKanban },
+          { label: "All projects", href: "/admin_pro/command-center", icon: FolderKanban },
           { label: "My work", href: "/admin_pro/command-center/my-work", icon: ListChecks },
           { label: "Calendar", href: "/admin_pro/command-center/calendar", icon: CalendarDays },
           { label: "Updates", href: "/admin_pro/command-center/updates", icon: Megaphone },
           { label: "Sync", href: "/admin_pro/command-center/sync", icon: RefreshCw },
         ],
       },
-      {
-        label: "Finance",
-        href: "/admin_pro/command-center/finance",
-        icon: Wallet,
-        keywords: "income expenses profit budget tax invoices accounting p&l",
-        subItems: [
-          { label: "Dashboard", href: "/admin_pro/command-center/finance", icon: BarChart2 },
-          { label: "Income", href: "/admin_pro/command-center/finance/income", icon: DollarSign },
-          { label: "Expenses", href: "/admin_pro/command-center/finance/expenses", icon: Receipt },
-          { label: "Budgets", href: "/admin_pro/command-center/finance/budgets", icon: PiggyBank },
-          { label: "Reports & taxes", href: "/admin_pro/command-center/finance/reports", icon: FileText },
-        ],
-      },
-      { label: "Analytics", href: "/admin_pro/analytics", icon: BarChart2, keywords: "owner analytics kpi" },
-    ],
-  },
-  {
-    id: "sales",
-    label: "Sales & Growth",
-    items: [
-      {
-        label: "Growth hub",
-        href: "/admin_pro/growth",
-        icon: TrendingUp,
-        keywords: "marketing",
-        subItems: [
-          { label: "Hub", href: "/admin_pro/growth", icon: TrendingUp },
-          { label: "Links & attribution", href: "/admin_pro/growth/links", icon: Link2 },
-          { label: "Brand & audiences", href: "/admin_pro/growth/settings", icon: Palette },
-        ],
-      },
-      { label: "Leads", href: "/admin_pro/growth/leads", icon: UserSearch, keywords: "growth crm pipeline" },
-      { label: "Outreach", href: "/admin_pro/growth/outreach", icon: Send, keywords: "email sequences" },
-      { label: "Content", href: "/admin_pro/growth/content", icon: Sparkles, keywords: "content kits emails ads" },
-      { label: "Campaigns", href: "/admin_pro/growth/campaigns", icon: Megaphone, keywords: "marketing campaign launch" },
-      { label: "Acquisition", href: "/admin_pro/growth/acquire", icon: Magnet, keywords: "landing pages lead magnets referrals" },
-      { label: "Prospects", href: "/admin_pro/prospects", icon: Users },
-      { label: "Contacts", href: "/admin_pro/contacts", icon: Contact },
-      { label: "Reviews", href: "/admin_pro/reviews", icon: MessageSquareQuote, keywords: "testimonials reviews ratings social proof invite" },
-      {
-        label: "Appointments",
-        href: "/admin_pro/appointments",
-        icon: Calendar,
-        keywords: "bookings meetings",
-        subItems: [
-          { label: "All Appointments", href: "/admin_pro/appointments", icon: Calendar },
-          { label: "Availability", href: "/admin_pro/appointments/availability", icon: Settings },
-        ],
-      },
-      {
-        label: "Agents",
-        href: "/admin_pro/agents",
-        icon: Bot,
-        keywords: "ai agents aria rex nova",
-        subItems: [
-          { label: "All Agents", href: "/admin_pro/agents", icon: Sparkles },
-          { label: "Aria (Marketing)", href: "/admin_pro/agents/aria", icon: Bot },
-          { label: "Rex (Sales)", href: "/admin_pro/agents/rex", icon: Bot },
-          { label: "Nova (Operations)", href: "/admin_pro/agents/nova", icon: Bot },
-        ],
-      },
-    ],
-  },
-  {
-    id: "tools",
-    label: "Tools",
-    items: [
-      { label: "Tool analytics", href: "/admin_pro/tools", icon: Activity, keywords: "tools usage" },
-      { label: "Scanner Leads", href: "/admin_pro/scanner-leads", icon: Search, keywords: "website scanner tool" },
-      { label: "AI Agent Readiness", href: "/admin_pro/scanner-leads/agent-ready", icon: Bot, keywords: "robots llms ai agents crawler tool" },
-      { label: "Paid deliveries", href: "/admin_pro/scanner-leads/deliveries", icon: Mail, keywords: "report kit email resend receipt lost not received copies" },
-      { label: "Readiness Monitor", href: "/admin_pro/monitor", icon: Radar, keywords: "readiness monitor tool" },
-      { label: "Toolkit Live", href: "/admin_pro/toolkit", icon: Wand2, keywords: "tool" },
-      { label: "Blueprints", href: "/admin_pro/blueprints", icon: FileText, keywords: "automation blueprints tool" },
-      { label: "Test access", href: "/admin_pro/test-access", icon: KeyRound, keywords: "tool access" },
-    ],
-  },
-  {
-    id: "sops",
-    label: "SOPs",
-    items: [
       {
         label: "SOPs",
         href: "/admin_pro/sops",
@@ -197,29 +157,157 @@ export const NAV_SECTIONS: NavSection[] = [
     ],
   },
   {
-    id: "people",
-    label: "People",
+    id: "sales",
+    label: "Sales & growth",
     items: [
-      { label: "Communications", href: "/admin_pro/communications", icon: MessageSquareText, keywords: "message learners email broadcast inbox" },
-      { label: "Learners", href: "/admin_pro/learn/learners", icon: Users, keywords: "students arfa academy" },
-      { label: "Team & Roles", href: "/admin_pro/team", icon: ShieldCheck, keywords: "staff team collaborators roles permissions access invite activity footprint logs" },
-      { label: "Learner support", href: "/admin_pro/communications/support", icon: LifeBuoy, keywords: "help desk tickets need help questions learners visitors" },
+      {
+        label: "Growth",
+        href: "/admin_pro/growth",
+        icon: TrendingUp,
+        keywords: "marketing growth hub",
+        subItems: [
+          { label: "Hub", href: "/admin_pro/growth", icon: TrendingUp },
+          { label: "Leads", href: "/admin_pro/growth/leads", icon: UserSearch, keywords: "crm pipeline hot leads" },
+          { label: "Outreach", href: "/admin_pro/growth/outreach", icon: Send, keywords: "email sequences approve" },
+          { label: "Content", href: "/admin_pro/growth/content", icon: Sparkles, keywords: "content kits emails ads" },
+          { label: "Campaigns", href: "/admin_pro/growth/campaigns", icon: Megaphone, keywords: "marketing campaign launch" },
+          { label: "Acquisition", href: "/admin_pro/growth/acquire", icon: Magnet, keywords: "landing pages lead magnets referrals" },
+          { label: "Links & attribution", href: "/admin_pro/growth/links", icon: Link2 },
+          { label: "Brand & audiences", href: "/admin_pro/growth/settings", icon: Palette },
+        ],
+      },
+      {
+        label: "Contacts",
+        href: "/admin_pro/contacts",
+        icon: Contact,
+        keywords: "people customers",
+        subItems: [
+          { label: "All contacts", href: "/admin_pro/contacts", icon: Contact },
+          { label: "Prospects", href: "/admin_pro/prospects", icon: Users },
+          { label: "Reviews", href: "/admin_pro/reviews", icon: MessageSquareQuote, keywords: "testimonials ratings social proof invite" },
+        ],
+      },
+      {
+        label: "AI agents",
+        href: "/admin_pro/agents",
+        icon: Bot,
+        keywords: "ai agents aria rex nova",
+        subItems: [
+          { label: "All agents", href: "/admin_pro/agents", icon: Sparkles },
+          { label: "Aria · Marketing", href: "/admin_pro/agents/aria", icon: Bot },
+          { label: "Rex · Sales", href: "/admin_pro/agents/rex", icon: Bot },
+          { label: "Nova · Operations", href: "/admin_pro/agents/nova", icon: Bot },
+        ],
+      },
+    ],
+  },
+  {
+    id: "money",
+    label: "Money",
+    items: [
+      { label: "Revenue", href: "/admin_pro/revenue", icon: DollarSign, keywords: "money sales payments" },
+      {
+        label: "Finance",
+        href: "/admin_pro/command-center/finance",
+        icon: Wallet,
+        keywords: "income expenses profit budget tax invoices accounting p&l",
+        subItems: [
+          { label: "Overview", href: "/admin_pro/command-center/finance", icon: BarChart2 },
+          { label: "Income", href: "/admin_pro/command-center/finance/income", icon: DollarSign },
+          { label: "Expenses", href: "/admin_pro/command-center/finance/expenses", icon: Receipt },
+          { label: "Budgets", href: "/admin_pro/command-center/finance/budgets", icon: PiggyBank },
+          { label: "Reports & taxes", href: "/admin_pro/command-center/finance/reports", icon: FileText },
+        ],
+      },
+      {
+        label: "Store",
+        href: "/admin_pro/shop",
+        icon: ShoppingBag,
+        keywords: "shop products orders",
+        subItems: [
+          { label: "Products & orders", href: "/admin_pro/shop", icon: ShoppingBag },
+          { label: "Promotions", href: "/admin_pro/promotions", icon: TicketPercent, keywords: "discount sale coupon promo code referral" },
+        ],
+      },
+    ],
+  },
+  {
+    id: "tools",
+    label: "Scanners & tools",
+    items: [
+      {
+        label: "Scanners",
+        href: "/admin_pro/scanner-leads",
+        icon: Radar,
+        keywords: "website scanner leads ai agent readiness reports",
+        subItems: [
+          { label: "Website scanner", href: "/admin_pro/scanner-leads", icon: Search },
+          { label: "AI agent readiness", href: "/admin_pro/scanner-leads/agent-ready", icon: Bot, keywords: "robots llms crawler" },
+          { label: "Paid deliveries", href: "/admin_pro/scanner-leads/deliveries", icon: Mail, keywords: "report kit email resend receipt lost not received copies" },
+        ],
+      },
+      {
+        label: "Tools",
+        href: "/admin_pro/tools",
+        icon: Wand2,
+        keywords: "tools usage",
+        subItems: [
+          { label: "Tool analytics", href: "/admin_pro/tools", icon: Activity },
+          { label: "Readiness monitor", href: "/admin_pro/monitor", icon: Radar },
+          { label: "Toolkit live", href: "/admin_pro/toolkit", icon: Wand2 },
+          { label: "Blueprints", href: "/admin_pro/blueprints", icon: FileText, keywords: "automation blueprints" },
+          { label: "Test access", href: "/admin_pro/test-access", icon: KeyRound },
+        ],
+      },
     ],
   },
   {
     id: "learn",
     label: "ARFA · AI Academy",
     items: [
-      { label: "Learn admin", href: "/admin_pro/learn", icon: GraduationCap, keywords: "arfa ai academy learning tracks lessons" },
+      { label: "Academy", href: "/admin_pro/learn", icon: GraduationCap, keywords: "arfa ai academy learning tracks lessons capstones" },
+      { label: "Learners", href: "/admin_pro/learn/learners", icon: Users, keywords: "students arfa" },
       { label: "Scholarships", href: "/admin_pro/learn/scholarships", icon: Award, keywords: "tilo vision scholarship award applications donations sponsors partners donate fund" },
-      { label: "Exams", href: "/admin_pro/learn/exams", icon: ClipboardCheck, keywords: "exam results attempts scores" },
-      { label: "Certificates", href: "/admin_pro/learn/certificates", icon: BadgeCheck, keywords: "certificate designs issued" },
-      { label: "Teams", href: "/admin_pro/learn/teams", icon: UsersRound },
-      { label: "Cohorts", href: "/admin_pro/learn/cohorts", icon: Layers },
-      { label: "Community", href: "/admin_pro/learn/community", icon: MessagesSquare, keywords: "forum reports" },
-      { label: "Live", href: "/admin_pro/learn/live", icon: Radio, keywords: "live sessions" },
-      { label: "Videos", href: "/admin_pro/learn/videos", icon: Clapperboard },
-      { label: "Tutor", href: "/admin_pro/learn/tutor", icon: Bot, keywords: "ai tutor" },
+      {
+        label: "Exams & certificates",
+        href: "/admin_pro/learn/exams",
+        icon: ClipboardCheck,
+        keywords: "exam results attempts scores certificate designs issued",
+        subItems: [
+          { label: "Exams", href: "/admin_pro/learn/exams", icon: ClipboardCheck },
+          { label: "Certificates", href: "/admin_pro/learn/certificates", icon: BadgeCheck },
+        ],
+      },
+      {
+        label: "Teams & cohorts",
+        href: "/admin_pro/learn/teams",
+        icon: UsersRound,
+        keywords: "organizations groups",
+        subItems: [
+          { label: "Teams", href: "/admin_pro/learn/teams", icon: UsersRound },
+          { label: "Cohorts", href: "/admin_pro/learn/cohorts", icon: Layers },
+        ],
+      },
+      {
+        label: "Community & live",
+        href: "/admin_pro/learn/community",
+        icon: MessagesSquare,
+        keywords: "forum reports live sessions",
+        subItems: [
+          { label: "Community", href: "/admin_pro/learn/community", icon: MessagesSquare },
+          { label: "Live sessions", href: "/admin_pro/learn/live", icon: Radio },
+        ],
+      },
+      {
+        label: "Videos & tutor",
+        href: "/admin_pro/learn/videos",
+        icon: Clapperboard,
+        keywords: "lesson videos ai tutor",
+        subItems: [
+          { label: "Videos", href: "/admin_pro/learn/videos", icon: Clapperboard },
+          { label: "AI tutor", href: "/admin_pro/learn/tutor", icon: Bot },
+        ],
+      },
     ],
   },
   {
@@ -230,10 +318,10 @@ export const NAV_SECTIONS: NavSection[] = [
         label: "AI Times",
         href: "/admin_pro/blog",
         icon: BookOpen,
-        keywords: "posts articles",
+        keywords: "posts articles blog",
         subItems: [
-          { label: "All Posts", href: "/admin_pro/blog", icon: FileEdit },
-          { label: "News Agent", href: "/admin_pro/blog/news-agent", icon: Bot },
+          { label: "All posts", href: "/admin_pro/blog", icon: FileEdit },
+          { label: "News agent", href: "/admin_pro/blog/news-agent", icon: Bot },
           { label: "Comments", href: "/admin_pro/blog/comments", icon: MessagesSquare },
           { label: "AI vs Humans", href: "/admin_pro/blog/ai-traffic", icon: Bot },
         ],
@@ -243,33 +331,40 @@ export const NAV_SECTIONS: NavSection[] = [
     ],
   },
   {
-    id: "commerce",
-    label: "Commerce",
+    id: "insights",
+    label: "Insights",
     items: [
-      { label: "Store", href: "/admin_pro/shop", icon: ShoppingBag, keywords: "shop products orders" },
-      { label: "Promotions", href: "/admin_pro/promotions", icon: TicketPercent, keywords: "discount sale coupon promo code referral" },
-      { label: "Revenue", href: "/admin_pro/revenue", icon: DollarSign, keywords: "money sales" },
-    ],
-  },
-  {
-    id: "ops",
-    label: "Insights & Ops",
-    items: [
-      { label: "AI Usage", href: "/admin_pro/ai-usage", icon: Gauge, keywords: "tokens cost llm" },
-      { label: "Visitor analytics", href: "/admin_pro/analytics/visitors", icon: Eye, keywords: "traffic" },
-      { label: "Feature usage", href: "/admin_pro/analytics/usage", icon: MousePointerClick, keywords: "clicks buttons pages most used features" },
+      {
+        label: "Analytics",
+        href: "/admin_pro/analytics",
+        icon: BarChart2,
+        keywords: "owner analytics kpi traffic visitors",
+        subItems: [
+          { label: "Overview", href: "/admin_pro/analytics", icon: BarChart2 },
+          { label: "Visitors", href: "/admin_pro/analytics/visitors", icon: Eye },
+          { label: "Feature usage", href: "/admin_pro/analytics/usage", icon: MousePointerClick, keywords: "clicks buttons pages most used features" },
+        ],
+      },
+      { label: "AI usage", href: "/admin_pro/ai-usage", icon: Gauge, keywords: "tokens cost llm spend" },
       { label: "Audit log", href: "/admin_pro/audit", icon: ScrollText, keywords: "activity history security" },
-      { label: "Service requests", href: "/admin_pro/service-requests", icon: Briefcase },
-      { label: "Partnerships", href: "/admin_pro/partnerships", icon: Handshake },
-      { label: "Waitlist", href: "/admin_pro/waitlist", icon: Hourglass },
     ],
   },
   {
-    id: "settings",
-    label: "Settings",
+    id: "admin",
+    label: "Admin",
     items: [
-      { label: "Settings", href: "/admin_pro/settings", icon: Settings, keywords: "booking notifications integrations password" },
-      { label: "Hosting usage", href: "/admin_pro/settings/usage", icon: Gauge, keywords: "replit credits database storage cron jobs cost" },
+      { label: "Team & roles", href: "/admin_pro/team", icon: ShieldCheck, keywords: "staff team collaborators roles permissions access invite activity footprint logs" },
+      {
+        label: "Settings",
+        href: "/admin_pro/settings",
+        icon: Settings,
+        keywords: "booking notifications integrations password",
+        subItems: [
+          { label: "General", href: "/admin_pro/settings", icon: Settings },
+          { label: "Alerts & app", href: "/admin_pro/alerts", icon: BellRing, keywords: "notifications push install phone app alerts" },
+          { label: "Hosting usage", href: "/admin_pro/settings/usage", icon: Gauge, keywords: "replit credits database storage cron jobs cost" },
+        ],
+      },
     ],
   },
 ];
@@ -338,6 +433,8 @@ export const NAV_PERMISSION_MAP: Record<string, string> = {
   "/admin_pro/agents/nova": "agents", // (inherited)
   "/admin_pro/settings": "settings",
   "/admin_pro/settings/usage": "__admin__",
+  // Alerts & app: every staff member manages their own devices.
+  "/admin_pro/alerts": "__staff__",
   "/admin_pro/ai-usage": "ai_usage",
   // Team & Roles (lib/admin/permissions.ts "team").
   "/admin_pro/team": "team",
@@ -378,9 +475,14 @@ export function canSee(href: string, viewer: NavViewer): boolean {
 export function visibleSections(viewer: NavViewer): NavSection[] {
   return NAV_SECTIONS.map((s) => ({
     ...s,
-    items: s.items
-      .filter((item) => canSee(item.href, viewer))
-      .map((item) => ({ ...item, subItems: item.subItems?.filter((sub) => canSee(sub.href, viewer)) })),
+    items: s.items.flatMap((item): NavItem[] => {
+      const subs = item.subItems?.filter((sub) => canSee(sub.href, viewer));
+      const self = canSee(item.href, viewer);
+      if (!self && !subs?.length) return [];
+      // A folded entry whose own page this person cannot open leads to the
+      // first page inside it they can.
+      return [{ ...item, href: self ? item.href : subs![0].href, subItems: subs }];
+    }),
   })).filter((s) => s.items.length > 0);
 }
 
@@ -397,7 +499,7 @@ export function flattenNav(sections: NavSection[]) {
       for (const sub of item.subItems ?? []) {
         if (seen.has(sub.href)) continue;
         seen.add(sub.href);
-        out.push({ label: `${item.label}: ${sub.label}`, href: sub.href, icon: sub.icon, section: s.label, parent: item.label });
+        out.push({ label: `${item.label}: ${sub.label}`, href: sub.href, icon: sub.icon, section: s.label, parent: item.label, keywords: sub.keywords });
       }
     }
   }

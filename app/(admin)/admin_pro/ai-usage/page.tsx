@@ -147,7 +147,7 @@ export default async function AiUsagePage() {
               </thead>
               <tbody>
                 {rows.map((r) => (
-                  <tr key={`${r.task}|${r.model}`} className="border-b border-[var(--a-border)] last:border-0 hover:bg-[#f8fafd]">
+                  <tr key={`${r.task}|${r.model}`} className="border-b border-[var(--a-border)] last:border-0 hover:bg-[var(--a-surface-2)]">
                     <td className="py-2.5 pr-4 font-medium text-[var(--a-ink)]">
                       {r.task}
                       {r.batched > 0 && <span className="ml-1 text-xs text-[var(--a-ink-3)]">({num(r.batched)} batch)</span>}
@@ -187,8 +187,8 @@ export default async function AiUsagePage() {
                     </span>
                     <span className="font-semibold text-[var(--a-ink)]">{usd(d.cents)}</span>
                   </div>
-                  <div className="mt-1 h-1.5 rounded-full bg-[#F4F7FB] overflow-hidden">
-                    <div className="h-full rounded-full bg-[#2251A3]" style={{ width: `${(d.cents / maxDay) * 100}%` }} />
+                  <div className="mt-1 h-1.5 rounded-full bg-[var(--a-surface-2)] overflow-hidden">
+                    <div className="h-full rounded-full bg-[var(--a-blue)]" style={{ width: `${(d.cents / maxDay) * 100}%` }} />
                   </div>
                 </li>
               ))}
@@ -253,7 +253,7 @@ export default async function AiUsagePage() {
               {(Object.keys(ROUTES) as AiTask[]).map((task) => {
                 const r = routeFor(task);
                 return (
-                  <tr key={task} className="border-b border-[var(--a-border)] last:border-0 hover:bg-[#f8fafd]">
+                  <tr key={task} className="border-b border-[var(--a-border)] last:border-0 hover:bg-[var(--a-surface-2)]">
                     <td className="py-2 pr-4 font-medium text-[var(--a-ink)]">{task}</td>
                     <td className="py-2 pr-4 text-[var(--a-ink-2)]">{r.model}</td>
                     <td className="py-2 pr-4 text-[var(--a-ink-2)]">{r.thinking ?? "model default"}</td>

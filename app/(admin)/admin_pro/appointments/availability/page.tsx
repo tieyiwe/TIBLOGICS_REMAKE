@@ -58,7 +58,7 @@ function TimeGrid({ value, onChange, testid }: { value: string[]; onChange: (v: 
             type="button"
             aria-pressed={on}
             onClick={() => onChange(on ? value.filter((x) => x !== t) : order([...value, t]))}
-            className={`rounded-[var(--a-radius-control)] border py-1.5 font-dm text-[12px] font-medium transition-colors ${on ? "border-[#F47C20] bg-[var(--a-orange-text)] text-white" : "border-[var(--a-border)] bg-white text-[var(--a-ink-2)] hover:border-[#F47C20]"}`}
+            className={`rounded-[var(--a-radius-control)] border py-1.5 font-dm text-[12px] font-medium transition-colors ${on ? "border-[var(--a-orange)] bg-[var(--a-orange-text)] text-white" : "border-[var(--a-border)] bg-white text-[var(--a-ink-2)] hover:border-[var(--a-orange)]"}`}
           >
             {t}
           </button>
@@ -220,7 +220,7 @@ export default function AvailabilityPage() {
   return (
     <div className="space-y-6 max-w-5xl" data-testid="availability-page">
       <div className="flex items-center gap-3">
-        <Link href="/admin_pro/appointments" className="text-[var(--a-ink-3)] hover:text-[#1B3A6B] transition-colors" aria-label="Back to appointments">
+        <Link href="/admin_pro/appointments" className="text-[var(--a-ink-3)] hover:text-[var(--a-navy)] transition-colors" aria-label="Back to appointments">
           <ChevronLeft size={20} />
         </Link>
         <div>

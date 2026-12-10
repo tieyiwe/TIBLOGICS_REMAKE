@@ -192,7 +192,7 @@ export default function ShopClient(initial: {
             <p className="font-dm text-sm text-[var(--a-ink-3)]">Click Sync Database once to create the Product, Collection & Order tables.</p>
           </div>
           <button onClick={syncDatabase} disabled={syncing}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-dm font-semibold text-white bg-[#F47C20] hover:bg-[#e06d15] disabled:opacity-60">
+            className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-dm font-semibold text-white bg-[var(--a-orange)] hover:bg-[#e06d15] disabled:opacity-60">
             {syncing ? <><Loader2 size={16} className="animate-spin" /> Syncing…</> : "Sync Database"}
           </button>
         </div>
@@ -213,7 +213,7 @@ export default function ShopClient(initial: {
           <button
             onClick={seedToolkits}
             disabled={seeding}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-dm font-semibold text-white bg-[var(--a-navy)] hover:bg-[#2251A3] disabled:opacity-60"
+            className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-dm font-semibold text-white bg-[var(--a-navy)] hover:bg-[var(--a-blue)] disabled:opacity-60"
           >
             {seeding ? <><Loader2 size={16} className="animate-spin" /> Adding…</> : toolkitCount < 4 ? "Add them" : "Refresh them"}
           </button>
@@ -283,7 +283,7 @@ export default function ShopClient(initial: {
                     <div className="flex items-center gap-1 mt-3 pt-3 border-t border-[#F0F3F7]">
                       <IconBtn active={p.published} onClick={() => quickToggle(p, "published")} title={p.published ? "Published" : "Draft"}>{p.published ? <Eye size={15} /> : <EyeOff size={15} />}</IconBtn>
                       <IconBtn active={p.featured} activeColor="text-amber-500" onClick={() => quickToggle(p, "featured")} title="Featured"><Star size={15} /></IconBtn>
-                      <IconBtn active={p.onSale} activeColor="text-[#F47C20]" onClick={() => quickToggle(p, "onSale")} title="On sale"><Tag size={15} /></IconBtn>
+                      <IconBtn active={p.onSale} activeColor="text-[var(--a-orange)]" onClick={() => quickToggle(p, "onSale")} title="On sale"><Tag size={15} /></IconBtn>
                       <div className="flex-1" />
                       <button onClick={() => setEditing(p)} className="p-2 rounded-lg hover:bg-[var(--a-surface-2)] text-[var(--a-blue)]"><Pencil size={15} /></button>
                       <button onClick={() => del(p)} className="p-2 rounded-lg hover:bg-red-50 text-red-400"><Trash2 size={15} /></button>
@@ -466,7 +466,7 @@ function ProductModal({ product, collections, files, onClose, onSaved }: { produ
               const on = selCols.includes(c.slug);
               return (
                 <button key={c.id} type="button" onClick={() => toggleCol(c.slug)}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-dm font-semibold border transition-colors ${on ? "bg-[var(--a-info-bg)] border-[#2251A3] text-[var(--a-blue)]" : "bg-white border-[var(--a-border)] text-[var(--a-ink-3)]"}`}>
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-dm font-semibold border transition-colors ${on ? "bg-[var(--a-info-bg)] border-[var(--a-blue)] text-[var(--a-blue)]" : "bg-white border-[var(--a-border)] text-[var(--a-ink-3)]"}`}>
                   {on && <Check size={12} />} {c.name}
                 </button>
               );
@@ -514,7 +514,7 @@ function ProductModal({ product, collections, files, onClose, onSaved }: { produ
       <div className="flex flex-wrap gap-4 pt-1">
         {([["published", "Published"], ["featured", "Featured"], ["onSale", "On Sale"], ["digital", "Digital (no shipping)"]] as const).map(([k, lbl]) => (
           <label key={k} className="flex items-center gap-2 cursor-pointer font-dm text-sm text-[var(--a-ink)]">
-            <input type="checkbox" checked={f[k] as boolean} onChange={(e) => set(k, e.target.checked)} className="accent-[#F47C20] w-4 h-4" /> {lbl}
+            <input type="checkbox" checked={f[k] as boolean} onChange={(e) => set(k, e.target.checked)} className="accent-[var(--a-orange)] w-4 h-4" /> {lbl}
           </label>
         ))}
       </div>
@@ -552,7 +552,7 @@ function CollectionModal({ collection, onClose, onSaved }: { collection: Collect
       <div className="flex flex-wrap gap-4 pt-1">
         {([["published", "Published"], ["featured", "Feature on store home"]] as const).map(([k, lbl]) => (
           <label key={k} className="flex items-center gap-2 cursor-pointer font-dm text-sm text-[var(--a-ink)]">
-            <input type="checkbox" checked={f[k] as boolean} onChange={(e) => set(k, e.target.checked)} className="accent-[#F47C20] w-4 h-4" /> {lbl}
+            <input type="checkbox" checked={f[k] as boolean} onChange={(e) => set(k, e.target.checked)} className="accent-[var(--a-orange)] w-4 h-4" /> {lbl}
           </label>
         ))}
       </div>
@@ -575,7 +575,7 @@ function Modal({ title, children, onClose, onSave, saving, error, saveLabel }: {
         <div className="flex gap-3 px-6 py-4 border-t border-[#E4EBF3]">
           <button onClick={onClose} className="flex-1 py-2.5 rounded-lg font-dm text-sm font-semibold text-[var(--a-ink-3)] bg-[var(--a-surface-2)] hover:bg-[var(--a-info-bg)]">Cancel</button>
           <button onClick={onSave} disabled={saving}
-            className="flex-1 py-2.5 rounded-lg font-dm text-sm font-semibold text-white bg-[#F47C20] hover:bg-[#e06d15] flex items-center justify-center gap-2 disabled:opacity-60">
+            className="flex-1 py-2.5 rounded-lg font-dm text-sm font-semibold text-white bg-[var(--a-orange)] hover:bg-[#e06d15] flex items-center justify-center gap-2 disabled:opacity-60">
             {saving ? <><Loader2 size={16} className="animate-spin" /> Saving…</> : saveLabel}
           </button>
         </div>

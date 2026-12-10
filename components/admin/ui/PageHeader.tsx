@@ -48,8 +48,8 @@ export function PageHeader({
       ) : null}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
-          <h1 className="font-syne text-[24px] font-bold leading-tight text-[var(--a-ink)] sm:text-[26px]">{title}</h1>
-          {subtitle ? <p className="mt-1 max-w-2xl font-dm text-[14px] text-[var(--a-ink-3)]">{subtitle}</p> : null}
+          <h1 className="font-syne text-[26px] font-semibold leading-[1.15] tracking-[-0.015em] text-[var(--a-ink)] [text-wrap:balance] sm:text-[30px]">{title}</h1>
+          {subtitle ? <p className="mt-1.5 max-w-2xl font-dm text-[14.5px] leading-relaxed text-[var(--a-ink-3)]">{subtitle}</p> : null}
           {meta ? <div className="mt-2 flex flex-wrap items-center gap-2">{meta}</div> : null}
         </div>
         {actions ? <div className="flex flex-wrap items-center gap-2 sm:shrink-0 sm:justify-end">{actions}</div> : null}
@@ -65,7 +65,7 @@ export function PageHeader({
 export function SectionTitle({ children, action, className }: { children: ReactNode; action?: ReactNode; className?: string }) {
   return (
     <div className={cn("mb-3 flex items-center justify-between gap-3", className)}>
-      <h2 className="font-syne text-[17px] font-bold text-[var(--a-ink)]">{children}</h2>
+      <h2 className="font-syne text-[19px] font-semibold tracking-[-0.01em] text-[var(--a-ink)]">{children}</h2>
       {action}
     </div>
   );

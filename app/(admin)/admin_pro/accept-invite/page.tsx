@@ -163,8 +163,8 @@ export default function AcceptInvitePage() {
       <div className="w-full max-w-md rounded-[var(--a-radius-card)] border border-[var(--a-border)] bg-[var(--a-surface)] p-6 shadow-[var(--a-shadow-card)] sm:p-8">
         <div className="mb-6 text-center">
           <h1 className="font-dm text-[26px] font-bold leading-none tracking-tight text-[var(--a-ink)]">
-            <span className="text-[#1B3A6B]">TIB</span>
-            <span className="text-[#F47C20]">LOGICS</span>
+            <span className="text-[var(--a-navy)]">TIB</span>
+            <span className="text-[var(--a-orange)]">LOGICS</span>
           </h1>
           <p className="mt-2 font-dm text-sm text-[var(--a-ink-3)]">Welcome to the admin team. Set your password to get started.</p>
         </div>

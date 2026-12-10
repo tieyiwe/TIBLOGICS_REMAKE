@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 type NoticeTone = "info" | "warn" | "danger" | "success";
 
 const TONE: Record<NoticeTone, { cls: string; icon: typeof Info; iconCls: string }> = {
-  info: { cls: "border-[#d3def3] bg-[var(--a-info-bg)] text-[#1b3a6b]", icon: Info, iconCls: "text-[var(--a-info)]" },
+  info: { cls: "border-[#d3def3] bg-[var(--a-info-bg)] text-[var(--a-navy)]", icon: Info, iconCls: "text-[var(--a-info)]" },
   warn: { cls: "border-[#f7dcb5] bg-[var(--a-warn-bg)] text-[#7c3a06]", icon: TriangleAlert, iconCls: "text-[var(--a-warn)]" },
   danger: { cls: "border-[#f6cccc] bg-[var(--a-danger-bg)] text-[#7f1d1d]", icon: CircleAlert, iconCls: "text-[var(--a-danger)]" },
   success: { cls: "border-[#c8ead6] bg-[var(--a-success-bg)] text-[#14532d]", icon: CircleCheck, iconCls: "text-[var(--a-success)]" },

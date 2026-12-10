@@ -185,7 +185,7 @@ export default function AriaPage() {
       <div className="flex items-center gap-3">
         <Link
           href="/admin_pro/agents"
-          aria-label="Back to agents" className="-m-3 shrink-0 p-3 text-[var(--a-ink-3)] hover:text-[#1B3A6B] transition-colors"
+          aria-label="Back to agents" className="-m-3 shrink-0 p-3 text-[var(--a-ink-3)] hover:text-[var(--a-navy)] transition-colors"
         >
           <ArrowLeft size={18} />
         </Link>
@@ -197,7 +197,7 @@ export default function AriaPage() {
             {AGENT.avatar}
           </div>
           <div>
-            <p className="font-syne font-bold text-base text-[var(--a-ink)]">{AGENT.name}</p>
+            <h1 className="font-syne text-base font-semibold text-[var(--a-ink)]">{AGENT.name}</h1>
             <p className="font-dm text-xs font-medium" style={{ color: AGENT.color }}>
               {AGENT.title}
             </p>
@@ -244,7 +244,7 @@ export default function AriaPage() {
                 onChange={(e) => setInstructions(e.target.value)}
                 rows={3}
                 placeholder="e.g. Find coffee shops and restaurants that likely haven't invested in AI or automation yet and could benefit from a digital upgrade…"
-                className="w-full mt-1.5 px-3 py-2 bg-[var(--a-surface-2)] border border-[var(--a-border)] rounded-[var(--a-radius-control)] font-dm text-sm text-[var(--a-ink)] placeholder:text-[var(--a-ink-3)] outline-none focus:border-[#F47C20] transition-colors resize-none"
+                className="w-full mt-1.5 px-3 py-2 bg-[var(--a-surface-2)] border border-[var(--a-border)] rounded-[var(--a-radius-control)] font-dm text-sm text-[var(--a-ink)] placeholder:text-[var(--a-ink-3)] outline-none focus:border-[var(--a-orange)] transition-colors resize-none"
               />
             </div>
 
@@ -258,7 +258,7 @@ export default function AriaPage() {
                   onChange={(e) => setLocation(e.target.value)}
                   placeholder="Miami, FL"
                   onKeyDown={(e) => e.key === "Enter" && searchLeads()}
-                  className="w-full mt-1.5 px-3 py-2 bg-[var(--a-surface-2)] border border-[var(--a-border)] rounded-[var(--a-radius-control)] font-dm text-sm text-[var(--a-ink)] placeholder:text-[var(--a-ink-3)] outline-none focus:border-[#F47C20] transition-colors"
+                  className="w-full mt-1.5 px-3 py-2 bg-[var(--a-surface-2)] border border-[var(--a-border)] rounded-[var(--a-radius-control)] font-dm text-sm text-[var(--a-ink)] placeholder:text-[var(--a-ink-3)] outline-none focus:border-[var(--a-orange)] transition-colors"
                 />
               </div>
               <div>
@@ -269,7 +269,7 @@ export default function AriaPage() {
                   value={industry}
                   onChange={(e) => setIndustry(e.target.value)}
                   placeholder="Restaurants, Healthcare…"
-                  className="w-full mt-1.5 px-3 py-2 bg-[var(--a-surface-2)] border border-[var(--a-border)] rounded-[var(--a-radius-control)] font-dm text-sm text-[var(--a-ink)] placeholder:text-[var(--a-ink-3)] outline-none focus:border-[#F47C20] transition-colors"
+                  className="w-full mt-1.5 px-3 py-2 bg-[var(--a-surface-2)] border border-[var(--a-border)] rounded-[var(--a-radius-control)] font-dm text-sm text-[var(--a-ink)] placeholder:text-[var(--a-ink-3)] outline-none focus:border-[var(--a-orange)] transition-colors"
                 />
               </div>
               <div>
@@ -279,7 +279,7 @@ export default function AriaPage() {
                 <select
                   value={count}
                   onChange={(e) => setCount(Number(e.target.value))}
-                  className="w-full mt-1.5 px-3 py-2 bg-[var(--a-surface-2)] border border-[var(--a-border)] rounded-[var(--a-radius-control)] font-dm text-sm text-[var(--a-ink)] outline-none focus:border-[#F47C20] transition-colors"
+                  className="w-full mt-1.5 px-3 py-2 bg-[var(--a-surface-2)] border border-[var(--a-border)] rounded-[var(--a-radius-control)] font-dm text-sm text-[var(--a-ink)] outline-none focus:border-[var(--a-orange)] transition-colors"
                 >
                   {[5, 8, 10, 15, 20].map((n) => (
                     <option key={n} value={n}>
@@ -382,8 +382,8 @@ export default function AriaPage() {
                         transferred
                           ? "border-[#0F6E56]/30 bg-[#E6F5F0]/20 opacity-60 cursor-default"
                           : selected
-                          ? "border-[#F47C20] ring-1 ring-[#F47C20]/20 shadow-sm cursor-pointer"
-                          : "border-[var(--a-border)] hover:border-[#F47C20]/40 hover:shadow-sm cursor-pointer"
+                          ? "border-[var(--a-orange)] ring-1 ring-[var(--a-orange)]/20 shadow-sm cursor-pointer"
+                          : "border-[var(--a-border)] hover:border-[var(--a-orange)]/40 hover:shadow-sm cursor-pointer"
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2 mb-2">
@@ -394,7 +394,7 @@ export default function AriaPage() {
                             ) : selected ? (
                               <CheckSquare size={15} style={{ color: AGENT.color }} />
                             ) : (
-                              <Square size={15} className="text-[#D2DCE8]" />
+                              <Square size={15} className="text-[var(--a-border)]" />
                             )}
                           </div>
                           <div>
@@ -479,7 +479,7 @@ export default function AriaPage() {
                       <button
                         key={s}
                         onClick={() => sendChat(s)}
-                        className="text-left text-sm font-dm px-4 py-2.5 bg-white border border-[var(--a-border)] rounded-[var(--a-radius-control)] hover:border-[#F47C20] hover:bg-[#FEF0E3]/30 transition-colors text-[var(--a-ink-2)]"
+                        className="text-left text-sm font-dm px-4 py-2.5 bg-white border border-[var(--a-border)] rounded-[var(--a-radius-control)] hover:border-[var(--a-orange)] hover:bg-[#FEF0E3]/30 transition-colors text-[var(--a-ink-2)]"
                       >
                         {s}
                       </button>
@@ -525,9 +525,9 @@ export default function AriaPage() {
                 </div>
                 <div className="bg-[var(--a-surface)] border border-[var(--a-border)] rounded-[var(--a-radius-card)] shadow-[var(--a-shadow-card)] px-4 py-3">
                   <div className="flex gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-[#7A8FA6] animate-bounce [animation-delay:0ms]" />
-                    <span className="w-2 h-2 rounded-full bg-[#7A8FA6] animate-bounce [animation-delay:150ms]" />
-                    <span className="w-2 h-2 rounded-full bg-[#7A8FA6] animate-bounce [animation-delay:300ms]" />
+                    <span className="w-2 h-2 rounded-full bg-[var(--a-ink-3)] animate-bounce [animation-delay:0ms]" />
+                    <span className="w-2 h-2 rounded-full bg-[var(--a-ink-3)] animate-bounce [animation-delay:150ms]" />
+                    <span className="w-2 h-2 rounded-full bg-[var(--a-ink-3)] animate-bounce [animation-delay:300ms]" />
                   </div>
                 </div>
               </div>

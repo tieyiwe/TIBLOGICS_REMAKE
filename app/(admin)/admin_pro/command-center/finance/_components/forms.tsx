@@ -553,7 +553,7 @@ export function RecurringDrawer({
           void submit();
         }}
       >
-        <p className="rounded-[10px] bg-[var(--a-info-bg)] px-3 py-2 font-dm text-[12.5px] text-[#1b3a6b]">
+        <p className="rounded-[10px] bg-[var(--a-info-bg)] px-3 py-2 font-dm text-[12.5px] text-[var(--a-navy)]">
           An expense is recorded automatically on each billing date, starting from the start date (past periods are filled in now).
         </p>
         <Field label="Vendor" htmlFor="rc-vendor">

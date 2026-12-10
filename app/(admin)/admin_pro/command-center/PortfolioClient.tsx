@@ -564,7 +564,7 @@ function ProjectTable({ projects, staff, today, canFinance, onStatus }: { projec
           </thead>
           <tbody>
             {rows.map((p) => (
-              <tr key={p.id} className="border-b border-[var(--a-border)] last:border-b-0 hover:bg-[#f8fafd]">
+              <tr key={p.id} className="border-b border-[var(--a-border)] last:border-b-0 hover:bg-[var(--a-surface-2)]">
                 <td className="max-w-[280px] px-4 py-3">
                   <div className="flex items-center gap-2">
                     <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: p.color }} aria-hidden />

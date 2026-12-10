@@ -21,7 +21,8 @@ import {
 import { requireAdminPage } from "./_lib/admin-page-auth";
 import { getToday } from "@/lib/admin/today";
 import { canSee } from "@/components/admin/shell/nav";
-import { Badge, Button, Card, EmptyState, PageHeader, StatCard, type BadgeTone } from "@/components/admin/ui";
+import { Badge, Button, Card, EmptyState, StatCard, type BadgeTone } from "@/components/admin/ui";
+import { AppPromoCard } from "@/components/admin/app/AppPromoCard";
 
 // Per-request and session-scoped: never cached or prerendered.
 export const dynamic = "force-dynamic";
@@ -194,32 +195,36 @@ export default async function AdminDashboardPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title={`${greeting(now)}${firstName ? `, ${firstName}` : ""}`}
-        subtitle={
-          <>
-            {dateLine}.{" "}
+      {/* Greeting: the day, and how much is waiting */}
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0">
+          <p className="font-dm text-[13px] font-medium text-[var(--a-ink-3)]">{dateLine}</p>
+          <h1 className="mt-1 font-syne text-[30px] font-semibold leading-[1.1] tracking-[-0.02em] text-[var(--a-ink)] sm:text-[36px]">
+            {greeting(now)}
+            {firstName ? <span className="font-display italic text-[var(--a-orange-text)]">, {firstName}</span> : null}
+          </h1>
+          <p className="mt-2 flex items-center gap-2 font-dm text-[14.5px] text-[var(--a-ink-2)]">
+            <span className={`h-2 w-2 rounded-full ${totalTodo > 0 ? "bg-[var(--a-orange)]" : "bg-[var(--a-success)]"}`} aria-hidden />
             {totalTodo > 0 ? `${totalTodo} item${totalTodo === 1 ? "" : "s"} need you today.` : "Nothing is waiting on you."}
-          </>
-        }
-        actions={
-          <>
-            {see("/admin_pro/growth") ? (
-              <Button href="/admin_pro/growth" variant="secondary">
-                Growth hub
-              </Button>
-            ) : null}
-            {see("/admin_pro/appointments") ? (
-              <Button href="/admin_pro/appointments" variant="primary" icon={CalendarDays}>
-                Appointments
-              </Button>
-            ) : null}
-          </>
-        }
-        className="mb-0"
-      />
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {see("/admin_pro/growth") ? (
+            <Button href="/admin_pro/growth" variant="secondary">
+              Growth hub
+            </Button>
+          ) : null}
+          {see("/admin_pro/appointments") ? (
+            <Button href="/admin_pro/appointments" variant="primary" icon={CalendarDays}>
+              Appointments
+            </Button>
+          ) : null}
+        </div>
+      </header>
 
-      {kpis.length > 0 ? <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5 [&>*:last-child:nth-child(odd)]:col-span-2 md:[&>*:last-child:nth-child(odd)]:col-span-1">{kpis}</div> : null}
+      <AppPromoCard />
+
+      {kpis.length > 0 ? <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-[repeat(auto-fit,minmax(168px,1fr))] [&>*:last-child:nth-child(odd)]:col-span-2 md:[&>*:last-child:nth-child(odd)]:col-span-1">{kpis}</div> : null}
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
         <div className="space-y-6 xl:col-span-2">
@@ -237,20 +242,22 @@ export default async function AdminDashboardPage() {
                   <li key={r.key}>
                     <Link
                       href={r.href}
-                      className="group flex items-center gap-3 px-5 py-3 transition-colors duration-150 hover:bg-[#f8fafd]"
+                      className="group flex items-center gap-3.5 px-5 py-3.5 transition-colors duration-150 hover:bg-[var(--a-surface-2)]"
                     >
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[var(--a-surface-2)] text-[var(--a-ink-2)] ring-1 ring-inset ring-[var(--a-border)]">
-                        <r.icon size={16} aria-hidden />
+                      <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[var(--a-surface-2)] text-[var(--a-ink-2)] ring-1 ring-inset ring-[var(--a-border)]">
+                        <r.icon size={17} aria-hidden />
+                        <span className="absolute -right-1.5 -top-1.5">
+                          <Badge tone={r.tone} className="!px-1.5 !py-0 text-[11px] tabular-nums">
+                            {r.count}
+                          </Badge>
+                        </span>
                       </span>
                       <p className="min-w-0 flex-1 font-dm text-[14px] text-[var(--a-ink-2)]">
-                        <Badge tone={r.tone} className="mr-2 tabular-nums">
-                          {r.count}
-                        </Badge>
-                        {r.label}
+                        <span className="font-semibold text-[var(--a-ink)] tabular-nums">{r.count}</span> {r.label}
                       </p>
-                      <span className="hidden shrink-0 items-center gap-1 font-dm text-[13px] font-semibold text-[var(--a-blue)] group-hover:underline sm:inline-flex">
+                      <span className="hidden shrink-0 items-center gap-1 rounded-full border border-[var(--a-border)] bg-white px-3 py-1 font-dm text-[12.5px] font-semibold text-[var(--a-ink)] transition-colors group-hover:border-[var(--a-ink)] group-hover:bg-[var(--a-ink)] group-hover:text-white sm:inline-flex">
                         {r.action}
-                        <ArrowRight size={14} aria-hidden />
+                        <ArrowRight size={13} aria-hidden />
                       </span>
                       <ArrowRight size={16} className="shrink-0 text-[var(--a-ink-3)] sm:hidden" aria-hidden />
                     </Link>
@@ -291,8 +298,8 @@ export default async function AdminDashboardPage() {
                     const wd = a.date.toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" });
                     return (
                       <li key={a.id} className="flex items-center gap-4 px-5 py-3">
-                        <div className="flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-[10px] bg-[var(--a-info-bg)] font-dm leading-none text-[var(--a-navy)]">
-                          <span className="text-[10px] font-semibold uppercase">{day}</span>
+                        <div className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-[12px] border border-[var(--a-border)] bg-white font-dm leading-none text-[var(--a-ink)] shadow-[0_1px_2px_rgba(11,23,38,.04)]">
+                          <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--a-orange-text)]">{day}</span>
                           <span className="mt-0.5 text-[17px] font-bold tabular-nums">{num}</span>
                         </div>
                         <div className="min-w-0 flex-1">
@@ -317,15 +324,15 @@ export default async function AdminDashboardPage() {
           {d.activity.length === 0 ? (
             <EmptyState title="No activity yet" body="New learners, orders, bookings and leads will show up here." compact />
           ) : (
-            <ol className="divide-y divide-[var(--a-border)]">
+            <ol className="relative py-1 before:absolute before:bottom-4 before:left-[35px] before:top-4 before:w-px before:bg-[var(--a-border)]">
               {d.activity
                 .filter((a) => see(ACTIVITY_GATE[a.kind] ?? a.href))
                 .map((a, i) => {
                   const meta = ACTIVITY[a.kind] ?? ACTIVITY.prospect;
                   return (
                     <li key={`${a.kind}-${i}`}>
-                      <Link href={a.href} className="flex items-start gap-3 px-5 py-3 transition-colors duration-150 hover:bg-[#f8fafd]">
-                        <span className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${meta.cls}`}>
+                      <Link href={a.href} className="relative flex items-start gap-3 px-5 py-2.5 transition-colors duration-150 hover:bg-[var(--a-surface-2)]">
+                        <span className={`relative z-[1] mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full ring-4 ring-white ${meta.cls}`}>
                           <meta.icon size={14} aria-hidden />
                         </span>
                         <div className="min-w-0 flex-1">

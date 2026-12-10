@@ -64,7 +64,7 @@ export default function QuestionBank(props: {
   })();
 
   const form = (
-    <div className="rounded-[var(--a-radius-control)] border border-[#2251A3]/30 bg-[var(--a-surface-2)] p-4 space-y-3">
+    <div className="rounded-[var(--a-radius-control)] border border-[var(--a-blue)]/30 bg-[var(--a-surface-2)] p-4 space-y-3">
       <div>
         <label className={labelCls}>Question</label>
         <textarea className={`${inputCls} min-h-[70px]`} value={draft.question} onChange={(e) => setDraft({ ...draft, question: e.target.value })} />
@@ -122,7 +122,7 @@ export default function QuestionBank(props: {
           editing === q.id ? (
             <li key={q.id}>{form}</li>
           ) : (
-            <li key={q.id} className="flex gap-3 rounded-lg border border-[#E6EBF1] bg-white p-3">
+            <li key={q.id} className="flex gap-3 rounded-lg border border-[var(--a-border)] bg-white p-3">
               <span className="font-dm text-xs text-[var(--a-ink-3)] w-5 shrink-0 pt-0.5">{n + 1}.</span>
               <div className="min-w-0 flex-1 font-dm text-sm">
                 <p className="text-[var(--a-ink)]">{q.question}</p>

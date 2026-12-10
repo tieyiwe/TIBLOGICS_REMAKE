@@ -227,7 +227,7 @@ export default function NewsletterClient(initial: {
                 </thead>
                 <tbody className="divide-y divide-[var(--a-border)]">
                   {campaigns.map(c => (
-                    <tr key={c.id} className="hover:bg-[#f8fafd] transition-colors">
+                    <tr key={c.id} className="hover:bg-[var(--a-surface-2)] transition-colors">
                       <td className="px-5 py-4">
                         <p className="font-dm text-sm font-medium text-[var(--a-ink)] line-clamp-1">{c.title}</p>
                         <p className="font-dm text-xs text-[var(--a-ink-3)]">{c.subject}</p>
@@ -244,7 +244,7 @@ export default function NewsletterClient(initial: {
                           <button
                             onClick={() => sendCampaign(c.id)}
                             disabled={sending === c.id}
-                            className="flex items-center gap-1.5 text-xs font-dm font-medium text-[var(--a-blue)] hover:text-[#1B3A6B] disabled:opacity-50"
+                            className="flex items-center gap-1.5 text-xs font-dm font-medium text-[var(--a-blue)] hover:text-[var(--a-navy)] disabled:opacity-50"
                           >
                             {sending === c.id ? <Loader2 size={12} className="animate-spin" /> : <Send size={12} />} Send
                           </button>
@@ -292,7 +292,7 @@ export default function NewsletterClient(initial: {
                   </thead>
                   <tbody className="divide-y divide-[var(--a-border)]">
                     {filteredSubs.map(s => (
-                      <tr key={s.id} className="hover:bg-[#f8fafd] transition-colors">
+                      <tr key={s.id} className="hover:bg-[var(--a-surface-2)] transition-colors">
                         <td className="px-5 py-3 font-dm text-sm text-[var(--a-ink)]">{s.firstName ?? "—"}</td>
                         <td className="px-5 py-3 font-dm text-sm text-[var(--a-ink-2)]">{s.email}</td>
                         <td className="px-5 py-3 font-dm text-xs text-[var(--a-ink-3)]">
@@ -349,7 +349,7 @@ export default function NewsletterClient(initial: {
               <h2 className="font-syne font-bold text-base text-[var(--a-ink)]">
                 Pick Articles
                 {selectedArticleIds.length > 0 && (
-                  <span className="ml-2 bg-[#2251A3] text-white text-xs font-dm px-2 py-0.5 rounded-full">
+                  <span className="ml-2 bg-[var(--a-blue)] text-white text-xs font-dm px-2 py-0.5 rounded-full">
                     {selectedArticleIds.length} selected
                   </span>
                 )}
@@ -375,11 +375,11 @@ export default function NewsletterClient(initial: {
                     key={a.id}
                     onClick={() => toggleArticle(a.id)}
                     className={`w-full flex items-start gap-3 px-4 py-3 rounded-[var(--a-radius-control)] text-left transition-colors ${
-                      selected ? "bg-[var(--a-info-bg)] border border-[#2251A3]/30" : "bg-[var(--a-surface-2)] hover:bg-[var(--a-info-bg)] border border-transparent"
+                      selected ? "bg-[var(--a-info-bg)] border border-[var(--a-blue)]/30" : "bg-[var(--a-surface-2)] hover:bg-[var(--a-info-bg)] border border-transparent"
                     }`}
                   >
                     <div className={`flex-shrink-0 w-5 h-5 rounded-md border-2 mt-0.5 flex items-center justify-center transition-colors ${
-                      selected ? "bg-[#2251A3] border-[#2251A3]" : "border-[var(--a-border)]"
+                      selected ? "bg-[var(--a-blue)] border-[var(--a-blue)]" : "border-[var(--a-border)]"
                     }`}>
                       {selected && <Check size={11} className="text-white" />}
                     </div>
@@ -399,14 +399,14 @@ export default function NewsletterClient(initial: {
             <button
               onClick={() => handleCompose(false)}
               disabled={composing}
-              className="flex items-center justify-center gap-2 px-5 py-2.5 border border-[var(--a-border)] rounded-[var(--a-radius-control)] text-sm font-dm font-medium text-[var(--a-ink-2)] hover:border-[var(--a-border-strong)] hover:text-[#1B3A6B] transition-colors disabled:opacity-50"
+              className="flex items-center justify-center gap-2 px-5 py-2.5 border border-[var(--a-border)] rounded-[var(--a-radius-control)] text-sm font-dm font-medium text-[var(--a-ink-2)] hover:border-[var(--a-border-strong)] hover:text-[var(--a-navy)] transition-colors disabled:opacity-50"
             >
               {composing ? <Loader2 size={14} className="animate-spin" /> : <Mail size={14} />} Save as Draft
             </button>
             <button
               onClick={() => handleCompose(true)}
               disabled={composing}
-              className="flex items-center justify-center gap-2 px-5 py-2.5 bg-[#2251A3] hover:bg-[var(--a-navy)] text-white rounded-[var(--a-radius-control)] text-sm font-dm font-semibold transition-colors disabled:opacity-50"
+              className="flex items-center justify-center gap-2 px-5 py-2.5 bg-[var(--a-blue)] hover:bg-[var(--a-navy)] text-white rounded-[var(--a-radius-control)] text-sm font-dm font-semibold transition-colors disabled:opacity-50"
             >
               {composing ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
               Send to {subscriberCount} subscriber{subscriberCount !== 1 ? "s" : ""}

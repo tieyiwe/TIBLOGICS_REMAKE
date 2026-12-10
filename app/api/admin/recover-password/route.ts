@@ -1,3 +1,4 @@
+import { OWNER_EMAIL } from "@/lib/auth";
 import { clientIp } from "@/lib/client-ip";
 import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
@@ -54,7 +55,8 @@ export async function POST(req: NextRequest) {
     });
     await audit({ email: "anonymous", name: "Password recovery", role: "anonymous" }, "owner.password.recover", { type: "owner" }, { ip: anonymiseIp(ip) });
 
-    return NextResponse.json({ success: true });
+    // The sign-in name, only after the recovery password was checked.
+    return NextResponse.json({ success: true, email: OWNER_EMAIL });
   } catch (err) {
     console.error("[POST /api/admin/recover-password]", err);
     return NextResponse.json({ error: "Server error" }, { status: 500 });

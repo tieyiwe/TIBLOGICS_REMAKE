@@ -204,7 +204,7 @@ export default function AgentChatPage() {
                   <button
                     key={s}
                     onClick={() => sendMessage(s)}
-                    className="text-left text-sm font-dm px-4 py-2.5 bg-white border border-[var(--a-border)] rounded-[var(--a-radius-control)] hover:border-[#2251A3] hover:bg-[var(--a-info-bg)] transition-colors text-[var(--a-ink-2)]"
+                    className="text-left text-sm font-dm px-4 py-2.5 bg-white border border-[var(--a-border)] rounded-[var(--a-radius-control)] hover:border-[var(--a-blue)] hover:bg-[var(--a-info-bg)] transition-colors text-[var(--a-ink-2)]"
                   >
                     {s}
                   </button>
@@ -236,7 +236,7 @@ export default function AgentChatPage() {
                 {msg.role === "assistant" && (
                   <button
                     onClick={() => copyMessage(idx, msg.content)}
-                    className="absolute -bottom-5 left-0 opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1 text-[var(--a-ink-3)] hover:text-[#1B3A6B] text-xs font-dm"
+                    className="absolute -bottom-5 left-0 opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1 text-[var(--a-ink-3)] hover:text-[var(--a-navy)] text-xs font-dm"
                   >
                     {copied === idx ? <Check size={12} /> : <Copy size={12} />}
                     {copied === idx ? "Copied!" : "Copy"}
@@ -257,9 +257,9 @@ export default function AgentChatPage() {
             </div>
             <div className="bg-[var(--a-surface)] border border-[var(--a-border)] rounded-[var(--a-radius-card)] shadow-[var(--a-shadow-card)] rounded-tl-sm px-4 py-3">
               <div className="flex gap-1.5">
-                <span className="typing-dot w-2 h-2 rounded-full bg-[#7A8FA6]" />
-                <span className="typing-dot w-2 h-2 rounded-full bg-[#7A8FA6]" />
-                <span className="typing-dot w-2 h-2 rounded-full bg-[#7A8FA6]" />
+                <span className="typing-dot w-2 h-2 rounded-full bg-[var(--a-ink-3)]" />
+                <span className="typing-dot w-2 h-2 rounded-full bg-[var(--a-ink-3)]" />
+                <span className="typing-dot w-2 h-2 rounded-full bg-[var(--a-ink-3)]" />
               </div>
             </div>
           </div>

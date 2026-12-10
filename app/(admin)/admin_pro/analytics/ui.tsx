@@ -94,7 +94,7 @@ export function DayBars({ data, format = int, label }: { data: DayPoint[]; forma
           {data.map((d) => (
             <div key={d.day} className="group relative flex-1 h-full flex items-end" title={`${shortDay(d.day)}: ${format(d.value)}`}>
               <div
-                className="w-full rounded-t-[3px] bg-[#2251A3] group-hover:bg-[#F47C20] transition-colors"
+                className="w-full rounded-t-[3px] bg-[var(--a-blue)] group-hover:bg-[var(--a-orange)] transition-colors"
                 style={{ height: d.value ? `max(2px, ${(d.value / max) * 100}%)` : 0 }}
               />
             </div>

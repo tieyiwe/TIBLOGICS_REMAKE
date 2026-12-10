@@ -8,6 +8,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   ArrowLeft,
   Bell,
+  BellRing,
   BookCheck,
   Briefcase,
   Calendar,
@@ -29,6 +30,7 @@ import { Avatar, Kbd } from "@/components/admin/ui";
 import { activeHref, canSee, flattenNav, visibleSections } from "@/components/admin/shell/nav";
 import { useAdminShell, type NotifType } from "@/components/admin/shell/AdminShellContext";
 import { CommandPalette, visibleQuickActions } from "@/components/admin/shell/CommandPalette";
+import { useAdminApp } from "@/components/admin/app/AdminApp";
 
 const TYPE_ICON: Record<NotifType, React.ElementType> = {
   appointment: Calendar,
@@ -108,6 +110,7 @@ export default function AdminHeader() {
   const router = useRouter();
   const { data: session } = useSession();
   const { notifications: items, paletteOpen, setPaletteOpen, setMobileNavOpen } = useAdminShell();
+  const app = useAdminApp();
 
   const viewer = useMemo(
     () => ({
@@ -167,7 +170,7 @@ export default function AdminHeader() {
 
   return (
     <>
-      <header className="relative z-30 flex h-16 shrink-0 items-center gap-2 border-b border-[var(--a-border)] bg-[var(--a-surface)]/95 px-3 backdrop-blur sm:gap-3 sm:px-6">
+      <header className="relative z-30 flex h-16 shrink-0 items-center gap-2 border-b border-[var(--a-border)] bg-[var(--a-bg)]/85 px-3 pt-[env(safe-area-inset-top)] backdrop-blur-md sm:gap-3 sm:px-6">
         <button
           type="button"
           onClick={() => setMobileNavOpen(true)}
@@ -189,21 +192,31 @@ export default function AdminHeader() {
           </Link>
         ) : null}
         <div className="min-w-0 flex-1">
-          {crumb ? (
-            <p className="hidden truncate font-dm text-[11.5px] font-medium text-[var(--a-ink-3)] sm:block">
-              {crumb}
-              {deeper ? " / Detail" : ""}
-            </p>
-          ) : null}
-          <p className="truncate font-dm text-[15px] font-semibold text-[var(--a-ink)] sm:text-base">
+          {/* Phones: the page name. Larger screens: where you are, quietly (the page shows its own title). */}
+          <p className="truncate font-dm text-[15px] font-semibold text-[var(--a-ink)] sm:hidden">{pageTitle}</p>
+          <nav aria-label="Location" className="hidden min-w-0 items-center gap-1.5 font-dm text-[13px] sm:flex">
+            {crumb ? (
+              <>
+                <span className="truncate text-[var(--a-ink-3)]">{crumb.replace(/ \/ /g, " · ")}</span>
+                <span className="text-[var(--a-border-strong)]" aria-hidden>
+                  /
+                </span>
+              </>
+            ) : null}
             {deeper && curEntry ? (
-              <Link href={cur!} className="hover:underline">
-                {pageTitle}
-              </Link>
+              <>
+                <Link href={cur!} className="truncate font-medium text-[var(--a-ink-2)] hover:text-[var(--a-ink)] hover:underline">
+                  {pageTitle}
+                </Link>
+                <span className="text-[var(--a-border-strong)]" aria-hidden>
+                  /
+                </span>
+                <span className="truncate font-semibold text-[var(--a-ink)]">Detail</span>
+              </>
             ) : (
-              pageTitle
+              <span className="truncate font-semibold text-[var(--a-ink)]">{pageTitle}</span>
             )}
-          </p>
+          </nav>
         </div>
 
         {/* The SOP for this page, when there is one */}
@@ -224,7 +237,7 @@ export default function AdminHeader() {
           onClick={() => setPaletteOpen(true)}
           aria-label="Search pages and actions"
           aria-keyshortcuts="Control+K Meta+K"
-          className="hidden h-9 w-64 items-center gap-2 rounded-[var(--a-radius-control)] border border-[var(--a-border)] bg-[var(--a-surface-2)] px-3 font-dm text-[13px] text-[var(--a-ink-3)] transition-colors hover:border-[var(--a-border-strong)] md:flex xl:w-80"
+          className="hidden h-9 w-60 items-center gap-2 rounded-full border border-[var(--a-border)] bg-white px-3.5 font-dm text-[13px] text-[var(--a-ink-3)] shadow-[0_1px_1px_rgba(11,23,38,.03)] transition-colors hover:border-[var(--a-border-strong)] md:flex xl:w-72"
         >
           <Search size={15} aria-hidden />
           <span className="flex-1 text-left">Search or jump to</span>
@@ -249,7 +262,7 @@ export default function AdminHeader() {
               aria-haspopup="menu"
               aria-expanded={create.open}
               aria-label="Create"
-              className="flex h-11 w-11 items-center justify-center gap-1.5 rounded-[var(--a-radius-control)] bg-[var(--a-orange-text)] font-dm text-[13.5px] font-semibold text-white transition-colors hover:bg-[#9c4408] sm:h-9 sm:w-auto sm:px-3.5"
+              className="flex h-11 w-11 items-center justify-center gap-1.5 rounded-full bg-[var(--a-ink)] font-dm text-[13.5px] font-semibold text-white shadow-[0_1px_2px_rgba(11,23,38,.15)] transition-colors hover:bg-[var(--a-navy)] sm:h-9 sm:w-auto sm:px-4"
             >
               <Plus size={16} aria-hidden />
               <span className="hidden sm:inline">Create</span>
@@ -281,7 +294,7 @@ export default function AdminHeader() {
           >
             <Bell size={18} aria-hidden />
             {unread > 0 && (
-              <span className="absolute right-1 top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[var(--a-orange)] px-1 text-[10px] font-bold text-[#0D1B2A] sm:-right-1 sm:-top-1">
+              <span className="absolute right-1 top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[var(--a-orange-text)] px-1 text-[10px] font-bold text-white ring-2 ring-[var(--a-bg)] sm:-right-1 sm:-top-1">
                 {unread > 9 ? "9+" : unread}
               </span>
             )}
@@ -321,10 +334,14 @@ export default function AdminHeader() {
                 </div>
               )}
 
-              <div className="border-t border-[var(--a-border)] px-4 py-2.5 text-center">
-                <p className="font-dm text-xs text-[var(--a-ink-3)]">
-                  {items.length} item{items.length !== 1 ? "s" : ""} in the last 7 days
+              <div className="flex items-center justify-between gap-3 border-t border-[var(--a-border)] bg-[var(--a-surface-2)] px-4 py-2.5">
+                <p className="flex items-center gap-1.5 font-dm text-xs text-[var(--a-ink-3)]">
+                  <span className={cn("h-1.5 w-1.5 rounded-full", app.push === "on" ? "bg-[var(--a-success)]" : "bg-[var(--a-border-strong)]")} aria-hidden />
+                  {app.push === "on" ? "Alerts on for this device" : "Alerts off for this device"}
                 </p>
+                <Link href="/admin_pro/alerts" onClick={() => bell.setOpen(false)} className="font-dm text-xs font-semibold text-[var(--a-blue)] hover:underline" data-testid="bell-alerts-link">
+                  {app.push === "on" ? "Manage" : "Turn on"}
+                </Link>
               </div>
             </div>
           )}
@@ -356,6 +373,10 @@ export default function AdminHeader() {
                   </span>
                 </div>
                 <div className="py-1.5">
+                  <Link role="menuitem" href="/admin_pro/alerts" onClick={() => profile.setOpen(false)} className={menuItemCls}>
+                    <BellRing size={15} className="text-[var(--a-ink-3)]" aria-hidden />
+                    Alerts &amp; app
+                  </Link>
                   <Link role="menuitem" href="/" target="_blank" rel="noopener" onClick={() => profile.setOpen(false)} className={menuItemCls}>
                     <ExternalLink size={15} className="text-[var(--a-ink-3)]" aria-hidden />
                     View website

@@ -128,7 +128,7 @@ export function DataTable<T>({
                   key={id}
                   onClick={onRowClick ? () => onRowClick(row) : undefined}
                   className={cn(
-                    "border-b border-[var(--a-border)] last:border-b-0 transition-colors duration-100 hover:bg-[#f8fafd]",
+                    "border-b border-[var(--a-border)] last:border-b-0 transition-colors duration-100 hover:bg-[var(--a-surface-2)]",
                     on && "bg-[var(--a-info-bg)] hover:bg-[var(--a-info-bg)]",
                     (onRowClick || href) && "cursor-pointer",
                   )}
@@ -232,6 +232,6 @@ export const tableStyles = {
   table: "w-full border-collapse font-dm text-[13.5px]",
   thead: "bg-[var(--a-surface-2)]",
   th: "whitespace-nowrap border-b border-[var(--a-border)] px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-[.08em] text-[var(--a-ink-3)]",
-  tr: "border-b border-[var(--a-border)] last:border-b-0 transition-colors duration-100 hover:bg-[#f8fafd]",
+  tr: "border-b border-[var(--a-border)] last:border-b-0 transition-colors duration-100 hover:bg-[var(--a-surface-2)]",
   td: "px-4 py-3 align-middle text-[var(--a-ink-2)]",
 };

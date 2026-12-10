@@ -145,11 +145,11 @@ export default function SettingsClient() {
               value={newSlot}
               onChange={e => setNewSlot(e.target.value)}
               onKeyDown={e => e.key === "Enter" && addSlot()}
-              className="flex-1 max-w-[180px] px-3 py-2 bg-white border border-[var(--a-border)] rounded-[var(--a-radius-control)] text-sm font-dm text-[var(--a-ink)] placeholder-[#7A8FA6] focus:outline-none focus:ring-2 focus:ring-[var(--a-blue)]/20 focus:border-[var(--a-blue)]"
+              className="flex-1 max-w-[180px] px-3 py-2 bg-white border border-[var(--a-border)] rounded-[var(--a-radius-control)] text-sm font-dm text-[var(--a-ink)] placeholder-[var(--a-ink-3)] focus:outline-none focus:ring-2 focus:ring-[var(--a-blue)]/20 focus:border-[var(--a-blue)]"
             />
             <button
               onClick={addSlot}
-              className="flex items-center gap-1.5 px-3 py-2 bg-[var(--a-info-bg)] text-[var(--a-blue)] text-sm font-dm rounded-[var(--a-radius-control)] hover:bg-[#2251A3] hover:text-white transition-colors"
+              className="flex items-center gap-1.5 px-3 py-2 bg-[var(--a-info-bg)] text-[var(--a-blue)] text-sm font-dm rounded-[var(--a-radius-control)] hover:bg-[var(--a-blue)] hover:text-white transition-colors"
             >
               <Plus size={14} /> Add
             </button>
@@ -166,7 +166,7 @@ export default function SettingsClient() {
                 onClick={() => toggleDay(day)}
                 className={`px-3 py-1.5 text-sm font-dm rounded-[var(--a-radius-control)] border transition-colors ${
                   workingDays.includes(day)
-                    ? "bg-[var(--a-navy)] border-[#1B3A6B] text-white"
+                    ? "bg-[var(--a-navy)] border-[var(--a-navy)] text-white"
                     : "bg-white border-[var(--a-border)] text-[var(--a-ink-3)] hover:bg-[var(--a-surface-2)]"
                 }`}
               >
@@ -205,7 +205,7 @@ export default function SettingsClient() {
             type="email"
             value={notifEmail}
             onChange={e => setNotifEmail(e.target.value)}
-            className="w-full max-w-sm px-4 py-2.5 bg-white border border-[var(--a-border)] rounded-[var(--a-radius-control)] text-sm font-dm text-[var(--a-ink)] placeholder-[#7A8FA6] focus:outline-none focus:ring-2 focus:ring-[var(--a-blue)]/20 focus:border-[var(--a-blue)]"
+            className="w-full max-w-sm px-4 py-2.5 bg-white border border-[var(--a-border)] rounded-[var(--a-radius-control)] text-sm font-dm text-[var(--a-ink)] placeholder-[var(--a-ink-3)] focus:outline-none focus:ring-2 focus:ring-[var(--a-blue)]/20 focus:border-[var(--a-blue)]"
           />
         </div>
 
@@ -216,7 +216,7 @@ export default function SettingsClient() {
               <button
                 onClick={() => toggleNotif(n.id)}
                 className={`relative w-11 h-6 rounded-full transition-colors ${
-                  toggles[n.id] ? "bg-[#2251A3]" : "bg-[#D2DCE8]"
+                  toggles[n.id] ? "bg-[var(--a-blue)]" : "bg-[var(--a-border)]"
                 }`}
               >
                 <span
@@ -329,7 +329,7 @@ curl -X POST $TIBLOGICS_WEBHOOK_URL \\
 
         <div className="bg-[var(--a-surface-2)] rounded-[var(--a-radius-control)] px-4 py-3 flex items-center gap-3 flex-wrap">
           <span className="text-xs font-dm text-[var(--a-ink-3)]">Admin email (locked)</span>
-          <span className="text-sm font-dm font-semibold text-[#1B3A6B]">tieyiwebass@gmail.com</span>
+          <span className="text-sm font-dm font-semibold text-[var(--a-navy)]">tieyiwebass@gmail.com</span>
           {isOwner && (
             <span className="flex items-center gap-1 text-xs font-dm font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-700 border border-amber-200 ml-auto">
               <Crown size={11} /> Owner
@@ -427,7 +427,7 @@ function WeeklyGrowthEmailToggle() {
         aria-label="Weekly growth email"
         disabled={busy}
         onClick={flip}
-        className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${state.enabled ? "bg-[#2251A3]" : "bg-[#D2DCE8]"}`}
+        className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${state.enabled ? "bg-[var(--a-blue)]" : "bg-[var(--a-border)]"}`}
       >
         <span className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${state.enabled ? "translate-x-5" : "translate-x-0"}`} />
       </button>

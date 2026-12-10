@@ -66,7 +66,7 @@ export default async function ImpactReportPage({ searchParams }: { searchParams:
                           <span className="shrink-0 text-[var(--a-ink-2)]">{tr.done}/{tr.total} · {p}%</span>
                         </div>
                         <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-[var(--a-surface-2)]">
-                          <div className="h-full rounded-full bg-[#F47C20]" style={{ width: `${p}%` }} />
+                          <div className="h-full rounded-full bg-[var(--a-orange)]" style={{ width: `${p}%` }} />
                         </div>
                       </li>
                     );

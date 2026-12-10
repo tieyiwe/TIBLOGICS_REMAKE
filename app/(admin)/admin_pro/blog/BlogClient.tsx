@@ -295,7 +295,7 @@ export default function BlogClient(initial: {
             <div className="space-y-2 font-dm text-sm">
               <div className="flex justify-between">
                 <span className="text-[var(--a-ink-3)]">Status</span>
-                <span className={`font-medium ${refreshStatus.needsRefresh ? "text-[#F47C20]" : "text-green-600"}`}>
+                <span className={`font-medium ${refreshStatus.needsRefresh ? "text-[var(--a-orange)]" : "text-green-600"}`}>
                   {refreshStatus.needsRefresh ? "Needs refresh" : "Up to date"}
                 </span>
               </div>
@@ -392,7 +392,7 @@ export default function BlogClient(initial: {
               </thead>
               <tbody className="divide-y divide-[var(--a-border)]">
                 {posts.map((p) => (
-                  <tr key={p.id} className="transition-colors hover:bg-[#f8fafd]">
+                  <tr key={p.id} className="transition-colors hover:bg-[var(--a-surface-2)]">
                     <td className="px-5 py-3">
                       <div className="flex items-center gap-3">
                         <span className="text-2xl">{p.coverEmoji}</span>
@@ -405,7 +405,7 @@ export default function BlogClient(initial: {
                               <span className="text-xs text-purple-500 font-dm">AI</span>
                             )}
                             {p.featured && (
-                              <span className="flex items-center gap-0.5 text-xs text-[#F47C20] font-dm" data-testid="featured-label">
+                              <span className="flex items-center gap-0.5 text-xs text-[var(--a-orange)] font-dm" data-testid="featured-label">
                                 <Star size={10} /> {pins.includes(p.id) ? "Featured (your pick)" : "Featured (auto)"}
                               </span>
                             )}
@@ -463,8 +463,8 @@ export default function BlogClient(initial: {
                           disabled={isFounderPhoto(p.coverImage)}
                           className={`w-7 h-7 flex items-center justify-center rounded-lg transition-colors ${
                             isFounderPhoto(p.coverImage)
-                              ? "bg-[#FEF0E3] text-[#F47C20]"
-                              : "text-[var(--a-ink-3)] hover:bg-[#FEF0E3] hover:text-[#F47C20]"
+                              ? "bg-[#FEF0E3] text-[var(--a-orange)]"
+                              : "text-[var(--a-ink-3)] hover:bg-[#FEF0E3] hover:text-[var(--a-orange)]"
                           }`}
                           title={isFounderPhoto(p.coverImage) ? "Your photo is this article's cover" : "Use my photo as the cover"}
                           aria-label={isFounderPhoto(p.coverImage) ? "Your photo is this article's cover" : "Use my photo as the cover"}
@@ -479,8 +479,8 @@ export default function BlogClient(initial: {
                               onClick={() => toggleFeatured(p.id, p.featured)}
                               className={`w-7 h-7 flex items-center justify-center rounded-lg transition-colors ${
                                 p.featured
-                                  ? "bg-[#FEF0E3] text-[#F47C20] hover:bg-orange-100"
-                                  : "hover:bg-[#FEF0E3] text-[var(--a-ink-3)] hover:text-[#F47C20]"
+                                  ? "bg-[#FEF0E3] text-[var(--a-orange)] hover:bg-orange-100"
+                                  : "hover:bg-[#FEF0E3] text-[var(--a-ink-3)] hover:text-[var(--a-orange)]"
                               }`}
                               title={p.featured ? (pins.includes(p.id) ? "Unfeature (your pick)" : "Unfeature (it will not be picked automatically again)") : featuredCount >= 2 ? "Feature this post (replaces an automatic pick, or your oldest pick)" : "Feature this post"}
                             >

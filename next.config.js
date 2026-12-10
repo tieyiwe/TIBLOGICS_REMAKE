@@ -262,6 +262,14 @@ const nextConfig = {
           { key: "Content-Security-Policy", value: "default-src 'self'; script-src 'self'; connect-src 'self' https:; img-src 'self' https: data:" },
         ],
       },
+      {
+        // The admin app's service worker (alerts and the offline page only).
+        source: "/admin-sw.js",
+        headers: [
+          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+          { key: "Content-Security-Policy", value: "default-src 'self'; script-src 'self'; connect-src 'self'; img-src 'self'" },
+        ],
+      },
     ];
   },
 };

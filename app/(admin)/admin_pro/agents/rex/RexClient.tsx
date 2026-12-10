@@ -233,7 +233,7 @@ export default function RexClient({
     <div className="space-y-4">
       {/* Header */}
       <div className="flex items-center gap-3 flex-wrap">
-        <Link href="/admin_pro/agents" aria-label="Back to agents" className="-m-3 shrink-0 p-3 text-[var(--a-ink-3)] hover:text-[#1B3A6B] transition-colors">
+        <Link href="/admin_pro/agents" aria-label="Back to agents" className="-m-3 shrink-0 p-3 text-[var(--a-ink-3)] hover:text-[var(--a-navy)] transition-colors">
           <ArrowLeft size={18} />
         </Link>
         <div className="flex items-center gap-3 flex-1">
@@ -244,7 +244,7 @@ export default function RexClient({
             {AGENT.avatar}
           </div>
           <div>
-            <p className="font-syne font-bold text-base text-[var(--a-ink)]">{AGENT.name}</p>
+            <h1 className="font-syne text-base font-semibold text-[var(--a-ink)]">{AGENT.name}</h1>
             <p className="font-dm text-xs font-medium" style={{ color: AGENT.color }}>
               {AGENT.title}
             </p>
@@ -254,7 +254,7 @@ export default function RexClient({
         {unreadMsgCount > 0 && (
           <button
             onClick={() => setShowInbox(!showInbox)}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-[#FEF0E3] border border-[#F47C20]/30 rounded-[var(--a-radius-control)] font-dm text-sm font-semibold text-[#F47C20] hover:bg-[#F47C20]/10 transition-colors"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-[#FEF0E3] border border-[var(--a-orange)]/30 rounded-[var(--a-radius-control)] font-dm text-sm font-semibold text-[var(--a-orange)] hover:bg-[var(--a-orange)]/10 transition-colors"
           >
             <Bell size={14} />
             {unreadMsgCount} from Aria
@@ -264,7 +264,7 @@ export default function RexClient({
 
       {/* Inbox panel from Aria */}
       {showInbox && agentMsgs.length > 0 && (
-        <div className="bg-[var(--a-surface)] border border-[#F47C20]/30 rounded-[var(--a-radius-card)] shadow-[var(--a-shadow-card)] p-4 space-y-2">
+        <div className="bg-[var(--a-surface)] border border-[var(--a-orange)]/30 rounded-[var(--a-radius-card)] shadow-[var(--a-shadow-card)] p-4 space-y-2">
           <div className="flex items-center justify-between">
             <p className="font-syne font-bold text-sm text-[var(--a-ink)]">Messages from Aria</p>
             <button
@@ -297,7 +297,7 @@ export default function RexClient({
               </div>
               <button
                 onClick={() => markRead(msg.id)}
-                className="text-xs font-dm text-[var(--a-ink-3)] hover:text-[#F47C20] transition-colors flex-shrink-0"
+                className="text-xs font-dm text-[var(--a-ink-3)] hover:text-[var(--a-orange)] transition-colors flex-shrink-0"
               >
                 Dismiss
               </button>
@@ -419,7 +419,7 @@ export default function RexClient({
                             {STATUS_CONFIG[lead.status]?.label}
                           </span>
                           {lead.fromAgent === "aria" && (
-                            <span className="text-xs font-dm text-[#F47C20] flex-shrink-0">
+                            <span className="text-xs font-dm text-[var(--a-orange)] flex-shrink-0">
                               via Aria ✍️
                             </span>
                           )}
@@ -627,9 +627,9 @@ export default function RexClient({
                 </div>
                 <div className="bg-[var(--a-surface)] border border-[var(--a-border)] rounded-[var(--a-radius-card)] shadow-[var(--a-shadow-card)] px-4 py-3">
                   <div className="flex gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-[#7A8FA6] animate-bounce [animation-delay:0ms]" />
-                    <span className="w-2 h-2 rounded-full bg-[#7A8FA6] animate-bounce [animation-delay:150ms]" />
-                    <span className="w-2 h-2 rounded-full bg-[#7A8FA6] animate-bounce [animation-delay:300ms]" />
+                    <span className="w-2 h-2 rounded-full bg-[var(--a-ink-3)] animate-bounce [animation-delay:0ms]" />
+                    <span className="w-2 h-2 rounded-full bg-[var(--a-ink-3)] animate-bounce [animation-delay:150ms]" />
+                    <span className="w-2 h-2 rounded-full bg-[var(--a-ink-3)] animate-bounce [animation-delay:300ms]" />
                   </div>
                 </div>
               </div>

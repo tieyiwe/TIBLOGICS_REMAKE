@@ -49,7 +49,7 @@ const ALL_STATUSES: ProspectStatus[] = ["NEW","CONTACTED","QUALIFIED","PROPOSAL_
 const STATUS_ORDER: ProspectStatus[] = ["NEW","CONTACTED","QUALIFIED","PROPOSAL_SENT","CLOSED_WON"];
 
 const STATUS_COLORS: Record<string, string> = {
-  NEW:           "bg-[#FEF0E3] text-[#F47C20]",
+  NEW:           "bg-[#FEF0E3] text-[var(--a-orange)]",
   CONTACTED:     "bg-[var(--a-info-bg)] text-[var(--a-blue)]",
   QUALIFIED:     "bg-green-100 text-green-700",
   PROPOSAL_SENT: "bg-purple-100 text-purple-700",
@@ -170,7 +170,7 @@ function ProspectPanel({
           </div>
           <div className="flex items-center gap-2 ml-3">
             {saving && <RefreshCw size={14} className="animate-spin text-[var(--a-ink-3)]" />}
-            <button onClick={onClose} className="p-2 rounded-lg hover:bg-[#D2DCE8] transition-colors text-[var(--a-ink-3)]">
+            <button onClick={onClose} className="p-2 rounded-lg hover:bg-[var(--a-border)] transition-colors text-[var(--a-ink-3)]">
               <X size={16} />
             </button>
           </div>
@@ -296,7 +296,7 @@ function ProspectPanel({
               onChange={e => handleNotesChange(e.target.value)}
               rows={4}
               placeholder="Add internal notes about this prospect…"
-              className="w-full text-sm font-dm text-[var(--a-ink)] bg-[var(--a-surface-2)] border border-[var(--a-border)] rounded-[var(--a-radius-control)] px-4 py-3 resize-none focus:outline-none focus:ring-2 focus:ring-[var(--a-blue)]/20 focus:border-[var(--a-blue)] placeholder-[#7A8FA6]"
+              className="w-full text-sm font-dm text-[var(--a-ink)] bg-[var(--a-surface-2)] border border-[var(--a-border)] rounded-[var(--a-radius-control)] px-4 py-3 resize-none focus:outline-none focus:ring-2 focus:ring-[var(--a-blue)]/20 focus:border-[var(--a-blue)] placeholder-[var(--a-ink-3)]"
             />
           </div>
 
@@ -312,12 +312,12 @@ function ProspectPanel({
                 onChange={e => setNewNote(e.target.value)}
                 onKeyDown={e => e.key === "Enter" && submitNote()}
                 placeholder="Log a call, email, or note…"
-                className="flex-1 text-sm font-dm bg-white border border-[var(--a-border)] rounded-[var(--a-radius-control)] px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-[var(--a-blue)]/20 focus:border-[var(--a-blue)] placeholder-[#7A8FA6]"
+                className="flex-1 text-sm font-dm bg-white border border-[var(--a-border)] rounded-[var(--a-radius-control)] px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-[var(--a-blue)]/20 focus:border-[var(--a-blue)] placeholder-[var(--a-ink-3)]"
               />
               <button
                 onClick={submitNote}
                 disabled={addingNote || !newNote.trim()}
-                className="flex items-center gap-1.5 px-4 py-2 bg-[#2251A3] text-white text-sm font-dm font-medium rounded-[var(--a-radius-control)] hover:bg-[var(--a-navy)] disabled:opacity-40 transition-colors"
+                className="flex items-center gap-1.5 px-4 py-2 bg-[var(--a-blue)] text-white text-sm font-dm font-medium rounded-[var(--a-radius-control)] hover:bg-[var(--a-navy)] disabled:opacity-40 transition-colors"
               >
                 {addingNote ? <RefreshCw size={13} className="animate-spin" /> : <Plus size={13} />}
                 Log
@@ -364,7 +364,7 @@ function ProspectPanel({
           <div className="flex items-center gap-2">
             {prospect.email && (
               <a href={`mailto:${prospect.email}`}
-                className="flex items-center gap-1.5 px-3 py-2 bg-white border border-[var(--a-border)] text-[var(--a-ink)] text-sm font-dm rounded-[var(--a-radius-control)] hover:bg-[var(--a-info-bg)] hover:border-[#2251A3] hover:text-[var(--a-blue)] transition-colors">
+                className="flex items-center gap-1.5 px-3 py-2 bg-white border border-[var(--a-border)] text-[var(--a-ink)] text-sm font-dm rounded-[var(--a-radius-control)] hover:bg-[var(--a-info-bg)] hover:border-[var(--a-blue)] hover:text-[var(--a-blue)] transition-colors">
                 <Mail size={13} /> Email
               </a>
             )}
@@ -570,7 +570,7 @@ export default function ProspectsClient({
                           return (
                             <div key={p.id}
                               onClick={() => setSelected(p)}
-                              className="bg-white border border-[var(--a-border)] rounded-[var(--a-radius-control)] p-3 space-y-2 cursor-pointer hover:border-[#2251A3]/40 hover:shadow-sm transition-all group">
+                              className="bg-white border border-[var(--a-border)] rounded-[var(--a-radius-control)] p-3 space-y-2 cursor-pointer hover:border-[var(--a-blue)]/40 hover:shadow-sm transition-all group">
                               {fu && (
                                 <div className={`flex items-center gap-1 text-xs font-dm px-2 py-0.5 rounded-full w-fit ${
                                   fu === "overdue" ? "bg-red-100 text-red-600" : "bg-amber-100 text-amber-700"

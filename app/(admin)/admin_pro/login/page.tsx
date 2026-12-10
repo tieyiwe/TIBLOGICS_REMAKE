@@ -23,7 +23,7 @@ export default function AdminLoginPage() {
   const [mode, setMode] = useState<Mode>("checking");
 
   // Login state
-  const [email, setEmail] = useState("tieyiwebass@gmail.com");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loginError, setLoginError] = useState("");
   const [loginLoading, setLoginLoading] = useState(false);
@@ -79,7 +79,7 @@ export default function AdminLoginPage() {
         return;
       }
       const result = await signIn("credentials", {
-        email: "tieyiwebass@gmail.com",
+        email: String(data.email ?? ""),
         password: newPassword,
         callbackUrl: "/admin_pro",
         redirect: false,
@@ -144,7 +144,7 @@ export default function AdminLoginPage() {
       setResetLoading(false);
       // Auto sign-in with new password
       const result = await signIn("credentials", {
-        email: "tieyiwebass@gmail.com",
+        email: String(data.email ?? ""),
         password: resetNew,
         callbackUrl: "/admin_pro",
         redirect: false,
@@ -176,7 +176,7 @@ export default function AdminLoginPage() {
         />
         <Image src="/footer-logo-light.png" alt="TIBLOGICS" width={600} height={173} className="relative h-11 w-auto self-start" priority />
         <div className="relative max-w-md">
-          <p className="font-syne text-[30px] font-bold leading-tight">Run the whole business from one calm console.</p>
+          <p className="font-syne text-[32px] font-semibold leading-[1.15] tracking-[-0.015em]">Run the whole business from one calm console.</p>
           <ul className="mt-8 space-y-4 font-dm text-[14.5px] text-white/80">
             {[
               { icon: BarChart3, text: "Revenue, leads and bookings at a glance" },
@@ -202,7 +202,7 @@ export default function AdminLoginPage() {
         {/* Logo (mobile) + title */}
         <div className="mb-7">
           <Image src="/logo.png" alt="TIBLOGICS" width={600} height={173} className="mb-6 h-9 w-auto lg:hidden" priority />
-          <h1 className="font-syne text-[26px] font-bold leading-tight text-[var(--a-ink)]">
+          <h1 className="font-syne text-[28px] font-semibold leading-tight tracking-[-0.015em] text-[var(--a-ink)]">
             {mode === "setup" ? "Create your password" : mode === "reset" ? "Reset your password" : "Sign in to admin"}
           </h1>
           <p className="mt-1 font-dm text-[14px] text-[var(--a-ink-3)]">TIBLOGICS back office</p>
@@ -218,7 +218,7 @@ export default function AdminLoginPage() {
             <div className="mb-5">
               <h2 className="font-dm text-[15px] font-semibold text-[var(--a-ink)]">First-time setup</h2>
               <p className="mt-1 font-dm text-[13px] text-[var(--a-ink-3)]">
-                First-time setup for <span className="font-medium text-[var(--a-ink-2)]">tieyiwebass@gmail.com</span>
+                Choose the password for <span className="font-medium text-[var(--a-ink-2)]">the owner account</span>
               </p>
             </div>
             <form onSubmit={handleSetup} className="space-y-4">
@@ -252,7 +252,7 @@ export default function AdminLoginPage() {
               <button
                 type="submit"
                 disabled={setupLoading}
-                className="mt-1 inline-flex h-11 w-full items-center justify-center gap-2 rounded-[var(--a-radius-control)] bg-[var(--a-orange-text)] font-dm text-[14.5px] font-semibold text-white shadow-[0_1px_2px_rgba(13,27,42,.08)] transition-colors duration-150 hover:bg-[#9c4408] disabled:cursor-not-allowed disabled:opacity-60"
+                className="mt-1 inline-flex h-11 w-full items-center justify-center gap-2 rounded-[var(--a-radius-control)] bg-[var(--a-orange-text)] font-dm text-[14.5px] font-semibold text-white shadow-[0_1px_2px_rgba(13,27,42,.08)] transition-colors duration-150 hover:bg-[#93460F] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {setupLoading ? <>{SPINNER} Setting up</> : "Save password and sign in"}
               </button>
@@ -304,7 +304,7 @@ export default function AdminLoginPage() {
               <button
                 type="submit"
                 disabled={loginLoading}
-                className="mt-1 inline-flex h-11 w-full items-center justify-center gap-2 rounded-[var(--a-radius-control)] bg-[var(--a-orange-text)] font-dm text-[14.5px] font-semibold text-white shadow-[0_1px_2px_rgba(13,27,42,.08)] transition-colors duration-150 hover:bg-[#9c4408] disabled:cursor-not-allowed disabled:opacity-60"
+                className="mt-1 inline-flex h-11 w-full items-center justify-center gap-2 rounded-[var(--a-radius-control)] bg-[var(--a-orange-text)] font-dm text-[14.5px] font-semibold text-white shadow-[0_1px_2px_rgba(13,27,42,.08)] transition-colors duration-150 hover:bg-[#93460F] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {loginLoading ? <>{SPINNER} Signing in</> : "Sign in"}
               </button>
@@ -377,7 +377,7 @@ export default function AdminLoginPage() {
                 <button
                   type="submit"
                   disabled={resetLoading}
-                  className="mt-1 inline-flex h-11 w-full items-center justify-center gap-2 rounded-[var(--a-radius-control)] bg-[var(--a-orange-text)] font-dm text-[14.5px] font-semibold text-white shadow-[0_1px_2px_rgba(13,27,42,.08)] transition-colors duration-150 hover:bg-[#9c4408] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="mt-1 inline-flex h-11 w-full items-center justify-center gap-2 rounded-[var(--a-radius-control)] bg-[var(--a-orange-text)] font-dm text-[14.5px] font-semibold text-white shadow-[0_1px_2px_rgba(13,27,42,.08)] transition-colors duration-150 hover:bg-[#93460F] disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {resetLoading ? <>{SPINNER} Resetting</> : "Reset password"}
                 </button>

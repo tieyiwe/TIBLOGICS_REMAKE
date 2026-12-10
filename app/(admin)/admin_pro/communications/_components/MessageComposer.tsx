@@ -580,11 +580,11 @@ export function MessageComposer({
             />
           </div>
           {previewTab === "email" ? (
-            <div className="bg-[#F4F7FB] p-4">
-              <div className="overflow-hidden rounded-[12px] border border-[#e6ebf1] bg-white">
-                <div className="flex items-center gap-3 border-b-[3px] border-[#F47C20] px-4 py-3">
-                  <span className="font-dm text-[22px] font-black leading-none tracking-tight text-[#1B2A5E]">AR<span className="text-[#F47C20]">FA</span></span>
-                  <span className="border-l-2 border-[#1B2A5E] pl-3 font-dm text-[10px] font-bold uppercase leading-tight tracking-[.08em] text-[#F47C20]">AI Readiness<br />For All</span>
+            <div className="bg-[var(--a-surface-2)] p-4">
+              <div className="overflow-hidden rounded-[12px] border border-[var(--a-border)] bg-white">
+                <div className="flex items-center gap-3 border-b-[3px] border-[var(--a-orange)] px-4 py-3">
+                  <span className="font-dm text-[22px] font-black leading-none tracking-tight text-[#1B2A5E]">AR<span className="text-[var(--a-orange)]">FA</span></span>
+                  <span className="border-l-2 border-[#1B2A5E] pl-3 font-dm text-[10px] font-bold uppercase leading-tight tracking-[.08em] text-[var(--a-orange)]">AI Readiness<br />For All</span>
                 </div>
                 <div className="px-4 py-4">
                   <p className="font-dm text-[11px] text-[var(--a-ink-3)]">From ARFA · AI Readiness For All &lt;arfa_edu@tiblogics.com&gt;</p>

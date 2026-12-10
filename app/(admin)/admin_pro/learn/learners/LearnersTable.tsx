@@ -223,7 +223,7 @@ export function LearnersTable({ rows, headers, canManage }: { rows: Row[]; heade
           <span className="mx-1 h-5 w-px bg-white/20" aria-hidden />
           <Link
             href={`/admin_pro/communications/new?ids=${ids.join(",")}`}
-            className="inline-flex h-8 items-center gap-1.5 rounded-[10px] bg-[var(--a-orange-text)] px-3 font-dm text-[13px] font-semibold text-white hover:bg-[#9c4408]"
+            className="inline-flex h-8 items-center gap-1.5 rounded-[10px] bg-[var(--a-orange-text)] px-3 font-dm text-[13px] font-semibold text-white hover:bg-[#93460F]"
           >
             <MessageSquare size={14} aria-hidden /> Message
           </Link>

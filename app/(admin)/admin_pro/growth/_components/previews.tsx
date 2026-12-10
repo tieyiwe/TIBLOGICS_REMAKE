@@ -46,11 +46,11 @@ export function CharRing({ value, max, size = 30 }: { value: number; max: number
 function Avatar({ size = 40, round = true }: { size?: number; round?: boolean }) {
   return (
     <span
-      className={`flex shrink-0 items-center justify-center bg-[#0D1B2A] font-dm font-bold text-white ${round ? "rounded-full" : "rounded-md"}`}
+      className={`flex shrink-0 items-center justify-center bg-[var(--a-ink)] font-dm font-bold text-white ${round ? "rounded-full" : "rounded-md"}`}
       style={{ width: size, height: size, fontSize: size * 0.42 }}
       aria-hidden
     >
-      T<span className="text-[#F47C20]">.</span>
+      T<span className="text-[var(--a-orange)]">.</span>
     </span>
   );
 }
@@ -61,7 +61,7 @@ function Shell({ children, className = "" }: { children: ReactNode; className?: 
 
 function Placeholder({ text, ratio = "1 / 1" }: { text: string; ratio?: string }) {
   return (
-    <div className="flex items-center justify-center bg-gradient-to-br from-[#0D1B2A] via-[#132C52] to-[#1B3A6B] p-6" style={{ aspectRatio: ratio }}>
+    <div className="flex items-center justify-center bg-gradient-to-br from-[var(--a-ink)] via-[#132C52] to-[var(--a-navy)] p-6" style={{ aspectRatio: ratio }}>
       <p className="line-clamp-4 text-center font-dm text-[15px] font-bold leading-snug text-white">{text || "Your ad image"}</p>
     </div>
   );
@@ -82,13 +82,13 @@ export function EmailPreview({ subject, preview, body, cta, fromName = "TIBLOGIC
       </Shell>
       <Shell className="px-5 py-4">
         <p className="mb-3 font-[system-ui] text-[17px] font-semibold text-[#202124]">{subject || "Subject line"}</p>
-        <div className="space-y-3 font-[Arial,Helvetica,sans-serif] text-[14px] leading-[1.6] text-[#0D1B2A]">
+        <div className="space-y-3 font-[Arial,Helvetica,sans-serif] text-[14px] leading-[1.6] text-[var(--a-ink)]">
           {body.split(/\n{2,}/).filter(Boolean).map((p, i) => (
             <p key={i} className="whitespace-pre-wrap">{p}</p>
           ))}
         </div>
-        <span className="mt-4 inline-block rounded-lg bg-[#F47C20] px-5 py-2.5 font-[Arial,Helvetica,sans-serif] text-[14px] font-semibold text-white">{cta || "Learn more"}</span>
-        <p className="mt-5 border-t border-[#E5EAF2] pt-2 font-[Arial] text-[11px] text-[#7A8FA6]">You get this because you subscribed to TIBLOGICS news. Unsubscribe.</p>
+        <span className="mt-4 inline-block rounded-lg bg-[var(--a-orange)] px-5 py-2.5 font-[Arial,Helvetica,sans-serif] text-[14px] font-semibold text-white">{cta || "Learn more"}</span>
+        <p className="mt-5 border-t border-[#E5EAF2] pt-2 font-[Arial] text-[11px] text-[var(--a-ink-3)]">You get this because you subscribed to TIBLOGICS news. Unsubscribe.</p>
       </Shell>
     </div>
   );
@@ -99,7 +99,7 @@ export function GoogleAdPreview({ headline, headline2, description }: { headline
     <Shell className="px-4 py-3 font-[Arial,sans-serif]">
       <p className="text-[12px] font-bold text-[#202124]">Sponsored</p>
       <div className="mt-1 flex items-center gap-2">
-        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#F1F3F4] text-[11px] font-bold text-[#0D1B2A]">T</span>
+        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#F1F3F4] text-[11px] font-bold text-[var(--a-ink)]">T</span>
         <div className="leading-tight">
           <p className="text-[14px] text-[#202124]">TIBLOGICS</p>
           <p className="text-[12px] text-[#4D5156]">https://tiblogics.com</p>
@@ -161,23 +161,23 @@ export function LinkedInAdPreview({ primaryText, headline, cta }: { primaryText:
 export function LandingPreview({ headline, subheadline, bullets, cta }: { headline: string; subheadline: string; bullets: string[]; cta: string }) {
   return (
     <Shell>
-      <div className="flex items-center gap-1.5 border-b border-[#E3E9F1] bg-[#F1F4F9] px-3 py-2">
+      <div className="flex items-center gap-1.5 border-b border-[var(--a-border)] bg-[#F1F4F9] px-3 py-2">
         <span className="h-2.5 w-2.5 rounded-full bg-[#F87171]" /><span className="h-2.5 w-2.5 rounded-full bg-[#FBBF24]" /><span className="h-2.5 w-2.5 rounded-full bg-[#34D399]" />
-        <span className="ml-2 flex-1 truncate rounded-md bg-white px-2 py-0.5 font-dm text-[11px] text-[#5A6E84]">tiblogics.com</span>
+        <span className="ml-2 flex-1 truncate rounded-md bg-white px-2 py-0.5 font-dm text-[11px] text-[var(--a-ink-3)]">tiblogics.com</span>
       </div>
-      <div className="bg-gradient-to-br from-[#0D1B2A] via-[#132C52] to-[#1B3A6B] px-6 py-8">
-        <p className="font-dm text-[11px] font-bold uppercase tracking-[.18em] text-[#F47C20]">TIBLOGICS</p>
+      <div className="bg-gradient-to-br from-[var(--a-ink)] via-[#132C52] to-[var(--a-navy)] px-6 py-8">
+        <p className="font-dm text-[11px] font-bold uppercase tracking-[.18em] text-[var(--a-orange)]">TIBLOGICS</p>
         <h3 className="mt-2 font-syne text-[26px] font-bold leading-tight text-white">{headline || "Your headline"}</h3>
         <p className="mt-2 font-dm text-[14px] leading-relaxed text-white/80">{subheadline}</p>
         <ul className="mt-3 space-y-1.5">
           {bullets.map((b, i) => (
             <li key={i} className="flex items-start gap-2 font-dm text-[13px] text-white/90">
-              <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[#F47C20]" />
+              <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--a-orange)]" />
               {b}
             </li>
           ))}
         </ul>
-        <span className="mt-5 inline-block rounded-lg bg-[#F47C20] px-5 py-2.5 font-dm text-[14px] font-bold text-white">{cta || "Get started"}</span>
+        <span className="mt-5 inline-block rounded-lg bg-[var(--a-orange)] px-5 py-2.5 font-dm text-[14px] font-bold text-white">{cta || "Get started"}</span>
       </div>
     </Shell>
   );
@@ -185,13 +185,13 @@ export function LandingPreview({ headline, subheadline, bullets, cta }: { headli
 
 export function VideoPreview({ hook, onScreenText, cta, durationSeconds }: { hook: string; onScreenText: string[]; cta: string; durationSeconds: number }) {
   return (
-    <div className="mx-auto w-full max-w-[240px] overflow-hidden rounded-[26px] border-[6px] border-[#111B21] bg-gradient-to-b from-[#1B3A6B] to-[#0D1B2A] shadow-[0_8px_24px_rgba(13,27,42,.25)]">
+    <div className="mx-auto w-full max-w-[240px] overflow-hidden rounded-[26px] border-[6px] border-[#111B21] bg-gradient-to-b from-[var(--a-navy)] to-[var(--a-ink)] shadow-[0_8px_24px_rgba(13,27,42,.25)]">
       <div className="relative flex flex-col justify-between p-4" style={{ aspectRatio: "9 / 16" }}>
         <p className="font-dm text-[11px] text-white/70">Reel · {durationSeconds}s</p>
         <div className="space-y-2">
-          <p className="rounded-lg bg-white px-2.5 py-1.5 text-center font-dm text-[15px] font-extrabold leading-snug text-[#0D1B2A]">{hook || "Your hook"}</p>
+          <p className="rounded-lg bg-white px-2.5 py-1.5 text-center font-dm text-[15px] font-extrabold leading-snug text-[var(--a-ink)]">{hook || "Your hook"}</p>
           {onScreenText.slice(0, 3).map((t, i) => (
-            <p key={i} className="mx-auto w-fit rounded bg-[#F47C20] px-2 py-0.5 text-center font-dm text-[12px] font-bold text-white">{t}</p>
+            <p key={i} className="mx-auto w-fit rounded bg-[var(--a-orange)] px-2 py-0.5 text-center font-dm text-[12px] font-bold text-white">{t}</p>
           ))}
         </div>
         <p className="text-center font-dm text-[12px] font-semibold text-white">{cta}</p>

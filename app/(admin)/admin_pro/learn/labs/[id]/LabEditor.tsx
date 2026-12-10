@@ -88,7 +88,7 @@ export default function LabEditor(props: {
     return (
       <div className="space-y-3">
         {items.map((it, i) => (
-          <div key={i} className="rounded-lg border border-[#E6EBF1] p-3 space-y-2 relative">
+          <div key={i} className="rounded-lg border border-[var(--a-border)] p-3 space-y-2 relative">
             <button type="button" onClick={() => setCfg(key, items.filter((_, j) => j !== i))} className={`${btnDanger} absolute top-2 right-2`} aria-label="Remove"><X size={13} /></button>
             {fieldsFor(it, i, (patch) => update(i, patch))}
           </div>
@@ -134,7 +134,7 @@ export default function LabEditor(props: {
         </div>
         <div><label className={labelCls}>Brief (Markdown): what the learner does</label><textarea className={`${inputCls} min-h-[120px]`} value={f.briefMd} onChange={(e) => set("briefMd", e.target.value)} /></div>
         <div><label className={labelCls}>Scenario (Markdown, optional): the situation they work in</label><textarea className={`${inputCls} min-h-[80px]`} value={f.scenarioMd} onChange={(e) => set("scenarioMd", e.target.value)} /></div>
-        <label className="flex items-center gap-2 font-dm text-sm"><input type="checkbox" checked={f.isPublished} onChange={(e) => set("isPublished", e.target.checked)} className="accent-[#F47C20] w-4 h-4" /> Published (visible to learners)</label>
+        <label className="flex items-center gap-2 font-dm text-sm"><input type="checkbox" checked={f.isPublished} onChange={(e) => set("isPublished", e.target.checked)} className="accent-[var(--a-orange)] w-4 h-4" /> Published (visible to learners)</label>
       </section>
 
       <section className="bg-[var(--a-surface)] border border-[var(--a-border)] rounded-[var(--a-radius-card)] shadow-[var(--a-shadow-card)] p-5 space-y-3">
@@ -173,7 +173,7 @@ export default function LabEditor(props: {
                 <input className={inputCls} value={String(it.detail ?? "")} onChange={(e) => up({ detail: e.target.value })} placeholder="Detail (optional)" />
               </>
             ), (i) => ({ id: `step-${i + 1}`, label: "", detail: "" }))}
-            <label className="flex items-center gap-2 font-dm text-sm"><input type="checkbox" checked={cfg.requireArtifact !== false} onChange={(e) => setCfg("requireArtifact", e.target.checked)} className="accent-[#F47C20]" /> Require a link to the finished work</label>
+            <label className="flex items-center gap-2 font-dm text-sm"><input type="checkbox" checked={cfg.requireArtifact !== false} onChange={(e) => setCfg("requireArtifact", e.target.checked)} className="accent-[var(--a-orange)]" /> Require a link to the finished work</label>
             <input className={inputCls} value={String(cfg.artifactLabel ?? "")} onChange={(e) => setCfg("artifactLabel", e.target.value)} placeholder="Label for the link field" />
           </>
         )}

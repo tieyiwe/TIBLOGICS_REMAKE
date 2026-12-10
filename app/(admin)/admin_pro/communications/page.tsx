@@ -162,7 +162,7 @@ export default async function CommunicationsPage({ searchParams }: { searchParam
             <ul className="divide-y divide-[var(--a-border)] overflow-hidden rounded-[var(--a-radius-card)] border border-[var(--a-border)] bg-[var(--a-surface)] shadow-[var(--a-shadow-card)]">
               {inbox.threads.map((th) => (
                 <li key={th.id}>
-                  <Link href={`/admin_pro/communications/inbox/${th.id}`} className={cn("flex items-start gap-3 px-4 py-3.5 transition-colors hover:bg-[#f8fafd] sm:px-5", th.adminUnread > 0 && "bg-[#FFFAF5]")}>
+                  <Link href={`/admin_pro/communications/inbox/${th.id}`} className={cn("flex items-start gap-3 px-4 py-3.5 transition-colors hover:bg-[var(--a-surface-2)] sm:px-5", th.adminUnread > 0 && "bg-[#FFFAF5]")}>
                     <span aria-hidden className={cn("mt-2 h-2 w-2 shrink-0 rounded-full", th.adminUnread > 0 ? "bg-[var(--a-orange)]" : "bg-transparent")} />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-baseline justify-between gap-3">

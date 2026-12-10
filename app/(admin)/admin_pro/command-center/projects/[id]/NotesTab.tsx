@@ -278,7 +278,7 @@ function NoteEditor({ note, startEditing, onSaved, onDelete, onTaskCreated }: { 
         ) : (
           <>
             {note.kind === "meeting" || /- \[ \]/.test(body) ? (
-              <p className="mb-3 rounded-[10px] bg-[var(--a-info-bg)] px-3 py-2 font-dm text-[12.5px] text-[#1b3a6b]">
+              <p className="mb-3 rounded-[10px] bg-[var(--a-info-bg)] px-3 py-2 font-dm text-[12.5px] text-[var(--a-navy)]">
                 Open checklist items can become tasks: use <b>Make task</b>. A date (fri, oct 12) and @name in the line set the due date and assignee.
               </p>
             ) : null}

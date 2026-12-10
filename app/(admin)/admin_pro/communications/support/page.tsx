@@ -118,7 +118,7 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
               <li key={tk.id}>
                 <Link
                   href={`/admin_pro/communications/support/${tk.id}`}
-                  className={cn("flex items-start gap-3 px-4 py-3.5 transition-colors hover:bg-[#f8fafd] sm:px-5", unread && "bg-[#FFFAF5]")}
+                  className={cn("flex items-start gap-3 px-4 py-3.5 transition-colors hover:bg-[var(--a-surface-2)] sm:px-5", unread && "bg-[#FFFAF5]")}
                 >
                   <span aria-hidden className={cn("mt-2 h-2 w-2 shrink-0 rounded-full", unread ? "bg-[var(--a-orange)]" : "bg-transparent")} />
                   <div className="min-w-0 flex-1">

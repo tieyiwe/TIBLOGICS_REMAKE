@@ -82,10 +82,16 @@ export function AdminShellProvider({ children }: { children: ReactNode }) {
       if (!document.hidden) void load();
     };
     document.addEventListener("visibilitychange", onVisible);
+    // An alert arrived (the admin app's service worker): refresh at once.
+    const onSw = (e: MessageEvent) => {
+      if (e.data?.type === "admin-alert") void load();
+    };
+    navigator.serviceWorker?.addEventListener("message", onSw);
     return () => {
       alive = false;
       clearInterval(t);
       document.removeEventListener("visibilitychange", onVisible);
+      navigator.serviceWorker?.removeEventListener("message", onSw);
     };
   }, []);
 

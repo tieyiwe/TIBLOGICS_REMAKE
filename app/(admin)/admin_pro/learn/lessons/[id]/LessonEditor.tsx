@@ -68,7 +68,7 @@ export default function LessonEditor(props: {
         <div><label className={labelCls}>Learning objective (one sentence)</label><input className={inputCls} value={f.objective} onChange={(e) => set("objective", e.target.value)} placeholder="By the end of this lesson you can…" /></div>
         <p className="font-dm text-xs text-[var(--a-ink-3)]">The lesson video is set in the Video section below.</p>
         <label className="flex items-center gap-2 font-dm text-sm text-[var(--a-ink)]">
-          <input type="checkbox" checked={f.isPreview} onChange={(e) => set("isPreview", e.target.checked)} className="accent-[#F47C20] w-4 h-4" />
+          <input type="checkbox" checked={f.isPreview} onChange={(e) => set("isPreview", e.target.checked)} className="accent-[var(--a-orange)] w-4 h-4" />
           Free preview: visible to people who have not subscribed
         </label>
         <div>
@@ -136,15 +136,15 @@ function Resources({ lessonId, resources }: { lessonId: string; resources: Resou
   }
 
   const form = (
-    <div className="rounded-[var(--a-radius-control)] border border-[#2251A3]/30 bg-[var(--a-surface-2)] p-4 grid sm:grid-cols-2 gap-3">
+    <div className="rounded-[var(--a-radius-control)] border border-[var(--a-blue)]/30 bg-[var(--a-surface-2)] p-4 grid sm:grid-cols-2 gap-3">
       <div><label className={labelCls}>Title</label><input className={inputCls} value={d.title} onChange={(e) => setD({ ...d, title: e.target.value })} /></div>
       <div><label className={labelCls}>Type</label>
         <select className={inputCls} value={d.resourceType} onChange={(e) => setD({ ...d, resourceType: e.target.value })}>{RESOURCE_TYPES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
       </div>
       <div className="sm:col-span-2"><label className={labelCls}>Link</label><input className={inputCls} value={d.url} onChange={(e) => setD({ ...d, url: e.target.value })} placeholder="https://…" /></div>
       <div className="sm:col-span-2"><label className={labelCls}>Note for learners (optional)</label><input className={inputCls} value={d.notes} onChange={(e) => setD({ ...d, notes: e.target.value })} /></div>
-      <label className="flex items-center gap-2 font-dm text-sm"><input type="checkbox" checked={d.isFree} onChange={(e) => setD({ ...d, isFree: e.target.checked })} className="accent-[#F47C20]" /> Free</label>
-      <label className="flex items-center gap-2 font-dm text-sm"><input type="checkbox" checked={d.isRequired} onChange={(e) => setD({ ...d, isRequired: e.target.checked })} className="accent-[#F47C20]" /> Required</label>
+      <label className="flex items-center gap-2 font-dm text-sm"><input type="checkbox" checked={d.isFree} onChange={(e) => setD({ ...d, isFree: e.target.checked })} className="accent-[var(--a-orange)]" /> Free</label>
+      <label className="flex items-center gap-2 font-dm text-sm"><input type="checkbox" checked={d.isRequired} onChange={(e) => setD({ ...d, isRequired: e.target.checked })} className="accent-[var(--a-orange)]" /> Required</label>
       <div className="sm:col-span-2 flex gap-2">
         <button type="button" onClick={save} disabled={!!busy} className={btnPrimary}><Save size={14} /> Save resource</button>
         <button type="button" onClick={() => setEditing(null)} className={btnGhost}><X size={14} /> Cancel</button>
@@ -161,7 +161,7 @@ function Resources({ lessonId, resources }: { lessonId: string; resources: Resou
       <ul className="space-y-2">
         {resources.map((r, i) =>
           editing === r.id ? <li key={r.id}>{form}</li> : (
-            <li key={r.id} className="flex items-center justify-between gap-2 rounded-lg border border-[#E6EBF1] px-3 py-2 font-dm text-sm">
+            <li key={r.id} className="flex items-center justify-between gap-2 rounded-lg border border-[var(--a-border)] px-3 py-2 font-dm text-sm">
               <div className="min-w-0">
                 <a href={r.url} target="_blank" rel="noopener noreferrer" className="font-medium text-[var(--a-ink)] hover:underline">{r.title}</a>
                 <p className="text-xs text-[var(--a-ink-3)] truncate">{r.resourceType}{r.isRequired ? " · required" : ""}{r.isFree ? "" : " · paid"} · {r.url}</p>

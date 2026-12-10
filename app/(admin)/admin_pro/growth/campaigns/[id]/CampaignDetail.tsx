@@ -107,7 +107,7 @@ export default function CampaignDetail({
       </div>
 
       {/* Goal */}
-      <section className="rounded-[var(--a-radius-hero)] border border-[var(--a-border)] bg-gradient-to-br from-[#0D1B2A] via-[#132C52] to-[#1B3A6B] p-6 text-white shadow-[var(--a-shadow-card)]" data-testid="campaign-goal">
+      <section className="rounded-[var(--a-radius-hero)] border border-[var(--a-border)] bg-gradient-to-br from-[var(--a-ink)] via-[#132C52] to-[var(--a-navy)] p-6 text-white shadow-[var(--a-shadow-card)]" data-testid="campaign-goal">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="font-dm text-[11px] font-semibold uppercase tracking-[.12em] text-white/70">Goal: {c.goalLabel}</p>
@@ -119,7 +119,7 @@ export default function CampaignDetail({
           </div>
         </div>
         <div className="relative mt-5 h-3 overflow-hidden rounded-full bg-white/15">
-          <div className="h-full rounded-full bg-[#F47C20]" style={{ width: `${p.pct}%` }} />
+          <div className="h-full rounded-full bg-[var(--a-orange)]" style={{ width: `${p.pct}%` }} />
           <span className="absolute top-0 h-3 w-0.5 bg-white" style={{ left: `${Math.round(p.elapsed * 100)}%` }} title="Where you should be by now" />
         </div>
       </section>

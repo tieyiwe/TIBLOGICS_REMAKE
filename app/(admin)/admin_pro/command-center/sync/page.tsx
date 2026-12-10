@@ -215,7 +215,7 @@ export default function SyncPage() {
                 </thead>
                 <tbody>
                   {history.map((s) => (
-                    <tr key={s.id} className="border-t border-[var(--a-border)] hover:bg-[#f8fafd]">
+                    <tr key={s.id} className="border-t border-[var(--a-border)] hover:bg-[var(--a-surface-2)]">
                       <td className="whitespace-nowrap px-4 py-3 text-[var(--a-ink-3)]">{new Date(s.createdAt).toLocaleDateString()}</td>
                       <td className="px-4 py-3 font-semibold text-[var(--a-ink)]">{s.projectName}</td>
                       <td className="px-4 py-3"><Badge tone="neutral">{s.action}</Badge></td>

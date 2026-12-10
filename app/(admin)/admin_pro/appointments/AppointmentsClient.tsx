@@ -444,7 +444,7 @@ function DetailPanel({
               onClick={() => setDetailTab(tab)}
               className={`px-4 py-3 text-sm font-dm font-medium border-b-2 transition-colors ${
                 detailTab === tab
-                  ? "border-[#1B3A6B] text-[#1B3A6B]"
+                  ? "border-[var(--a-navy)] text-[var(--a-navy)]"
                   : "border-transparent text-[var(--a-ink-3)] hover:text-[var(--a-ink)]"
               }`}
             >
@@ -464,7 +464,7 @@ function DetailPanel({
               <section>
                 <div className="flex items-center justify-between mb-3">
                   <p className="font-dm text-sm font-semibold text-[var(--a-ink)] flex items-center gap-1.5">
-                    <Sparkles size={14} className="text-[#F47C20]" /> Pre-Session AI Brief
+                    <Sparkles size={14} className="text-[var(--a-orange)]" /> Pre-Session AI Brief
                   </p>
                   <button
                     onClick={handleGenerateBrief}
@@ -481,7 +481,7 @@ function DetailPanel({
                     <p className="font-dm text-sm text-[var(--a-ink-3)]">Generate an AI brief to get client insights, recommended approach, and opening questions before the session.</p>
                     <button
                       onClick={handleGenerateBrief}
-                      className="mt-3 px-4 py-2 bg-[var(--a-navy)] text-white text-sm font-dm font-semibold rounded-[var(--a-radius-control)] hover:bg-[#2251A3] transition-colors"
+                      className="mt-3 px-4 py-2 bg-[var(--a-navy)] text-white text-sm font-dm font-semibold rounded-[var(--a-radius-control)] hover:bg-[var(--a-blue)] transition-colors"
                     >
                       Generate Now
                     </button>
@@ -518,7 +518,7 @@ function DetailPanel({
               {/* Voice & Session Analysis */}
               <section>
                 <p className="font-dm text-sm font-semibold text-[var(--a-ink)] flex items-center gap-1.5 mb-1">
-                  <Mic size={14} className="text-[#F47C20]" /> Voice & Session Analysis
+                  <Mic size={14} className="text-[var(--a-orange)]" /> Voice & Session Analysis
                 </p>
                 <p className="font-dm text-xs text-[var(--a-ink-3)] mb-3">
                   Record live or paste a transcript from the session. AI will detect mood, key issues, urgency, and recommended follow-ups.
@@ -531,7 +531,7 @@ function DetailPanel({
                     className={`flex items-center gap-1.5 px-3 py-2 text-sm font-dm font-semibold rounded-[var(--a-radius-control)] transition-colors ${
                       isRecording
                         ? "bg-red-100 text-red-600 hover:bg-red-200 animate-pulse"
-                        : "bg-[var(--a-info-bg)] text-[var(--a-blue)] hover:bg-[#2251A3] hover:text-white"
+                        : "bg-[var(--a-info-bg)] text-[var(--a-blue)] hover:bg-[var(--a-blue)] hover:text-white"
                     }`}
                   >
                     {isRecording ? <><MicOff size={13} /> Stop Recording</> : <><Mic size={13} /> Record Voice</>}
@@ -662,7 +662,7 @@ function DetailPanel({
               <button
                 onClick={handleSaveMeetingLink}
                 disabled={busy === "link"}
-                className="px-3 py-2.5 bg-[var(--a-info-bg)] text-[var(--a-blue)] text-sm font-dm rounded-[var(--a-radius-control)] hover:bg-[#2251A3] hover:text-white transition-colors disabled:opacity-50"
+                className="px-3 py-2.5 bg-[var(--a-info-bg)] text-[var(--a-blue)] text-sm font-dm rounded-[var(--a-radius-control)] hover:bg-[var(--a-blue)] hover:text-white transition-colors disabled:opacity-50"
               >
                 {busy === "link" ? <Loader2 size={14} className="animate-spin" /> : "Save"}
               </button>
@@ -682,7 +682,7 @@ function DetailPanel({
           {/* Reschedule note (if a new time was suggested) */}
           {appt.notes && appt.notes.startsWith("[Reschedule suggested]") && (
             <section className="bg-[#FEF0E3] border border-orange-100 rounded-[var(--a-radius-control)] p-4">
-              <p className="font-dm text-xs font-semibold text-[#F47C20] uppercase mb-1 flex items-center gap-1.5">
+              <p className="font-dm text-xs font-semibold text-[var(--a-orange)] uppercase mb-1 flex items-center gap-1.5">
                 <CalendarClock size={12} /> Reschedule Suggested
               </p>
               <p className="font-dm text-sm text-[var(--a-ink-2)]">{appt.notes.replace("[Reschedule suggested] ", "")}</p>
@@ -707,7 +707,7 @@ function DetailPanel({
               <button
                 onClick={handleConfirm}
                 disabled={!!busy}
-                className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-[var(--a-navy)] text-white text-sm font-dm font-semibold rounded-[var(--a-radius-control)] hover:bg-[#2251A3] transition-colors disabled:opacity-60"
+                className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-[var(--a-navy)] text-white text-sm font-dm font-semibold rounded-[var(--a-radius-control)] hover:bg-[var(--a-blue)] transition-colors disabled:opacity-60"
               >
                 {busy === "confirm" ? <Loader2 size={14} className="animate-spin" /> : <CheckCircle size={14} />}
                 Confirm & Send Meeting Email
@@ -719,7 +719,7 @@ function DetailPanel({
               <button
                 onClick={handleResendEmail}
                 disabled={!!busy}
-                className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-[var(--a-info-bg)] text-[var(--a-blue)] text-sm font-dm font-semibold rounded-[var(--a-radius-control)] hover:bg-[#2251A3] hover:text-white transition-colors disabled:opacity-60"
+                className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-[var(--a-info-bg)] text-[var(--a-blue)] text-sm font-dm font-semibold rounded-[var(--a-radius-control)] hover:bg-[var(--a-blue)] hover:text-white transition-colors disabled:opacity-60"
               >
                 {busy === "resend" ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
                 Resend Confirmation Email
@@ -734,7 +734,7 @@ function DetailPanel({
                   className="w-full flex items-center justify-between gap-2 px-4 py-3 text-sm font-dm font-semibold text-[var(--a-ink)] hover:bg-[var(--a-surface-2)] transition-colors"
                 >
                   <span className="flex items-center gap-2">
-                    <CalendarClock size={14} className="text-[#F47C20]" />
+                    <CalendarClock size={14} className="text-[var(--a-orange)]" />
                     Suggest a New Time
                   </span>
                   <span className="text-[var(--a-ink-3)] text-xs">{showReschedule ? "▲" : "▼"}</span>

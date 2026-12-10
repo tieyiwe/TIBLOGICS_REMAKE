@@ -11,7 +11,7 @@ export default function AppointmentsError({ error, reset }: { error: Error; rese
       <div className="flex gap-3">
         <button
           onClick={reset}
-          className="px-4 py-2 bg-[#2251A3] text-white text-sm font-dm rounded-[var(--a-radius-control)] hover:bg-[var(--a-navy)] transition-colors"
+          className="px-4 py-2 bg-[var(--a-blue)] text-white text-sm font-dm rounded-[var(--a-radius-control)] hover:bg-[var(--a-navy)] transition-colors"
         >
           Try again
         </button>
