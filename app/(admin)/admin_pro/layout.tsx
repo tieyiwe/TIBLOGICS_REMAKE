@@ -12,7 +12,16 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
   manifest: "/admin-app.webmanifest",
   appleWebApp: { capable: true, title: "TIB Admin", statusBarStyle: "default" },
-  icons: { apple: "/pwa/admin-apple-touch.png" },
+  // Its own favicon: the mark on deep ink (public/admin-icon.svg), unlike the
+  // public site's white one, so admin tabs are told apart at a glance.
+  icons: {
+    icon: [
+      { url: "/admin-icon.svg", type: "image/svg+xml" },
+      { url: "/pwa/admin-96.png", type: "image/png", sizes: "96x96" },
+    ],
+    shortcut: "/pwa/admin-96.png",
+    apple: "/pwa/admin-apple-touch.png",
+  },
 };
 export const viewport: Viewport = { themeColor: "#0B1726", viewportFit: "cover" };
 
