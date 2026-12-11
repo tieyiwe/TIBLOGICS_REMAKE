@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Award, Check, ShieldCheck } from "lucide-react";
+import { ArrowRight, Award, Building2, Check, ShieldCheck } from "lucide-react";
 import { accent } from "@/components/public/accent";
 import LevelPicker from "@/components/learn/LevelPicker";
 import Reveal from "@/components/learn/Reveal";
@@ -176,6 +176,13 @@ export default async function ArfaPage({ searchParams }: Props) {
                 {t("learn.box.teamsCta", { price: fmtPrice(Math.min(teamPricing.seatPriceCents, ...teamPricing.tiers.map((x) => x.seatPriceCents)), locale) })}
               </Link>
             </div>
+            <Link
+              href="/arfa/organizations"
+              className="mt-4 inline-flex items-center gap-2 rounded-full border border-[#F9A96B]/35 bg-[#E8731C]/10 px-4 py-2 text-[13.5px] font-semibold text-[#FBD3B0] transition-colors hover:bg-[#E8731C]/20"
+              data-testid="hero-organizations"
+            >
+              <Building2 size={15} aria-hidden /> {t("arfa.p.org.hero")} <ArrowRight size={14} aria-hidden />
+            </Link>
             <p className="mt-4 text-[13.5px] text-white/55">
               {FOUNDING_PRICING && (
                 <span className="mr-2 rounded-full bg-white/10 px-2.5 py-1 text-xs font-bold text-[#F9A96B]">{t("learn.billing.foundingRate")}</span>
@@ -268,6 +275,27 @@ export default async function ArfaPage({ searchParams }: Props) {
             </div>
           ))}
         </dl>
+      </section>
+
+      {/* Organizations: offer ARFA to members, staff or a community */}
+      <section className="mx-auto max-w-6xl px-4 pt-10" data-testid="arfa-org-band">
+        <div className="flex flex-col gap-5 rounded-[1.5rem] border border-[var(--border)] bg-white p-6 shadow-[0_20px_50px_-35px_rgba(11,23,38,0.35)] sm:p-8 md:flex-row md:items-center">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[var(--orange-light)] text-[#B4561A]">
+            <Building2 size={22} aria-hidden />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-[11.5px] font-bold uppercase tracking-[0.18em] text-[#B4561A]">{t("arfa.p.org.kicker")}</p>
+            <h2 className="mt-1 font-syne text-[1.35rem] font-semibold leading-snug tracking-[-0.01em] text-[var(--ink)] sm:text-[1.55rem]">{t("arfa.p.org.title")}</h2>
+            <p className="mt-1.5 max-w-2xl text-[14.5px] leading-relaxed text-[var(--ink2)]">{t("arfa.p.org.body")}</p>
+          </div>
+          <Link
+            href="/arfa/organizations"
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#0B1726] px-5 py-3 text-[14px] font-semibold text-white hover:bg-[#13294B]"
+            data-testid="org-band-cta"
+          >
+            {t("arfa.p.org.cta")} <ArrowRight size={15} aria-hidden />
+          </Link>
+        </div>
       </section>
 
       {pending && (
