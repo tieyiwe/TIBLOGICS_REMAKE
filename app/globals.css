@@ -13,7 +13,9 @@
     --orange-light:#FEF0E3;
     --ink:         #0D1B2A;
     --ink2:        #3A4A5C;
-    --ink3:        #7A8FA6;
+    /* Muted text. Was #7A8FA6 (3.3:1 on white); this shade keeps the hue
+       and passes WCAG AA 4.5:1 on white, --s2 and --s3. */
+    --ink3:        #5A6E84;
     --surface:     #FFFFFF;
     --s2:          #F4F7FB;
     --s3:          #E8EFF8;
@@ -36,7 +38,6 @@
     --accent-foreground: 222.2 47.4% 11.2%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
     --input: 214.3 31.8% 91.4%;
     --ring: 221.2 83.2% 53.3%;
     --chart-1: 12 76% 61%;
@@ -52,7 +53,9 @@
     @apply border-[#D2DCE8];
   }
   body {
-    @apply bg-white text-[#0D1B2A] font-dm;
+    @apply bg-[#FBFAF7] text-[#0B1726] font-dm;
+    font-feature-settings: "ss01", "cv11";
+    text-rendering: optimizeLegibility;
   }
   h1, h2, h3, h4, h5, h6 {
     @apply font-syne;
@@ -60,16 +63,27 @@
 }
 
 @layer components {
+  /* Premium system (2026-12): a deep ink button, a hairline outline button,
+     small spaced labels with an orange rule; orange is the accent, not the fill. */
   .section-tag {
-    @apply text-[0.67rem] font-bold tracking-[0.13em] uppercase text-[#F47C20];
+    @apply inline-flex items-center gap-2.5 text-[0.75rem] font-semibold tracking-[0.18em] uppercase text-[#B4560F];
+  }
+  .section-tag::before {
+    content: "";
+    @apply inline-block h-px w-6 bg-[#E8731C];
   }
 
   .btn-primary {
-    @apply bg-[#F47C20] hover:bg-[#E05F00] text-white font-semibold rounded-lg px-5 py-2.5 transition-colors duration-200 inline-flex items-center gap-2;
+    @apply bg-[#0B1726] hover:bg-[#13294B] text-white font-semibold rounded-full px-6 py-3 transition-all duration-200 inline-flex items-center gap-2 shadow-[0_1px_0_rgba(255,255,255,0.08)_inset,0_10px_24px_-12px_rgba(11,23,38,0.55)] hover:shadow-[0_1px_0_rgba(255,255,255,0.08)_inset,0_14px_28px_-12px_rgba(11,23,38,0.6)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8731C] focus-visible:ring-offset-2;
   }
 
   .btn-secondary {
-    @apply border-2 border-[#1B3A6B] text-[#1B3A6B] hover:bg-[#1B3A6B] hover:text-white rounded-lg px-5 py-2.5 font-semibold transition-colors duration-200 inline-flex items-center gap-2;
+    @apply border border-[#CFC6B8] bg-white/60 text-[#0B1726] hover:border-[#0B1726] hover:bg-white rounded-full px-6 py-3 font-semibold transition-all duration-200 inline-flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8731C] focus-visible:ring-offset-2;
+  }
+
+  /* The accent button, kept for the few places orange is the point (a sale, a scan). */
+  .btn-accent {
+    @apply bg-[#C2611A] hover:bg-[#A9520F] text-white font-semibold rounded-full px-6 py-3 transition-colors duration-200 inline-flex items-center gap-2;
   }
 
   .btn-ghost {
@@ -97,7 +111,7 @@
     background: #F4F7FB;
   }
   ::-webkit-scrollbar-thumb {
-    background: #D2DCE8;
+    background: #D9D2C6;
     border-radius: 3px;
   }
   ::-webkit-scrollbar-thumb:hover {
@@ -141,6 +155,19 @@
   }
 }
 
+/* "Live" dot (home page scanner): a soft green glow that breathes. It does not
+   move, so it stays on for visitors who reduce motion, just slower. */
+@keyframes live-glow {
+  /* The first shadow is the dot's orange ring (Tailwind ring-2), kept here
+     because the animated box-shadow replaces it. */
+  0% { box-shadow: 0 0 0 2px #F47C20, 0 0 0 2px rgba(34, 197, 94, 0.8); }
+  70% { box-shadow: 0 0 0 2px #F47C20, 0 0 0 9px rgba(34, 197, 94, 0); }
+  100% { box-shadow: 0 0 0 2px #F47C20, 0 0 0 2px rgba(34, 197, 94, 0); }
+}
+.live-pulse {
+  animation: live-glow 1.6s ease-in-out infinite;
+}
+
 /* Chat bubbles */
 .chat-bubble-user {
   @apply bg-[#1B3A6B] text-white rounded-2xl rounded-tr-sm px-4 py-2.5 max-w-[80%] text-sm font-dm;
@@ -159,6 +186,29 @@
 }
 .typing-dot:nth-child(2) { animation-delay: 0.2s; }
 .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+/* ── Browser translation resilience ─────────────────────────────────────────
+   Google Translate and other browser translators inject <font> elements around
+   translated text. <font> is display:inline by default, which breaks flex/grid
+   layouts when it becomes a direct child of a flex/grid container.
+   display:contents makes <font> transparent to the layout engine so its text
+   children act as if they were direct children — layouts stay intact. */
+font {
+  display: contents;
+}
+
+/* Prevent long translated words (German, Finnish, etc.) from overflowing */
+p, h1, h2, h3, h4, h5, h6, li, td, th, blockquote, label, span {
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* Flex children must be able to shrink below their content size so longer
+   translated text doesn't push siblings out of the container */
+.flex > *,
+.inline-flex > * {
+  min-width: 0;
+}
 
 /* ── Native mobile feel ─────────────────────────────────────────────────────── */
 
@@ -193,4 +243,500 @@ html {
 }
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   TIBLOGICS Learn — accessibility mode
+   Opt-in per student (Account → Preferences). The server stores the
+   preference; the member layout stamps data-a11y="true" on its wrapper.
+   Scoped to that wrapper so it never affects the marketing site or admin.
+   The matching +50% exam time is applied server-side at session creation.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+[data-a11y="true"] {
+  /* ~25% larger text throughout, via a root-scoped scale */
+  font-size: 1.25em;
+  line-height: 1.75;
+}
+
+/* Higher contrast: darken body text and borders against white surfaces */
+[data-a11y="true"] {
+  --ink2: #1F2D3D;
+  --ink3: #43566B;
+  --border: #9AAABC;
+}
+
+/* Minimum 48px touch targets on anything interactive */
+[data-a11y="true"] button,
+[data-a11y="true"] a[role="button"],
+[data-a11y="true"] select,
+[data-a11y="true"] summary,
+[data-a11y="true"] input[type="radio"],
+[data-a11y="true"] input[type="checkbox"] {
+  min-height: 48px;
+}
+
+[data-a11y="true"] button,
+[data-a11y="true"] a[role="button"],
+[data-a11y="true"] select {
+  min-width: 48px;
+}
+
+/* Radio and checkbox controls themselves, not just their rows */
+[data-a11y="true"] input[type="radio"],
+[data-a11y="true"] input[type="checkbox"] {
+  width: 24px;
+  height: 24px;
+  min-height: 24px;
+}
+
+/* Answer options are the most-clicked targets in the product */
+[data-a11y="true"] label:has(input[type="radio"]),
+[data-a11y="true"] label:has(input[type="checkbox"]) {
+  min-height: 48px;
+  align-items: center;
+}
+
+/* Visible focus ring — never rely on colour alone */
+[data-a11y="true"] :focus-visible {
+  outline: 3px solid #1B3A6B;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Underline links in body copy so they are not distinguished by colour only */
+[data-a11y="true"] p a,
+[data-a11y="true"] li a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Reduced motion, unconditionally — this is a stated promise of the mode,
+   not a request the OS setting should have to make on the learner's behalf */
+[data-a11y="true"] *,
+[data-a11y="true"] *::before,
+[data-a11y="true"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   TIBLOGICS Learn — course page motion
+   Extends the existing .anim-* conventions. Everything here is decorative:
+   content is fully visible and interactive without it, and every rule is
+   switched off for reduced-motion and accessibility mode at the bottom.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* Scroll reveal. Starts hidden, .is-visible is added by the Reveal component
+   when the element enters the viewport. */
+.learn-reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+.learn-reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+/* Once revealed, drop the hint so long pages don't hold dozens of layers */
+.learn-reveal.is-visible {
+  will-change: auto;
+}
+
+/* Entrance stagger for grids — set --stagger-index on each child */
+.learn-stagger > * {
+  animation: fadeInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--stagger-index, 0) * 70ms);
+}
+
+/* Card hover lift */
+.learn-lift {
+  transition:
+    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.learn-lift:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px -8px rgba(13, 27, 42, 0.18);
+}
+/* Keep keyboard users in parity with mouse users */
+.learn-lift:focus-within {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px -8px rgba(13, 27, 42, 0.18);
+}
+
+/* Phone tiles and sheets: a press feedback like a native app, and a sheet
+   that slides up from the bottom. */
+.learn-press {
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.learn-press:active {
+  transform: scale(0.97);
+}
+@keyframes learnSheetUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+@keyframes learnSheetFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.learn-sheet-up { animation: learnSheetUp 0.32s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.learn-sheet-fade { animation: learnSheetFade 0.2s ease both; }
+@media (prefers-reduced-motion: reduce) {
+  .learn-press:active { transform: none; }
+  .learn-sheet-up, .learn-sheet-fade { animation: none; }
+}
+
+/* Accordion panel expand */
+@keyframes learnAccordionOpen {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.learn-accordion-panel {
+  animation: learnAccordionOpen 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Chevron / plus rotation is handled inline via transition-transform */
+.learn-rotate {
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Progress ring draw-in. The dash offset is set inline per-instance, so the
+   animation runs from "empty" to whatever that value is. */
+@keyframes learnRingDraw {
+  from { stroke-dashoffset: var(--ring-circumference); }
+}
+.learn-ring-progress {
+  animation: learnRingDraw 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Hero content rise */
+.learn-hero > * {
+  animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--stagger-index, 0) * 90ms);
+}
+
+/* Gentle pulse for the exam clock in its final minutes. Opacity only —
+   no layout movement, so it draws the eye without being disorienting. */
+@keyframes learnUrgentPulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.55; }
+}
+.learn-urgent {
+  animation: learnUrgentPulse 1.4s ease-in-out infinite;
+}
+
+/* ── Motion off ────────────────────────────────────────────────────────────
+   Both triggers collapse every rule above to its final state. Content must
+   never depend on an animation having run to become visible. */
+@media (prefers-reduced-motion: reduce) {
+  .learn-reveal,
+  .learn-reveal.is-visible {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .learn-stagger > *,
+  .learn-hero > *,
+  .learn-accordion-panel,
+  .learn-ring-progress,
+  .learn-urgent {
+    animation: none;
+  }
+  .learn-lift,
+  .learn-lift:hover,
+  .learn-lift:focus-within,
+  .learn-rotate {
+    transition: none;
+    transform: none;
+  }
+  .learn-lift:hover,
+  .learn-lift:focus-within {
+    box-shadow: 0 12px 28px -8px rgba(13, 27, 42, 0.18);
+  }
+}
+
+[data-a11y="true"] .learn-reveal,
+[data-a11y="true"] .learn-reveal.is-visible {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+[data-a11y="true"] .learn-stagger > *,
+[data-a11y="true"] .learn-hero > *,
+[data-a11y="true"] .learn-accordion-panel,
+[data-a11y="true"] .learn-ring-progress,
+[data-a11y="true"] .learn-urgent {
+  animation: none;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   TIBLOGICS Learn — gamification (toasts, level-up, quest map, stars)
+   Decorative only: every element is fully visible without its animation, and
+   all of it is switched off for reduced motion and accessibility mode.
+   ═══════════════════════════════════════════════════════════════════════ */
+@keyframes gameToastIn {
+  from { opacity: 0; transform: translateY(16px) scale(0.96); }
+  to   { opacity: 1; transform: none; }
+}
+.game-toast {
+  animation: gameToastIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes gamePop {
+  0%   { transform: scale(0.4); }
+  60%  { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+.game-xp-pop,
+.game-badge-pop,
+.game-star-pop {
+  display: inline-flex;
+  animation: gamePop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation-delay: var(--pop-delay, 0ms);
+}
+@keyframes gameModalIn {
+  from { opacity: 0; transform: translateY(24px) scale(0.94); }
+  to   { opacity: 1; transform: none; }
+}
+.game-modal {
+  animation: gameModalIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes gameHerePulse {
+  0%   { box-shadow: 0 0 0 0 var(--here, rgba(244, 124, 76, 0.55)); }
+  70%  { box-shadow: 0 0 0 12px rgba(244, 124, 76, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(244, 124, 76, 0); }
+}
+.game-here {
+  animation: gameHerePulse 1.8s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-toast,
+  .game-xp-pop,
+  .game-badge-pop,
+  .game-star-pop,
+  .game-modal,
+  .game-here {
+    animation: none;
+  }
+}
+[data-a11y="true"] .game-toast,
+[data-a11y="true"] .game-xp-pop,
+[data-a11y="true"] .game-badge-pop,
+[data-a11y="true"] .game-star-pop,
+[data-a11y="true"] .game-modal,
+[data-a11y="true"] .game-here {
+  animation: none;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Accessibility (WCAG 2.2 AA)
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* Muted grey text written as a literal colour (text-[#7A8FA6]) all over the
+   site measured 3.3:1 on white. Remapped here to the --ink3 shade rather than
+   editing a hundred files; on the dark navy surfaces, where the light grey is
+   the one that passes, it keeps its original colour. */
+.text-\[\#7A8FA6\] {
+  color: #5A6E84;
+}
+:is(.bg-\[\#0D1B2A\], .bg-\[\#1B3A6B\], .bg-\[\#0A1628\], .bg-\[var\(--ink\)\], .bg-\[var\(--blue\)\], footer) .text-\[\#7A8FA6\] {
+  color: #7A8FA6;
+}
+
+/* Honour the system "reduce motion" setting everywhere, not only where a
+   component remembered to. Content never depends on an animation running. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  /* The exception: the "live" dot's glow does not move anything, so it keeps
+     breathing, slowly. (A class outranks * at equal !important.) */
+  .live-pulse {
+    animation-duration: 3s !important;
+    animation-iteration-count: infinite !important;
+  }
+}
+
+/* Lesson narration ("Listen", components/a11y/LessonListen.tsx): a light
+   tint on the paragraph being read. The sentence itself is marked with the
+   CSS Custom Highlight API; that ::highlight() rule lives in the component
+   because the CSS build here does not parse it yet. */
+[data-narrating] {
+  background-color: rgba(255, 224, 138, 0.28);
+  border-radius: 4px;
+  box-shadow: 0 0 0 4px rgba(255, 224, 138, 0.28);
+}
+
+/* ── Reading preferences (components/a11y/ReadingPrefsPanel.tsx) ──────────
+   data-rp-* attributes on <html>, set only on /learn pages. */
+
+/* Fonts: self-hosted Atkinson Hyperlegible and OpenDyslexic (OFL). Code
+   keeps its monospace font. */
+html[data-rp-font="atkinson"] body :not(code, pre, kbd, samp, code *, pre *, .font-mono),
+html[data-rp-font="atkinson"] body {
+  font-family: var(--rp-font-atkinson, Verdana), Verdana, Tahoma, sans-serif !important;
+}
+html[data-rp-font="dyslexic"] body :not(code, pre, kbd, samp, code *, pre *, .font-mono),
+html[data-rp-font="dyslexic"] body {
+  font-family: var(--rp-font-dyslexic, Verdana), Verdana, Tahoma, sans-serif !important;
+}
+
+/* Text size: scales everything sized in rem. */
+html[data-rp-size="112"] { font-size: 112.5%; }
+html[data-rp-size="125"] { font-size: 125%; }
+html[data-rp-size="150"] { font-size: 150%; }
+
+/* Line spacing (WCAG 1.4.12 asks that 1.5 never breaks the page). */
+html[data-rp-line="relaxed"] body :is(p, li, dd, dt, blockquote, td, th, label, figcaption, summary) {
+  line-height: 1.9 !important;
+}
+html[data-rp-line="loose"] body :is(p, li, dd, dt, blockquote, td, th, label, figcaption, summary) {
+  line-height: 2.3 !important;
+}
+
+/* Letter and word spacing ("wider" is the WCAG 1.4.12 test value). */
+html[data-rp-letter="wide"] body :is(p, li, dd, dt, blockquote, td, th, label, figcaption, summary, h1, h2, h3, h4, h5, h6, a, span, strong, em, button) {
+  letter-spacing: 0.06em !important;
+  word-spacing: 0.1em !important;
+}
+html[data-rp-letter="wider"] body :is(p, li, dd, dt, blockquote, td, th, label, figcaption, summary, h1, h2, h3, h4, h5, h6, a, span, strong, em, button) {
+  letter-spacing: 0.12em !important;
+  word-spacing: 0.16em !important;
+}
+
+/* High contrast: darker text, firmer borders, underlined links, a strong
+   focus ring. Brand colours stay; only their weaker neighbours change. */
+html[data-rp-contrast="high"] {
+  --ink2: #17222E;
+  --ink3: #2E3D4E;
+  --border: #6B7F95;
+  --s2: #FFFFFF;
+  --s3: #EEF2F7;
+}
+html[data-rp-contrast="high"] body {
+  background: #FFFFFF;
+}
+html[data-rp-contrast="high"] main a:not([class*="rounded-full"]):not([role="button"]) {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+html[data-rp-contrast="high"] .text-\[\#7A8FA6\] {
+  color: #2E3D4E;
+}
+html[data-rp-contrast="high"] :focus-visible {
+  outline: 3px solid #0D1B2A !important;
+  outline-offset: 2px;
+}
+
+/* Reduced motion, whatever the system setting says. */
+html[data-rp-motion="reduce"] *,
+html[data-rp-motion="reduce"] *::before,
+html[data-rp-motion="reduce"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Focus mode: hide the lesson outline and side panels; the lesson takes a
+   single comfortable reading column. */
+html[data-rp-focus="on"] [data-focus-hide] {
+  display: none !important;
+}
+html[data-rp-focus="on"] [data-focus-grid] {
+  display: block !important;
+  max-width: 48rem;
+  margin-inline: auto;
+}
+
+/* ── Premium public site (2026-12) ─────────────────────────────────────────
+   One look across every public page without rewriting each one: refined
+   serif headline weights, warm ivory in place of the cool greys, deep ink in
+   place of the older royal navy. Scoped to the public site's <main>. */
+#main-content :is(h1, h2, h3)[class~="font-syne"] {
+  letter-spacing: -0.015em;
+}
+#main-content :is(h1, h2)[class~="font-syne"]:is([class~="font-extrabold"], [class~="font-black"], [class~="font-bold"]) {
+  font-weight: 600;
+}
+#main-content :is(.bg-\[\#F4F7FB\], .bg-\[\#F6F8FB\], .bg-\[var\(--s2\)\]) {
+  background-color: #F6F2EC;
+}
+#main-content :is(.bg-\[\#1B3A6B\], .bg-\[\#0D1B2A\]) {
+  background-color: #0B1726;
+}
+#main-content :is(.border-\[\#D2DCE8\], .border-\[\#E3E9F2\], .border-\[\#E8EFF8\]) {
+  border-color: #E7E0D5;
+}
+#main-content .text-\[\#0D1B2A\] {
+  color: #0B1726;
+}
+
+/* Holiday snowfall (components/public/HolidaySnow.tsx): soft blue-white
+   flakes, visible on ivory and on the dark sections alike. */
+.snowflake {
+  position: absolute;
+  top: -24px;
+  display: block;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 35%, #ffffff 0%, #E3ECF7 55%, rgba(186,206,232,0.6) 100%);
+  box-shadow: 0 0 6px rgba(120,150,195,0.35);
+  animation-name: snowfall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+.snowflake[data-glyph] {
+  background: none;
+  box-shadow: none;
+  color: #A9C0DE;
+  line-height: 1;
+  text-shadow: 0 0 6px rgba(255,255,255,0.9);
+}
+@keyframes snowfall {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(calc(var(--drift, 0px) * 0.6), 52vh, 0) rotate(180deg); }
+  100% { transform: translate3d(var(--drift, 0px), 106vh, 0) rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .snowflake { display: none; }
+}
+
+/* ── ARFA theme ────────────────────────────────────────────────────────────
+   The academy (/arfa and the learner app /learn) in the site's premium
+   palette: warm ivory canvas, deep ink, one orange accent. It only renames
+   the shared tokens inside .arfa-theme, and steps aside when a learner turns
+   on high contrast or the accessibility mode, whose own colours then apply. */
+html:not([data-rp-contrast="high"]):not([data-a11y="true"]) .arfa-theme {
+  --ink: #0B1726;
+  --ink2: #3A4A5E;
+  --ink3: #5E6B7C;
+  --s2: #F7F5F1;
+  --s3: #EFEAE1;
+  --border: #E7E0D5;
+  --blue-light: #EEF2FA;
+  --orange-light: #FBEEE2;
+  --orange2: #B4561A;
+}
+.arfa-theme [class~="font-black"]:is(h1, h2) {
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+/* Cards across the learner app: softer edge, a gentle lift on hover. */
+html:not([data-rp-contrast="high"]) .arfa-theme :is(.rounded-2xl, .rounded-3xl)[class~="bg-white"][class*="border"] {
+  box-shadow: 0 1px 2px rgba(11, 23, 38, 0.04);
 }

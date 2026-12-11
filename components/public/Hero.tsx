@@ -1,100 +1,146 @@
 import Link from "next/link";
+import { ArrowRight, Check, FileText, Eye, KeyRound, LifeBuoy, Radar } from "lucide-react";
+import ScanLauncher from "./ScanLauncher";
+import { getT } from "@/lib/i18n/server";
+import { accent } from "./accent";
 
-const projectCards = [
-  { emoji: "🧠", title: "First Principles Problem Solving", subtitle: "Strip assumptions. Rebuild from truth.", badge: "Our Method", badgeClass: "bg-[#EBF0FA] text-[#2251A3]" },
-  { emoji: "🎯", title: "Design Is How It Works", subtitle: "Functionality is the real aesthetic.", badge: "Our Standard", badgeClass: "bg-[#FEF0E3] text-[#F47C20]" },
-  { emoji: "💡", title: "If You Can Think It, We Build It", subtitle: "Your vision, engineered into reality.", badge: "Our Promise", badgeClass: "bg-green-100 text-green-700" },
-  { emoji: "⚡", title: "Real Solutions, Not Buzzwords", subtitle: "Measurable outcomes. Zero hype.", badge: "Our Commitment", badgeClass: "bg-purple-100 text-purple-700" },
+// Products built in-house, the same list the footer carries. Worded as "built
+// in-house" rather than "trusted by", which would imply client logos we don't
+// show. Only names with a real destination are links.
+const BUILT: { name: string; href?: string }[] = [
+  { name: "InStory" },
+  { name: "CareFlow AI" },
+  { name: "ShipFrica" },
+  { name: "ARFA Academy", href: "/arfa" },
+  { name: "RoofGuard" },
+  { name: "Tibintel", href: "https://tibintel.com" },
+  { name: "AI Central" },
+  { name: "Blindwhisper", href: "https://blindwhisper.com" },
+  { name: "Goal Tester", href: "https://goaltester.com" },
 ];
 
-export default function Hero() {
+const PROMISES = [
+  { n: 1, Icon: FileText },
+  { n: 2, Icon: Eye },
+  { n: 3, Icon: KeyRound },
+  { n: 4, Icon: LifeBuoy },
+];
+
+/** The home hero: one promise, one main action, and four commitments that are true of every project. */
+export default async function Hero() {
+  const t = await getT();
   return (
-    <section className="pt-32 sm:pt-48 md:pt-56 pb-16 bg-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+    <section className="relative overflow-hidden pt-28 pb-16 sm:pt-36 sm:pb-24" data-testid="home-hero">
+      {/* Backdrop: warm ivory with a soft glow and a faint grid, quiet but deep. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(42% 48% at 92% 4%, rgba(232,115,28,0.10), transparent 70%), radial-gradient(38% 46% at 0% 30%, rgba(34,81,163,0.07), transparent 70%), linear-gradient(180deg, #FBFAF7 0%, #F6F2EC 100%)",
+        }}
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 opacity-[0.5]"
+        style={{
+          backgroundImage: "linear-gradient(rgba(11,23,38,0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(11,23,38,0.045) 1px, transparent 1px)",
+          backgroundSize: "56px 56px",
+          maskImage: "radial-gradient(55% 60% at 75% 20%, black, transparent 75%)",
+          WebkitMaskImage: "radial-gradient(55% 60% at 75% 20%, black, transparent 75%)",
+        }}
+      />
 
-          {/* Left column */}
-          <div className="flex flex-col gap-6">
-            <div className="anim-fade-in inline-flex items-center gap-2 self-start bg-[#FEF0E3] border border-[#F47C20]/30 rounded-full px-3 py-1.5">
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-[1.25fr_1fr] lg:items-center lg:gap-16">
+          <div>
+            <p className="anim-fade-in inline-flex items-center gap-2 rounded-full border border-[#E2DBD0] bg-white/80 px-3.5 py-1.5 font-dm text-[12px] font-semibold tracking-wide text-[#3A4A5C] shadow-[0_1px_2px_rgba(11,23,38,0.05)] backdrop-blur">
               <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#F47C20] opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#F47C20]" />
+                <span className="absolute inline-flex h-full w-full rounded-full bg-[#E8731C] opacity-40 motion-safe:animate-ping" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-[#E8731C]" />
               </span>
-              <span className="text-[#F47C20] text-xs font-semibold font-dm tracking-wide">
-                AI-First Agency · Serving Businesses &amp; Individual Builders
-              </span>
-            </div>
-
-            <h1
-              className="anim-fade-up font-syne font-extrabold text-3xl md:text-4xl lg:text-[3rem] tracking-tight leading-[1.15] text-[#0D1B2A]"
-              style={{ animationDelay: "0.1s" }}
-            >
-              We build{" "}
-              <span
-                className="font-display font-semibold italic text-[#2251A3]"
-                style={{ fontSize: "1.1em", letterSpacing: "-0.01em" }}
-              >
-                digital and AI solutions
-              </span>
-              <br className="hidden sm:block" />
-              {" "}that eliminate inefficiency, automate the routine,
-              <br className="hidden sm:block" />
-              {" "}and solve{" "}
-              <span
-                className="font-display font-bold italic"
-                style={{
-                  fontSize: "1.1em",
-                  letterSpacing: "-0.01em",
-                  background: "linear-gradient(95deg, #F47C20 0%, #e05500 60%, #c44600 100%)",
-                  WebkitBackgroundClip: "text",
-                  WebkitTextFillColor: "transparent",
-                  backgroundClip: "text",
-                }}
-              >
-                what&apos;s actually holding your business back.
-              </span>
-            </h1>
-
-            <p
-              className="anim-fade-up font-dm font-light text-lg text-[#3A4A5C] leading-relaxed max-w-xl"
-              style={{ animationDelay: "0.2s" }}
-            >
-              TIBLOGICS is an AI implementation and digital solutions agency
-              rooted in North America and Africa — and open to partnering with
-              businesses anywhere in the world.
+              {t("home.p.badge")}
             </p>
-
-            <div
-              className="anim-fade-up flex flex-wrap gap-3"
-              style={{ animationDelay: "0.3s" }}
+            <h1
+              className="anim-fade-up mt-6 font-syne text-[2.55rem] font-semibold leading-[1.05] tracking-[-0.02em] text-[#0B1726] [text-wrap:balance] sm:text-[3.6rem] lg:text-[4.1rem]"
+              style={{ animationDelay: "0.06s" }}
             >
-              <Link href="/tools" className="btn-primary">Try Smart Tools</Link>
-              <Link href="/book" className="btn-secondary">Get AI Assessment ↗</Link>
+              {accent(t("home.p.title"), (words, i) => (
+                <span key={i} className="font-display italic font-semibold text-[#C2611A]">
+                  {words}
+                </span>
+              ))}
+            </h1>
+            <p className="anim-fade-up mt-6 max-w-xl font-dm text-[17px] leading-relaxed text-[#43546A] sm:text-lg" style={{ animationDelay: "0.12s" }}>
+              {t("home.p.lead")}
+            </p>
+            {/* The scanners, in the first screen: type a site, scan now. */}
+            <div className="anim-fade-up mt-8 max-w-xl" style={{ animationDelay: "0.16s" }} data-testid="home-hero-scan">
+              <p className="mb-2.5 inline-flex items-center gap-2 font-dm text-[13px] font-semibold text-[#0B1726]">
+                <Radar size={15} className="text-[#C2611A]" aria-hidden /> {t("site.scan.heroKicker")}
+              </p>
+              <ScanLauncher variant="hero" />
+            </div>
+            <div className="anim-fade-up mt-6 flex flex-col gap-3 sm:flex-row" style={{ animationDelay: "0.18s" }}>
+              <Link href="/book" className="btn-primary justify-center text-[15px]" data-track="cta-book-call-hero">
+                {t("home.p.ctaBook")} <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+              <Link href="/services" className="btn-secondary justify-center text-[15px]">
+                {t("home.p.ctaServices")}
+              </Link>
+            </div>
+            <ul className="anim-fade-up mt-6 flex flex-wrap gap-x-5 gap-y-2" style={{ animationDelay: "0.22s" }}>
+              {[1, 2, 3].map((n) => (
+                <li key={n} className="inline-flex items-center gap-1.5 font-dm text-[13.5px] text-[#4A5A6E]">
+                  <Check size={15} className="text-[#2E7D5B]" aria-hidden /> {t(`home.p.reassure.${n}`)}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* What every client can count on: true of every project, no invented numbers. */}
+          <div className="anim-fade-up relative" style={{ animationDelay: "0.2s" }}>
+            <div aria-hidden className="absolute -inset-4 rounded-[2rem] bg-gradient-to-br from-white/60 to-transparent blur-2xl" />
+            <div className="relative rounded-[1.75rem] border border-[#E7E0D5] bg-white/90 p-6 shadow-[0_40px_80px_-40px_rgba(11,23,38,0.35)] backdrop-blur sm:p-8" data-testid="home-promises">
+              <p className="section-tag">{t("home.p.promise.kicker")}</p>
+              <ul className="mt-6 space-y-5">
+                {PROMISES.map(({ n, Icon }) => (
+                  <li key={n} className="flex gap-4">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#EFE7DB] bg-[#FBF7F1] text-[#C2611A]">
+                      <Icon size={18} aria-hidden />
+                    </span>
+                    <span>
+                      <span className="block font-dm text-[15px] font-semibold text-[#0B1726]">{t(`home.p.promise.${n}.title`)}</span>
+                      <span className="mt-0.5 block font-dm text-[14px] leading-relaxed text-[#5A6A7E]">{t(`home.p.promise.${n}.body`)}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
+        </div>
 
-          {/* Right column — project cards */}
-          <div className="flex flex-col gap-3">
-            {projectCards.map((card, i) => (
-              <div
-                key={card.title}
-                className="anim-fade-up bg-white border border-[#D2DCE8] rounded-2xl p-4 flex items-center gap-3 hover:translate-x-1 transition-transform duration-200 cursor-default"
-                style={{ animationDelay: `${(i + 1) * 0.1}s` }}
-              >
-                <div className="flex-shrink-0 w-10 h-10 rounded-full bg-[#F4F7FB] flex items-center justify-center text-lg">
-                  {card.emoji}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="font-syne font-bold text-sm text-[#0D1B2A] leading-snug">{card.title}</p>
-                  <p className="text-xs text-[#7A8FA6] mt-0.5">{card.subtitle}</p>
-                </div>
-                <span className={`flex-shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${card.badgeClass}`}>
-                  {card.badge}
-                </span>
-              </div>
+        {/* Proof: products we designed, built and run */}
+        <div className="mt-20 sm:mt-24">
+          <p className="text-center font-dm text-[11px] font-semibold uppercase tracking-[0.22em] text-[#7E8DA0]">{t("home.p.built")}</p>
+          <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-10 gap-y-4 sm:gap-x-14">
+            {BUILT.map(({ name, href }) => (
+              <li key={name} className="font-syne text-[19px] font-semibold tracking-tight text-[#0B1726]/45">
+                {href ? (
+                  <a href={href} {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="transition-colors hover:text-[#0B1726]">
+                    {name}
+                  </a>
+                ) : (
+                  name
+                )}
+              </li>
             ))}
-          </div>
-
+            <li>
+              <Link href="/products" className="group inline-flex items-center gap-1.5 font-display text-[20px] font-semibold italic text-[#C2611A] transition-colors hover:text-[#A9520F]" data-testid="home-built-more">
+                {t("home.p.builtMore")} <ArrowRight size={15} aria-hidden className="transition-transform group-hover:translate-x-0.5" />
+              </Link>
+            </li>
+          </ul>
         </div>
       </div>
     </section>
