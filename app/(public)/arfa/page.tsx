@@ -140,10 +140,7 @@ export default async function ArfaPage({ searchParams }: Props) {
               <span className="sr-only">{brand}. </span>
               {em(t("arfa.p.title"), "font-display italic text-[#F9A96B]")}
             </h1>
-            <p className="mt-6 max-w-xl text-[17px] leading-relaxed text-white/70 sm:text-lg" style={{ "--stagger-index": 2 } as React.CSSProperties}>
-              {t("arfa.p.lead")}
-            </p>
-            <ul className="mt-6 flex flex-wrap gap-2" style={{ "--stagger-index": 2 } as React.CSSProperties} data-testid="arfa-chips">
+            <ul className="mt-7 flex flex-wrap gap-2" style={{ "--stagger-index": 2 } as React.CSSProperties} data-testid="arfa-chips">
               <li className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.05] px-3 py-1.5 text-[13px] text-white/85" data-testid="live-sessions-badge">
                 <span className="relative flex h-2 w-2" aria-hidden>
                   <span className="absolute inline-flex h-full w-full rounded-full bg-[#22C55E] opacity-70 motion-safe:animate-ping" />
@@ -255,6 +252,32 @@ export default async function ArfaPage({ searchParams }: Props) {
                 ))}
               </ul>
             </div>
+
+            {/* The Tilo Vision Scholarship, in the first screen */}
+            <div
+              className="relative mt-8 flex items-start gap-4 rounded-[1.25rem] border border-white/15 bg-white/[0.06] p-5 backdrop-blur-sm sm:mt-10"
+              data-testid="hero-scholarship"
+            >
+              <span className="shrink-0 rounded-full bg-white p-0.5 shadow-[0_8px_24px_-10px_rgba(232,115,28,0.7)]">
+                <ScholarSeal size={44} />
+              </span>
+              <div className="min-w-0">
+                <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#F9A96B]">{t("arfa.p.sch.kicker")}</p>
+                <p className="mt-1 font-syne text-[17px] font-semibold leading-snug text-white">{t("arfa.p.sch.title")}</p>
+                <p className="mt-1 text-[13.5px] leading-relaxed text-white/65">{t("arfa.p.sch.body")}</p>
+                <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13.5px] font-semibold">
+                  <Link href="/tilo-vision-scholarship" className="inline-flex items-center gap-1 text-[#F9A96B] hover:underline" data-testid="hero-scholarship-apply">
+                    {t("arfa.p.sch.apply")} <ArrowRight size={13} aria-hidden />
+                  </Link>
+                  <Link href="/arfa/about#sponsor" className="text-white/80 hover:text-white hover:underline">
+                    {t("arfa.p.sch.sponsor")}
+                  </Link>
+                  <Link href="/arfa/about#scholarship" className="text-white/80 hover:text-white hover:underline" data-testid="hero-scholarship-story">
+                    {t("arfa.p.sch.story")}
+                  </Link>
+                </p>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -275,6 +298,55 @@ export default async function ArfaPage({ searchParams }: Props) {
             </div>
           ))}
         </dl>
+      </section>
+
+      {/* About ARFA: what it is, why it exists, what it stands for (the full story: /arfa/about) */}
+      <section className="mx-auto max-w-6xl px-4 pt-16 sm:pt-20" id="about" data-testid="arfa-about">
+        <div className="grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:items-start">
+          <div>
+            <p className="section-tag">{t("arfaAbout.kicker")}</p>
+            <h2 className="mt-3 font-syne text-[2rem] font-semibold leading-[1.1] tracking-[-0.015em] text-[var(--ink)] sm:text-[2.6rem]">
+              AR<span className="text-[#B4561A]">FA</span>: <span className="font-display italic font-semibold text-[#B4561A]">{t("arfaAbout.title")}</span>
+            </h2>
+            <p className="mt-5 text-[17px] leading-relaxed text-[var(--ink)]">{t("arfaAbout.lead")}</p>
+            <p className="mt-4 text-[15.5px] leading-relaxed text-[var(--ink2)]">{t("arfaAbout.what.p1")}</p>
+            <Link href="/arfa/about" className="mt-6 inline-flex items-center gap-1.5 text-[15px] font-semibold text-[var(--ink)] underline-offset-4 hover:underline" data-testid="arfa-about-more">
+              {t("arfa.p.about.more")} <ArrowRight size={15} aria-hidden />
+            </Link>
+          </div>
+          <div className="relative overflow-hidden rounded-[1.75rem] bg-[#0B1726] p-7 text-white sm:p-8">
+            <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 h-60 w-60 rounded-full bg-[#E8731C]/25 blur-3xl" />
+            <p className="relative text-[11.5px] font-bold uppercase tracking-[0.2em] text-[#F9A96B]">{t("arfaAbout.mission.title")}</p>
+            <p className="relative mt-3 font-syne text-[1.35rem] font-semibold leading-snug sm:text-[1.5rem]">{t("arfaAbout.mission.body")}</p>
+            <ul className="relative mt-7 grid gap-x-6 gap-y-5 border-t border-white/10 pt-6 sm:grid-cols-2">
+              {[1, 2, 3, 4].map((n) => (
+                <li key={n}>
+                  <p className="flex items-center gap-2 text-[14.5px] font-semibold">
+                    <Check size={15} className="text-[#F9A96B]" aria-hidden /> {t(`arfaAbout.values.${n}.title`)}
+                  </p>
+                  <p className="mt-1 text-[13px] leading-relaxed text-white/65">{t(`arfaAbout.values.${n}.body`)}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+        {/* The scholarship, as part of the story */}
+        <div className="mt-8 flex flex-col gap-5 rounded-[1.5rem] border border-[#F1D9C3] bg-gradient-to-r from-[#FFF8F1] to-white p-6 sm:flex-row sm:items-center sm:p-7" data-testid="arfa-about-scholarship">
+          <ScholarSeal size={56} />
+          <div className="min-w-0 flex-1">
+            <p className="text-[11.5px] font-bold uppercase tracking-[0.18em] text-[#B4561A]">{t("arfaAbout.scholar.kicker")}</p>
+            <p className="mt-1 font-syne text-[1.3rem] font-semibold text-[var(--ink)]">{t("arfaAbout.scholar.title")}</p>
+            <p className="mt-1.5 max-w-3xl text-[14.5px] leading-relaxed text-[var(--ink2)]">{t("arfaAbout.scholar.lead")}</p>
+          </div>
+          <div className="flex shrink-0 flex-col gap-2 sm:items-end">
+            <Link href="/tilo-vision-scholarship" className="inline-flex items-center justify-center gap-2 rounded-full bg-[#0B1726] px-5 py-2.5 text-[14px] font-semibold text-white hover:bg-[#13294B]">
+              {t("arfaAbout.scholar.apply")} <ArrowRight size={14} aria-hidden />
+            </Link>
+            <Link href="/arfa/about#sponsor" className="text-center text-[13.5px] font-semibold text-[#B4561A] hover:underline">
+              {t("arfa.p.sch.sponsor")}
+            </Link>
+          </div>
+        </div>
       </section>
 
       {/* Organizations: offer ARFA to members, staff or a community */}
@@ -309,6 +381,7 @@ export default async function ArfaPage({ searchParams }: Props) {
       <section id="path" className="mx-auto max-w-6xl scroll-mt-28 px-4 pt-16 sm:pt-20">
         <p className="section-tag">{t("learn.box.pathEyebrow")}</p>
         <h2 className="mt-3 font-syne text-[2rem] font-semibold leading-tight tracking-[-0.015em] text-[var(--ink)] sm:text-[2.5rem]">{t("learn.box.pathTitle")}</h2>
+        <p className="mt-4 max-w-3xl text-[17px] leading-relaxed text-[var(--ink)]" data-testid="arfa-handson">{t("arfa.p.lead")}</p>
         <p className="mt-3 max-w-2xl text-[15.5px] leading-relaxed text-[var(--ink2)]">{t("learn.box.pathBody")}</p>
         <div className="mt-10">
           <LevelPicker tracks={tracks} />

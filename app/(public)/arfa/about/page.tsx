@@ -39,13 +39,16 @@ export default async function AboutArfaPage() {
   return (
     <div className="bg-[var(--s2)] pb-20" data-testid="about-arfa">
       {/* Hero (pt clears the fixed site header) */}
-      <section className="bg-[var(--ink)] px-4 pb-12 pt-32 text-white sm:pb-14 sm:pt-36">
-        <div className="mx-auto max-w-6xl">
-          <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#F9A738]">{t("arfaAbout.kicker")}</p>
-          <h1 className="mt-3 text-4xl font-black leading-tight sm:text-6xl">
-            <span className="text-[#F9A738]">AR</span>FA: {t("arfaAbout.title")}
+      <section
+        className="relative overflow-hidden px-4 pb-14 pt-28 text-white sm:pb-20 sm:pt-36"
+        style={{ background: "radial-gradient(45% 60% at 88% 0%, rgba(232,115,28,0.24), transparent 70%), radial-gradient(40% 50% at 0% 100%, rgba(34,81,163,0.3), transparent 70%), #0B1726" }}
+      >
+        <div className="relative mx-auto max-w-6xl">
+          <p className="text-[12px] font-bold uppercase tracking-[0.2em] text-[#F9A96B]">{t("arfaAbout.kicker")}</p>
+          <h1 className="mt-4 font-syne text-[2.5rem] font-semibold leading-[1.05] tracking-[-0.02em] sm:text-[3.6rem]">
+            AR<span className="text-[#F9A96B]">FA</span>: <span className="font-display italic text-[#F9A96B]">{t("arfaAbout.title")}</span>
           </h1>
-          <p className="mt-4 max-w-3xl text-base leading-relaxed text-white/85 sm:text-lg">{t("arfaAbout.lead")}</p>
+          <p className="mt-5 max-w-3xl text-[17px] leading-relaxed text-white/75 sm:text-lg">{t("arfaAbout.lead")}</p>
         </div>
       </section>
 
@@ -61,7 +64,7 @@ export default async function AboutArfaPage() {
               <a
                 href={`#${id}`}
                 className={`inline-flex min-h-10 items-center rounded-full px-4 text-sm font-bold ${
-                  id === "donate" ? "bg-[#F47C20] text-white hover:bg-[#E06A0E]" : "text-[var(--ink)] hover:bg-[var(--s2)]"
+                  id === "donate" ? "bg-[#E8731C] text-white hover:bg-[#D2651A]" : "text-[var(--ink)] hover:bg-[var(--s2)]"
                 }`}
               >
                 {label}
@@ -80,7 +83,7 @@ export default async function AboutArfaPage() {
               <p className="mt-4 text-base leading-relaxed text-[var(--ink2)]">{t("arfaAbout.what.p1")}</p>
               <p className="mt-3 text-base leading-relaxed text-[var(--ink2)]">{t("arfaAbout.what.p2")}</p>
             </div>
-            <div className="rounded-2xl bg-gradient-to-br from-[#1B2A5E] to-[#27407F] p-6 text-white">
+            <div className="rounded-2xl bg-[#0B1726] p-6 text-white">
               <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#F9A738]">{t("arfaAbout.mission.title")}</p>
               <p className="mt-3 text-lg font-bold leading-snug">{t("arfaAbout.mission.body")}</p>
             </div>
