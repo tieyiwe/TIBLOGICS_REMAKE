@@ -173,7 +173,7 @@ export default function YouthOnboarding(props: {
         <div role="alert" className="rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-900" data-testid="youth-out-of-range">
           <p className="font-bold">{t("learn.youth.range.title")}</p>
           <p className="mt-1">{t("learn.youth.range.body")}</p>
-          <Link href="/learning-box" className="mt-2 inline-block font-semibold underline">{t("learn.youth.range.cta")}</Link>
+          <Link href="/arfa" className="mt-2 inline-block font-semibold underline">{t("learn.youth.range.cta")}</Link>
         </div>
       )}
       {error && <p role="alert" className="text-sm text-red-700">{error}</p>}

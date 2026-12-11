@@ -23,7 +23,7 @@ and AI engines (`lib/seo/jsonld.ts`):
 | --- | --- |
 | Every page | Organization (logo, contact points, areas served, social profiles), founder (Person), WebSite with search |
 | Home, Services, Tools, Toolkit Live, Blueprint, ARFA catalog and each track | FAQPage, matching the questions shown on the page |
-| /learning-box | EducationalOrganization (ARFA), ItemList of tracks |
+| /arfa | EducationalOrganization (ARFA), ItemList of tracks |
 | Each track | Course with CourseInstance (online, workload in hours, English and French), Offer with the real price, the certificate awarded |
 | Services | Service, one per service |
 | Store products | Product with Offer (price, availability, images). No ratings: add them only when there are real reviews |
@@ -34,7 +34,7 @@ and AI engines (`lib/seo/jsonld.ts`):
 
 **Pages written for AI answers.** Short "Key takeaways" and FAQ blocks, in
 plain server-rendered HTML in all three languages, on the home page,
-`/services`, `/tools`, `/learning-box`, every track page, Toolkit Live and
+`/services`, `/tools`, `/arfa`, every track page, Toolkit Live and
 the Automation Blueprint. They answer what people ask assistants: what is
 ARFA, how much it costs, is it in French, do I get a certificate, is it for
 small businesses or parents. Prices, hours and track names come from the
@@ -93,7 +93,7 @@ stays off. The old placeholder verification tag has been removed.
    which also covers `www`). With `GOOGLE_SITE_VERIFICATION` set, choose
    "HTML tag" and click Verify.
 2. Sitemaps → enter `sitemap.xml` → Submit.
-3. URL Inspection → paste `https://tiblogics.com/learning-box` → Request
+3. URL Inspection → paste `https://tiblogics.com/arfa` → Request
    indexing. Repeat for `/`, `/services`, `/about/facts` and your best tracks.
 
 **Bing Webmaster Tools** (bing.com/webmasters)
@@ -114,7 +114,7 @@ stays off. The old placeholder verification tag has been removed.
   you use Cloudflare or another firewall, make sure its "block AI bots" or
   "bot fight" setting is OFF, or it will override robots.txt.
 - **What a crawler sees:**
-  `curl -A "GPTBot" https://tiblogics.com/learning-box | grep -o "<title>.*</title>"`
+  `curl -A "GPTBot" https://tiblogics.com/arfa | grep -o "<title>.*</title>"`
 - **llms.txt:** open `https://tiblogics.com/llms.txt`.
 - **IndexNow key:** open `https://tiblogics.com/<your key>.txt`; it should
   show the key.

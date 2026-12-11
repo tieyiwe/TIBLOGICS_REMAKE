@@ -183,7 +183,7 @@ export default async function VerifyBadgePage({ params }: { params: Promise<{ id
         </section>
 
         <p className="mt-8 text-center text-sm text-[var(--ink3)]">
-          <Link href="/learning-box" className="font-semibold text-[var(--blue2)] underline">
+          <Link href="/arfa" className="font-semibold text-[var(--blue2)] underline">
             {t("badges.verify.explore")} →
           </Link>
         </p>

@@ -38,7 +38,7 @@ type Who = { signedIn: true; name: string; email: string } | { signedIn: false }
 
 function defaultTopic(path: string): SupportTopic | "" {
   if (/^\/learn\/(lesson|lab|quiz|review|exam|capstone|studio)\b/.test(path)) return "lesson";
-  if (/^\/learn\/(subscribe|account)\b|^\/learning-box\/join/.test(path)) return "billing";
+  if (/^\/learn\/(subscribe|account)\b|^\/arfa\/join/.test(path)) return "billing";
   if (/^\/learn\/certificates\b/.test(path)) return "certificate";
   if (/^\/learn\/team\b|^\/join-team\//.test(path)) return "team";
   return "";

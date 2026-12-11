@@ -122,10 +122,10 @@ async function gate(req: NextRequest) {
 }
 
 /** The Learning Box is offered in English and French only (see lib/i18n/config). */
-const LEARN_AREA = /^\/(learn|learning-box|api\/learn|p|certificates|badges)(\/|$)/;
+const LEARN_AREA = /^\/(learn|arfa|api\/learn|p|certificates|badges)(\/|$)/;
 
 /** Content pages whose slug is checked before the page streams (lib/seo/exists.ts). */
-const CONTENT = /^\/(learning-box|store|ai-times|free|lp)\/[^/]+(\/[^/]+)?$/;
+const CONTENT = /^\/(arfa|store|ai-times|free|lp)\/[^/]+(\/[^/]+)?$/;
 
 export async function proxy(req: NextRequest) {
   // The main marketing pages: ?lang=fr or ?lang=sw renders the whole page in
@@ -164,5 +164,5 @@ export const config = {
     "/api/admin/:path*", "/api/appointments/:path*", "/api/blog/:path*", "/api/newsletter/:path*", "/api/prospects/:path*",
     "/api/service-requests/:path*", "/api/analytics/realtime", "/api/claude/agents", "/api/contacts", "/api/events/notify",
     "/api/events/register", "/api/partnerships", "/api/scanner-leads", "/api/waitlist",
-    "/admin_pro/:path*", "/learn/:path*", "/learning-box/:path*", "/api/learn/:path*", "/p/:path*", "/certificates/:path*", "/badges/:path*", "/store/:path*", "/ai-times/:path*", "/free/:path*", "/lp/:path*"],
+    "/admin_pro/:path*", "/learn/:path*", "/arfa/:path*", "/api/learn/:path*", "/p/:path*", "/certificates/:path*", "/badges/:path*", "/store/:path*", "/ai-times/:path*", "/free/:path*", "/lp/:path*"],
 };

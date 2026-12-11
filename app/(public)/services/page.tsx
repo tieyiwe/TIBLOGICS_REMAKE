@@ -58,7 +58,7 @@ export default async function ServicesPage() {
             serviceNode({
               name: t(`pages.services.svc.${id}.name`),
               description: t(`pages.services.svc.${id}.desc`),
-              path: id === "training" ? "/learning-box" : "/services",
+              path: id === "training" ? "/arfa" : "/services",
             }),
           ),
           breadcrumbNode([

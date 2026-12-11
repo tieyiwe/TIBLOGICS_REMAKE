@@ -36,7 +36,7 @@ export const FOUNDER_ID = `${SITE_URL}/#founder`;
  * bring them back everywhere.
  */
 export const SHOW_FOUNDER = false;
-export const ARFA_ID = `${SITE_URL}/learning-box#arfa`;
+export const ARFA_ID = `${SITE_URL}/arfa#arfa`;
 
 /** Absolute URL on the canonical origin for a path ("/x") or an absolute URL. */
 export function absUrl(pathOrUrl: string): string {

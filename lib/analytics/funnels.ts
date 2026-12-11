@@ -127,9 +127,9 @@ function defs(f: Filters): Array<{ key: string; label: string; note: string; ste
       label: "ARFA (AI Academy)",
       note: "Learning Box, a track page, the join page, an account, a payment, the first lesson, a first module finished, a certificate. Steps from the account on follow the people who signed up in the period.",
       steps: [
-        { key: "box", label: "Visited the Learning Box", kind: "visits", sql: visits(f, `"page" = '/learning-box' OR "page" LIKE '/learning-box/%'`) },
-        { key: "track", label: "Viewed a track page", kind: "visits", sql: visits(f, `"page" LIKE '/learning-box/%' AND "page" NOT IN ('/learning-box/join', '/learning-box/glossary')`) },
-        { key: "join", label: "Started joining", kind: "visits", sql: visits(f, `"page" = '/learning-box/join' OR "page" = '/learn/signup'`) },
+        { key: "box", label: "Visited the Learning Box", kind: "visits", sql: visits(f, `"page" = '/arfa' OR "page" LIKE '/arfa/%'`) },
+        { key: "track", label: "Viewed a track page", kind: "visits", sql: visits(f, `"page" LIKE '/arfa/%' AND "page" NOT IN ('/arfa/join', '/arfa/glossary')`) },
+        { key: "join", label: "Started joining", kind: "visits", sql: visits(f, `"page" = '/arfa/join' OR "page" = '/learn/signup'`) },
         { key: "account", label: "Created an account", kind: "records", sql: (q, from, to) => `SELECT count(*)::int AS n FROM (${signupSet(q, from, to)}) s` },
         {
           key: "paid", label: "Bought a track or a plan", kind: "records",
@@ -170,7 +170,7 @@ function defs(f: Filters): Array<{ key: string; label: string; note: string; ste
       label: "AI-Empowered Youth",
       note: "The program page, the sponsor form, a paid sponsorship and the young person's account activated.",
       steps: [
-        { key: "program", label: "Viewed the program", kind: "visits", sql: visits(f, `"page" LIKE '/learning-box/ai-empowered-youth%'`) },
+        { key: "program", label: "Viewed the program", kind: "visits", sql: visits(f, `"page" LIKE '/arfa/ai-empowered-youth%'`) },
         { key: "sponsor", label: "Opened the sponsor form", kind: "visits", sql: visits(f, `"page" = '/sponsor-youth'`) },
         { key: "sponsor_start", label: "Started the sponsor flow", kind: "visits", sql: event(f, "sponsor_step") },
         {

@@ -18,7 +18,7 @@ import ScanDialog, { openScan } from "./ScanDialog";
 const mainLinks = [
   { key: "services", href: "/services" },
   { key: "products", href: "/products" },
-  { key: "learningBox", href: "/learning-box" },
+  { key: "learningBox", href: "/arfa" },
   { key: "aiTimes", href: "/ai-times" },
   { key: "about", href: "/about" },
 ];

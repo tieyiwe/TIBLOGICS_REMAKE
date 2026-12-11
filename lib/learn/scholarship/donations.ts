@@ -19,7 +19,7 @@ export type Frequency = "once" | "monthly";
 
 const SITE = (process.env.NEXT_PUBLIC_APP_URL ?? process.env.NEXTAUTH_URL ?? "https://tiblogics.com").replace(/\/$/, "");
 /** Where the donate box was: the donor comes back there if they cancel. */
-export const DONATE_FROM = { arfa: "/learning-box", scholarship: "/tilo-vision-scholarship", about: "/about", partners: "/contact", products: "/products" } as const;
+export const DONATE_FROM = { arfa: "/arfa", scholarship: "/tilo-vision-scholarship", about: "/about", partners: "/contact", products: "/products" } as const;
 export type DonateFrom = keyof typeof DONATE_FROM;
 
 export async function createDonationCheckout(

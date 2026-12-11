@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata(): Promise<Metadata> {
   const [t, locale] = await Promise.all([getT(), getLocale()]);
   return pageMetadata({
-    path: "/learning-box/about",
+    path: "/arfa/about",
     locale,
     title: t("arfaAbout.meta.title"),
     absoluteTitle: true,
@@ -23,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 // About ARFA: what it is, how it teaches, who it is for, and the Tilo Vision
 // Scholarship with its donate box. Linked from the learner menu
-// (components/learn/LearnNav.tsx) and the ARFA page (/learning-box).
+// (components/learn/LearnNav.tsx) and the ARFA page (/arfa).
 export default async function AboutArfaPage() {
   const [t, open] = await Promise.all([getT(), applicationsOpen().catch(() => false)]);
   const card = "rounded-2xl border border-[var(--border)] bg-white p-6";
@@ -209,7 +209,7 @@ export default async function AboutArfaPage() {
             <h2 className="text-xl font-black text-[var(--ink)]">{t("arfaAbout.cta.title")}</h2>
             <p className="mt-1 text-sm text-[var(--ink2)]">{t("arfaAbout.cta.body")}</p>
           </div>
-          <Link href="/learning-box" className="inline-flex min-h-12 items-center rounded-full bg-[var(--ink)] px-6 text-sm font-bold text-white hover:opacity-90">
+          <Link href="/arfa" className="inline-flex min-h-12 items-center rounded-full bg-[var(--ink)] px-6 text-sm font-bold text-white hover:opacity-90">
             {t("arfaAbout.cta.button")} →
           </Link>
         </section>

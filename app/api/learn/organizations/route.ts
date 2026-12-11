@@ -7,7 +7,7 @@ import { csrfGuard } from "@/lib/learn/account-status/admin-auth";
 import { ORG_SIZES, ORG_TYPES } from "@/lib/learn/orgs/config";
 import { submitInquiry } from "@/lib/learn/orgs/inquiries";
 
-// The public organization inquiry (/learning-box/organizations). No sign-in.
+// The public organization inquiry (/arfa/organizations). No sign-in.
 // Same-site JSON only, rate limited per network and per address; a hidden
 // field catches bots (they get the same thank-you, nothing is stored).
 const Body = z.object({

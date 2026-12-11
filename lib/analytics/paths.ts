@@ -5,7 +5,7 @@
 // Recorded paths never carry a query string, a fragment or a secret: routes
 // whose segment is a token (report links, parent links, invites) are replaced
 // by a pattern, and any segment that looks like an id (cuid, uuid, number,
-// long random string) becomes ":id". Human slugs ("/learning-box/vibe-coding-engineer",
+// long random string) becomes ":id". Human slugs ("/arfa/vibe-coding-engineer",
 // "/learn/track/ai-foundations") are kept so they group by what they are.
 
 /** Never tracked at all: staff area, APIs, and routes with a secret in the path. */
@@ -86,7 +86,7 @@ export function isTrackablePath(raw: string): boolean {
   return !SKIP.some((re) => re.test(p));
 }
 
-/** The grouping key for a page: "/learn/lesson/:id", "/learning-box/vibe-coding-engineer". */
+/** The grouping key for a page: "/learn/lesson/:id", "/arfa/vibe-coding-engineer". */
 export function normalizePath(raw: string): string {
   let p = pathOnly(raw);
   for (const [re, to] of PATTERNS) {

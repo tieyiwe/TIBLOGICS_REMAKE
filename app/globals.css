@@ -715,3 +715,28 @@ html[data-rp-focus="on"] [data-focus-grid] {
 @media (prefers-reduced-motion: reduce) {
   .snowflake { display: none; }
 }
+
+/* ── ARFA theme ────────────────────────────────────────────────────────────
+   The academy (/arfa and the learner app /learn) in the site's premium
+   palette: warm ivory canvas, deep ink, one orange accent. It only renames
+   the shared tokens inside .arfa-theme, and steps aside when a learner turns
+   on high contrast or the accessibility mode, whose own colours then apply. */
+html:not([data-rp-contrast="high"]):not([data-a11y="true"]) .arfa-theme {
+  --ink: #0B1726;
+  --ink2: #3A4A5E;
+  --ink3: #5E6B7C;
+  --s2: #F7F5F1;
+  --s3: #EFEAE1;
+  --border: #E7E0D5;
+  --blue-light: #EEF2FA;
+  --orange-light: #FBEEE2;
+  --orange2: #B4561A;
+}
+.arfa-theme [class~="font-black"]:is(h1, h2) {
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+/* Cards across the learner app: softer edge, a gentle lift on hover. */
+html:not([data-rp-contrast="high"]) .arfa-theme :is(.rounded-2xl, .rounded-3xl)[class~="bg-white"][class*="border"] {
+  box-shadow: 0 1px 2px rgba(11, 23, 38, 0.04);
+}

@@ -3084,7 +3084,7 @@ model ContentTranslation {
   @@id([key, locale])
 }
 
-/// One-page "Join ARFA" flow (/learning-box/join): the plan a learner chose
+/// One-page "Join ARFA" flow (/arfa/join): the plan a learner chose
 /// before paying, one row per learner. Drives the "Finish your enrolment"
 /// card, the deferred purchase-aware welcome email and the one reminder the
 /// cart-reminders cron sends (lib/learn/join/pending.ts). No relation, so the
@@ -3607,7 +3607,7 @@ model ScholarshipDonation {
 }
 
 /// An organization asking for an ARFA program for its members (public form
-/// /learning-box/organizations; lib/learn/orgs, created at runtime).
+/// /arfa/organizations; lib/learn/orgs, created at runtime).
 /// status: new | meeting | proposal | won | lost. teamId: the deal made from it.
 model OrgInquiry {
   id          String   @id

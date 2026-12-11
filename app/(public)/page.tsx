@@ -71,7 +71,7 @@ export default async function HomePage() {
         slides={(
           [
             ["agent", "/tools/ai-agent-ready"],
-            ["arfa", "/learning-box"],
+            ["arfa", "/arfa"],
             ["tilo", "/tilo-vision-scholarship"],
             ["services", "/services"],
           ] as const
@@ -215,10 +215,10 @@ export default async function HomePage() {
               <p className="mt-4 max-w-xl font-dm text-[15.5px] leading-relaxed text-[#C3CDD9]">{t("home.p.academy.body")}</p>
             </div>
             <div className="flex flex-col gap-3 sm:flex-row lg:flex-col lg:items-end">
-              <Link href="/learning-box" className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-6 py-3 font-dm text-[15px] font-semibold text-[#0B1726] transition-colors hover:bg-[#F6F1EA]">
+              <Link href="/arfa" className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-6 py-3 font-dm text-[15px] font-semibold text-[#0B1726] transition-colors hover:bg-[#F6F1EA]">
                 {t("home.p.academy.cta")} <ArrowRight size={16} aria-hidden />
               </Link>
-              <Link href="/learning-box/organizations" className="inline-flex items-center justify-center gap-2 rounded-full border border-white/25 px-6 py-3 font-dm text-[15px] font-semibold text-white transition-colors hover:border-white/60">
+              <Link href="/arfa/organizations" className="inline-flex items-center justify-center gap-2 rounded-full border border-white/25 px-6 py-3 font-dm text-[15px] font-semibold text-white transition-colors hover:border-white/60">
                 {t("home.p.academy.org")}
               </Link>
             </div>

@@ -35,7 +35,7 @@ export interface PurchaseTrack {
  * that plan instead of the all-tracks one: "This track, monthly: $99".
  *
  * mode "checkout" (signed-in learner) starts Stripe Checkout; mode "link"
- * (public pages) opens the one-page join flow (/learning-box/join) with the
+ * (public pages) opens the one-page join flow (/arfa/join) with the
  * option preselected: choose, create the account and pay on one page. Prices shown
  * here are display only: checkout recomputes them on the server.
  */

@@ -145,7 +145,7 @@ export async function pageCard(c: PageCardInput) {
             {arfa ? "ARFA · a TIBLOGICS academy" : "AI-first. Tech-complete."}
           </div>
         )}
-        <div style={{ display: "flex", fontSize: 24, fontWeight: 700, color: "rgba(255,255,255,0.85)" }}>{arfa ? "tiblogics.com/learning-box" : "tiblogics.com"}</div>
+        <div style={{ display: "flex", fontSize: 24, fontWeight: 700, color: "rgba(255,255,255,0.85)" }}>{arfa ? "tiblogics.com/arfa" : "tiblogics.com"}</div>
       </div>
     </div>
   );

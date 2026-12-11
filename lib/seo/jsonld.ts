@@ -154,7 +154,7 @@ export function arfaNode(): JsonLdNode {
     "@id": ARFA_ID,
     name: "ARFA AI Academy",
     alternateName: ["ARFA", "AI Readiness For All", "TIBLOGICS AI Academy"],
-    url: `${SITE_URL}/learning-box`,
+    url: `${SITE_URL}/arfa`,
     logo: LOGO_URL,
     description:
       "ARFA (AI Readiness For All) is the TIBLOGICS AI Academy: self-paced AI certificate tracks with hands-on labs, module quizzes, a timed final exam and a human-reviewed capstone, in English and French.",
@@ -247,7 +247,7 @@ const LEVEL_NAME: Record<string, string> = {
 
 /** Course + CourseInstance + Offer, per Google's Course info guidelines. */
 export function courseNode(c: CourseInput): JsonLdNode {
-  const url = absUrl(`/learning-box/${c.slug}`);
+  const url = absUrl(`/arfa/${c.slug}`);
   const level = LEVEL_NAME[c.level] ?? c.level;
   const levelEnd = c.levelEnd ? LEVEL_NAME[c.levelEnd] ?? c.levelEnd : null;
   const offer: JsonLdNode = {
@@ -267,7 +267,7 @@ export function courseNode(c: CourseInput): JsonLdNode {
     name: c.name,
     description: c.description,
     courseCode: c.slug,
-    provider: { "@type": "EducationalOrganization", "@id": ARFA_ID, name: "ARFA AI Academy", url: `${SITE_URL}/learning-box` },
+    provider: { "@type": "EducationalOrganization", "@id": ARFA_ID, name: "ARFA AI Academy", url: `${SITE_URL}/arfa` },
     publisher: ref(ORG_ID),
     inLanguage: ["en", "fr"],
     availableLanguage: ["English", "French"],

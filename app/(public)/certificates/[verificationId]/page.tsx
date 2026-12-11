@@ -56,7 +56,7 @@ export default async function VerifyCertificatePage({
           <h1 className="mt-4 text-xl font-black text-[var(--ink)]">{t("learn.cert.notFound")}</h1>
           <p className="mt-2 text-sm leading-relaxed text-[var(--ink2)]">{t("learn.verify.notFoundBody")}</p>
           <Link
-            href="/learning-box"
+            href="/arfa"
             className="mt-6 inline-block rounded-full bg-[var(--ink)] px-6 py-2.5 text-sm font-bold text-white"
           >
             {t("learn.verify.explore")} →
@@ -119,7 +119,7 @@ export default async function VerifyCertificatePage({
         </div>
 
         <p className="mt-8 text-center text-sm text-[var(--ink3)]">
-          <Link href="/learning-box" className="font-semibold text-[var(--blue2)] underline">
+          <Link href="/arfa" className="font-semibold text-[var(--blue2)] underline">
             {t("learn.verify.exploreBox")} →
           </Link>
         </p>

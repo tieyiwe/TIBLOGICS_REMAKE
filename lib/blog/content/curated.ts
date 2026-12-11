@@ -415,7 +415,7 @@ export const CURATED_ARTICLES: CuratedArticle[] = [
 <p><strong>3. Write an agent policy.</strong> Amazon's terms are a useful template even if you do the opposite: say whether agents are allowed, require them to identify themselves, and say what happens if they do not. Remember that robots.txt is a request, not a lock. Well-behaved bots respect it; others ignore it.</p>
 <p><strong>4. Learn to see agent traffic.</strong> Check whether your host or security service can label automated visitors. Standards are emerging that let an agent prove who it is: Web Bot Auth, a draft standard led by Cloudflare, has agents sign each request with a cryptographic key a website can check. On September 10, Visa, Mastercard and Ant International said they would work towards common rules for identifying and verifying AI agents that make payments. None of this is finished, but it is where "verified agent" will come from.</p>
 <p><strong>5. Keep a human at the till.</strong> Whatever you allow, require the buyer to confirm payment themselves. If an agent places an order a customer did not intend, you will be the one handling the refund or the chargeback.</p>
-<p>If you build your own shop with AI tools, the same thinking applies to your code: our <a href="/learning-box/vibe-coding-engineer">Vibe Coding Like a Software Engineer</a> track covers keeping secrets and payment details where no automated visitor can reach them.</p>
+<p>If you build your own shop with AI tools, the same thinking applies to your code: our <a href="/arfa/vibe-coding-engineer">Vibe Coding Like a Software Engineer</a> track covers keeping secrets and payment details where no automated visitor can reach them.</p>
 
 <h2>What this means for shoppers</h2>
 <p>An agent that shops for you needs your logins or your payment details, or both. Before you hand them over, check three things: whether the agent asks you before every purchase, where your passwords are stored and who can see them, and who pays if it buys the wrong thing. Muse is available only in the United States for now, but agents like it are coming to every market, and these questions travel with them. <a href="/ai-times/meta-muse-three-weeks-in">Our guide to Muse, three weeks in</a> covers its settings in detail.</p>
@@ -509,7 +509,7 @@ export const CURATED_ARTICLES: CuratedArticle[] = [
 <li>Review what you have connected every week, and remove anything you are not using.</li>
 </ul>
 <p>For business owners trying Muse for Small Business, the same rules apply with higher stakes. Connect analytics before anything that spends money, and use a separate login with limited permissions where your tools allow it.</p>
-<p>The principle underneath is one we teach in the <a href="/learning-box/ai-apps-agents">Building AI Apps and Agents</a> track: give an agent the least access that does the job, keep credentials and payment details out of its direct reach, and require a human to approve anything that spends money or speaks for you. It applies just as much when you are the user rather than the builder.</p>
+<p>The principle underneath is one we teach in the <a href="/arfa/ai-apps-agents">Building AI Apps and Agents</a> track: give an agent the least access that does the job, keep credentials and payment details out of its direct reach, and require a human to approve anything that spends money or speaks for you. It applies just as much when you are the user rather than the builder.</p>
 
 <h2>Questions You Should Be Asking</h2>
 <ul>

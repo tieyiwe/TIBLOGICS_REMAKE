@@ -15,7 +15,7 @@ import { choiceKey, joinPath, type JoinChoice } from "@/lib/learn/join/choice";
 import { separateMonthlyNames, trackMonthlyCents } from "@/lib/learn/track-monthly";
 import { trackEvent } from "@/components/public/AnalyticsTracker";
 
-// The one-page "Join ARFA" flow (/learning-box/join), as one client island:
+// The one-page "Join ARFA" flow (/arfa/join), as one client island:
 //   1. Choose: all tracks monthly, one track for life, or a team plan.
 //   2. Your account: Google, or name + email + password (an existing address
 //      switches to "sign in" on the spot). Skipped when already signed in.
@@ -56,7 +56,7 @@ const inputCls =
 
 function track(event: string, meta: Record<string, unknown>) {
   try {
-    trackEvent(event, "/learning-box/join", meta);
+    trackEvent(event, "/arfa/join", meta);
   } catch {
     /* analytics never blocks the flow */
   }
@@ -554,7 +554,7 @@ export default function JoinFlow(props: JoinFlowProps) {
             })}
           </ul>
           <p className="mt-2 text-xs text-[var(--ink3)]">
-            <Link href="/learning-box#path" className="underline underline-offset-2">
+            <Link href="/arfa#path" className="underline underline-offset-2">
               {t("learn.join.compare")}
             </Link>
           </p>

@@ -28,7 +28,7 @@ const STATIC: Array<[path: string, priority: number, freq: Entry["changeFrequenc
   ["/", 1.0, "weekly"],
   ["/services", 0.9, "monthly"],
   ["/ai-visibility", 0.9, "monthly"],
-  ["/learning-box", 0.95, "weekly"],
+  ["/arfa", 0.95, "weekly"],
   ["/ai-times", 0.9, "daily"],
   ["/tools", 0.8, "monthly"],
   ["/tools/scanner", 0.8, "monthly"],
@@ -53,8 +53,8 @@ const STATIC: Array<[path: string, priority: number, freq: Entry["changeFrequenc
   ["/terms/agr", 0.3, "yearly"],
   ["/support/agr", 0.4, "monthly"],
   ["/tilo-vision-scholarship", 0.6, "monthly"],
-  ["/learning-box/about", 0.6, "monthly"],
-  ["/learning-box/organizations", 0.6, "monthly"],
+  ["/arfa/about", 0.6, "monthly"],
+  ["/arfa/organizations", 0.6, "monthly"],
   ["/terms", 0.3, "yearly"],
   ["/training-terms", 0.2, "yearly"],
 ];
@@ -129,7 +129,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Section pages change when their items do.
   const sectionDate: Record<string, Date | undefined> = {
-    "/learning-box": latest(tracks.map((t) => t.updatedAt)),
+    "/arfa": latest(tracks.map((t) => t.updatedAt)),
     "/store": latest(products.map((p) => p.updatedAt)),
     "/ai-times": latest(posts.map((p) => p.updatedAt)),
     "/events": latest(events.map((e) => e.updatedAt)),
@@ -153,17 +153,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // The catalog page is translated in full; each track once its French text is cached.
   const languages = (path: string) => Object.fromEntries(Object.entries(learnAlternates(path)).map(([k, v]) => [k, absUrl(v)]));
-  const box = out.find((e) => e.url === absUrl("/learning-box"));
+  const box = out.find((e) => e.url === absUrl("/arfa"));
   if (box) {
-    box.alternates = { languages: languages("/learning-box") };
-    out.push({ ...box, url: absUrl(learnLangPath("/learning-box", "fr")), priority: 0.85, alternates: { languages: languages("/learning-box") } });
+    box.alternates = { languages: languages("/arfa") };
+    out.push({ ...box, url: absUrl(learnLangPath("/arfa", "fr")), priority: 0.85, alternates: { languages: languages("/arfa") } });
   }
   const french = await safe(
     loadTrackSources({ slug: { in: tracks.map((t) => t.slug) } }).then(tracksReadyInFrench),
     new Set<string>(),
   );
   for (const t of tracks) {
-    const path = `/learning-box/${t.slug}`;
+    const path = `/arfa/${t.slug}`;
     const entry: Entry = {
       url: absUrl(path),
       lastModified: t.updatedAt,

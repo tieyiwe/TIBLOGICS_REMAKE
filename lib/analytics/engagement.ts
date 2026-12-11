@@ -16,7 +16,7 @@ import type { Filters } from "./filters";
 // cohorts, completion); this adds the lesson where stalled learners stop and
 // learner counts per feature.
 
-export const KEY_PAGES = ["/", "/services", "/learning-box", "/tools/scanner", "/book", "/sponsor-youth", "/store", "/contact"];
+export const KEY_PAGES = ["/", "/services", "/arfa", "/tools/scanner", "/book", "/sponsor-youth", "/store", "/contact"];
 const BOUNCE_MS = 10_000;
 
 export interface SiteEngagement {

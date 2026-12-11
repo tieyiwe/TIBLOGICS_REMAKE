@@ -55,7 +55,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   // blocking metadata; see htmlLimitedBots in next.config.js.
   if (!track) notFound();
   const { text, frReady } = await textFor(slug, locale);
-  const path = `/learning-box/${track.slug}`;
+  const path = `/arfa/${track.slug}`;
   const title = text?.title ?? track.title;
   const time = trackTime(track);
   const hours = totalHours(time.lessonMinutes, time.handsOnMinutes, track.estimatedHours);
@@ -199,17 +199,19 @@ export default async function TrackLandingPage({ params, searchParams }: Props) 
       <section
         // pt clears the fixed Nav (5.5rem tall, 7.5rem from sm up) — without it
         // the white header sits on top of the "All tracks" link and title.
-        className="px-4 pb-14 pt-32 text-white sm:pb-20 sm:pt-36"
-        style={{ background: `linear-gradient(135deg, var(--ink) 0%, ${track.accentColor}22 100%), var(--ink)` }}
+        className="px-4 pb-14 pt-28 text-white sm:pb-20 sm:pt-36"
+        style={{
+          background: `radial-gradient(45% 60% at 90% 0%, ${track.accentColor}40, transparent 70%), radial-gradient(40% 50% at 0% 100%, rgba(34,81,163,0.28), transparent 70%), #0B1726`,
+        }}
       >
         <div className="learn-hero mx-auto max-w-5xl">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <Link href={learnLangPath("/learning-box", lang)} className="text-sm text-white/50 hover:text-white/80">
+            <Link href={learnLangPath("/arfa", lang)} className="text-sm text-white/50 hover:text-white/80">
               ← {t("learn.catalog.allTracks")}
             </Link>
             {/* A crawlable link to the French page (and a shortcut for people). */}
             {frReady && locale !== "fr" && (
-              <Link href={learnLangPath(`/learning-box/${track.slug}`, "fr")} hrefLang="fr" className="text-sm text-white/60 underline-offset-2 hover:text-white hover:underline">
+              <Link href={learnLangPath(`/arfa/${track.slug}`, "fr")} hrefLang="fr" className="text-sm text-white/60 underline-offset-2 hover:text-white hover:underline">
                 {t("seo.lang.alsoIn")} <span lang="fr">Français</span>
               </Link>
             )}
@@ -217,7 +219,7 @@ export default async function TrackLandingPage({ params, searchParams }: Props) 
                 French: the switcher already shows their language, so offer
                 the way back here. */}
             {lang === "fr" && siteLocale !== "fr" && (
-              <Link href={`/learning-box/${track.slug}`} hrefLang="en" className="text-sm text-white/60 underline-offset-2 hover:text-white hover:underline">
+              <Link href={`/arfa/${track.slug}`} hrefLang="en" className="text-sm text-white/60 underline-offset-2 hover:text-white hover:underline">
                 {t("seo.lang.alsoIn")} <span lang="en">English</span>
               </Link>
             )}
@@ -230,7 +232,7 @@ export default async function TrackLandingPage({ params, searchParams }: Props) 
               </span>
             )}
           </div>
-          <h1 className="mt-4 max-w-3xl text-3xl font-black leading-tight sm:text-5xl">{text.title}</h1>
+          <h1 className="mt-5 max-w-3xl font-syne text-[2.3rem] font-semibold leading-[1.08] tracking-[-0.02em] [text-wrap:balance] sm:text-[3.4rem]">{text.title}</h1>
           {text.tagline && (
             <p className="mt-4 max-w-2xl text-base leading-relaxed text-white/70 sm:text-lg">{text.tagline}</p>
           )}
@@ -435,11 +437,11 @@ export default async function TrackLandingPage({ params, searchParams }: Props) 
             })),
           }),
           // The questions shown in the FAQ section above, word for word.
-          faqNode(faqs.map((f) => ({ q: f.q, a: f.a })), learnLangPath(`/learning-box/${track.slug}`, lang)),
+          faqNode(faqs.map((f) => ({ q: f.q, a: f.a })), learnLangPath(`/arfa/${track.slug}`, lang)),
           breadcrumbNode([
             { name: t("seo.home"), path: "/" },
-            { name: t("seo.academy"), path: learnLangPath("/learning-box", lang) },
-            { name: text.title, path: learnLangPath(`/learning-box/${track.slug}`, lang) },
+            { name: t("seo.academy"), path: learnLangPath("/arfa", lang) },
+            { name: text.title, path: learnLangPath(`/arfa/${track.slug}`, lang) },
           ]),
         ]}
       />

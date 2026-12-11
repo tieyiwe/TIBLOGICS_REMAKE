@@ -112,7 +112,7 @@ export function studentWelcomeEmail(s: { name: string }, t: T) {
     )
     .join("");
   const steps = stepRows(t, [
-    { key: "learn.email.welcome.step.1", href: `${SITE}/learning-box#path` },
+    { key: "learn.email.welcome.step.1", href: `${SITE}/arfa#path` },
     { key: "learn.email.welcome.step.2", href: `${SITE}/learn/tracks` },
     { key: "learn.email.welcome.step.3", href: `${SITE}/learn/community` },
     { key: "learn.email.welcome.step.4", href: INSTALL_URL },
@@ -128,7 +128,7 @@ export function studentWelcomeEmail(s: { name: string }, t: T) {
   const outro =
     p(t("learn.email.welcome.help", { email: `<a href="mailto:${ARFA_EMAIL}" style="color:#F47C20;">${ARFA_EMAIL}</a>` })) +
     p(`${t("learn.email.welcome.signoff")}<br/><strong style="color:#131A1B;">${t("learn.email.welcome.team")}</strong>`) +
-    `<p style="font-size:12px;color:#8A9BA0;line-height:1.6;margin:18px 0 0;border-top:1px solid #e6ebf1;padding-top:14px;">${t("learn.email.welcome.about")} <a href="${SITE}/learning-box" style="color:#8A9BA0;">${SITE.replace(/^https?:\/\//, "")}/learning-box</a></p>`;
+    `<p style="font-size:12px;color:#8A9BA0;line-height:1.6;margin:18px 0 0;border-top:1px solid #e6ebf1;padding-top:14px;">${t("learn.email.welcome.about")} <a href="${SITE}/arfa" style="color:#8A9BA0;">${SITE.replace(/^https?:\/\//, "")}/arfa</a></p>`;
   return {
     subject: t("learn.email.welcome.subject"),
     html: shell(
@@ -147,7 +147,7 @@ export async function sendStudentWelcomeEmail(s: { email: string; name: string; 
   await arfaMailer.emails.send({ to: s.email, subject, html });
 }
 
-// ── Context-aware welcome for the one-page join flow (/learning-box/join) ──
+// ── Context-aware welcome for the one-page join flow (/arfa/join) ──
 //
 // A learner who creates their account on the join page is not sent the plain
 // welcome above. They get exactly one of these instead (lib/learn/join/pending.ts):
@@ -196,7 +196,7 @@ export function joinWelcomeEmail(s: { name: string }, state: JoinWelcomeState, t
   const outro =
     p(t("learn.email.welcome.help", { email: `<a href="mailto:${ARFA_EMAIL}" style="color:#F47C20;">${ARFA_EMAIL}</a>` })) +
     p(`${t("learn.email.welcome.signoff")}<br/><strong style="color:#131A1B;">${t("learn.email.welcome.team")}</strong>`) +
-    `<p style="font-size:12px;color:#8A9BA0;line-height:1.6;margin:18px 0 0;border-top:1px solid #e6ebf1;padding-top:14px;">${t("learn.email.welcome.about")} <a href="${SITE}/learning-box" style="color:#8A9BA0;">${SITE.replace(/^https?:\/\//, "")}/learning-box</a></p>`;
+    `<p style="font-size:12px;color:#8A9BA0;line-height:1.6;margin:18px 0 0;border-top:1px solid #e6ebf1;padding-top:14px;">${t("learn.email.welcome.about")} <a href="${SITE}/arfa" style="color:#8A9BA0;">${SITE.replace(/^https?:\/\//, "")}/arfa</a></p>`;
   const pre = (v: string) => `<div style="display:none;max-height:0;overflow:hidden;">${v}</div>`;
   // Below the main button, so "Start lesson 1" (or "Finish your enrolment")
   // stays the one primary action.
@@ -259,7 +259,7 @@ export function joinWelcomeEmail(s: { name: string }, state: JoinWelcomeState, t
   }
 
   const label = choiceLabel(t, state.choice, state.track?.title ?? null);
-  const href = `${SITE}${state.resumePath.startsWith("/") && !state.resumePath.startsWith("//") ? state.resumePath : "/learning-box/join"}`;
+  const href = `${SITE}${state.resumePath.startsWith("/") && !state.resumePath.startsWith("//") ? state.resumePath : "/arfa/join"}`;
   const reminder = !!state.reminderOnly;
   const pillars = [1, 2, 3, 4]
     .map(
@@ -282,7 +282,7 @@ export function joinWelcomeEmail(s: { name: string }, state: JoinWelcomeState, t
         `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:100%;">${pillars}</table>`);
   const after =
     (reminder ? "" : quick(false)) +
-    p(t("learn.email.join.pending.explore", { link: `<a href="${SITE}/learning-box" style="color:#F47C20;font-weight:700;">${t("learn.email.join.pending.catalog")}</a>` })) +
+    p(t("learn.email.join.pending.explore", { link: `<a href="${SITE}/arfa" style="color:#F47C20;font-weight:700;">${t("learn.email.join.pending.catalog")}</a>` })) +
     outro;
   return {
     subject: t(reminder ? "learn.email.join.reminder.subject" : "learn.email.join.pending.subject"),

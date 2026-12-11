@@ -24,7 +24,7 @@ export default async function UnsubscribePage({ searchParams }: { searchParams: 
     <div className="flex min-h-screen items-center justify-center bg-[var(--s2)] px-4 py-12">
       <div className="w-full max-w-md">
         <div className="text-center">
-          <Link href="/learning-box" className="inline-block">
+          <Link href="/arfa" className="inline-block">
             <ArfaWordmark size="md" academyLabel={t("learn.brand.academy")} />
           </Link>
         </div>

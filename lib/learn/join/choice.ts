@@ -1,4 +1,4 @@
-// What a visitor picks on the one-page "Join ARFA" flow (/learning-box/join).
+// What a visitor picks on the one-page "Join ARFA" flow (/arfa/join).
 // Client-safe (no database, no zod): the page, its links and the server all
 // read and write the same URL shape, so a choice survives a reload, the
 // Google OAuth round trip and an emailed "Finish your enrolment" link.
@@ -14,7 +14,7 @@ export type JoinChoice =
   | { kind: "monthly"; track?: string | null }
   | { kind: "team"; seats: number; company?: string | null };
 
-export const JOIN_PATH = "/learning-box/join";
+export const JOIN_PATH = "/arfa/join";
 const SLUG = /^[a-z0-9][a-z0-9-]{0,63}$/;
 const CODE = /^[A-Za-z0-9_-]{1,40}$/;
 

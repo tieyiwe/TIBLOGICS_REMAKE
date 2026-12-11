@@ -117,7 +117,7 @@ function toolLines(): string[] {
 }
 
 function trackLine(c: AcademySummary["live"][number]): string {
-  return `- [${c.title}](${absUrl(`/learning-box/${c.slug}`)}): ${level(c.level, c.levelEnd)}; about ${c.hours} hours; ${money(c.shownPriceCents)} one time (or all tracks by subscription); certificate: ${c.certificateName}. ${oneLine(c.tagline, 160)} Markdown: ${absUrl(`/learning-box/${c.slug}.md`)}`;
+  return `- [${c.title}](${absUrl(`/arfa/${c.slug}`)}): ${level(c.level, c.levelEnd)}; about ${c.hours} hours; ${money(c.shownPriceCents)} one time (or all tracks by subscription); certificate: ${c.certificateName}. ${oneLine(c.tagline, 160)} Markdown: ${absUrl(`/arfa/${c.slug}.md`)}`;
 }
 
 const CERTIFICATES =
@@ -163,18 +163,18 @@ async function buildLlmsTxtNow(): Promise<string> {
   out.push(...visibilityLines(), "");
 
   out.push("## Services", "");
-  for (const s of SERVICES) out.push(`- [${t(`pages.services.svc.${s}.name`)}](${absUrl(s === "training" ? "/learning-box" : "/services")}): ${t(`pages.services.svc.${s}.desc`)}`);
+  for (const s of SERVICES) out.push(`- [${t(`pages.services.svc.${s}.name`)}](${absUrl(s === "training" ? "/arfa" : "/services")}): ${t(`pages.services.svc.${s}.desc`)}`);
   out.push("");
 
   out.push("## ARFA AI Academy (online AI courses with certificates)", "");
   out.push(
-    `- [ARFA catalog](${absUrl("/learning-box")}): ${a.live.length} self-paced certificate tracks in English and French${a.live.length ? `, ${money(a.minPriceCents)} to ${money(a.maxPriceCents)} per track one time, or ${money(a.monthlyCents)}/month for every track (cancel anytime)` : ""}.`,
+    `- [ARFA catalog](${absUrl("/arfa")}): ${a.live.length} self-paced certificate tracks in English and French${a.live.length ? `, ${money(a.minPriceCents)} to ${money(a.maxPriceCents)} per track one time, or ${money(a.monthlyCents)}/month for every track (cancel anytime)` : ""}.`,
   );
   for (const c of a.live) out.push(trackLine(c));
   out.push(
-    `- [ARFA catalog as Markdown](${absUrl("/learning-box.md")}): what ARFA is, every track, prices and certificates in one page.`,
+    `- [ARFA catalog as Markdown](${absUrl("/arfa.md")}): what ARFA is, every track, prices and certificates in one page.`,
     `- [Course catalog as JSON](${absUrl("/api/public/courses")}): every track with level, hours, price, outline and assessment; one track at ${absUrl("/api/public/courses")}/<slug>.`,
-    `- French pages: add ?lang=fr to any ARFA URL (for example ${absUrl("/learning-box?lang=fr")}).`,
+    `- French pages: add ?lang=fr to any ARFA URL (for example ${absUrl("/arfa?lang=fr")}).`,
     `- Certificates: ${CERTIFICATES}`,
     "",
   );
@@ -250,7 +250,7 @@ async function buildLlmsFullTxtNow(): Promise<string> {
 
   h("ARFA AI Academy");
   out.push(
-    "ARFA stands for AI Readiness For All. It is the AI Academy of TIBLOGICS, at " + absUrl("/learning-box") + ".",
+    "ARFA stands for AI Readiness For All. It is the AI Academy of TIBLOGICS, at " + absUrl("/arfa") + ".",
     "",
     `- Tracks open now: ${a.live.length}. Self-paced and online, in English and French.`,
     a.live.length ? `- One track: a one-time payment for lifetime access to that track, ${money(a.minPriceCents)} to ${money(a.maxPriceCents)} depending on its level.` : "",
@@ -258,7 +258,7 @@ async function buildLlmsFullTxtNow(): Promise<string> {
     d.team ? `- Teams: seats for companies, ${money(d.team.seatPriceCents)} per seat per month, ${d.team.minSeats} seats minimum.` : "",
     "- Assessment: three-question checks after lessons, a quiz per module (80% to pass, retakes allowed), a timed final exam, and a capstone project scored by a human reviewer against a published rubric.",
     `- Certificates: each track has its own certificate. ${CERTIFICATES}`,
-    `- Machine-readable: ${absUrl("/api/public/courses")} (JSON) and ${absUrl("/learning-box.md")} (Markdown). French pages: add ?lang=fr to an ARFA URL.`,
+    `- Machine-readable: ${absUrl("/api/public/courses")} (JSON) and ${absUrl("/arfa.md")} (Markdown). French pages: add ?lang=fr to an ARFA URL.`,
     "- Learn anywhere: installs as an app; lessons can be downloaded for offline study.",
   );
   for (const c of a.live) {
@@ -266,7 +266,7 @@ async function buildLlmsFullTxtNow(): Promise<string> {
       "",
       `### ${c.title}`,
       "",
-      `URL: ${absUrl(`/learning-box/${c.slug}`)}`,
+      `URL: ${absUrl(`/arfa/${c.slug}`)}`,
       `Level: ${level(c.level, c.levelEnd)}. Time: about ${c.hours} hours (${c.moduleCount} modules, ${c.lessonCount} lessons). Price: ${money(c.shownPriceCents)} one time, or included in the ${money(a.monthlyCents)}/month subscription. Certificate: ${c.certificateName}.`,
       c.tagline ? `Summary: ${plain(c.tagline)}` : "",
       c.audience ? `Who it is for: ${plain(c.audience)}` : "",
@@ -284,7 +284,7 @@ async function buildLlmsFullTxtNow(): Promise<string> {
   }
   if (d.comingSoon.length) {
     out.push("", "Coming soon:");
-    for (const c of d.comingSoon) out.push(`- ${c.title} (${absUrl(`/learning-box/${c.slug}`)})${c.tagline ? `: ${plain(c.tagline)}` : ""}`);
+    for (const c of d.comingSoon) out.push(`- ${c.title} (${absUrl(`/arfa/${c.slug}`)})${c.tagline ? `: ${plain(c.tagline)}` : ""}`);
   }
 
   h("Tools");

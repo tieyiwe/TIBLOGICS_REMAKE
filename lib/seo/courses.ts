@@ -1,6 +1,6 @@
 // The public course catalog as data, for machines: the JSON catalog
-// (/api/public/courses), the Markdown pages (/learning-box.md,
-// /learning-box/<slug>.md) and /llms-full.txt all read this one shape, so an
+// (/api/public/courses), the Markdown pages (/arfa.md,
+// /arfa/<slug>.md) and /llms-full.txt all read this one shape, so an
 // AI assistant citing ARFA gets the same facts the track pages show.
 //
 // Only what the public track pages already show: titles, summaries, the
@@ -78,8 +78,8 @@ async function courseFor(c: CatalogTrack): Promise<PublicCourse | null> {
   const quizScores = d.modules.map((m) => m.quiz?.passScore).filter((x): x is number => typeof x === "number");
   return {
     slug: d.slug,
-    url: absUrl(`/learning-box/${d.slug}`),
-    markdownUrl: absUrl(`/learning-box/${d.slug}.md`),
+    url: absUrl(`/arfa/${d.slug}`),
+    markdownUrl: absUrl(`/arfa/${d.slug}.md`),
     status: d.status === "live" ? "live" : "coming_soon",
     title: d.title,
     tagline: d.tagline ? plain(d.tagline) : null,
@@ -138,7 +138,7 @@ export async function publicCatalog(): Promise<PublicCatalog> {
     getTeamPricing().catch(() => null),
   ]);
   return {
-    provider: { name: "TIBLOGICS", academy: "ARFA AI Academy (AI Readiness For All)", url: absUrl("/learning-box"), email: ORG.academyEmail },
+    provider: { name: "TIBLOGICS", academy: "ARFA AI Academy (AI Readiness For All)", url: absUrl("/arfa"), email: ORG.academyEmail },
     generatedAt: new Date().toISOString(),
     languages: ["en", "fr"],
     subscription: { amount: dollars(PLANS.monthly.amount), currency: "USD", interval: "month", includes: `Every track except ${separateMonthlyNames()} (sold on its own monthly plan); cancel anytime.` },

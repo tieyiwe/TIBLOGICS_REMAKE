@@ -8,7 +8,7 @@ import { AccountFields, FIELD_ERROR, createLearnerAccount } from "@/lib/learn/si
 import { ChoiceSchema, savePendingChoice } from "@/lib/learn/join/pending";
 import { cleanPromoCode, joinPath } from "@/lib/learn/join/choice";
 
-// One-page join flow (/learning-box/join), step "Your account": creates the
+// One-page join flow (/arfa/join), step "Your account": creates the
 // account with the plan already chosen. The client then signs in
 // (next-auth, redirect: false) and starts the existing checkout route, so
 // prices are only ever computed there, on the server.

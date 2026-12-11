@@ -231,7 +231,7 @@ export async function sendScholarshipExpired(to: { email: string; name: string; 
     p(esc(t(`${k}.body`, vars))) +
     (to.kind === "partial" ? p(esc(t("learn.scholar.notice.keepGoing"))) : p(esc(t("learn.scholar.expired.after")))) +
     scholarFooter(t);
-  const cta = to.kind === "partial" ? { href: `${LEARN_SITE}/learn`, label: `${t("learn.scholar.notice.continue")} →` } : { href: `${LEARN_SITE}/learning-box`, label: `${t("learn.scholar.expired.explore")} →` };
+  const cta = to.kind === "partial" ? { href: `${LEARN_SITE}/learn`, label: `${t("learn.scholar.notice.continue")} →` } : { href: `${LEARN_SITE}/arfa`, label: `${t("learn.scholar.expired.explore")} →` };
   await scholarshipMailer.emails.send({ to: to.email, subject: t(`${k}.subject`, vars), html: shell(t, esc(t(`${k}.title`, vars)), body, cta) });
 }
 
@@ -249,7 +249,7 @@ export async function sendApplicationReceived(to: { email: string; name: string;
   await scholarshipMailer.emails.send({
     to: to.email,
     subject: t("learn.scholarApply.email.received.subject"),
-    html: shell(t, esc(t("learn.scholarApply.email.received.title")), body, { href: `${LEARN_SITE}/learning-box`, label: `${t("learn.scholarApply.email.explore")} →` }),
+    html: shell(t, esc(t("learn.scholarApply.email.received.title")), body, { href: `${LEARN_SITE}/arfa`, label: `${t("learn.scholarApply.email.explore")} →` }),
   });
 }
 
@@ -260,7 +260,7 @@ export async function sendApplicationDeclined(to: { email: string; name: string;
   await scholarshipMailer.emails.send({
     to: to.email,
     subject: t("learn.scholarApply.email.declined.subject"),
-    html: shell(t, esc(t("learn.scholarApply.email.declined.title")), body, { href: `${LEARN_SITE}/learning-box`, label: `${t("learn.scholarApply.email.explore")} →` }),
+    html: shell(t, esc(t("learn.scholarApply.email.declined.title")), body, { href: `${LEARN_SITE}/arfa`, label: `${t("learn.scholarApply.email.explore")} →` }),
   });
 }
 

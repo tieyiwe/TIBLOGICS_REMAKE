@@ -81,8 +81,8 @@ const nextConfig = {
   async redirects() {
     return [
       // The AI for Parents live training became the AI for Parents track.
-      { source: "/events/ai-training-for-parents", destination: "/learning-box/ai-for-parents", permanent: true },
-      { source: "/events/ai-training-for-parents/:path*", destination: "/learning-box/ai-for-parents", permanent: true },
+      { source: "/events/ai-training-for-parents", destination: "/arfa/ai-for-parents", permanent: true },
+      { source: "/events/ai-training-for-parents/:path*", destination: "/arfa/ai-for-parents", permanent: true },
       // One canonical host: www.tiblogics.com → tiblogics.com (301-equivalent
       // 308, path and query kept), so search engines never split signals
       // between two hosts.
@@ -107,11 +107,16 @@ const nextConfig = {
       { source: "/blog/:slug", destination: "/ai-times/:slug", permanent: true },
       // "Courses" became "Learning Box". Certificates issued before the rename
       // link to /courses, so these have to keep working indefinitely.
-      { source: "/courses", destination: "/learning-box", permanent: true },
-      { source: "/courses/:slug", destination: "/learning-box/:slug", permanent: true },
-      // The catalog is presented as the AI Academy (ARFA); its URL stays /learning-box.
-      { source: "/ai-academy", destination: "/learning-box", permanent: true },
-      { source: "/academy", destination: "/learning-box", permanent: true },
+      { source: "/courses", destination: "/arfa", permanent: true },
+      { source: "/courses/:slug", destination: "/arfa/:slug", permanent: true },
+      // The academy is ARFA, and so is its address: /learning-box (its first
+      // name) moved to /arfa in December 2026. Every old link, certificate,
+      // email and search result keeps working, Markdown versions included.
+      { source: "/learning-box.md", destination: "/arfa.md", permanent: true },
+      { source: "/learning-box", destination: "/arfa", permanent: true },
+      { source: "/learning-box/:path*", destination: "/arfa/:path*", permanent: true },
+      { source: "/ai-academy", destination: "/arfa", permanent: true },
+      { source: "/academy", destination: "/arfa", permanent: true },
       // "Shop" became "Store". Order matters: the more specific paths first,
       // so /shop/:slug does not swallow them. /shop/covers/* is a public asset
       // directory, two segments deep, so /shop/:slug never matches it.
@@ -123,13 +128,13 @@ const nextConfig = {
   },
   async rewrites() {
     return {
-      // A track as Markdown for AI agents: /learning-box/<slug>.md
+      // A track as Markdown for AI agents: /arfa/<slug>.md
       // (lib/seo/markdown.ts). beforeFiles, so it wins over the
-      // /learning-box/[slug] page, which would otherwise read "x.md" as a slug.
+      // /arfa/[slug] page, which would otherwise read "x.md" as a slug.
       // proxy.ts still sees the original path; lib/seo/exists.ts strips the
       // ".md" so a real track is not 404ed there.
       beforeFiles: [
-        { source: "/learning-box/:slug([A-Za-z0-9-]+)\\.md", destination: "/api/public/courses/:slug/markdown" },
+        { source: "/arfa/:slug([A-Za-z0-9-]+)\\.md", destination: "/api/public/courses/:slug/markdown" },
         // OpenAI plugin domain verification (app/api/openai-apps-challenge).
         { source: "/.well-known/openai-apps-challenge", destination: "/api/openai-apps-challenge" },
       ],

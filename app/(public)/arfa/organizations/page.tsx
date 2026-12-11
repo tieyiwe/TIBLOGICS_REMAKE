@@ -7,7 +7,7 @@ import OrgInquiryForm from "@/components/learn/orgs/OrgInquiryForm";
 export async function generateMetadata(): Promise<Metadata> {
   const [t, locale] = await Promise.all([getT(), getLocale()]);
   return pageMetadata({
-    path: "/learning-box/organizations",
+    path: "/arfa/organizations",
     locale,
     title: t("learn.org.page.meta.title"),
     absoluteTitle: true,
@@ -83,7 +83,7 @@ export default async function OrganizationsPage() {
         </section>
 
         <p className="mt-8 text-center text-sm text-[var(--ink2)]">
-          <Link href="/learning-box#teams" className="font-semibold text-[var(--orange2)] hover:underline">
+          <Link href="/arfa#teams" className="font-semibold text-[var(--orange2)] hover:underline">
             {t("learn.org.page.other")}
           </Link>
         </p>

@@ -46,7 +46,7 @@ export default function TrackCard({ track }: { track: CatalogTrack }) {
         <h3 className="text-lg font-bold leading-snug text-[var(--ink)]">
           {/* Coming soon too: the page has the outline and the waitlist
               (the card's own waitlist form sits above the stretched link). */}
-          <Link href={`/learning-box/${track.slug}`} className="after:absolute after:inset-0">
+          <Link href={`/arfa/${track.slug}`} className="after:absolute after:inset-0">
             {track.title}
           </Link>
         </h3>

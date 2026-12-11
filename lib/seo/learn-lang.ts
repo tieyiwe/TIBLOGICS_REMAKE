@@ -1,5 +1,5 @@
-// French URLs for the ARFA pages (/learning-box?lang=fr,
-// /learning-box/<slug>?lang=fr), so search engines can index the French
+// French URLs for the ARFA pages (/arfa?lang=fr,
+// /arfa/<slug>?lang=fr), so search engines can index the French
 // courses and show them to French searchers.
 //
 // Why: the site's language is otherwise a cookie (or the browser's

@@ -37,7 +37,7 @@ export default async function FactsPage() {
 
   const products: Array<{ text: string; href: string }> = [
     ...(academy.live.length
-      ? [{ text: t("seo.facts.p.arfa", { n: academy.live.length, from: money(academy.minPriceCents), monthly: money(academy.monthlyCents) }), href: "/learning-box" }]
+      ? [{ text: t("seo.facts.p.arfa", { n: academy.live.length, from: money(academy.minPriceCents), monthly: money(academy.monthlyCents) }), href: "/arfa" }]
       : []),
     { text: t("seo.facts.p.toolkit"), href: "/tools/toolkit-live" },
     { text: t("seo.facts.p.blueprint"), href: "/tools/automation-blueprint" },

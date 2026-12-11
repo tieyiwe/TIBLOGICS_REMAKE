@@ -11,7 +11,7 @@ const BUILT: { name: string; href?: string }[] = [
   { name: "InStory" },
   { name: "CareFlow AI" },
   { name: "ShipFrica" },
-  { name: "ARFA Academy", href: "/learning-box" },
+  { name: "ARFA Academy", href: "/arfa" },
   { name: "RoofGuard" },
   { name: "Tibintel", href: "https://tibintel.com" },
   { name: "AI Central" },

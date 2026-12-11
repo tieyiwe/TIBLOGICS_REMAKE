@@ -42,7 +42,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const pillars = [
   { id: "services", href: "/services", icon: Cpu },
-  { id: "academy", href: "/learning-box", icon: GraduationCap },
+  { id: "academy", href: "/arfa", icon: GraduationCap },
   { id: "tools", href: "/tools", icon: Wrench },
   { id: "aitimes", href: "/ai-times", icon: Newspaper },
 ] as const;
@@ -132,7 +132,7 @@ export default async function AboutPage() {
               <Link href="/book" className="btn-primary justify-center">
                 {t("pages.about.hero.ctaBook")} <ArrowRight size={16} aria-hidden />
               </Link>
-              <Link href="/learning-box" className="btn-secondary justify-center">
+              <Link href="/arfa" className="btn-secondary justify-center">
                 {t("pages.about.hero.ctaLearn")}
               </Link>
             </div>
@@ -344,7 +344,7 @@ export default async function AboutPage() {
             </h2>
             <p className="mt-5 max-w-xl font-dm text-lg leading-relaxed text-white/75">{t("pages.about.arfa.body")}</p>
             <Link
-              href="/learning-box"
+              href="/arfa"
               className="mt-8 inline-flex items-center justify-center gap-2 rounded-lg bg-[#F47C20] px-5 py-3 font-dm font-semibold text-[#0D1B2A] transition-colors hover:bg-[#F9A738] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
               {t("pages.about.arfa.cta")} <ArrowRight size={16} aria-hidden />
@@ -380,7 +380,7 @@ export default async function AboutPage() {
             <Link href="/book" className="btn-primary justify-center">
               {t("pages.about.cta.book")} <ArrowRight size={16} aria-hidden />
             </Link>
-            <Link href="/learning-box" className="btn-secondary justify-center">
+            <Link href="/arfa" className="btn-secondary justify-center">
               {t("pages.about.cta.learn")}
             </Link>
           </div>

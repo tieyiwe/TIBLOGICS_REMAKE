@@ -10,7 +10,7 @@ import { SITE_HOST, SITE_URL } from "@/lib/seo/site";
 // group repeats the same Disallow list.
 //
 // Prefixes are written with care: "/learn" alone would also block
-// "/learning-box", and "/toolkit" would block nothing public today but is
+// "/arfa", and "/toolkit" would block nothing public today but is
 // anchored anyway.
 
 const PRIVATE = [

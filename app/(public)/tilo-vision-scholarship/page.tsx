@@ -51,7 +51,7 @@ export default async function TiloVisionScholarshipPage() {
               <a href="#sponsor" className="inline-flex min-h-12 items-center rounded-full border border-white/30 px-6 text-sm font-bold text-white hover:bg-white/10" data-testid="hero-sponsor">
                 {t("learn.tilo.support.sponsor.title")}
               </a>
-              <Link href="/learning-box" className="inline-flex min-h-12 items-center rounded-full border border-white/30 px-6 text-sm font-bold text-white hover:bg-white/10">
+              <Link href="/arfa" className="inline-flex min-h-12 items-center rounded-full border border-white/30 px-6 text-sm font-bold text-white hover:bg-white/10">
                 {t("learn.scholarApply.seeTracks")}
               </Link>
             </div>

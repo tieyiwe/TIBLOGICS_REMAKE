@@ -1,6 +1,6 @@
 import { getT } from "@/lib/i18n/server";
 
-// "How TIBLOGICS Learn works" on /learning-box: the Learning Loop, then
+// "How TIBLOGICS Learn works" on /arfa: the Learning Loop, then
 // Daily Review and the Portfolio. Plain claims only: no statistics.
 const STEPS = [
   { id: "understand", icon: "📖" },

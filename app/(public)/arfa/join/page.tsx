@@ -20,7 +20,7 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata(): Promise<Metadata> {
   const [t, locale] = await Promise.all([getT(), getLocale()]);
   return {
-    ...pageMetadata({ path: "/learning-box/join", locale, title: t("learn.join.metaTitle"), description: t("learn.join.metaDescription") }),
+    ...pageMetadata({ path: "/arfa/join", locale, title: t("learn.join.metaTitle"), description: t("learn.join.metaDescription") }),
     // A checkout step: reachable from every buy button, not a search result.
     robots: { index: false, follow: true },
   };
@@ -74,10 +74,10 @@ export default async function JoinPage({
 
   return (
     <div className="min-h-screen bg-[var(--s2)]">
-      {/* pt clears the fixed site Nav (see /learning-box). */}
+      {/* pt clears the fixed site Nav (see /arfa). */}
       <div className="mx-auto max-w-6xl px-4 pb-10 pt-28 sm:pt-36">
         <nav aria-label={t("learn.join.crumbs")} className="text-xs text-[var(--ink3)]">
-          <Link href="/learning-box" className="hover:text-[var(--ink)] hover:underline">
+          <Link href="/arfa" className="hover:text-[var(--ink)] hover:underline">
             ARFA · {t("learn.brand.academy")}
           </Link>
           <span aria-hidden="true"> / </span>

@@ -85,7 +85,7 @@ export function GlossaryProvider({ entries, labels, children }: { entries: Gloss
             </button>
           </div>
           <p className="mt-2 text-sm leading-relaxed text-[var(--ink2)]">{entry.def}</p>
-          <Link href={`/learning-box/glossary#${entry.id}`} className="mt-3 inline-block text-sm font-bold text-[var(--blue2)] underline underline-offset-2">
+          <Link href={`/arfa/glossary#${entry.id}`} className="mt-3 inline-block text-sm font-bold text-[var(--blue2)] underline underline-offset-2">
             {labels.more} →
           </Link>
         </aside>

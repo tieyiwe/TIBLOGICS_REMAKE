@@ -7,7 +7,7 @@ import { AccountFields, FIELD_ERROR, createLearnerAccount } from "@/lib/learn/si
 import { isYouthSlug } from "@/lib/learn/youth";
 
 // The plain sign-up form (/learn/signup): the account, then the plan step.
-// The one-page join flow (/learning-box/join) uses app/api/learn/join/account,
+// The one-page join flow (/arfa/join) uses app/api/learn/join/account,
 // which shares createLearnerAccount() but defers the welcome email.
 const SignupSchema = z.object({
   ...AccountFields,

@@ -247,7 +247,7 @@ export default function LearnAdminClient({
                         Edit content
                       </Link>
                       <Link
-                        href={`/learning-box/${t.slug}`}
+                        href={`/arfa/${t.slug}`}
                         target="_blank"
                         className="text-xs font-semibold text-[var(--blue2)] underline"
                       >

@@ -59,7 +59,7 @@ export default async function AccountStatusPage({ searchParams }: { searchParams
       {hasSession && <ClearSession />}
       <div className="w-full max-w-md">
         <div className="text-center">
-          <Link href="/learning-box" className="inline-block">
+          <Link href="/arfa" className="inline-block">
             <ArfaWordmark size="md" academyLabel={t("learn.brand.academy")} />
           </Link>
         </div>

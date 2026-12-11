@@ -108,7 +108,7 @@ export async function studentForGoogle(profile: GoogleProfileLike | undefined) {
       }),
     )
     .catch((err) => console.error("[learn/google] owner notification", err));
-  // Started from the one-page join flow (/learning-box/join)? NextAuth keeps
+  // Started from the one-page join flow (/arfa/join)? NextAuth keeps
   // the callbackUrl in a cookie for the OAuth round trip; when it points at
   // the join page, the plan chosen there is saved and the welcome waits for
   // the payment (purchase-aware) or the cart-reminders cron (finish your

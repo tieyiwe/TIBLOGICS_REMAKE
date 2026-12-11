@@ -307,8 +307,8 @@ export default function PageEditor({
                 </Select>
               </Field>
               {c.cta.kind !== "newsletter" ? (
-                <Field id="p-ctahref" label="Destination" hint="A page on this site (/learning-box) or an https link on an allowed domain.">
-                  <input id="p-ctahref" className={inputCls} value={c.cta.href} maxLength={500} placeholder="/learning-box" onChange={(e) => setC((x) => ({ ...x, cta: { ...x.cta, href: e.target.value.trim() } }))} />
+                <Field id="p-ctahref" label="Destination" hint="A page on this site (/arfa) or an https link on an allowed domain.">
+                  <input id="p-ctahref" className={inputCls} value={c.cta.href} maxLength={500} placeholder="/arfa" onChange={(e) => setC((x) => ({ ...x, cta: { ...x.cta, href: e.target.value.trim() } }))} />
                 </Field>
               ) : (
                 <p className={`${hintCls} self-end`}>Buttons scroll to the lead form on the page.</p>

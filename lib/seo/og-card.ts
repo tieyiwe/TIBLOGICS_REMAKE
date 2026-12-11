@@ -102,7 +102,7 @@ export function kickerFor(path: string): { kicker: string; brand: CardBrand } {
     lp: { kicker: "TIBLOGICS" },
     badges: { kicker: "Verified skill badge", brand: "arfa" },
     certificates: { kicker: "Certificate", brand: "arfa" },
-    "learning-box": { kicker: "ARFA · AI Academy", brand: "arfa" },
+    "arfa": { kicker: "ARFA · AI Academy", brand: "arfa" },
     learn: { kicker: "ARFA · AI Academy", brand: "arfa" },
     p: { kicker: "Portfolio", brand: "arfa" },
     accessibility: { kicker: "Accessibility" },

@@ -110,7 +110,7 @@ export default tri({
     "TIBLOGICS huhudumia hasa masoko ya Marekani na Afrika, kwa Kiingereza na Kifaransa, na hufanya kazi na wateja duniani kote. Tovuti inapatikana pia kwa Kiswahili.",
   ],
 
-  // ── ARFA catalog (/learning-box) ─────────────────────────────────────────
+  // ── ARFA catalog (/arfa) ─────────────────────────────────────────
   "seo.arfa.tldr.1": [
     "ARFA (AI Readiness For All) is the TIBLOGICS AI Academy: self-paced online AI courses that each end in a verifiable certificate.",
     "ARFA (AI Readiness For All) est l'Académie IA de TIBLOGICS : des cours d'IA en ligne, à votre rythme, qui se terminent chacun par un certificat vérifiable.",
@@ -226,7 +226,7 @@ export default tri({
     "Ndiyo. ARFA inasakinishwa kama app kwenye simu au kompyuta yako, na unaweza kupakua masomo ili kuendelea kusoma bila mtandao.",
   ],
 
-  // ── One track (/learning-box/[slug]) ─────────────────────────────────────
+  // ── One track (/arfa/[slug]) ─────────────────────────────────────
   "seo.track.tldr.what": [
     "{title} is a self-paced online course from ARFA, the TIBLOGICS AI Academy, at {level} level.",
     "{title} est un cours en ligne, à votre rythme, de l'Académie IA ARFA de TIBLOGICS, de niveau {level}.",

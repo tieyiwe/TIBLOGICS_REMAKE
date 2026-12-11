@@ -36,6 +36,7 @@ const SERVER_ONLY = [
   "learn.tilo.", "learn.sponsor.email.", "learn.sponsor.dash.",
   // The home page (server components).
   "home.p.",
+  "arfa.p.",
 ];
 
 /**
@@ -50,7 +51,7 @@ export type MessageArea = "learn" | "member" | "tools" | "calculator" | "toolkit
 
 /**
  * Namespaces sent only inside an area:
- *  learn      Learning Box components shown publicly: learning-box, certificates,
+ *  learn      Learning Box components shown publicly: arfa, certificates,
  *             badges, p, join-team, and (with member) app/learn
  *  member     the member area: app/learn, join-team, admin lesson editor
  *  tools      app/(public)/tools, blueprint, monitor, toolkit
@@ -59,7 +60,7 @@ export type MessageArea = "learn" | "member" | "tools" | "calculator" | "toolkit
  *  studio     the full Studio tool texts (Studio tool page, lazy elsewhere)
  */
 const AREAS: Record<MessageArea, string[]> = {
-  // "support.": the "Need help?" panel, also on learning-box/join and join-team.
+  // "support.": the "Need help?" panel, also on arfa/join and join-team.
   learn: ["learn.", "badges.", "team.", "support."],
   member: [
     "labs.", "community.", "method.", "game.", "live.", "mastery.", "pwa.",

@@ -114,7 +114,7 @@ export default function LinksClient({ report, days, ranges, site }: { report: Li
 
         <Card title={<span id="new" className="inline-flex items-center gap-1.5"><Link2 size={16} /> New tracked link</span>} subtitle={`Targets must be https on ${new URL(site).host} or a host in GROWTH_LINK_ALLOWED_HOSTS.`}>
           <form onSubmit={create} className="space-y-2">
-            <div><label className={label} htmlFor="l-target">Target (path or URL)</label><input id="l-target" className={input} required value={form.targetUrl} onChange={(e) => setForm({ ...form, targetUrl: e.target.value })} placeholder="/learning-box" /></div>
+            <div><label className={label} htmlFor="l-target">Target (path or URL)</label><input id="l-target" className={input} required value={form.targetUrl} onChange={(e) => setForm({ ...form, targetUrl: e.target.value })} placeholder="/arfa" /></div>
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <label className={label} htmlFor="l-src">Source</label>

@@ -210,7 +210,7 @@ export default async function SubscribePage({
                     {levelLabel(c)} · {hoursLabel(totalHours(c.lessonMinutes, c.handsOnMinutes, c.estimatedHours))}
                   </p>
                   <Link
-                    href={`/learning-box/${c.slug}`}
+                    href={`/arfa/${c.slug}`}
                     className="mt-1 text-sm font-bold leading-snug text-[var(--ink)] hover:underline"
                   >
                     {c.title}
@@ -240,7 +240,7 @@ export default async function SubscribePage({
 
             <p className="mt-6 text-xs text-[var(--ink3)]">
               {t("learn.subscribe.notReady")}{" "}
-              <Link href="/learning-box" className="underline">
+              <Link href="/arfa" className="underline">
                 {t("learn.subscribe.browse")}
               </Link>
             </p>

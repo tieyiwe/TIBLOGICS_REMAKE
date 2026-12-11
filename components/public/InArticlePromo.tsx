@@ -25,7 +25,7 @@ type Promo = {
 const PROMOS: Record<Promo["id"], Promo> = {
   build: { id: "build", href: "/book", color: "#F47C20" },
   readiness: { id: "readiness", href: "/tools/scanner", color: "#2251A3" },
-  learn: { id: "learn", href: "/learning-box", color: "#0F6E56" },
+  learn: { id: "learn", href: "/arfa", color: "#0F6E56" },
   toolkit: { id: "toolkit", href: "/store", color: "#7c3aed" },
 };
 

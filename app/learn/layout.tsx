@@ -52,7 +52,8 @@ export default function LearnRootLayout({ children }: { children: React.ReactNod
       <ReadingPrefsApplier />
       <UtmCapture />
       <ClientMessages area={["learn", "member"]}>
-        {children}
+        {/* The ARFA palette (globals.css .arfa-theme); "contents" adds no box. */}
+        <div className="arfa-theme contents">{children}</div>
         {/* "Need help?" on every learner page, signed in or not (components/learn/support). */}
         <HelpWidget />
       </ClientMessages>

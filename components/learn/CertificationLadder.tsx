@@ -72,7 +72,7 @@ export default function CertificationLadder({
         const live = !!t && (t.status === undefined || t.status === "live");
         const p = progress?.[lvl.slug];
         const accent = readableOn(t?.accentColor ?? "#7A8FA6");
-        const href = live ? (mode === "learner" ? `/learn/track/${lvl.slug}` : `/learning-box/${lvl.slug}`) : null;
+        const href = live ? (mode === "learner" ? `/learn/track/${lvl.slug}` : `/arfa/${lvl.slug}`) : null;
         const locked = mode === "learner" && !!t?.locked;
         const price = t?.priceCents != null ? (t.salePriceCents ?? t.priceCents) : null;
         const hours = t ? totalHours(t.lessonMinutes ?? 0, t.handsOnMinutes ?? 0, t.estimatedHours) : 0;
@@ -136,7 +136,7 @@ export default function CertificationLadder({
         const href = live
           ? mode === "learner"
             ? `/learn/track/${lvl.slug}`
-            : `/learning-box/${lvl.slug}`
+            : `/arfa/${lvl.slug}`
           : null;
 
         const name = tr(`learn.certLevel.${lvl.level}.name`);

@@ -29,6 +29,8 @@ import YoureInBanner from "@/components/learn/join/YoureInBanner";
 import EncouragementBanner from "@/components/learn/youth/EncouragementBanner";
 import PendingEnrollmentCard from "@/components/learn/join/PendingEnrollmentCard";
 import InstallHint from "@/components/learn/pwa/InstallHint";
+import StartHereCard from "@/components/learn/StartHereCard";
+import { Lock } from "lucide-react";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
@@ -112,9 +114,10 @@ export default async function LearnDashboard({ searchParams }: { searchParams: P
       <PendingEnrollmentCard studentId={student.id} />
       {/* Greeting + stats */}
       <section>
-        <h1 className="text-2xl font-black text-[var(--ink)]">
+        <h1 className="font-syne text-[1.9rem] font-semibold leading-tight tracking-[-0.015em] text-[var(--ink)] sm:text-[2.3rem]">
           {t(started.length > 0 ? "learn.dash.welcomeBack" : "learn.dash.welcome", { name: student.name.split(" ")[0] })}
         </h1>
+        <p className="mt-1.5 text-[15px] text-[var(--ink2)]">{t(started.length > 0 ? "arfa.p.dash.backLead" : "arfa.p.dash.newLead")}</p>
         {/* First visit: a quiet link to install the app (nothing once installed). */}
         {started.length === 0 && <InstallHint />}
         {pending && (
@@ -130,7 +133,17 @@ export default async function LearnDashboard({ searchParams }: { searchParams: P
         <div className="mt-5 empty:hidden">
           <ScholarshipCard studentId={student.id} variant="nudge" />
         </div>
-        <div className="mt-5 grid gap-4 sm:grid-cols-3">
+        {/* The one thing to do next: "Start here" before the first lesson,
+            then "Continue where you left off" (moved up from the bottom). */}
+        <div className="mt-6">
+          {started.length === 0 ? (
+            <StartHereCard t={t} firstTrack={openTracks[0] ? { slug: openTracks[0].track.slug, title: openTracks[0].track.title } : null} />
+          ) : (
+            <ResumeCard studentId={student.id} tracks={openTracks} fallback={continueWith} lessonTitles={lessonTitles} />
+          )}
+        </div>
+        <h2 className="sr-only">{t("arfa.p.progress")}</h2>
+        <div className="mt-6 grid gap-4 sm:grid-cols-3">
           <div className="rounded-2xl border border-[var(--border)] bg-white p-5">
             <p className="text-xs font-semibold uppercase tracking-wide text-[var(--ink3)]">{t("learn.dash.points")}</p>
             <p className="mt-1 flex items-center gap-2 text-2xl font-black text-[var(--ink)]">
@@ -206,13 +219,9 @@ export default async function LearnDashboard({ searchParams }: { searchParams: P
       {/* Weak spots + "My mastery" (mastery paths) */}
       <MasteryDashboard studentId={student.id} />
 
-      {/* Continue where you left off: the exact next thing (lesson part-read,
-          lab, exam or Studio design in progress, else the next lesson) */}
-      <ResumeCard studentId={student.id} tracks={openTracks} fallback={continueWith} lessonTitles={lessonTitles} />
-
       {/* Track progress */}
       <section>
-        <h2 className="text-lg font-bold text-[var(--ink)]">{t("learn.dash.yourTracks")}</h2>
+        <h2 className="font-syne text-[1.35rem] font-semibold tracking-[-0.01em] text-[var(--ink)]">{t("learn.dash.yourTracks")}</h2>
         {tracks.length === 0 ? (
           <p className="mt-4 rounded-2xl border border-dashed border-[var(--border)] bg-white p-10 text-center text-sm text-[var(--ink3)]">
             {t("learn.dash.noTracks")}
@@ -223,7 +232,7 @@ export default async function LearnDashboard({ searchParams }: { searchParams: P
               <Link
                 key={track.id}
                 href={`/learn/track/${track.slug}`}
-                className={`flex min-w-0 items-center gap-4 rounded-2xl border bg-white p-5 transition-shadow hover:shadow-md ${
+                className={`learn-lift flex min-w-0 items-center gap-4 rounded-2xl border bg-white p-5 transition-shadow hover:shadow-[0_18px_36px_-22px_rgba(11,23,38,0.35)] ${
                   open ? "border-[var(--border)]" : "border-dashed border-[var(--border)]"
                 }`}
               >
@@ -234,7 +243,8 @@ export default async function LearnDashboard({ searchParams }: { searchParams: P
                   </span>
                   {!open && (
                     <span className="mt-1 block text-xs font-semibold text-[var(--ink2)]">
-                      🔒 {t("learn.locked.badge")} · {t("learn.offer.trackLine", { price: fmtPrice(prices.get(track.id) ?? 0, locale) })}
+                      <Lock size={12} className="mr-1 inline -translate-y-px" aria-hidden />
+                      {t("learn.locked.badge")} · {t("learn.offer.trackLine", { price: fmtPrice(prices.get(track.id) ?? 0, locale) })}
                     </span>
                   )}
                   <span className="mt-1 block text-xs text-[var(--ink3)]">
@@ -266,7 +276,7 @@ export default async function LearnDashboard({ searchParams }: { searchParams: P
       {/* Certificate shelf */}
       {certificates.length > 0 && (
         <section>
-          <h2 className="text-lg font-bold text-[var(--ink)]">{t("learn.dash.yourCertificates")}</h2>
+          <h2 className="font-syne text-[1.35rem] font-semibold tracking-[-0.01em] text-[var(--ink)]">{t("learn.dash.yourCertificates")}</h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             {certificates.map((c) => (
               <Link

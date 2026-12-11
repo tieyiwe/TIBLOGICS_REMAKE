@@ -24,7 +24,7 @@ export default async function Assessments({ studentId }: { studentId: string }) 
             {exams.map((e) => (
               <div key={e.trackId}>
                 <div className="flex flex-wrap items-center gap-2">
-                  <Link href={`/learning-box/${e.trackSlug}`} className="font-dm text-[14px] font-semibold text-[var(--a-ink)] hover:underline">{e.trackTitle}</Link>
+                  <Link href={`/arfa/${e.trackSlug}`} className="font-dm text-[14px] font-semibold text-[var(--a-ink)] hover:underline">{e.trackTitle}</Link>
                   {e.passed ? <Badge tone="success">Passed</Badge> : <Badge tone="neutral">Not passed yet</Badge>}
                   <span className="font-dm text-[12.5px] text-[var(--a-ink-3)]">
                     Best {e.best ?? "–"}% · pass {e.passScore}% · distinction {e.distinctionScore}% · {e.used} of {e.maxAttempts} attempts used

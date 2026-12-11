@@ -9,7 +9,7 @@ export interface ArfaAd {
   hook: string;
   /** Two or three sentences on what the reader would learn. */
   body: string;
-  /** The track to open (a slug under /learning-box). */
+  /** The track to open (a slug under /arfa). */
   track: { slug: string; label: string };
 }
 
@@ -22,7 +22,7 @@ export function arfaAd(a: ArfaAd): string {
 <p class="arfa-ad-label">From TIBLOGICS · ARFA AI Academy</p>
 <h3>${a.hook}</h3>
 <p>${a.body} ${SHARED}</p>
-<p class="arfa-ad-cta"><a href="/learning-box/${a.track.slug}">Explore ${a.track.label} →</a> <a href="/learning-box">See every ARFA track</a></p>
+<p class="arfa-ad-cta"><a href="/arfa/${a.track.slug}">Explore ${a.track.label} →</a> <a href="/arfa">See every ARFA track</a></p>
 </aside>
 `;
 }

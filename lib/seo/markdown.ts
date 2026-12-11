@@ -1,5 +1,5 @@
 // Markdown versions of the ARFA pages, for AI agents and answer engines
-// (/learning-box.md and /learning-box/<slug>.md). Agents that fetch a page to
+// (/arfa.md and /arfa/<slug>.md). Agents that fetch a page to
 // answer a question ("which AI course should I take?", "how much is ARFA?")
 // get the facts without navigation, scripts or styling, which is cheaper for
 // them to read and less likely to be misquoted. Each HTML page points here
@@ -52,7 +52,7 @@ function howItWorks(cat: PublicCatalog): string[] {
   return out;
 }
 
-/** /learning-box.md: the academy and every track in one page. */
+/** /arfa.md: the academy and every track in one page. */
 export async function academyMarkdown(): Promise<string> {
   const cat = await publicCatalog();
   const live = cat.courses.filter((c) => c.status === "live");
@@ -62,7 +62,7 @@ export async function academyMarkdown(): Promise<string> {
     "",
     "> ARFA is the online AI academy of TIBLOGICS, an AI implementation agency. Self-paced AI courses (\"tracks\") in English and French, from first prompts to advanced AI work, each ending in a verifiable certificate.",
     "",
-    `Web page: ${absUrl("/learning-box")} · JSON catalog: ${absUrl("/api/public/courses")} · Contact: ${ORG.academyEmail}`,
+    `Web page: ${absUrl("/arfa")} · JSON catalog: ${absUrl("/api/public/courses")} · Contact: ${ORG.academyEmail}`,
     "",
     ...howItWorks(cat),
     `## Tracks open now (${live.length})`,
@@ -85,11 +85,11 @@ export async function academyMarkdown(): Promise<string> {
     for (const c of soon) out.push(`- [${md(c.title)}](${c.url})${c.tagline ? `: ${md(c.tagline)}` : ""}`);
     out.push("");
   }
-  out.push("## Start", "", `- Choose a track or subscribe: ${absUrl("/learning-box/join")}`, `- Teams: ${absUrl("/learning-box/join?team=1")}`, "");
+  out.push("## Start", "", `- Choose a track or subscribe: ${absUrl("/arfa/join")}`, `- Teams: ${absUrl("/arfa/join?team=1")}`, "");
   return out.join("\n");
 }
 
-/** /learning-box/<slug>.md: one track, with its full outline. */
+/** /arfa/<slug>.md: one track, with its full outline. */
 export async function trackMarkdown(slug: string): Promise<string | null> {
   const cat = await publicCatalog();
   const c = cat.courses.find((x) => x.slug === slug);
@@ -100,7 +100,7 @@ export async function trackMarkdown(slug: string): Promise<string | null> {
     "",
     `> ${c.status === "coming_soon" ? "Coming soon. " : ""}An online, self-paced AI course from ARFA, the TIBLOGICS AI Academy. ${c.levelLabel} level, ${hoursText(c.hours)}, in English and French, with a verifiable certificate.`,
     "",
-    `Web page: ${c.url} · All tracks: ${absUrl("/learning-box.md")}`,
+    `Web page: ${c.url} · All tracks: ${absUrl("/arfa.md")}`,
     "",
     "## Key facts",
     "",

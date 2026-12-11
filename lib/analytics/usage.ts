@@ -25,7 +25,7 @@ export const ARFA_FEATURES: Array<{ key: string; label: string; prefix?: string[
   { key: "community", label: "Community", prefix: ["/learn/community"] },
   { key: "live", label: "Live sessions", prefix: ["/learn/live"] },
   { key: "cheatsheet", label: "Cheat sheets", track: "arfa-cheatsheet" },
-  { key: "glossary", label: "Glossary", prefix: ["/learning-box/glossary"], track: "arfa-glossary-term" },
+  { key: "glossary", label: "Glossary", prefix: ["/arfa/glossary"], track: "arfa-glossary-term" },
 ];
 
 interface Where {
@@ -117,7 +117,7 @@ export async function arfaFeatures(f: Filters): Promise<FeatureRow[]> {
       prisma.$queryRawUnsafe<Array<{ k: string; n: number; s: number }>>(
         `SELECT k, count(*)::int AS n, count(DISTINCT "sessionId")::int AS s FROM (
            SELECT CASE ${viewCase} END AS k, "sessionId" FROM "PageView"
-           WHERE "createdAt" >= $1 AND "createdAt" < $2 AND ("page" LIKE '/learn/%' OR "page" LIKE '/learning-box/glossary%')${x.sql}
+           WHERE "createdAt" >= $1 AND "createdAt" < $2 AND ("page" LIKE '/learn/%' OR "page" LIKE '/arfa/glossary%')${x.sql}
          ) t WHERE k IS NOT NULL GROUP BY k`,
         f.from, f.to, ...x.args,
       ),

@@ -28,7 +28,7 @@ export default function ForgotPasswordPage() {
     <div className="flex min-h-screen items-center justify-center bg-[var(--s2)] px-4 py-12">
       <div className="w-full max-w-sm">
         <div className="text-center">
-          <Link href="/learning-box" className="inline-block">
+          <Link href="/arfa" className="inline-block">
             <ArfaWordmark size="md" academyLabel={t("learn.brand.academy")} />
           </Link>
           <p className="mt-1.5 text-xs text-[var(--ink3)]">

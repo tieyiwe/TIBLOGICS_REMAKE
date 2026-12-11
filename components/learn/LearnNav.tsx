@@ -25,7 +25,7 @@ const LINK_KEYS = [
   { href: "/learn/live", key: "live.nav" },
   { href: "/learn/review", key: "method.nav.review" },
   { href: "/learn/cases", key: "learn.cases.nav" },
-  { href: "/learning-box/glossary", key: "learn.glossary.nav" },
+  { href: "/arfa/glossary", key: "learn.glossary.nav" },
   { href: "/learn/certificates", key: "learn.nav.certificates" },
   { href: "/learn/badges", key: "badges.nav" },
   { href: "/learn/portfolio", key: "method.nav.portfolio" },
@@ -34,7 +34,7 @@ const LINK_KEYS = [
   { href: "/learn/team", key: "team.nav" },
   { href: "/learn/referrals", key: "referrals.nav" },
   { href: "/learn/account", key: "learn.nav.account" },
-  { href: "/learning-box/about", key: "learn.nav.aboutArfa" },
+  { href: "/arfa/about", key: "learn.nav.aboutArfa" },
 ];
 
 export default function LearnNav({

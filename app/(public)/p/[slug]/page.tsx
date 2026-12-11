@@ -99,7 +99,7 @@ export default async function PublicPortfolioPage({ params }: { params: Promise<
         <aside className="mt-10 rounded-2xl border border-[var(--border)] bg-white p-6 text-center">
           <p className="text-sm text-[var(--ink2)]">{t("method.public.ctaBody")}</p>
           <Link
-            href="/learning-box"
+            href="/arfa"
             className="mt-4 inline-block rounded-full bg-gradient-to-r from-[var(--orange)] to-[#F9A738] px-6 py-3 text-sm font-bold text-[var(--ink)]"
           >
             {t("method.public.cta")} →

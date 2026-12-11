@@ -789,7 +789,7 @@ export default function EventsPage() {
                   <p className="mt-2 max-w-xl font-dm text-sm leading-relaxed text-[#3A4A5C]">{t("pages.events.ours.emptyBody")}</p>
                 </div>
                 <div className="flex flex-col gap-2 sm:w-56">
-                  <Link href="/learning-box" className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#F47C20] px-4 py-2.5 font-dm text-sm font-semibold text-white hover:bg-[#e06a10]">
+                  <Link href="/arfa" className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#F47C20] px-4 py-2.5 font-dm text-sm font-semibold text-white hover:bg-[#e06a10]">
                     {t("pages.events.ours.learnNow")} <ArrowRight size={15} aria-hidden />
                   </Link>
                   <button type="button" onClick={() => setNotifyGeneral(true)} className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#D2DCE8] px-4 py-2.5 font-dm text-sm font-semibold text-[#1B3A6B] hover:bg-[#F4F7FB]">

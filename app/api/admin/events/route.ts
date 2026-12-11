@@ -32,7 +32,7 @@ export async function GET() {
         console.error("[admin/events] ensure training event", err);
       }),
     // The AI for Parents live training is replaced by the AI for Parents
-    // track (/learning-box/ai-for-parents): no longer re-created, and taken
+    // track (/arfa/ai-for-parents): no longer re-created, and taken
     // off the public list (the row and its waitlist are kept).
     prisma.event
       .updateMany({ where: { slug: PARENTS_EVENT_SLUG, published: true }, data: { published: false, registrationOpen: false } })

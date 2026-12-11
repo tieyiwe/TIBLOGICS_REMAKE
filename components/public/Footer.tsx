@@ -12,7 +12,7 @@ const services = ["ai", "automation", "strategy", "web", "security", "data", "mo
 // Only products with a real destination are links; the rest are plain names
 // (dead "#" links read as an unfinished site).
 const products: Array<{ label: string; href?: string }> = [
-  { label: "AI Academy", href: "/learning-box" },
+  { label: "AI Academy", href: "/arfa" },
   { label: "Tilo Vision Scholarship", href: "/tilo-vision-scholarship" },
   { label: "AGR Score", href: "/agr" },
   { label: "Tibintel", href: "https://tibintel.com" },
@@ -121,7 +121,7 @@ export default async function Footer() {
                 <li key={p.label}>
                   {p.href ? (
                     <Link href={p.href} className={link}>
-                      {p.href === "/learning-box" ? (
+                      {p.href === "/arfa" ? (
                         <>
                           {t("site.nav.learningBox")}
                           <span className="ml-1.5 inline-block rounded-full border border-white/15 px-1.5 py-px align-middle text-[9.5px] font-black leading-tight tracking-tight text-white" title="ARFA: AI Readiness For All">

@@ -3,7 +3,7 @@ import type { Messages } from "./types";
 // Namespace "method": the ARFA learning method. Daily Review (spaced
 // retrieval practice), the Learning Loop on every lesson (Understand, Try,
 // Play, Apply, Reflect), the Proof-of-Skill Portfolio and its public page,
-// and the "How ARFA works" section of /learning-box.
+// and the "How ARFA works" section of /arfa.
 // Also holds the text for the two Daily Review badges and toast reasons,
 // under the "game." keys the badge shelf and toasts already read (the
 // dictionary is merged, so they work from here).
@@ -208,7 +208,7 @@ const messages: Messages = {
     "method.public.cta": "Learn with TIBLOGICS",
     "method.public.ctaBody": "Hands-on AI and technology skills, with proof of what you can do.",
 
-    // ── /learning-box section ─────────────────────────────────────────────
+    // ── /arfa section ─────────────────────────────────────────────
     "method.box.eyebrow": "The method",
     "method.box.title": "How ARFA works",
     "method.box.body": "Every lesson follows the same loop, built on well-established learning principles: a clear explanation, practice with feedback, real application, reflection, and recall spread over time.",

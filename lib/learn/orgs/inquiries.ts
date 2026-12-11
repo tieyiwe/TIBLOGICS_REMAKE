@@ -9,7 +9,7 @@ import { cleanPhone } from "@/lib/learn/scholarship/applications";
 import { ensureOrgTables } from "./db";
 import { ORG_SIZES, ORG_TYPES, INQUIRY_STATUSES, type InquiryStatus, type OrgSize, type OrgType } from "./config";
 
-// Inquiries from /learning-box/organizations: an organization asking for an
+// Inquiries from /arfa/organizations: an organization asking for an
 // ARFA program for its members. Staff follow up in Admin > AI Academy >
 // Organizations (book a meeting, then make a deal: lib/learn/orgs/deals.ts).
 

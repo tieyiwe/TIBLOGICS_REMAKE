@@ -44,7 +44,7 @@ export default async function SponsorYouthPage({ searchParams }: { searchParams:
       <div className="min-h-screen bg-[var(--s2)]">
         <header className="border-b border-[var(--border)] bg-white">
           <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-3">
-            <Link href="/learning-box"><ArfaWordmark size="sm" academyLabel={t("learn.brand.academy")} /></Link>
+            <Link href="/arfa"><ArfaWordmark size="sm" academyLabel={t("learn.brand.academy")} /></Link>
             <LanguageSwitcher />
           </div>
         </header>

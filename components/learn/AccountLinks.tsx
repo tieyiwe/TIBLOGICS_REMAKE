@@ -13,7 +13,7 @@ export default function AccountLinks() {
       <Link href="/learn/account" className="text-[var(--ink2)] hover:text-[var(--ink)] hover:underline">
         {t("learn.nav.account")}
       </Link>
-      <button type="button" onClick={() => signOut({ callbackUrl: "/learning-box" })} className="text-[var(--ink2)] hover:text-[var(--ink)] hover:underline">
+      <button type="button" onClick={() => signOut({ callbackUrl: "/arfa" })} className="text-[var(--ink2)] hover:text-[var(--ink)] hover:underline">
         {t("learn.nav.signOut")}
       </button>
     </span>

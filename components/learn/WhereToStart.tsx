@@ -201,7 +201,7 @@ export default function WhereToStart({
               <p className="mt-2 text-xs font-semibold text-[var(--ink3)]">{fmtBreakdown(t, locale, primary)}</p>
               <p className="mt-3 text-sm leading-relaxed text-[var(--ink)]">{t(`learn.wts.note.${result[0].note}`)}</p>
               <Link
-                href={`/learning-box/${primary.slug}`}
+                href={`/arfa/${primary.slug}`}
                 className="mt-3 inline-block text-sm font-bold underline underline-offset-2"
                 style={{ color: primary.accentColor }}
               >
@@ -221,7 +221,7 @@ export default function WhereToStart({
                   if (!x) return null;
                   return (
                     <li key={r.slug} className="rounded-xl border border-[var(--border)] p-4">
-                      <Link href={`/learning-box/${x.slug}`} className="text-sm font-bold text-[var(--ink)] underline-offset-2 hover:underline">
+                      <Link href={`/arfa/${x.slug}`} className="text-sm font-bold text-[var(--ink)] underline-offset-2 hover:underline">
                         {x.title}
                       </Link>
                       <p className="mt-1 text-xs text-[var(--ink3)]">{fmtBreakdown(t, locale, x)}</p>

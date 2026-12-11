@@ -36,7 +36,7 @@ function allowedHosts(): Set<string> {
 export type TargetCheck = { ok: true; url: URL } | { ok: false; error: string };
 
 /**
- * Resolves and checks a link target. A path ("/learning-box") resolves
+ * Resolves and checks a link target. A path ("/arfa") resolves
  * against the site. Absolute URLs must be https on an allowed host; plain
  * http is accepted only for this site's own origin (local development).
  */

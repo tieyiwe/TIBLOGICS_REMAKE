@@ -10,7 +10,7 @@ import GlossaryBrowser, { type BrowserTerm } from "@/components/learn/glossary/G
 
 // The ARFA glossary: every AI and tech term the tracks use, in plain
 // language, in the reader's language. Lessons link here from their term
-// pop-ups (/learning-box/glossary#term-id).
+// pop-ups (/arfa/glossary#term-id).
 
 const CATS: GlossaryCategory[] = ["basics", "llm", "agents", "data", "safety", "governance", "dev", "business"];
 
@@ -18,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
   const t = translatorFor(locale);
   return pageMetadata({
-    path: "/learning-box/glossary",
+    path: "/arfa/glossary",
     locale,
     title: t("learn.glossary.title"),
     description: t("learn.glossary.intro", { n: GLOSSARY.length }),
@@ -46,12 +46,12 @@ export default async function GlossaryPage() {
         data={{
           "@context": "https://schema.org",
           "@type": "DefinedTermSet",
-          "@id": absUrl("/learning-box/glossary"),
+          "@id": absUrl("/arfa/glossary"),
           name: t("learn.glossary.title"),
           inLanguage: locale,
           hasDefinedTerm: terms.map((x) => ({
             "@type": "DefinedTerm",
-            "@id": absUrl(`/learning-box/glossary#${x.id}`),
+            "@id": absUrl(`/arfa/glossary#${x.id}`),
             name: x.term,
             description: x.def,
           })),
@@ -59,7 +59,7 @@ export default async function GlossaryPage() {
       />
       <div className="mx-auto max-w-4xl px-4">
         <nav aria-label="Breadcrumb" className="text-sm text-[#5A6E84]">
-          <Link href="/learning-box" className="hover:underline">ARFA</Link> / {t("learn.glossary.title")}
+          <Link href="/arfa" className="hover:underline">ARFA</Link> / {t("learn.glossary.title")}
         </nav>
         <h1 className="mt-2 font-syne text-3xl font-black text-[#0D1B2A] sm:text-4xl">{t("learn.glossary.title")}</h1>
         <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-[#3A4A5C]">{t("learn.glossary.intro", { n: terms.length })}</p>

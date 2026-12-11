@@ -90,7 +90,7 @@ export function useSetLocale() {
       // so it would override the choice just made: drop it. (AI Times keeps its
       // own ?lang=, which switches only the article.)
       const url = new URL(window.location.href);
-      if ((url.pathname.startsWith("/learning-box") || MULTILINGUAL_PATHS.has(url.pathname)) && url.searchParams.has("lang")) {
+      if ((url.pathname.startsWith("/arfa") || MULTILINGUAL_PATHS.has(url.pathname)) && url.searchParams.has("lang")) {
         url.searchParams.delete("lang");
         router.replace(url.pathname + url.search + url.hash);
         return;

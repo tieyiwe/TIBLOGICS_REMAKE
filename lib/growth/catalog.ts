@@ -129,7 +129,7 @@ export async function getCatalog(): Promise<CatalogItem[]> {
       type: "track",
       title: tr.title,
       summary: clip(tr.tagline || tr.description, 200),
-      url: `/learning-box/${tr.slug}`,
+      url: `/arfa/${tr.slug}`,
       price: `${money(price)} one-time, or included in the ${money(PLANS.monthly.amount)}/month all-tracks plan`,
       createdAt: tr.createdAt.toISOString(),
       facts: [
@@ -152,7 +152,7 @@ export async function getCatalog(): Promise<CatalogItem[]> {
     type: "learn-plan",
     title: "AI Academy: all tracks (monthly)",
     summary: PLANS.monthly.blurb,
-    url: "/learning-box",
+    url: "/arfa",
     price: `${money(PLANS.monthly.amount)}/month`,
     facts: [
       `Every AI Academy track, ${money(PLANS.monthly.amount)} per month. ${PLANS.monthly.blurb}`,

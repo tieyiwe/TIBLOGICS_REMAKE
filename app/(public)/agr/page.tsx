@@ -257,7 +257,7 @@ export default async function AgrPage() {
 
         <p className="text-center font-dm text-sm text-[#3A4A5C]">
           {c.arfa}{" "}
-          <Link href="/learning-box" className="font-bold text-[#2251A3] underline-offset-2 hover:underline">
+          <Link href="/arfa" className="font-bold text-[#2251A3] underline-offset-2 hover:underline">
             {c.arfaCta} →
           </Link>
         </p>

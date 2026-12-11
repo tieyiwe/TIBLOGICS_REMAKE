@@ -421,7 +421,7 @@ export default function LessonPlayer({
           </div>
           {/* Quick access to every AI and tech term (lib/learn/glossary). */}
           <Link
-            href="/learning-box/glossary"
+            href="/arfa/glossary"
             className="mt-4 flex items-center gap-2 rounded-xl border border-[var(--border)] bg-white px-4 py-3 text-sm font-bold text-[var(--ink)] hover:border-[var(--orange)]"
             data-testid="glossary-link"
           >

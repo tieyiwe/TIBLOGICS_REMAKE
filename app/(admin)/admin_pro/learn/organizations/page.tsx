@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
 const STATUS_TONE: Record<string, BadgeTone> = { new: "warn", meeting: "info", proposal: "info", won: "success", lost: "neutral" };
 const day = (d: Date | string | null) => (d ? new Date(d).toISOString().slice(0, 10) : "–");
 
-// Admin > AI Academy > Organizations: requests from /learning-box/organizations
+// Admin > AI Academy > Organizations: requests from /arfa/organizations
 // and the deals made from them (lib/learn/orgs).
 export default async function OrganizationsAdminPage({ searchParams }: { searchParams: Promise<{ from?: string }> }) {
   await requireAdminPage();
@@ -53,7 +53,7 @@ export default async function OrganizationsAdminPage({ searchParams }: { searchP
       </div>
 
       <div id="inquiries" className="scroll-mt-24">
-        <Card title="Requests" subtitle="From the form at /learning-box/organizations. Each one also emails sales@. Book a meeting, then make the deal." padded={false}>
+        <Card title="Requests" subtitle="From the form at /arfa/organizations. Each one also emails sales@. Book a meeting, then make the deal." padded={false}>
           {inquiries.length === 0 ? (
             <p className="p-5 font-dm text-[13.5px] text-[var(--a-ink-3)]">No requests yet.</p>
           ) : (

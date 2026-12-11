@@ -13,7 +13,7 @@ export default async function PortfolioNotFound() {
         </span>
         <h1 className="mt-4 text-xl font-black text-[var(--ink)]">{t("method.public.notFoundTitle")}</h1>
         <p className="mt-2 text-sm leading-relaxed text-[var(--ink2)]">{t("method.public.notFoundBody")}</p>
-        <Link href="/learning-box" className="mt-6 inline-block rounded-full bg-[var(--ink)] px-6 py-2.5 text-sm font-bold text-white">
+        <Link href="/arfa" className="mt-6 inline-block rounded-full bg-[var(--ink)] px-6 py-2.5 text-sm font-bold text-white">
           {t("learn.verify.explore")} →
         </Link>
       </div>

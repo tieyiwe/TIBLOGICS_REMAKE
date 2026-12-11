@@ -51,15 +51,15 @@ const PROMOS: Record<string, Pair> = {
     en: { title: "Get hours back every week", description: "A written plan to automate up to three of your repetitive tasks, tools and roadmap included.", chips: ["3 processes", "Week-by-week plan", "Credited if we build"], cta: "Get my blueprint →", kicker: "Automation Blueprint" },
     fr: { title: "Récupérez des heures chaque semaine", description: "Un plan écrit pour automatiser jusqu'à trois tâches répétitives, outils et feuille de route compris.", chips: ["3 processus", "Plan semaine par semaine", "Déduit si on le réalise"], cta: "Obtenir mon plan →", kicker: "Automation Blueprint" },
   },
-  "/learning-box": {
+  "/arfa": {
     en: { title: "Learn AI by doing. Earn a certificate.", description: "Self-paced AI courses with video lessons, hands-on labs and verifiable certificates.", stat: from, statLabel: "from, lifetime access", chips: ["Hands-on labs", "Certificate", "English · French"], cta: "Explore the courses →", kicker: "AI Academy", brand: "arfa" },
     fr: { title: "Apprenez l'IA en pratiquant. Obtenez un certificat.", description: "Cours d'IA à votre rythme : vidéos, ateliers pratiques et certificats vérifiables.", stat: from, statLabel: "dès, accès à vie", chips: ["Ateliers pratiques", "Certificat", "Français · anglais"], cta: "Voir les parcours →", kicker: "Académie IA", brand: "arfa" },
   },
-  "/learning-box/join": {
+  "/arfa/join": {
     en: { title: "Start learning AI today", description: "Choose a course, create your account and start in minutes.", stat: from, statLabel: "from, lifetime access", chips: ["Video lessons", "Labs", "Certificate"], cta: "Join ARFA →", kicker: "AI Academy", brand: "arfa" },
     fr: { title: "Commencez l'IA aujourd'hui", description: "Choisissez un parcours, créez votre compte et commencez en quelques minutes.", stat: from, statLabel: "dès, accès à vie", chips: ["Vidéos", "Ateliers", "Certificat"], cta: "Rejoindre ARFA →", kicker: "Académie IA", brand: "arfa" },
   },
-  "/learning-box/glossary": {
+  "/arfa/glossary": {
     en: { title: "AI jargon, explained simply", description: "LLM, token, RAG, agents and more: every AI term in plain language.", stat: "139", statLabel: "AI terms", chips: ["Plain language", "English · French", "Free"], cta: "Look it up →", kicker: "AI glossary", brand: "arfa" },
     fr: { title: "Le jargon de l'IA, expliqué simplement", description: "LLM, token, RAG, agents… chaque terme de l'IA en langage clair.", stat: "139", statLabel: "termes de l'IA", chips: ["Langage clair", "Français · anglais", "Gratuit"], cta: "Chercher un terme →", kicker: "Glossaire de l'IA", brand: "arfa" },
   },

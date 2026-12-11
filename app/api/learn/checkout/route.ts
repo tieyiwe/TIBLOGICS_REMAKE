@@ -52,7 +52,7 @@ const Slug = z.string().trim().regex(/^[a-z0-9-]{1,64}$/, "Invalid track");
 // promoCode: a code typed in our field (lib/promotions). Checked again here;
 // an invalid one is refused with a 400 rather than silently dropped.
 const PromoCode = z.string().trim().max(40).optional();
-// from: "join" = the one-page join flow (/learning-box/join): a cancelled
+// from: "join" = the one-page join flow (/arfa/join): a cancelled
 // payment goes back there with the choice preselected. An enum, never a URL.
 const From = z.enum(["join"]).optional();
 const Body = z.union([
@@ -220,7 +220,7 @@ export async function POST(req: NextRequest) {
       cancelUrl:
         parsed.data.from === "join"
           ? `${SITE}${joinPath({ kind: "monthly", track: parsed.data.track ?? null })}&checkout=cancelled`
-          : `${SITE}/learning-box?checkout=cancelled`,
+          : `${SITE}/arfa?checkout=cancelled`,
     });
     await recordAttribution({ kind: "learn_subscription_checkout", refId: student.id, cookieHeader: req.headers.get("cookie"), headers: req.headers, amountCents: PLANS.monthly.amount - discount.discountCents });
     return NextResponse.json({ url });

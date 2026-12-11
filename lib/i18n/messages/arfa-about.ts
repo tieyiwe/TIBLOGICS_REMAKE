@@ -1,6 +1,6 @@
 import type { Messages } from "./types";
 
-// Keys "arfaAbout.*": the About ARFA page (app/(public)/learning-box/about).
+// Keys "arfaAbout.*": the About ARFA page (app/(public)/arfa/about).
 // Server only (lib/i18n/client-messages.ts). The scholarship's details reuse
 // "learn.scholarApply.*" and the donate box "donate.*", so the facts stay the
 // same on every page. "ARFA", "AI Readiness For All" and "Tilo Vision

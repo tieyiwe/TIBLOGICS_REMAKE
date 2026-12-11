@@ -89,7 +89,7 @@ export async function GET() {
       `<g:id>arfa-${esc(tr.slug)}</g:id>`,
       `<title>${esc(title)}</title>`,
       `<description>${esc(desc)}</description>`,
-      `<link>${esc(absUrl(`/learning-box/${tr.slug}`))}</link>`,
+      `<link>${esc(absUrl(`/arfa/${tr.slug}`))}</link>`,
       `<g:image_link>${esc(image)}</g:image_link>`,
       `<g:availability>in_stock</g:availability>`,
       `<g:price>${money(price)}</g:price>`,

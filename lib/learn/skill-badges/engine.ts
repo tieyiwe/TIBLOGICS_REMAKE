@@ -208,7 +208,7 @@ export interface ResolvedBadge {
 }
 
 const EN = () => dictionary("en");
-const trackUrl = (slug: string) => `${siteBase()}/learning-box/${slug}`;
+const trackUrl = (slug: string) => `${siteBase()}/arfa/${slug}`;
 const fmtDay = (d: Date) => d.toISOString().slice(0, 10);
 const listEn = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} or ${xs[xs.length - 1]}`);
 
@@ -267,7 +267,7 @@ function resolveAll(s: Structure, f: Facts): ResolvedBadge[] {
         `Complete all ${n} challenges of the ${name} tool in the ARFA Learning Studio (TIBLOGICS AI Academy). ` +
         `Studio challenges are practice exercises unlocked in order from easy to hard. Completion is recorded by the learner's browser and is not proctored or independently verified by TIBLOGICS; it shows practice, not assessed mastery.`,
       trackSlugs: [],
-      alignments: [{ targetName: `ARFA Learning Studio: ${name}`, targetUrl: `${siteBase()}/learning-box` }],
+      alignments: [{ targetName: `ARFA Learning Studio: ${name}`, targetUrl: `${siteBase()}/arfa` }],
       reqs: [{ kind: "challenges", need: n, have: done, items: [] }],
       earned: done >= n,
       evidence: [{ name: `${name} challenges`, description: `${done} of ${n} challenges completed, ${perfect} with all three stars.` }],

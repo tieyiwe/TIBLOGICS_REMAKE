@@ -1,6 +1,6 @@
 import type { Messages } from "./types";
 
-// The one-page "Join ARFA" flow (/learning-box/join): page, resume card,
+// The one-page "Join ARFA" flow (/arfa/join): page, resume card,
 // "You're in" banner ("learn.join.*", sent with the learn area), and the
 // context-aware welcome emails ("learn.email.join.*", server only).
 // ARFA runs in English and French; Swahili falls back to English.

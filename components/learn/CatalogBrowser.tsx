@@ -114,7 +114,7 @@ export default function CatalogBrowser({
               )}
               {/* Phones: a compact tile, two to a row. Wider screens: the full card. */}
               <div className="h-full sm:hidden">
-                <TrackTile track={x} href={`/learning-box/${x.slug}`} />
+                <TrackTile track={x} href={`/arfa/${x.slug}`} />
               </div>
               <div className="hidden h-full sm:block">
                 <TrackCard track={x} />
