@@ -123,6 +123,20 @@ export async function POST(req: Request) {
           ? (obj as Stripe.Charge)
           : await stripe.charges.retrieve(typeof (obj as Stripe.Dispute).charge === "string" ? ((obj as Stripe.Dispute).charge as string) : ((obj as Stripe.Dispute).charge as Stripe.Charge).id);
       await handleChargeReversal(event.type === "charge.refunded" ? "refund" : "dispute", charge);
+      // Admin app alert: a dispute needs an answer within days.
+      const dispute = event.type === "charge.dispute.created";
+      const cents = dispute ? (obj as Stripe.Dispute).amount : charge.amount_refunded || charge.amount;
+      void import("@/lib/admin/push/send")
+        .then((m) =>
+          m.pushAdminAlert({
+            kind: "billing",
+            title: dispute ? `Payment disputed: ${fmtAlertMoney(cents, charge.currency)}` : `Refund issued: ${fmtAlertMoney(cents, charge.currency)}`,
+            body: dispute ? "Respond in Stripe before the deadline." : charge.description ?? "",
+            href: "/admin_pro/revenue",
+            tag: `${dispute ? "dispute" : "refund"}-${obj.id}`,
+          }),
+        )
+        .catch(() => {});
     }
 
     // ── Tilo Vision Scholarship: each monthly gift renewal ─────────────────
@@ -143,6 +157,18 @@ export async function POST(req: Request) {
         rawInv.parent?.subscription_details?.subscription ??
         null;
       if (subId) {
+        // Admin app alert: a renewal failed (Stripe retries; access has 7 days' grace).
+        void import("@/lib/admin/push/send")
+          .then((m) =>
+            m.pushAdminAlert({
+              kind: "billing",
+              title: `Renewal failed: ${fmtAlertMoney(invoice.amount_due, invoice.currency)}`,
+              body: "Stripe will retry. The subscriber keeps access for 7 days.",
+              href: "/admin_pro/revenue",
+              tag: `failed-${invoice.id}`,
+            }),
+          )
+          .catch(() => {});
         // Team plans get the same 7-day grace (no-op for other subscriptions).
         await markTeamPaymentFailed(subId).catch((err) => console.error("[stripe/webhook] team payment_failed", err));
         await markTrackSubscriptionPastDue(subId).catch((err) => console.error("[stripe/webhook] track monthly payment_failed", err));
@@ -613,5 +639,14 @@ async function fulfilPaidProducts(session: Stripe.Checkout.Session): Promise<voi
     // Not awaited: a scan takes up to 25 s and Stripe wants a prompt answer.
     const { runPaidScan } = await import("@/lib/agent-ready/service");
     void runPaidScan(session).catch((err) => console.error("[stripe/webhook] agent-ready scan", err instanceof Error ? err.message : err));
+  }
+}
+
+/** "$25" for an alert line. */
+function fmtAlertMoney(cents: number | null | undefined, currency: string | null | undefined): string {
+  try {
+    return new Intl.NumberFormat("en-US", { style: "currency", currency: (currency || "usd").toUpperCase(), maximumFractionDigits: 0 }).format((cents ?? 0) / 100);
+  } catch {
+    return `$${Math.round((cents ?? 0) / 100)}`;
   }
 }

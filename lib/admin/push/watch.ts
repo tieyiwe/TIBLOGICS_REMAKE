@@ -43,7 +43,7 @@ const LOADERS: Record<string, Loader> = {
         take: 10,
         select: { id: true, firstName: true, lastName: true, service: true, createdAt: true },
       })
-    ).map((r) => ({ at: r.createdAt, alert: { kind: "service_request", title: `Service request: ${short(r.firstName, r.lastName)}`, body: words(r.service), href: "/admin_pro/service-requests", tag: `sr-${r.id}` } })),
+    ).map((r) => ({ at: r.createdAt, alert: { kind: "service_request", title: `Service request: ${short(r.firstName, r.lastName)}`, body: words(r.service), href: `/admin_pro/service-requests?open=${r.id}`, tag: `sr-${r.id}` } })),
   PartnershipApplication: async (since) =>
     (
       await prisma.partnershipApplication.findMany({ where: { createdAt: { gt: since } }, orderBy: { createdAt: "asc" }, take: 10, select: { id: true, businessName: true, createdAt: true } })
@@ -105,6 +105,51 @@ const LOADERS: Record<string, Loader> = {
     (await prisma.student.findMany({ where: { createdAt: { gt: since } }, orderBy: { createdAt: "asc" }, take: 10, select: { id: true, name: true, createdAt: true } })).map((r) => ({
       at: r.createdAt,
       alert: { kind: "signup", title: "New ARFA learner", body: (r.name ?? "").split(" ")[0] || "A new learner joined", href: "/admin_pro/learn/learners", tag: `signup-${r.id}` },
+    })),
+  // Leads: the contact form and the AI advisor (not ones staff typed in)...
+  Prospect: async (since) =>
+    (
+      await prisma.prospect.findMany({ where: { createdAt: { gt: since }, NOT: { source: "MANUAL" } }, orderBy: { createdAt: "asc" }, take: 10, select: { id: true, name: true, business: true, source: true, createdAt: true } })
+    ).map((r) => ({
+      at: r.createdAt,
+      alert: { kind: "lead", title: `New lead: ${short(...(r.name.trim().split(/\s+/) as [string, string?]))}`, body: [r.business, words(r.source).toLowerCase()].filter(Boolean).join(" · "), href: "/admin_pro/prospects", tag: `prospect-${r.id}` },
+    })),
+  // ...and website scans that left an email address.
+  ScannerLead: async (since) =>
+    (
+      await prisma.scannerLead.findMany({ where: { createdAt: { gt: since }, email: { not: null } }, orderBy: { createdAt: "asc" }, take: 10, select: { id: true, url: true, overallScore: true, createdAt: true } })
+    ).map((r) => {
+      let host = r.url;
+      try {
+        host = new URL(r.url).hostname.replace(/^www\./, "");
+      } catch {}
+      return { at: r.createdAt, alert: { kind: "lead", title: "Scanner lead with an email", body: `${host} · score ${r.overallScore}`, href: "/admin_pro/scanner-leads", tag: `scan-${r.id}` } };
+    }),
+  EventRegistration: async (since) =>
+    (
+      await prisma.eventRegistration.findMany({ where: { createdAt: { gt: since } }, orderBy: { createdAt: "asc" }, take: 10, select: { id: true, firstName: true, lastName: true, eventName: true, createdAt: true } })
+    ).map((r) => ({ at: r.createdAt, alert: { kind: "event", title: `Event registration: ${short(r.firstName, r.lastName)}`, body: r.eventName, href: "/admin_pro/events", tag: `event-${r.id}` } })),
+  CapstoneSubmission: async (since) =>
+    (
+      await prisma.capstoneSubmission.findMany({
+        where: { createdAt: { gt: since } },
+        orderBy: { createdAt: "asc" },
+        take: 10,
+        select: { id: true, createdAt: true, student: { select: { name: true } }, capstone: { select: { track: { select: { title: true } } } } },
+      })
+    ).map((r) => ({
+      at: r.createdAt,
+      alert: { kind: "capstone", title: `Capstone to review: ${(r.student?.name ?? "").split(" ")[0] || "a learner"}`, body: r.capstone?.track?.title ?? "", href: "/admin_pro/learn", tag: `capstone-${r.id}` },
+    })),
+  CommunityReport: async (since) =>
+    (await prisma.communityReport.findMany({ where: { createdAt: { gt: since } }, orderBy: { createdAt: "asc" }, take: 10, select: { id: true, reason: true, targetType: true, createdAt: true } })).map((r) => ({
+      at: r.createdAt,
+      alert: { kind: "community", title: `Reported ${words(r.targetType) || "post"} in the community`, body: words(r.reason), href: "/admin_pro/learn/community", tag: `creport-${r.id}` },
+    })),
+  ArticleCommentReport: async (since) =>
+    (await prisma.articleCommentReport.findMany({ where: { createdAt: { gt: since } }, orderBy: { createdAt: "asc" }, take: 10, select: { commentId: true, reason: true, createdAt: true } })).map((r) => ({
+      at: r.createdAt,
+      alert: { kind: "comment", title: "AI Times comment reported", body: words(r.reason), href: "/admin_pro/blog/comments", tag: `report-${r.commentId}` },
     })),
   PmNotification: async (since) =>
     (

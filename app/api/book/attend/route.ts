@@ -26,5 +26,20 @@ export async function POST(req: NextRequest) {
   const a = await recordAttendance(id, parsed.data.answer, parsed.data.note);
   if (!a) return NextResponse.json({ error: "Not found" }, { status: 404 });
   if (a.status === "CANCELLED") return NextResponse.json({ error: "Cancelled", status: "CANCELLED" }, { status: 409 });
+  // Admin app alert: a client who can't make it, or isn't sure.
+  if (parsed.data.answer !== "yes") {
+    const who = [a.firstName, a.lastName ? `${a.lastName.trim()[0]}.` : ""].filter(Boolean).join(" ");
+    void import("@/lib/admin/push/send")
+      .then((m) =>
+        m.pushAdminAlert({
+          kind: "booking",
+          title: parsed.data.answer === "no" ? `Can't attend: ${who}` : `Not sure they can attend: ${who}`,
+          body: `${a.date.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" })}, ${a.timeSlot}`,
+          href: "/admin_pro/appointments",
+          tag: `rsvp-${id}`,
+        }),
+      )
+      .catch(() => {});
+  }
   return NextResponse.json({ ok: true, attendance: a.attendance });
 }

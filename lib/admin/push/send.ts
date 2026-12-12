@@ -93,9 +93,9 @@ export async function pushAdminAlert(alert: AdminAlert): Promise<number> {
       devices.map(async (d) => {
         if (!allowed.has(d.staffId)) {
           const v = await viewerFor(d.staffId);
-          // A personal alert (`to`) was addressed by the feature itself; the
-          // page it opens must still be one this person may open.
-          allowed.set(d.staffId, !!v && (!!a.to || decide(v, "page", kind.gate, "GET").ok) && decide(v, "page", a.href.split(/[?#]/)[0], "GET").ok);
+          // Only people who may open the page the alert links to (live
+          // Team & Roles access), personal alerts included.
+          allowed.set(d.staffId, !!v && decide(v, "page", a.href.split(/[?#]/)[0], "GET").ok);
         }
         if (!allowed.get(d.staffId)) return;
         try {

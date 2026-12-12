@@ -603,9 +603,29 @@ model ServiceRequest {
   notes        String?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
+  /// Request pipeline (lib/service-requests, columns added at runtime).
+  repliedAt    DateTime?
+  stageAt      DateTime?
+  assignee     String?
+  followUpAt   DateTime?
 
   @@index([status])
   @@index([createdAt])
+}
+
+/// A service request's timeline: replies sent, notes and stage changes
+/// (lib/service-requests; created at runtime, cascades with the request).
+model ServiceRequestEvent {
+  id        String   @id
+  requestId String
+  kind      String // reply | note | stage
+  fromStage String?
+  toStage   String?
+  body      String?
+  actor     String?
+  at        DateTime @default(now())
+
+  @@index([requestId, at])
 }
 
 model BlogPost {
