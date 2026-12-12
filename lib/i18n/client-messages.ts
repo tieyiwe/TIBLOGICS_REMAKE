@@ -37,6 +37,7 @@ const SERVER_ONLY = [
   // The home page (server components).
   "home.p.",
   "arfa.p.",
+  "learn.nudge.",
 ];
 
 /**

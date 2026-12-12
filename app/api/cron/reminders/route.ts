@@ -24,7 +24,9 @@ export async function GET(req: NextRequest) {
     // Booking reminders and alert retries also ride here, in case the
     // 15-minute bookings job is not scheduled (lib/booking/cron.ts).
     const bookings = await import("@/lib/booking/cron").then((m) => m.runBookingJobs()).catch((e) => ({ error: e instanceof Error ? e.message : String(e) }));
-    return NextResponse.json({ ...report, weeklyGrowthEmail, bookings }, { status: report.errors.length > 0 ? 207 : 200 });
+    // "Come back" emails to learners who went quiet in a track (lib/learn/nudges).
+    const nudges = await import("@/lib/learn/nudges/run").then((m) => m.runNudges()).catch((e) => ({ error: e instanceof Error ? e.message : String(e) }));
+    return NextResponse.json({ ...report, weeklyGrowthEmail, bookings, nudges }, { status: report.errors.length > 0 ? 207 : 200 });
   } catch (err) {
     console.error("[cron/reminders]", err);
     return NextResponse.json({ error: err instanceof Error ? err.message : String(err) }, { status: 500 });

@@ -57,8 +57,9 @@ import orgsMsgs from "./orgs";
 import scholarshipSupport from "./scholarship-support";
 import homePremium from "./home-premium";
 import arfaPremium from "./arfa-premium";
+import learnNudges from "./learn-nudges";
 
-const ALL: Messages[] = [common, home, site, tools, learn, labs, toolkit, calculator, calculatorPlan, agentReady, pages, game, studio, studioAutomation, studioLoops, studioPrompt, studioSorter, studioRisk, studioWireframe, studioArena, studioCritic, studioBench, studioDoors, studioYouth, studioGameForge, method, tutorMsgs, masteryMsgs, communityMsgs, videoMsgs, teamMsgs, resumeMsgs, liveMsgs, badgesMsgs, pwaMsgs, a11yMsgs, acquireMsgs, referralsMsgs, inboxMsgs, promoMsgs, seoMsgs, joinMsgs, scannerChecks, scannerReport, scannerOutreach, scholarshipMsgs, casesMsgs, challengeMsgs, youthMsgs, reviewsMsgs, engageMsgs, aiVisibility, arfaAbout, orgsMsgs, scholarshipSupport, homePremium, arfaPremium];
+const ALL: Messages[] = [common, home, site, tools, learn, labs, toolkit, calculator, calculatorPlan, agentReady, pages, game, studio, studioAutomation, studioLoops, studioPrompt, studioSorter, studioRisk, studioWireframe, studioArena, studioCritic, studioBench, studioDoors, studioYouth, studioGameForge, method, tutorMsgs, masteryMsgs, communityMsgs, videoMsgs, teamMsgs, resumeMsgs, liveMsgs, badgesMsgs, pwaMsgs, a11yMsgs, acquireMsgs, referralsMsgs, inboxMsgs, promoMsgs, seoMsgs, joinMsgs, scannerChecks, scannerReport, scannerOutreach, scholarshipMsgs, casesMsgs, challengeMsgs, youthMsgs, reviewsMsgs, engageMsgs, aiVisibility, arfaAbout, orgsMsgs, scholarshipSupport, homePremium, arfaPremium, learnNudges];
 
 const cache = new Map<Locale, Record<string, string>>();
 

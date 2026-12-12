@@ -266,7 +266,16 @@ export const NAV_SECTIONS: NavSection[] = [
     label: "ARFA · AI Academy",
     items: [
       { label: "Academy", href: "/admin_pro/learn", icon: GraduationCap, keywords: "arfa ai academy learning tracks lessons capstones" },
-      { label: "Learners", href: "/admin_pro/learn/learners", icon: Users, keywords: "students arfa" },
+      {
+        label: "Learners",
+        href: "/admin_pro/learn/learners",
+        icon: Users,
+        keywords: "students arfa",
+        subItems: [
+          { label: "All learners", href: "/admin_pro/learn/learners", icon: Users },
+          { label: "Progress & completions", href: "/admin_pro/learn/progress", icon: TrendingUp, keywords: "completions stalled inactive come back nudge emails reminders progress" },
+        ],
+      },
       { label: "Scholarships", href: "/admin_pro/learn/scholarships", icon: Award, keywords: "tilo vision scholarship award applications donations sponsors partners donate fund" },
       {
         label: "Exams & certificates",
@@ -415,6 +424,7 @@ export const NAV_PERMISSION_MAP: Record<string, string> = {
   "/admin_pro/shop": "shop",
   "/admin_pro/learn": "events",
   "/admin_pro/learn/learners": "learners",
+  "/admin_pro/learn/progress": "learners",
   "/admin_pro/learn/scholarships": "learners",
   "/admin_pro/learn/exams": "learners",
   "/admin_pro/learn/certificates": "events",

@@ -72,6 +72,7 @@ export const PAGE_RULES: AccessRule[] = [
   { path: "/admin_pro/communications/support", key: "learners" },
   { path: "/admin_pro/learn", key: "events" },
   { path: "/admin_pro/learn/learners", key: "learners" },
+  { path: "/admin_pro/learn/progress", key: "learners" },
   { path: "/admin_pro/learn/exams", key: "learners" },
   { path: "/admin_pro/learn/scholarships", key: "learners" },
   // Youth sponsorships list children's details: Learners access, not Academy view.
@@ -152,6 +153,8 @@ export const API_RULES: AccessRule[] = [
   { path: "/api/admin/registrations", key: "events" },
   { path: "/api/admin/learn", key: "events" },
   { path: "/api/admin/learn/learners", key: "learners" },
+  // Progress & "come back" emails: the handler checks read vs manage itself.
+  { path: "/api/admin/learn/nudges", key: "learners" },
   { path: "/api/admin/learn/scholarships", key: "learners" },
   { path: "/api/admin/learn/organizations", key: "__admin__" },
   // The message composer's learner picker.

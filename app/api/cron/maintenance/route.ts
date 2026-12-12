@@ -29,6 +29,8 @@ const RULES: Array<[string, string, number, string]> = [
   ["AgentReadyScan", "createdAt", 45, `AND "tier" = 'free'`],
   // Storage (2026-12): logs that only grow.
   ["StaffEvent", "at", 365, ""],
+  // Come-back email log: only the current quiet spell matters (lib/learn/nudges).
+  ["LearnStallNudge", "sentAt", 365, ""],
   ["AdminAuditLog", "at", 730, ""],
   ["GrowthLeadEvent", "createdAt", 400, ""],
   ["TouchAttribution", "createdAt", 400, ""],

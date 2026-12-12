@@ -4105,3 +4105,16 @@ model AdminPushKey {
   privateKey String
   createdAt  DateTime @default(now())
 }
+
+// "Come back" emails to learners who went quiet in a track (lib/learn/nudges).
+// One row per email sent; created at runtime with a cascading key to Student.
+model LearnStallNudge {
+  id        String   @id
+  studentId String
+  trackId   String
+  step      Int
+  sentAt    DateTime @default(now())
+
+  @@index([studentId, sentAt])
+  @@index([sentAt])
+}
