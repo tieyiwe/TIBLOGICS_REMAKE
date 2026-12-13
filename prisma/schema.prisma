@@ -4111,6 +4111,8 @@ model AdminPushDevice {
   muted      String[]  @default([])
   failCount  Int       @default(0)
   lastSentAt DateTime?
+  /// The push service's last refusal for this device (cleared on success).
+  lastError  String?
   createdAt  DateTime  @default(now())
 
   @@index([staffId])

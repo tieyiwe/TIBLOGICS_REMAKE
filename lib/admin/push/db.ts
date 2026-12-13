@@ -17,6 +17,7 @@ const STATEMENTS = [
   )`,
   `CREATE UNIQUE INDEX IF NOT EXISTS "AdminPushDevice_endpoint_key" ON "AdminPushDevice"("endpoint")`,
   `CREATE INDEX IF NOT EXISTS "AdminPushDevice_staffId_idx" ON "AdminPushDevice"("staffId")`,
+  `ALTER TABLE "AdminPushDevice" ADD COLUMN IF NOT EXISTS "lastError" TEXT`,
   `CREATE TABLE IF NOT EXISTS "AdminPushKey" (
     "id" TEXT NOT NULL PRIMARY KEY,
     "publicKey" TEXT NOT NULL,

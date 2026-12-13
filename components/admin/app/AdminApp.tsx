@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 // to Home Screen steps on iPhone), and turns push alerts on or off for this
 // device (lib/admin/push, /api/admin/push).
 
+export interface TestResult { label: string; service: string; ok: boolean; status?: number; error?: string }
 export type PushState = "unsupported" | "needs-install" | "denied" | "off" | "on" | "loading";
 export interface AlertKindView { key: string; label: string; desc: string; on: boolean }
 
@@ -25,7 +26,11 @@ interface Ctx {
   enable: () => Promise<void>;
   disable: () => Promise<void>;
   setMuted: (next: string[]) => Promise<void>;
-  sendTest: () => Promise<number | null>;
+  sendTest: () => Promise<TestResult[] | null>;
+  /** Shows a notification from this page, without the server or the push service. */
+  localTest: () => Promise<string | null>;
+  /** When this browser last received an alert from the server (this visit). */
+  lastReceived: number | null;
   /** Bumped when an alert arrives while the admin is open (the bell refreshes). */
   alertTick: number;
 }
@@ -72,6 +77,7 @@ export function AdminAppProvider({ children }: { children: ReactNode }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [alertTick, setAlertTick] = useState(0);
+  const [lastReceived, setLastReceived] = useState<number | null>(null);
 
   // Environment, install prompt, service worker.
   useEffect(() => {
@@ -96,7 +102,10 @@ export function AdminAppProvider({ children }: { children: ReactNode }) {
         .then((r) => setReg(r))
         .catch(() => setPush("unsupported"));
       const onMsg = (e: MessageEvent) => {
-        if (e.data?.type === "admin-alert") setAlertTick((n) => n + 1);
+        if (e.data?.type === "admin-alert") {
+          setAlertTick((n) => n + 1);
+          setLastReceived(Date.now());
+        }
         if (e.data?.type === "admin-open" && typeof e.data.url === "string") {
           const u = new URL(e.data.url, location.origin);
           if (u.origin === location.origin && u.pathname.startsWith("/admin_pro")) router.push(u.pathname + u.search + u.hash);
@@ -233,13 +242,26 @@ export function AdminAppProvider({ children }: { children: ReactNode }) {
 
   const sendTest = useCallback(async () => {
     try {
-      const r = (await json("/api/admin/push/test", { method: "POST", body: "{}" })) as { sent: number };
-      return r.sent;
+      const r = (await json("/api/admin/push/test", { method: "POST", body: "{}" })) as { results?: TestResult[] };
+      return r.results ?? [];
     } catch (e) {
       setError(e instanceof Error ? e.message : "Not sent");
       return null;
     }
   }, []);
+
+  const localTest = useCallback(async () => {
+    try {
+      if (!("Notification" in window)) return "This browser cannot show notifications.";
+      if (Notification.permission !== "granted") return "Notifications are not allowed for this site in this browser.";
+      const r = reg ?? (await navigator.serviceWorker.getRegistration("/admin_pro"));
+      if (!r) return "The admin app is not set up in this browser yet. Reload the page.";
+      await r.showNotification("Test from this device", { body: "If you can see this, your device shows TIBLOGICS alerts.", icon: "/pwa/admin-192.png", tag: "local-test" });
+      return null;
+    } catch (e) {
+      return e instanceof Error ? e.message : "Could not show a notification.";
+    }
+  }, [reg]);
 
   const install = useCallback(async () => {
     if (!bip) return false;
@@ -251,8 +273,8 @@ export function AdminAppProvider({ children }: { children: ReactNode }) {
   }, [bip]);
 
   const value = useMemo<Ctx>(
-    () => ({ installed, canInstall: !!bip, platform, install, push, kinds, muted, devices, busy, error, enable, disable, setMuted, sendTest, alertTick }),
-    [installed, bip, platform, install, push, kinds, muted, devices, busy, error, enable, disable, setMuted, sendTest, alertTick],
+    () => ({ installed, canInstall: !!bip, platform, install, push, kinds, muted, devices, busy, error, enable, disable, setMuted, sendTest, localTest, lastReceived, alertTick }),
+    [installed, bip, platform, install, push, kinds, muted, devices, busy, error, enable, disable, setMuted, sendTest, localTest, lastReceived, alertTick],
   );
   return <AppCtx.Provider value={value}>{children}</AppCtx.Provider>;
 }

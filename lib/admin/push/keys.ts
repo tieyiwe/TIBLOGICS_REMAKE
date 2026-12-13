@@ -39,6 +39,12 @@ export function vapidKeys(): Promise<VapidKeys> {
 
 /** Contact the push services may use about our traffic (never shown to users). */
 export function vapidSubject(): string {
-  const mail = process.env.VAPID_SUBJECT?.trim() || process.env.ADMIN_NOTIFY_EMAIL?.trim() || "info@tiblogics.com";
-  return mail.startsWith("mailto:") || mail.startsWith("https://") ? mail : `mailto:${mail}`;
+  const explicit = process.env.VAPID_SUBJECT?.trim();
+  if (explicit && /^(mailto:[^\s,;]+@[^\s,;]+|https:\/\/\S+)$/.test(explicit)) return explicit;
+  // One valid address only: a list ("a@x.com, b@y.com") would make every push
+  // service refuse the alerts.
+  const mail = [process.env.ADMIN_NOTIFY_EMAIL, process.env.TITAN_SMTP_USER, "info@tiblogics.com"]
+    .flatMap((v) => (v ?? "").split(/[\s,;]+/))
+    .find((v) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v));
+  return `mailto:${mail}`;
 }

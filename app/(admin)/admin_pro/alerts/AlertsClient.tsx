@@ -4,7 +4,7 @@ import { useState } from "react";
 import { BellOff, BellRing, Check, Download, Laptop, Lock, Plus, Send, Share, Smartphone } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Badge, Button, Card, PageHeader } from "@/components/admin/ui";
-import { useAdminApp } from "@/components/admin/app/AdminApp";
+import { useAdminApp, type TestResult } from "@/components/admin/app/AdminApp";
 
 function Step({ n, done, title, children }: { n: number; done: boolean; title: string; children: React.ReactNode }) {
   return (
@@ -52,7 +52,9 @@ function Toggle({ on, onChange, label, desc, id }: { on: boolean; onChange: (v: 
 
 export default function AlertsClient() {
   const app = useAdminApp();
-  const [testMsg, setTestMsg] = useState<string | null>(null);
+  const [results, setResults] = useState<TestResult[] | null>(null);
+  const [testing, setTesting] = useState(false);
+  const [localMsg, setLocalMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const on = app.push === "on";
 
   const status =
@@ -165,27 +167,93 @@ export default function AlertsClient() {
               ) : null}
             </Step>
 
-            <Step n={3} done={on && !!testMsg} title="Send yourself a test">
+            <Step n={3} done={on && !!results?.some((r) => r.ok)} title="Send yourself a test">
               <p>Check that an alert arrives, then tap it: it opens the right page.</p>
-              <Button
-                variant="secondary"
-                icon={Send}
-                className="mt-3"
-                disabled={!on}
-                data-testid="alerts-test"
-                onClick={async () => {
-                  setTestMsg(null);
-                  const n = await app.sendTest();
-                  setTestMsg(n === null ? null : n > 0 ? `Sent to ${n} device${n === 1 ? "" : "s"}.` : "No device answered. Turn alerts off and on again here.");
-                }}
-              >
-                Send a test alert
-              </Button>
-              {testMsg ? (
-                <p className="mt-2 text-[13px] text-[var(--a-ink-3)]" role="status">
-                  {testMsg}
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Button
+                  variant="secondary"
+                  icon={Send}
+                  disabled={!on}
+                  loading={testing}
+                  data-testid="alerts-test"
+                  onClick={async () => {
+                    setTesting(true);
+                    setResults(null);
+                    setLocalMsg(null);
+                    setResults(await app.sendTest());
+                    setTesting(false);
+                  }}
+                >
+                  Send a test alert
+                </Button>
+                <Button
+                  variant="ghost"
+                  disabled={app.push !== "on"}
+                  data-testid="alerts-local-test"
+                  onClick={async () => {
+                    const err = await app.localTest();
+                    setLocalMsg(err ? { ok: false, text: err } : { ok: true, text: "Shown on this device. If nothing appeared, your device is hiding notifications from this browser (see below)." });
+                  }}
+                >
+                  Show one on this device
+                </Button>
+              </div>
+
+              {results ? (
+                <div className="mt-3 space-y-2" role="status" data-testid="alerts-test-results">
+                  {results.length === 0 ? (
+                    <p className="text-[13px] text-[var(--a-danger)]">No device is registered for you. Turn alerts off and on again here (step 2).</p>
+                  ) : (
+                    results.map((r, i) => (
+                      <p key={i} className={cn("flex items-start gap-2 text-[13px]", r.ok ? "text-[var(--a-ink-2)]" : "text-[var(--a-danger)]")}>
+                        <span className={cn("mt-1.5 h-2 w-2 shrink-0 rounded-full", r.ok ? "bg-[var(--a-success)]" : "bg-[var(--a-danger)]")} aria-hidden />
+                        <span>
+                          <strong className="font-semibold">{r.label}</strong>:{" "}
+                          {r.ok ? `delivered to ${r.service}'s push service.` : `${r.service || "the server"} refused it (${r.error ?? "no answer"}).`}
+                        </span>
+                      </p>
+                    ))
+                  )}
+                  {results.some((r) => r.ok) ? (
+                    <p className="text-[13px] text-[var(--a-ink-3)]" data-testid="alerts-received">
+                      {app.lastReceived
+                        ? "This browser received it. If no notification appeared, your device is hiding them: see below."
+                        : "Waiting for this browser to receive it (usually a few seconds)…"}
+                    </p>
+                  ) : null}
+                </div>
+              ) : null}
+              {localMsg ? (
+                <p className={cn("mt-2 text-[13px]", localMsg.ok ? "text-[var(--a-ink-3)]" : "text-[var(--a-danger)]")} role="status">
+                  {localMsg.text}
                 </p>
               ) : null}
+
+              <details className="mt-4 rounded-[var(--a-radius-control)] border border-[var(--a-border)] bg-[var(--a-surface-2)] px-4 py-3 text-[13.5px]" data-testid="alerts-help">
+                <summary className="cursor-pointer font-semibold text-[var(--a-ink)]">Nothing appears? Check these</summary>
+                <ul className="mt-2 list-disc space-y-1.5 pl-5 text-[var(--a-ink-2)]">
+                  {app.platform === "ios" ? (
+                    <>
+                      <li>Open the admin from its Home Screen icon (alerts don&apos;t work in a Safari tab on iPhone).</li>
+                      <li>iPhone Settings › Notifications › TIB Admin › Allow Notifications on, with Lock Screen and Banners.</li>
+                      <li>Turn off Focus or Do Not Disturb, or allow TIB Admin in it.</li>
+                    </>
+                  ) : app.platform === "android" ? (
+                    <>
+                      <li>Android Settings › Apps › Chrome (or TIB Admin) › Notifications: on.</li>
+                      <li>Turn off Do Not Disturb, and check battery saver isn&apos;t blocking Chrome.</li>
+                    </>
+                  ) : (
+                    <>
+                      <li>Mac: System Settings › Notifications › Google Chrome (or Safari, Edge): Allow notifications, alert style Banners or Alerts.</li>
+                      <li>Windows: Settings › System › Notifications: on for Chrome or Edge, and Do Not Disturb off.</li>
+                      <li>Turn off Focus or Do Not Disturb on your computer.</li>
+                    </>
+                  )}
+                  <li>In the browser, the site&apos;s notifications must be allowed (the lock icon by the address, then Notifications: Allow).</li>
+                  <li>Then press &ldquo;Show one on this device&rdquo;: if that appears, alerts will too.</li>
+                </ul>
+              </details>
             </Step>
           </ol>
         </Card>
