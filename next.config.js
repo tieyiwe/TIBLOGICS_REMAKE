@@ -83,6 +83,8 @@ const nextConfig = {
       // The AI for Parents live training became the AI for Parents track.
       { source: "/events/ai-training-for-parents", destination: "/arfa/ai-for-parents", permanent: true },
       { source: "/events/ai-training-for-parents/:path*", destination: "/arfa/ai-for-parents", permanent: true },
+      // Outreach was retired (December 2026): old bookmarks open Leads.
+      { source: "/admin_pro/growth/outreach", destination: "/admin_pro/growth/leads", permanent: false },
       // One canonical host: www.tiblogics.com → tiblogics.com (301-equivalent
       // 308, path and query kept), so search engines never split signals
       // between two hosts.
