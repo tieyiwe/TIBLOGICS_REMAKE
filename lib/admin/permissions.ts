@@ -48,7 +48,7 @@ export const FEATURES: Feature[] = [
   { key: "command_center", group: "Overview", label: "Command Center", description: "Projects, tasks, milestones, notes, updates, time tracking and My work." },
   { key: "insights", group: "Overview", label: "Business analytics", description: "The owner analytics dashboard: KPIs, funnels and revenue trends." , viewOnly: true },
   // Sales & Growth
-  { key: "growth", group: "Sales & Growth", label: "Leads & outreach", description: "Growth hub, lead workspace, enrichment, sequences and drafts.", manageNote: "Sending outreach email also needs the Send outreach capability." },
+  { key: "growth", group: "Sales & Growth", label: "Leads", description: "Growth hub, lead workspace and enrichment." },
   { key: "growth_content", group: "Sales & Growth", label: "Content & campaigns", description: "Content kits, campaigns, links, brand settings and acquisition pages.", manageNote: "Publishing landing pages and lead magnets also needs the Publish growth content capability." },
   { key: "prospects", group: "Sales & Growth", label: "Prospects", description: "Prospect list and pipeline." },
   { key: "contacts", group: "Sales & Growth", label: "Contacts", description: "Everyone who booked, asked or wrote in." },
@@ -93,7 +93,7 @@ export const CAPABILITIES: Capability[] = [
   { key: "comms.send_all", feature: "communications", label: "Send to all learners", description: "Broadcast a campaign to every learner." },
   { key: "promotions.publish", feature: "promotions", label: "Publish promotions", description: "Turn promotions on or off (changes what customers pay)." },
   { key: "store.publish", feature: "shop", label: "Publish store products", description: "Publish or unpublish products and collections." },
-  { key: "growth.send", feature: "growth", label: "Send outreach", description: "Approve and send outreach email to leads." },
+  { key: "growth.send", feature: "growth", label: "Outreach (retired)", description: "Outreach email now runs outside the admin. Kept so saved roles still load; it unlocks nothing extra." },
   { key: "growth.publish", feature: "growth_content", label: "Publish growth content", description: "Publish, unpublish, edit or delete live acquisition landing pages and lead magnets." },
   { key: "data.export", feature: "", label: "Export data", description: "Download CSV exports (learners, analytics, links, finance)." },
 ];
@@ -348,7 +348,7 @@ export const PRESET_ROLES: RoleDef[] = [
   {
     id: "sales",
     name: "Sales",
-    description: "Leads, outreach, prospects, contacts, appointments and the AI sales agents.",
+    description: "Leads, prospects, contacts, appointments and the AI sales agents.",
     preset: true,
     access: {
       levels: { growth: "manage", prospects: "manage", contacts: "manage", appointments: "manage", scanner_leads: "manage", agents: "manage", service_requests: "manage" },

@@ -14,7 +14,7 @@ import { useParams, useRouter } from "next/navigation";
 import { Clock, ArrowLeft, Share2, BookOpen, ExternalLink, Calendar, MessageCircle, X, TrendingUp, Flame, Languages, Loader2 } from "lucide-react";
 import OpenTiboButton from "@/components/public/OpenTiboButton";
 import { useLocale, useT } from "@/lib/i18n/client";
-import { LOCALES, LOCALE_NAMES, type Locale } from "@/lib/i18n/config";
+import { ENABLED_LOCALES, LOCALE_NAMES, type Locale } from "@/lib/i18n/config";
 
 /**
  * English / Français / Kiswahili buttons at the top of an article. They switch
@@ -44,7 +44,7 @@ function ArticleLanguageBar({ pending, articleLocale }: { pending: boolean; arti
   return (
     <div className="mb-5 flex flex-wrap items-center gap-2" role="group" aria-label={t("common.language")}>
       <Languages size={15} className="text-[#7A8FA6]" aria-hidden="true" />
-      {LOCALES.map((l) => {
+      {ENABLED_LOCALES.map((l) => {
         const active = l === articleLocale;
         return (
           <button

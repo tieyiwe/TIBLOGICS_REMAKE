@@ -25,7 +25,8 @@ import { warm as warmBlog } from "@/lib/i18n/sources/blog";
 // 300 in this mode) as one new batch. The cache is the same either way.
 export const maxDuration = 300;
 
-const LOCALES: Locale[] = ["fr", "sw"];
+// Swahili is off for now (lib/i18n/config.ts ENABLED_LOCALES): French only.
+const LOCALES: Locale[] = ["fr"];
 // Articles first: they are public and read by anyone who switches language.
 const SOURCES = [
   ["blog", warmBlog],

@@ -274,7 +274,7 @@ export default function CampaignWizard({
       </div>
       {step === 3 && plan && (
         <p className="font-dm text-[12.5px] text-[var(--a-ink-3)]">
-          Creates a content kit (emails, ads, video script), tracked share links with this campaign&apos;s UTM, and {plan.outreach.enabled ? "an outreach sequence with its lead filter (nobody is enrolled until you choose)" : "no outreach"}. Nothing sends without your approval.
+          Creates a content kit (emails, ads, video script), tracked share links with this campaign&apos;s UTM, and {plan.outreach.enabled ? "a record of the outreach target leads and email steps (nothing is emailed from the admin)" : "no outreach"}. Everything is created as a draft.
         </p>
       )}
     </div>
@@ -353,7 +353,7 @@ function PlanReview({ plan, setPlan, acquire }: { plan: CampaignPlan; setPlan: (
           title={<span className="inline-flex items-center gap-1.5"><Mail size={15} className="text-[var(--a-ink-3)]" aria-hidden /> Outreach</span>}
           action={
             <label className="inline-flex items-center gap-2 font-dm text-[12.5px] text-[var(--a-ink-2)]">
-              <input type="checkbox" checked={plan.outreach.enabled} onChange={(e) => setPlan({ ...plan, outreach: { ...plan.outreach, enabled: e.target.checked } })} /> Create sequence
+              <input type="checkbox" checked={plan.outreach.enabled} onChange={(e) => setPlan({ ...plan, outreach: { ...plan.outreach, enabled: e.target.checked } })} /> Save outreach plan
             </label>
           }
         >

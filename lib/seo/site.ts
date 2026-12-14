@@ -77,7 +77,7 @@ export const ORG = {
   contactAreas: ["US", "FR", "SN", "CI", "CM"],
   /** Delivery languages for services; the website is also in Swahili. */
   serviceLanguages: ["English", "French"],
-  siteLanguages: ["en", "fr", "sw"],
+  siteLanguages: ["en", "fr"],
   /** Discovery calls: free, 30 minutes (services page, step 1). */
   discoveryCall: "Free 30-minute discovery call, no obligation",
 } as const;

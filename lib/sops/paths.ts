@@ -14,7 +14,6 @@ export const SOP_PATHS: Array<{ path: string; key: string }> = [
   { path: "/admin_pro/tools", key: "tool-test-access" },
   { path: "/admin_pro/prospects", key: "lead-to-client" },
   { path: "/admin_pro/growth/leads", key: "lead-to-client" },
-  { path: "/admin_pro/growth/outreach", key: "lead-to-client" },
   { path: "/admin_pro/appointments", key: "lead-to-client" },
   { path: "/admin_pro/service-requests", key: "service-request" },
   { path: "/admin_pro/growth/campaigns", key: "campaign-launch" },

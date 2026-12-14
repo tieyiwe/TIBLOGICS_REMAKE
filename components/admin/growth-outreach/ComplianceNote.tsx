@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ChevronDown, ShieldCheck } from "lucide-react";
 
-/** The B2B cold-email rules this tool enforces, in plain English (CASL + CAN-SPAM). */
+/** The B2B cold-email rules that apply to these leads, in plain English (CASL + CAN-SPAM). */
 export default function ComplianceNote({ defaultOpen = false }: { defaultOpen?: boolean }) {
   const [open, setOpen] = useState(defaultOpen);
   return (
@@ -16,7 +16,7 @@ export default function ComplianceNote({ defaultOpen = false }: { defaultOpen?: 
       >
         <ShieldCheck size={18} className="text-[var(--a-success)] flex-shrink-0" />
         <span className="font-dm text-sm font-semibold text-[#0F4D3C] flex-1">
-          Cold email rules (Canada CASL and US CAN-SPAM): what this tool enforces
+          Cold email rules (Canada CASL and US CAN-SPAM): what applies to these leads
         </span>
         <ChevronDown size={16} className={`text-[var(--a-success)] transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
@@ -37,12 +37,10 @@ export default function ComplianceNote({ defaultOpen = false }: { defaultOpen?: 
               <li>Opt-out model: B2B cold email is allowed, but headers and subject lines must be honest (no fake &ldquo;Re:&rdquo;), and the email must say it is a commercial message where relevant.</li>
               <li>Include a valid <b>physical postal address</b> and a clear opt-out; honour opt-outs within 10 business days and never sell or transfer the address.</li>
             </ul>
-            <p className="font-semibold mt-3 mb-1">Built into this tool</p>
+            <p className="font-semibold mt-3 mb-1">In this workspace</p>
             <ul className="list-disc pl-5 space-y-1">
-              <li>Nothing sends without your approval; a daily cap and random spacing keep volume human.</li>
-              <li>Footer with sender, postal address (OUTREACH_PHYSICAL_ADDRESS) and one-click unsubscribe on every email, plus a List-Unsubscribe header.</li>
-              <li>Global suppression list (unsubscribes, bounces, do-not-contact). Sequences stop on reply or unsubscribe.</li>
-              <li>No tracking pixels. Emails are never guessed: only addresses the business publishes. WhatsApp and LinkedIn are manual only (automated cold WhatsApp/SMS breaks Meta policy).</li>
+              <li>Global suppression list (unsubscribes, bounces, do-not-contact). Whatever tool sends email to these leads must honour it.</li>
+              <li>Emails are never guessed: only addresses the business publishes. WhatsApp and LinkedIn are manual only (automated cold WhatsApp/SMS breaks Meta policy).</li>
             </ul>
           </div>
           <p className="md:col-span-2 text-[12px] text-[#4D6E63]">This is practical guidance, not legal advice. Other countries (EU/UK GDPR and PECR, Australia) have different rules: do not email leads there without checking.</p>

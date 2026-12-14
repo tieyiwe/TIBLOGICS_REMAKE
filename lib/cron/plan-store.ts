@@ -13,7 +13,9 @@ export async function loadCronPlan(): Promise<Record<string, Choice>> {
     /* defaults */
   }
   // One-time change (December 2026, the owner's request): live-session
-  // reminders, the AI Times news job, lesson videos and the Readiness Monitor
+  // reminders, the AI Times news job, lesson videos, scheduled translation
+  // (now run when content is saved), Command Center (pm), cohorts and the
+  // Readiness Monitor
   // (until its first subscriber, lib/monitor/billing.ts) are switched off, even
   // where an older saved schedule had them on. Applied once; later choices
   // are kept.
@@ -21,7 +23,23 @@ export async function loadCronPlan(): Promise<Record<string, Choice>> {
     try {
       // The monitor stays as it is if someone already subscribes.
       const subscribers = await prisma.$queryRawUnsafe<{ n: bigint }[]>(`SELECT count(*) AS n FROM "MonitorSubscription" WHERE "status" IN ('active','past_due')`).then((r) => Number(r[0]?.n ?? 0)).catch(() => 0);
-      const next: Record<string, Choice> = { ...out, live: "off", news: "off", videos: "off", ...(subscribers > 0 ? { monitor: out.monitor ?? "daily" } : { monitor: "off" }) };
+      // The scholarship job stays on if anyone already sponsors, gave or holds a scholarship.
+      const scholarship = await prisma.$queryRawUnsafe<{ n: bigint }[]>(
+        `SELECT (SELECT count(*) FROM "ScholarshipSponsorLead") + (SELECT count(*) FROM "ScholarshipDonation") + (SELECT count(*) FROM "Scholarship") AS n`,
+      ).then((r) => Number(r[0]?.n ?? 0)).catch(() => 1);
+      const next: Record<string, Choice> = {
+        ...out,
+        live: "off",
+        news: "off",
+        videos: "off",
+        translate: "off",
+        pm: "off",
+        cohorts: "off",
+        carts: "3h",
+        exams: "daily",
+        ...(subscribers > 0 ? { monitor: out.monitor ?? "daily" } : { monitor: "off" }),
+        ...(scholarship > 0 ? { scholarship: out.scholarship ?? "daily" } : { scholarship: "off" }),
+      };
       await saveCronPlan(next);
       await prisma.adminSettings.upsert({ where: { key: OFF_ONCE_KEY }, create: { key: OFF_ONCE_KEY, value: new Date().toISOString() }, update: {} });
       return next;

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import {
-  CalendarRange, Check, Copy, ExternalLink, FileText, Gift, Link2, Mail, Send, Sparkles, Trash2, TrendingUp, Users,
+  CalendarRange, Check, Copy, ExternalLink, FileText, Gift, Link2, Sparkles, Trash2, TrendingUp, Users,
 } from "lucide-react";
 import { Badge, Button, Card, EmptyState, Segmented, StatCard, useToast } from "@/components/admin/ui";
 import type { CampaignDTO } from "@/lib/growth/campaigns";
@@ -44,7 +44,6 @@ export default function CampaignDetail({
   const router = useRouter();
   const toast = useToast();
   const [status, setStatus] = useState(c.status);
-  const [busy, setBusy] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
   const expected = Math.round(p.target * p.elapsed);
   const tip = insight(p.byPlatform);
@@ -56,31 +55,8 @@ export default function CampaignDetail({
     else { toast.error("Could not change the status"); setStatus(c.status); }
   }
 
-  async function enrol() {
-    if (!sequence || !matches.ids.length) return;
-    if (!confirm(`Draft emails for ${matches.ids.length} matching lead(s)? Nothing is sent until you approve each one in the outreach inbox.`)) return;
-    setBusy("enrol");
-    let enrolled = 0;
-    let skipped = 0;
-    try {
-      for (let i = 0; i < matches.ids.length; i += 25) {
-        const res = await fetch("/api/admin/growth/outreach/enroll", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sequenceId: sequence.id, leadIds: matches.ids.slice(i, i + 25) }) });
-        const j = await res.json();
-        if (!res.ok) throw new Error(j.error);
-        enrolled += j.enrolled.length;
-        skipped += j.skipped.length;
-      }
-      toast.success(`${enrolled} lead${enrolled === 1 ? "" : "s"} drafted`, skipped ? `${skipped} skipped (no consent, suppressed or already in a sequence).` : "Approve them in the outreach inbox.");
-      router.refresh();
-    } catch (e) {
-      toast.error("Enrolment failed", e instanceof Error ? e.message : undefined);
-    } finally {
-      setBusy(null);
-    }
-  }
-
   async function remove() {
-    if (!confirm("Delete this campaign? Its kit, links and sequence stay where they are.")) return;
+    if (!confirm("Delete this campaign? Its kit and links stay where they are.")) return;
     const res = await fetch(`/api/admin/growth/campaigns/${c.id}`, { method: "DELETE" });
     if (res.ok) {
       toast.success("Campaign deleted");
@@ -208,12 +184,11 @@ export default function CampaignDetail({
             {products.length > 0 && <p className="mt-3 font-dm text-[12px] text-[var(--a-ink-3)]">Points to: {products.map((x) => x.title).join(", ")}</p>}
           </Card>
 
-          <Card title={<span className="inline-flex items-center gap-1.5"><Mail size={15} className="text-[var(--a-ink-3)]" aria-hidden /> Outreach</span>}>
+          <Card title={<span className="inline-flex items-center gap-1.5"><Users size={15} className="text-[var(--a-ink-3)]" aria-hidden /> Target leads</span>}>
             {!sequence ? (
-              <p className="font-dm text-[13px] text-[var(--a-ink-3)]">No outreach in this campaign.</p>
+              <p className="font-dm text-[13px] text-[var(--a-ink-3)]">No lead targeting in this campaign.</p>
             ) : (
               <div className="space-y-3 font-dm text-[13px]">
-                <p><b className="text-[var(--a-ink)]">{sequence.name}</b> <Badge tone={sequence.status === "active" ? "success" : "neutral"} className="ml-1">{sequence.status}</Badge></p>
                 <div className="flex flex-wrap gap-1.5">
                   {c.leadFilter.industries.map((x) => <Badge key={x} tone="info">{x}</Badge>)}
                   {c.leadFilter.areas.map((x) => <Badge key={x} tone="neutral">{x}</Badge>)}
@@ -221,11 +196,7 @@ export default function CampaignDetail({
                 </div>
                 <p className="text-[var(--a-ink-2)]"><Users size={13} className="mr-1 inline" aria-hidden /><b data-testid="match-count">{matches.count}</b> matching lead{matches.count === 1 ? "" : "s"} · {p.enrolled} enrolled · {p.replied} replied</p>
                 {matches.sample.length > 0 && <p className="text-[12px] text-[var(--a-ink-3)]">{matches.sample.map((l) => l.companyName).join(", ")}{matches.count > matches.sample.length ? "…" : ""}</p>}
-                <div className="flex flex-wrap gap-2">
-                  <Button size="sm" variant="primary" icon={Send} disabled={!matches.ids.length} loading={busy === "enrol"} onClick={enrol}>Draft emails for {Math.min(matches.ids.length, 100)}</Button>
-                  <Button size="sm" href="/admin_pro/growth/outreach">Approval inbox</Button>
-                </div>
-                <p className="text-[11.5px] text-[var(--a-ink-3)]">Leads without consent, on the suppression list or already in a sequence are skipped. You approve every email.</p>
+                <Button size="sm" href="/admin_pro/growth/leads">Open leads</Button>
               </div>
             )}
           </Card>

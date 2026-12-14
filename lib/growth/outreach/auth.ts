@@ -7,9 +7,9 @@ import { can } from "@/lib/admin/permissions";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { ensureOutreachTables } from "./db";
 
-// Growth leads/outreach: Team & Roles "growth" opens the lead workspace;
-// approving and sending email needs the "growth.send" capability (owner and
-// admins always), because it speaks for the business to strangers.
+// Growth leads: Team & Roles "growth" opens the lead workspace. Cold-email
+// outreach (sequences, approval, sending) was retired from the admin; the old
+// "growth.send" capability is kept only so saved roles still load.
 
 export const GROWTH_PERMISSION = "growth";
 
@@ -26,11 +26,6 @@ async function tablesOr500(): Promise<NextResponse | null> {
 /** Lead workspace access (view, edit, enrich, enrol, draft). */
 export async function requireGrowth(): Promise<NextResponse | null> {
   return (await requirePermission(GROWTH_PERMISSION)) ?? (await tablesOr500());
-}
-
-/** Approving and sending: the "growth.send" capability. */
-export async function requireSender(): Promise<NextResponse | null> {
-  return (await requirePermission("growth.send")) ?? (await tablesOr500());
 }
 
 /**

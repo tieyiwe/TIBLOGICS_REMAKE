@@ -2,7 +2,7 @@
 // (English plus any cached translation), the language URLs (?lang=), and the
 // author entity. Shared by the article page, the sitemap and the RSS feed.
 
-import { LOCALES, type Locale } from "@/lib/i18n/config";
+import { ENABLED_LOCALES, type Locale } from "@/lib/i18n/config";
 import { cachedPostSummaries } from "@/lib/i18n/sources/blog";
 import { ORG_ID, SITE_NAME, absUrl } from "./site";
 import type { JsonLdNode } from "./jsonld";
@@ -21,8 +21,9 @@ export function articleUrl(slug: string, locale: Locale = "en"): string {
 export async function articleLanguages(slugs: string[]): Promise<Map<string, Locale[]>> {
   const out = new Map<string, Locale[]>(slugs.map((s) => [s, ["en"] as Locale[]]));
   if (!slugs.length) return out;
-  // The languages are read in parallel, then added in LOCALES order.
-  const others = LOCALES.filter((l) => l !== "en");
+  // The languages are read in parallel, then added in order. Only languages
+  // that are switched on (Swahili is off for now).
+  const others = ENABLED_LOCALES.filter((l) => l !== "en");
   const hits = await Promise.all(others.map((l) => cachedPostSummaries(l, slugs).catch(() => ({}) as Record<string, unknown>)));
   others.forEach((locale, i) => {
     for (const slug of Object.keys(hits[i])) out.get(slug)?.push(locale);

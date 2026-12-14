@@ -2,7 +2,7 @@
 
 import { Globe } from "lucide-react";
 import { usePathname } from "next/navigation";
-import { LEARN_LOCALES, LEARN_PATH, LOCALES, LOCALE_NAMES, type Locale } from "@/lib/i18n/config";
+import { ENABLED_LOCALES, LEARN_LOCALES, LEARN_PATH, LOCALE_NAMES, type Locale } from "@/lib/i18n/config";
 import { useLocale, useSetLocale, useT } from "@/lib/i18n/client";
 
 // Language picker used in the site header, footer, Learn and Toolkit.
@@ -12,7 +12,7 @@ export default function LanguageSwitcher({ tone = "light", className = "", compa
   const t = useT();
   // Learning Box tracks are offered in English and French only.
   const pathname = usePathname() ?? "";
-  const options: readonly Locale[] = LEARN_PATH.test(pathname) ? LEARN_LOCALES : LOCALES;
+  const options: readonly Locale[] = LEARN_PATH.test(pathname) ? LEARN_LOCALES : ENABLED_LOCALES;
   // Compact (the desktop header): a small pill with the language code.
   if (compact) {
     return (

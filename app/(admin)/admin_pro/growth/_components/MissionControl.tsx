@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  Flame, MailCheck, MousePointerClick, PartyPopper, Pencil, Reply, Sparkles, Target, TrendingUp, Users, X, Zap,
+  Flame, MousePointerClick, PartyPopper, Pencil, Reply, Sparkles, Target, TrendingUp, Users, X, Zap,
 } from "lucide-react";
 import { Button, EmptyState, Skeleton, useToast } from "@/components/admin/ui";
 import type { GoalItem, Goals, NextAction, Streak } from "@/lib/growth/mission";
@@ -12,7 +12,6 @@ import { Card, input, label, Progress } from "./ui";
 const KIND_ICON: Record<string, typeof Zap> = {
   reply: Reply,
   "lead-clicked": MousePointerClick,
-  "approve-outreach": MailCheck,
   "channel-insight": TrendingUp,
   "goal-pace": Target,
   enrich: Users,
@@ -188,9 +187,9 @@ export function GoalTracker({ items: initial, elapsed, goals: initialGoals }: { 
 }
 
 export function StreakCard({ streak }: { streak: Streak }) {
-  const label = useMemo(() => (streak.current >= 7 ? "On fire. Keep it going." : streak.current >= 3 ? "Nice rhythm." : streak.current >= 1 ? "Started. Show up again tomorrow." : "Approve or send outreach today to start a streak."), [streak.current]);
+  const label = useMemo(() => (streak.current >= 7 ? "On fire. Keep it going." : streak.current >= 3 ? "Nice rhythm." : streak.current >= 1 ? "Started. Show up again tomorrow." : "Follow up with a lead today to start a streak."), [streak.current]);
   return (
-    <Card title={<span className="inline-flex items-center gap-1.5"><Flame size={16} className="text-[var(--a-orange)]" aria-hidden /> Consistency streak</span>} subtitle="A day counts when outreach is approved or sent.">
+    <Card title={<span className="inline-flex items-center gap-1.5"><Flame size={16} className="text-[var(--a-orange)]" aria-hidden /> Consistency streak</span>} subtitle="A day counts when you move a lead forward: a stage change, a reply, a hand-over.">
       <div className="flex items-end gap-4">
         <p className="font-dm text-[34px] font-bold leading-none tabular-nums text-[var(--a-ink)]" data-testid="streak-current">{streak.current}<span className="ml-1 text-[14px] font-semibold text-[var(--a-ink-3)]">day{streak.current === 1 ? "" : "s"}</span></p>
         <p className="pb-1 font-dm text-[12px] text-[var(--a-ink-3)]">Best: {streak.best}</p>

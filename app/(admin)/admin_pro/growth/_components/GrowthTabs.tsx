@@ -3,13 +3,12 @@
 import { usePathname } from "next/navigation";
 import { Tabs } from "@/components/admin/ui";
 
-// Section nav shared by every Growth page (content side and leads/outreach).
+// Section nav shared by every Growth page (content side and leads).
 const TABS = [
   { href: "/admin_pro/growth", label: "Mission control" },
   { href: "/admin_pro/growth/campaigns", label: "Campaigns" },
   { href: "/admin_pro/growth/content", label: "Content kits" },
   { href: "/admin_pro/growth/leads", label: "Leads" },
-  { href: "/admin_pro/growth/outreach", label: "Outreach" },
   { href: "/admin_pro/growth/links", label: "Links & attribution" },
   { href: "/admin_pro/growth/settings", label: "Brand" },
 ];

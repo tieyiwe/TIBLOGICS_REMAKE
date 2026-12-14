@@ -4,6 +4,18 @@
 
 export const LOCALES = ["en", "fr", "sw"] as const;
 export type Locale = (typeof LOCALES)[number];
+
+/**
+ * The languages visitors can get today. Swahili is switched off for now (its
+ * texts stay in the code): a Swahili browser, cookie or ?lang=sw link gets
+ * English. Add "sw" back here (and in lib/seo/site-lang.ts SITE_LANGS) to
+ * turn it on again.
+ */
+export const ENABLED_LOCALES = ["en", "fr"] as const satisfies readonly Locale[];
+export function enabledLocale(locale: Locale): Locale {
+  return (ENABLED_LOCALES as readonly string[]).includes(locale) ? locale : DEFAULT_LOCALE_FALLBACK;
+}
+const DEFAULT_LOCALE_FALLBACK: Locale = "en";
 export const DEFAULT_LOCALE: Locale = "en";
 export const LOCALE_COOKIE = "tib_lang";
 
@@ -46,7 +58,7 @@ export function negotiate(accept: string | null | undefined): Locale {
       return { base: tag.toLowerCase().split("-")[0], q: q ? Number(q.slice(2)) || 0 : 1 };
     })
     .sort((a, b) => b.q - a.q);
-  for (const r of ranked) if (isLocale(r.base)) return r.base;
+  for (const r of ranked) if (isLocale(r.base) && (ENABLED_LOCALES as readonly string[]).includes(r.base)) return r.base;
   return DEFAULT_LOCALE;
 }
 

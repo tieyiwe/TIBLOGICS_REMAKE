@@ -92,22 +92,10 @@ export async function getNextActions(): Promise<NextAction[]> {
           priority: 88 + Math.min(n, 5),
           tone: "orange",
           title: `${l.companyName} opened your booking link ${times(n)}: follow up`,
-          detail: "They clicked the link in your outreach email this week. A short personal note now beats the next automated step.",
+          detail: "They clicked the link in your outreach email this week. A short personal note now is the best follow-up.",
           primary: { type: "link", label: "Open lead", href: `/admin_pro/growth/leads?open=${l.id}` },
         });
       }
-    }
-    const awaiting = await prisma.outreachMessage.count({ where: { status: "draft" } });
-    if (awaiting) {
-      out.push({
-        id: "outreach-approve",
-        kind: "approve-outreach",
-        priority: 65,
-        tone: "warn",
-        title: `Approve ${plural(awaiting, "outreach email")}`,
-        detail: "Drafted and personalised. Nothing sends until you approve. Use A, E and S to fly through the inbox.",
-        primary: { type: "link", label: "Open approval inbox", href: "/admin_pro/growth/outreach" },
-      });
     }
     const toEnrich = await prisma.growthLead.count({ where: { stage: "new", enrichStatus: "idle", doNotContact: false } });
     if (toEnrich >= 5) {
@@ -117,7 +105,7 @@ export async function getNextActions(): Promise<NextAction[]> {
         priority: 40,
         tone: "info",
         title: `Enrich and score ${toEnrich} new leads`,
-        detail: "Find public emails, website gaps and the best offer for each, so outreach picks the right ones.",
+        detail: "Find public emails, website gaps and the best offer for each, so you follow up with the right ones.",
         primary: { type: "link", label: "Open leads", href: "/admin_pro/growth/leads" },
       });
     }
@@ -258,28 +246,35 @@ export async function getGoalProgress(goals?: Goals): Promise<{ items: GoalItem[
 export interface Streak {
   current: number;
   best: number;
-  /** Last 14 days, oldest first: was outreach approved or sent? */
+  /** Last 14 days, oldest first: was lead follow-up work done? */
   days: { day: string; active: boolean; count: number }[];
 }
 
 /**
- * A day counts when marketing actually moved: outreach emails approved or
- * sent. (Social posts go out through an external agent and are not seen here.)
+ * A day counts when someone worked the leads by hand: a stage change, a
+ * reply or interest recorded, a hand-over or a conversion. (Cold email and
+ * social posts go out through external agents and are not seen here.)
  */
+const STREAK_EVENT_TYPES = ["stage", "replied", "interested", "not_interested", "handed_over", "converted", "consent"] as const;
+
 export async function getStreak(): Promise<Streak> {
   const { tz } = await weekBounds();
   const since = new Date(Date.now() - 60 * DAY);
-  const msgs = await attempt("msgs", async () => {
+  const events = await attempt("lead-events", async () => {
     await ensureOutreachTables();
-    return prisma.outreachMessage.findMany({ where: { OR: [{ approvedAt: { gte: since } }, { sentAt: { gte: since } }] }, select: { approvedAt: true, sentAt: true } });
-  }, [] as { approvedAt: Date | null; sentAt: Date | null }[]);
+    return prisma.growthLeadEvent.findMany({
+      where: { createdAt: { gte: since }, type: { in: [...STREAK_EVENT_TYPES] } },
+      select: { createdAt: true },
+      take: 20_000,
+    });
+  }, [] as { createdAt: Date }[]);
   const count = new Map<string, number>();
   const bump = (d: Date | null) => {
     if (!d) return;
     const k = ymdIn(d, tz);
     count.set(k, (count.get(k) ?? 0) + 1);
   };
-  msgs.forEach((m) => bump(m.approvedAt ?? m.sentAt));
+  events.forEach((e) => bump(e.createdAt));
   const today = ymdIn(new Date(), tz);
   let current = 0;
   // Today still counts as "in progress": the streak runs to yesterday if today is empty.

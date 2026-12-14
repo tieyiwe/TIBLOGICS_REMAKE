@@ -414,7 +414,7 @@ export const SOPS: Sop[] = [
       { title: "First reply", body: "Hi [Name], thanks for reaching out about [topic]. A 20-minute call is the fastest way to see if we can help: [booking link]. If it is easier, reply with a time that suits you.\n\n[Your name]" },
       { title: "Proposal follow-up", body: "Hi [Name], did you get a chance to look at the proposal? Happy to adjust the scope or answer questions on a quick call." },
     ],
-    links: [A("Leads", "/admin_pro/growth/leads"), A("Outreach", "/admin_pro/growth/outreach"), A("Prospects", "/admin_pro/prospects")],
+    links: [A("Leads", "/admin_pro/growth/leads"), A("Prospects", "/admin_pro/prospects")],
   },
   {
     key: "service-request",
@@ -444,8 +444,8 @@ export const SOPS: Sop[] = [
     before: ["One offer and one audience"],
     steps: [
       { title: "Brief", checks: ["Offer, audience, goal and budget", "Tracked links created"], link: A("Campaigns", "/admin_pro/growth/campaigns"), due: 2 },
-      { title: "Content", checks: ["Emails, landing page and outreach drafted", "Reviewed for tone and facts"], link: A("Content", "/admin_pro/growth/content"), due: 9 },
-      { title: "Launch", checks: ["Emails scheduled and outreach approved", "Share links handed to the social agent", "Landing page tested on mobile"], due: 14 },
+      { title: "Content", checks: ["Emails and landing page drafted", "Reviewed for tone and facts"], link: A("Content", "/admin_pro/growth/content"), due: 9 },
+      { title: "Launch", checks: ["Emails scheduled", "Share links handed to the social agent", "Landing page tested on mobile"], due: 14 },
       { title: "Measure", checks: ["Weekly results read", "What worked noted for next time"], link: A("Analytics", "/admin_pro/analytics"), due: 28 },
     ],
     quality: ["Every link tracked", "One clear call to action"],

@@ -6,7 +6,7 @@ import { articleAlternates, articleLanguages, articleUrl } from "@/lib/seo/artic
 import { absUrl } from "@/lib/seo/site";
 import { loadTrackSources } from "@/lib/i18n/sources/learn";
 import { learnAlternates, learnLangPath, tracksReadyInFrench } from "@/lib/seo/learn-lang";
-import { MULTILINGUAL_PATHS, siteAlternates, siteLangPath } from "@/lib/seo/site-lang";
+import { MULTILINGUAL_PATHS, SITE_LANGS, siteAlternates, siteLangPath } from "@/lib/seo/site-lang";
 
 // The sitemap lists every public, indexable URL: the static pages, every
 // live or coming-soon ARFA track, published store products and collections,
@@ -148,7 +148,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const path = e.url === absUrl("/") ? "/" : e.url.slice(absUrl("/").length);
     if (!MULTILINGUAL_PATHS.has(path)) continue;
     e.alternates = { languages: siteLanguages(path) };
-    for (const l of ["fr", "sw"] as const) out.push({ ...e, url: absUrl(siteLangPath(path, l)), priority: Math.round((e.priority ?? 0.5) * 0.9 * 100) / 100, alternates: { languages: siteLanguages(path) } });
+    for (const l of SITE_LANGS.filter((x) => x !== "en")) out.push({ ...e, url: absUrl(siteLangPath(path, l)), priority: Math.round((e.priority ?? 0.5) * 0.9 * 100) / 100, alternates: { languages: siteLanguages(path) } });
   }
 
   // The catalog page is translated in full; each track once its French text is cached.

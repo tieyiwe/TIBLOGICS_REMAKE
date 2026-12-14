@@ -31,8 +31,8 @@ const MSG_STATUS: Record<string, string> = {
 
 const fmt = (iso: string | null) => (iso ? new Date(iso).toLocaleString("en-CA", { dateStyle: "medium", timeStyle: "short" }) : "");
 
-export default function LeadDrawer({ id, canSend, onClose, onChanged, flash }: {
-  id: string; canSend: boolean; onClose: () => void; onChanged: () => Promise<void>; flash: (k: "ok" | "err", t: string) => void;
+export default function LeadDrawer({ id, onClose, onChanged, flash }: {
+  id: string; onClose: () => void; onChanged: () => Promise<void>; flash: (k: "ok" | "err", t: string) => void;
 }) {
   const [d, setD] = useState<Detail | null>(null);
   const [tab, setTab] = useState<(typeof TABS)[number]>("Overview");
@@ -82,21 +82,6 @@ export default function LeadDrawer({ id, canSend, onClose, onChanged, flash }: {
       setD(r);
       flash("ok", label);
       await onChanged();
-    } catch (e) {
-      flash("err", e instanceof Error ? e.message : "Failed");
-    } finally {
-      setBusy(null);
-    }
-  }
-
-  async function msgAction(m: Msg, kind: "approve" | "cancel" | "save", subject?: string, body?: string) {
-    setBusy(m.id);
-    try {
-      if (kind === "approve") await api("/api/admin/growth/outreach/approve", { method: "POST", body: JSON.stringify({ messageIds: [m.id] }) });
-      if (kind === "cancel") await api(`/api/admin/growth/outreach/messages/${m.id}`, { method: "DELETE" });
-      if (kind === "save") await api(`/api/admin/growth/outreach/messages/${m.id}`, { method: "PATCH", body: JSON.stringify({ subject, bodyText: body }) });
-      await load();
-      flash("ok", kind === "approve" ? "Approved" : kind === "cancel" ? "Cancelled" : "Saved: needs approval again");
     } catch (e) {
       flash("err", e instanceof Error ? e.message : "Failed");
     } finally {
@@ -170,7 +155,7 @@ export default function LeadDrawer({ id, canSend, onClose, onChanged, flash }: {
                 {STAGES.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
               </select>
               <Act onClick={() => act("enrich_now", "Enriched")} busy={busy === "enrich_now"} icon={<Sparkles size={14} />} label="Enrich now" testid="enrich-now" />
-              <Act onClick={() => act("replied", "Marked replied: sequences stopped")} busy={busy === "replied"} icon={<MessageSquareReply size={14} />} label="Replied" testid="mark-replied" />
+              <Act onClick={() => act("replied", "Marked replied")} busy={busy === "replied"} icon={<MessageSquareReply size={14} />} label="Replied" testid="mark-replied" />
               <Act onClick={() => act("interested", "Marked interested")} busy={busy === "interested"} icon={<ThumbsUp size={14} />} label="Interested" />
               <Act onClick={() => act("not_interested", "Marked not interested")} busy={busy === "not_interested"} icon={<ThumbsDown size={14} />} label="Not interested" />
             </div>
@@ -300,7 +285,7 @@ export default function LeadDrawer({ id, canSend, onClose, onChanged, flash }: {
             </>
           ) : tab === "Emails" ? (
             <>
-              {d.enrollments.length === 0 && <p className="text-[var(--a-ink-3)]">Not in any sequence. Select the lead on the board and choose <b>Add to sequence</b>.</p>}
+              {d.enrollments.length === 0 && <p className="text-[var(--a-ink-3)]">No emails on record. Past outreach emails to this lead appear here.</p>}
               {d.enrollments.map((e) => (
                 <section key={e.id} className="space-y-2">
                   <div className="flex items-center justify-between">
@@ -308,7 +293,7 @@ export default function LeadDrawer({ id, canSend, onClose, onChanged, flash }: {
                     <span className="text-xs text-[var(--a-ink-3)]">{e.status.replace("_", " ")}{e.stopReason ? `: ${e.stopReason}` : ""}</span>
                   </div>
                   {d.messages.filter((m) => m.enrollmentId === e.id).sort((a, b) => a.stepIndex - b.stepIndex).map((m) => (
-                    <MessageCard key={m.id} m={m} canSend={canSend} busy={busy === m.id} onAction={msgAction} />
+                    <MessageCard key={m.id} m={m} />
                   ))}
                 </section>
               ))}
@@ -394,11 +379,8 @@ function Act({ onClick, busy, icon, label, tone, testid }: { onClick: () => void
   );
 }
 
-function MessageCard({ m, canSend, busy, onAction }: { m: Msg; canSend: boolean; busy: boolean; onAction: (m: Msg, k: "approve" | "cancel" | "save", s?: string, b?: string) => void }) {
-  const [edit, setEdit] = useState(false);
-  const [subject, setSubject] = useState(m.subject);
-  const [body, setBody] = useState(m.bodyText);
-  const editable = m.status === "draft" || m.status === "approved";
+/** Read-only record of an email from the retired outreach sequences (history only). */
+function MessageCard({ m }: { m: Msg }) {
   return (
     <div className="rounded-[12px] border border-[var(--a-border)] p-3 space-y-2">
       <div className="flex items-center gap-2 text-xs">
@@ -407,37 +389,10 @@ function MessageCard({ m, canSend, busy, onAction }: { m: Msg; canSend: boolean;
         {m.personalised && <span className="rounded-full bg-[#F3E8FF] text-[#7c3aed] px-2 py-0.5 font-semibold">AI personalised</span>}
         <span className="ml-auto text-[var(--a-ink-3)]">{m.sentAt ? `sent ${fmt(m.sentAt)}` : m.scheduledFor ? `due ${fmt(m.scheduledFor)}` : ""}</span>
       </div>
-      {edit ? (
-        <>
-          <input value={subject} onChange={(e) => setSubject(e.target.value)} className="w-full rounded-[var(--a-radius-control)] border border-[var(--a-border-strong)] px-2.5 py-1.5 font-semibold" />
-          <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={8} className="w-full rounded-[var(--a-radius-control)] border border-[var(--a-border-strong)] p-2.5" />
-        </>
-      ) : (
-        <>
-          <p className="font-semibold text-[var(--a-ink)]">{m.subject}</p>
-          <p className="whitespace-pre-wrap text-[var(--a-ink-2)]">{m.bodyText}</p>
-          <p className="text-[11px] text-[var(--a-ink-3)]">To {m.toEmail} · footer with sender, postal address and one-click unsubscribe is added on send.</p>
-        </>
-      )}
+      <p className="font-semibold text-[var(--a-ink)]">{m.subject}</p>
+      <p className="whitespace-pre-wrap text-[var(--a-ink-2)]">{m.bodyText}</p>
+      {m.toEmail && <p className="text-[11px] text-[var(--a-ink-3)]">To {m.toEmail}</p>}
       {m.error && <p className="text-xs text-[var(--a-danger)]">{m.error}</p>}
-      {editable && (
-        <div className="flex flex-wrap gap-2 justify-end">
-          {edit ? (
-            <>
-              <button onClick={() => setEdit(false)} className="px-3 py-1 rounded-[var(--a-radius-control)] text-[var(--a-ink-2)]">Cancel</button>
-              <button onClick={() => { onAction(m, "save", subject, body); setEdit(false); }} disabled={busy} className="px-3 py-1 rounded-[var(--a-radius-control)] bg-[var(--a-navy)] text-white font-semibold">Save</button>
-            </>
-          ) : (
-            <>
-              <button onClick={() => setEdit(true)} className="px-3 py-1 rounded-[var(--a-radius-control)] border border-[var(--a-border-strong)]">Edit</button>
-              <button onClick={() => onAction(m, "cancel")} disabled={busy} className="px-3 py-1 rounded-[var(--a-radius-control)] border border-[var(--a-border-strong)] text-[var(--a-ink-3)]">Skip</button>
-              {m.status === "draft" && canSend && (
-                <button onClick={() => onAction(m, "approve")} disabled={busy} className="px-3 py-1 rounded-[var(--a-radius-control)] bg-[var(--a-success)] text-white font-semibold">Approve</button>
-              )}
-            </>
-          )}
-        </div>
-      )}
     </div>
   );
 }

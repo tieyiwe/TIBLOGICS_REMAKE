@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  Columns3, List, Upload, RefreshCw, Plus, Sparkles, Send, X, Mail, Phone, Globe, Ban, Trash2,
+  Columns3, List, Upload, RefreshCw, Plus, Sparkles, X, Mail, Phone, Globe, Ban, Trash2,
   CheckSquare, Square, Filter, Loader2, Flame, Linkedin, MessageSquareReply, MousePointerClick, ArrowUpRight, Users,
 } from "lucide-react";
 import ComplianceNote from "@/components/admin/growth-outreach/ComplianceNote";
@@ -16,8 +16,6 @@ import LeadDrawer from "./LeadDrawer";
 import { api, Modal, ScorePill, StagePill, type Lead } from "./ui";
 import ImportModal from "./ImportModal";
 
-interface Seq { id: string; name: string; status: string }
-
 const SOURCE_LABEL: Record<string, string> = { aria: "Aria", prospect: "Prospects", csv: "CSV", manual: "Manual", growth: "Growth" };
 
 const isTyping = (t: EventTarget | null) => {
@@ -25,8 +23,8 @@ const isTyping = (t: EventTarget | null) => {
   return !!el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || el.isContentEditable);
 };
 
-export default function LeadsClient({ initialLeads, sequences, canSend, clicks = {}, initialOpen = null }: {
-  initialLeads: Lead[]; sequences: Seq[]; canSend: boolean; clicks?: Record<string, number>; initialOpen?: string | null;
+export default function LeadsClient({ initialLeads, clicks = {}, initialOpen = null }: {
+  initialLeads: Lead[]; clicks?: Record<string, number>; initialOpen?: string | null;
 }) {
   const toastApi = useToast();
   const [leads, setLeads] = useState<Lead[]>(initialLeads);
@@ -45,7 +43,6 @@ export default function LeadsClient({ initialLeads, sequences, canSend, clicks =
   const [focusId, setFocusId] = useState<string | null>(null);
   const [showImport, setShowImport] = useState(false);
   const [showAdd, setShowAdd] = useState(false);
-  const [enrolIds, setEnrolIds] = useState<string[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [rowBusy, setRowBusy] = useState<string | null>(null);
   const [showFilters, setShowFilters] = useState(false);
@@ -195,7 +192,7 @@ export default function LeadsClient({ initialLeads, sequences, canSend, clicks =
   // Keyboard: j/k move, Enter or o opens, x selects, e enriches, Esc clears.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (openId || showImport || showAdd || enrolIds || isTyping(e.target) || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (openId || showImport || showAdd || isTyping(e.target) || e.metaKey || e.ctrlKey || e.altKey) return;
       const i = focusId ? order.findIndex((l) => l.id === focusId) : -1;
       const go = (n: number) => {
         const next = order[Math.max(0, Math.min(order.length - 1, n))];
@@ -214,7 +211,7 @@ export default function LeadsClient({ initialLeads, sequences, canSend, clicks =
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [order, focusId, openId, showImport, showAdd, enrolIds, toggle]);
+  }, [order, focusId, openId, showImport, showAdd, toggle]);
 
   const counts = useMemo(() => {
     const m = new Map<string, number>();
@@ -229,13 +226,12 @@ export default function LeadsClient({ initialLeads, sequences, canSend, clicks =
     <div className="mx-auto max-w-[1600px] space-y-5">
       <PageHeader
         title="Leads"
-        subtitle="Aria, Prospects and imported lists in one pipeline. Enrich, score, then hand the best ones to outreach."
+        subtitle="Aria, Prospects and imported lists in one pipeline. Enrich, score, then follow up with the best ones."
         actions={
           <>
             <Button icon={RefreshCw} onClick={sync} loading={busy} className="hidden sm:inline-flex">Sync Aria + Prospects</Button>
             <Button icon={Upload} onClick={() => setShowImport(true)} data-testid="open-import">Import CSV</Button>
             <Button icon={Plus} onClick={() => setShowAdd(true)}>Add lead</Button>
-            <Button variant="primary" icon={Send} href="/admin_pro/growth/outreach">Outreach</Button>
           </>
         }
       />
@@ -295,7 +291,6 @@ export default function LeadsClient({ initialLeads, sequences, canSend, clicks =
             <span className="font-semibold tabular-nums">{selected.size} selected</span>
             <span className="opacity-30">|</span>
             <BulkBtn onClick={() => bulk("enrich")} disabled={busy}><Sparkles size={14} /> Enrich + score</BulkBtn>
-            <BulkBtn onClick={() => setEnrolIds([...selected])} disabled={busy}><Send size={14} /> Add to sequence</BulkBtn>
             <select onChange={(e) => { if (e.target.value) bulk("stage", e.target.value); e.target.value = ""; }} className="h-8 rounded-md bg-white/10 px-2 text-[13px] text-white" defaultValue="" aria-label="Set stage">
               <option value="" className="text-black">Set stage</option>
               {STAGES.map((s) => <option key={s.key} value={s.key} className="text-black">{s.label}</option>)}
@@ -350,7 +345,6 @@ export default function LeadsClient({ initialLeads, sequences, canSend, clicks =
                     onOpen={() => setOpenId(l.id)}
                     onEnrich={() => quick(l.id, "enrich")}
                     onHot={() => quick(l.id, "hot")}
-                    onEnrol={() => setEnrolIds([l.id])}
                   />
                 ))}
                 {col.length === 0 && <p className="px-2 py-4 text-center font-dm text-[12px] text-[var(--a-ink-3)]">Drop a lead here</p>}
@@ -422,7 +416,6 @@ export default function LeadsClient({ initialLeads, sequences, canSend, clicks =
       {openId && (
         <LeadDrawer
           id={openId}
-          canSend={canSend}
           onClose={() => {
             const id = openId;
             setOpenId(null);
@@ -435,14 +428,6 @@ export default function LeadsClient({ initialLeads, sequences, canSend, clicks =
       )}
       {showImport && <ImportModal onClose={() => setShowImport(false)} onDone={async () => { await reload(); }} />}
       {showAdd && <AddLeadModal onClose={() => setShowAdd(false)} onDone={async (id) => { await reload(); setShowAdd(false); setOpenId(id); }} />}
-      {enrolIds && (
-        <EnrolModal
-          ids={enrolIds}
-          sequences={sequences}
-          onClose={() => setEnrolIds(null)}
-          onDone={async () => { await reload(); }}
-        />
-      )}
     </div>
   );
 }
@@ -489,9 +474,9 @@ function Signals({ lead, clicks }: { lead: Lead; clicks: number }) {
   );
 }
 
-function LeadCard({ lead, clicks, focused, selected, busy, onFocus, onToggle, onOpen, onEnrich, onHot, onEnrol }: {
+function LeadCard({ lead, clicks, focused, selected, busy, onFocus, onToggle, onOpen, onEnrich, onHot }: {
   lead: Lead; clicks: number; focused: boolean; selected: boolean; busy: string | null;
-  onFocus: () => void; onToggle: () => void; onOpen: () => void; onEnrich: () => void; onHot: () => void; onEnrol: () => void;
+  onFocus: () => void; onToggle: () => void; onOpen: () => void; onEnrich: () => void; onHot: () => void;
 }) {
   const offer = lead.bestOffer ? OFFER_BY_KEY.get(lead.bestOffer)?.name : null;
   return (
@@ -524,7 +509,6 @@ function LeadCard({ lead, clicks, focused, selected, busy, onFocus, onToggle, on
       {/* Hover / focus quick actions */}
       <div className="pointer-events-none absolute bottom-2 right-2 flex gap-1 opacity-0 transition-opacity duration-150 group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100" onClick={(e) => e.stopPropagation()}>
         <QuickBtn label="Enrich and score" onClick={onEnrich} busy={busy === `${lead.id}:enrich`}><Sparkles size={13} /></QuickBtn>
-        {lead.email && !lead.doNotContact && <QuickBtn label="Add to sequence" onClick={onEnrol}><Send size={13} /></QuickBtn>}
         {lead.stage !== "hot" && <QuickBtn label="Mark hot" onClick={onHot} busy={busy === `${lead.id}:hot`}><Flame size={13} /></QuickBtn>}
         <QuickBtn label="Open" onClick={onOpen}><ArrowUpRight size={13} /></QuickBtn>
       </div>
@@ -585,71 +569,6 @@ function AddLeadModal({ onClose, onDone }: { onClose: () => void; onDone: (id: s
         <button onClick={onClose} className="px-4 py-2 rounded-[var(--a-radius-control)] font-dm text-sm text-[var(--a-ink-2)]">Cancel</button>
         <button onClick={save} disabled={busy || !f.companyName} className="px-4 py-2 rounded-[var(--a-radius-control)] bg-[var(--a-orange-text)] text-white font-dm text-sm font-semibold disabled:opacity-50">Add lead</button>
       </div>
-    </Modal>
-  );
-}
-
-function EnrolModal({ ids, sequences, onClose, onDone }: { ids: string[]; sequences: Seq[]; onClose: () => void; onDone: () => Promise<void> }) {
-  const [seq, setSeq] = useState(sequences.find((s) => s.status === "active")?.id ?? "");
-  const [busy, setBusy] = useState(false);
-  const [progress, setProgress] = useState(0);
-  const [result, setResult] = useState<{ enrolled: number; skipped: Array<{ company: string; reason: string }> } | null>(null);
-  const [err, setErr] = useState("");
-  async function run() {
-    setBusy(true);
-    setErr("");
-    let enrolled = 0;
-    const skipped: Array<{ company: string; reason: string }> = [];
-    try {
-      for (let i = 0; i < ids.length; i += 25) {
-        const r = await api<{ enrolled: unknown[]; skipped: Array<{ company: string; reason: string }> }>("/api/admin/growth/outreach/enroll", {
-          method: "POST", body: JSON.stringify({ sequenceId: seq, leadIds: ids.slice(i, i + 25) }),
-        });
-        enrolled += r.enrolled.length;
-        skipped.push(...r.skipped);
-        setProgress(Math.min(ids.length, i + 25));
-      }
-      setResult({ enrolled, skipped });
-      await onDone();
-    } catch (e) {
-      setErr(e instanceof Error ? e.message : "Failed");
-    } finally {
-      setBusy(false);
-    }
-  }
-  return (
-    <Modal title={`Add ${ids.length} lead(s) to a sequence`} onClose={onClose}>
-      {!result ? (
-        <div className="space-y-3 font-dm text-sm">
-          <p className="text-[var(--a-ink-2)]">Every email of the sequence is drafted for each lead (personalised by AI where the step asks for it). <b>Nothing is sent</b> until you approve the drafts on the Outreach page.</p>
-          <select value={seq} onChange={(e) => setSeq(e.target.value)} className="w-full rounded-[var(--a-radius-control)] border border-[var(--a-border-strong)] px-3 py-2">
-            {sequences.map((s) => <option key={s.id} value={s.id}>{s.name}{s.status !== "active" ? ` (${s.status})` : ""}</option>)}
-          </select>
-          <p className="text-xs text-[var(--a-ink-3)]">Leads without an email, without a consent basis, on the suppression list, or already replied are skipped and listed.</p>
-          {busy && <p className="text-[var(--a-blue)] flex items-center gap-2"><Loader2 size={14} className="animate-spin" /> Drafting... {progress}/{ids.length}</p>}
-          {err && <p className="text-[var(--a-danger)]">{err}</p>}
-          <div className="flex justify-end gap-2">
-            <button onClick={onClose} className="px-4 py-2 rounded-[var(--a-radius-control)] text-[var(--a-ink-2)]">Cancel</button>
-            <button onClick={run} disabled={busy || !seq} className="px-4 py-2 rounded-[var(--a-radius-control)] bg-[var(--a-orange-text)] text-white font-semibold disabled:opacity-50" data-testid="enrol-run">Draft emails</button>
-          </div>
-        </div>
-      ) : (
-        <div className="space-y-3 font-dm text-sm" data-testid="enrol-result">
-          <p className="text-[var(--a-success)] font-semibold">{result.enrolled} lead(s) drafted and waiting for your approval.</p>
-          {result.skipped.length > 0 && (
-            <div>
-              <p className="text-[var(--a-orange-text)] font-semibold">{result.skipped.length} skipped</p>
-              <ul className="mt-1 max-h-48 overflow-y-auto text-xs text-[var(--a-ink-2)] space-y-0.5">
-                {result.skipped.map((s, i) => <li key={i}><b>{s.company}</b>: {s.reason}</li>)}
-              </ul>
-            </div>
-          )}
-          <div className="flex justify-end gap-2">
-            <button onClick={onClose} className="px-4 py-2 rounded-[var(--a-radius-control)] text-[var(--a-ink-2)]">Close</button>
-            <Link href="/admin_pro/growth/outreach" className="px-4 py-2 rounded-[var(--a-radius-control)] bg-[var(--a-navy)] text-white font-semibold">Review and approve</Link>
-          </div>
-        </div>
-      )}
     </Modal>
   );
 }

@@ -1,7 +1,6 @@
 import prisma from "@/lib/prisma";
 import { requireGrowthPage } from "@/lib/growth/outreach/auth";
 import { serializeLead, syncSources } from "@/lib/growth/outreach/leads";
-import { ensureDefaultSequence } from "@/lib/growth/outreach/sequences";
 import LeadsClient from "./LeadsClient";
 
 // Per-request and session-scoped: never cached or prerendered.
@@ -31,16 +30,14 @@ async function clicksByLead(): Promise<Record<string, number>> {
 }
 
 export default async function GrowthLeadsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const { canSend } = await requireGrowthPage();
+  await requireGrowthPage();
   // New Aria leads and Prospects appear without a manual sync.
   await syncSources().catch((err) => console.error("[growth/leads] sync", err));
-  await ensureDefaultSequence().catch(() => {});
-  const [leads, sequences, clicks] = await Promise.all([
+  const [leads, clicks] = await Promise.all([
     prisma.growthLead.findMany({ orderBy: { updatedAt: "desc" }, take: 5000 }),
-    prisma.outreachSequence.findMany({ where: { status: { not: "archived" } }, orderBy: { createdAt: "asc" }, select: { id: true, name: true, status: true } }),
     clicksByLead(),
   ]);
   const open = (await searchParams).open;
   const initialOpen = typeof open === "string" && leads.some((l) => l.id === open) ? open : null;
-  return <LeadsClient initialLeads={leads.map(serializeLead)} sequences={sequences} canSend={canSend} clicks={clicks} initialOpen={initialOpen} />;
+  return <LeadsClient initialLeads={leads.map(serializeLead)} clicks={clicks} initialOpen={initialOpen} />;
 }

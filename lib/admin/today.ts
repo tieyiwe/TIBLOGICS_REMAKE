@@ -17,13 +17,11 @@ import prisma from "@/lib/prisma";
 //   - Active learner: lib/learn/admin/learners.ts learnerStats (signed in,
 //     completed a lesson, or earned XP in the window). LoginEvent is used for
 //     sign-ins when present so the previous window can be counted too.
-//   - Outreach awaiting approval: lib/growth/outreach/summary.ts (draft messages).
 //   - Hot leads: GrowthLead.stage = 'hot'.
 
 const DAY = 86_400_000;
 
 const OPTIONAL = [
-  "OutreachMessage",
   "GrowthLead",
   "CapstoneSubmission",
   "CommunityReport",
@@ -85,7 +83,6 @@ export interface TodayData {
   upcomingWeek: number;
   upcomingCapped: boolean;
   inbox: {
-    outreachDrafts: number;
     hotLeads: number;
     capstones: number;
     reports: number;
@@ -161,7 +158,6 @@ export async function getToday(): Promise<TodayData> {
       ${has.GrowthLead ? Prisma.sql`(SELECT count(*) FROM "GrowthLead" WHERE "createdAt" >= ${d7})` : Prisma.sql`0`} AS growth_cur,
       ${has.GrowthLead ? Prisma.sql`(SELECT count(*) FROM "GrowthLead" WHERE "createdAt" >= ${d14} AND "createdAt" < ${d7})` : Prisma.sql`0`} AS growth_prev,
       ${has.GrowthLead ? Prisma.sql`(SELECT count(*) FROM "GrowthLead" WHERE "stage" = 'hot')` : Prisma.sql`0`} AS hot,
-      ${has.OutreachMessage ? Prisma.sql`(SELECT count(*) FROM "OutreachMessage" WHERE "status" = 'draft')` : Prisma.sql`0`} AS outreach_drafts,
       ${has.CapstoneSubmission ? Prisma.sql`(SELECT count(*) FROM "CapstoneSubmission" WHERE "status" IN ('submitted','in_review'))` : Prisma.sql`0`} AS capstones,
       ${has.CommunityReport ? Prisma.sql`(SELECT count(*) FROM "CommunityReport" WHERE "status" = 'open')` : Prisma.sql`0`} AS reports,
       (SELECT count(*) FROM "ServiceRequest" WHERE "status" = 'NEW') AS service_requests,
@@ -269,7 +265,6 @@ export async function getToday(): Promise<TodayData> {
     upcomingWeek: upcoming.filter((a) => a.date < in7).length,
     upcomingCapped: upcoming.length >= 25,
     inbox: {
-      outreachDrafts: n(c.outreach_drafts),
       hotLeads: n(c.hot),
       capstones: n(c.capstones),
       reports: n(c.reports),

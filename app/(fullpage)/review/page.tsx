@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import ReviewForm, { type ReviewFormLabels } from "@/components/reviews/ReviewForm";
 import { getLocale, translatorFor } from "@/lib/i18n/server";
-import { LOCALES, LOCALE_NAMES, isLocale, type Locale } from "@/lib/i18n/config";
+import { ENABLED_LOCALES, LOCALE_NAMES, isLocale, type Locale } from "@/lib/i18n/config";
 import { verifyReviewToken, type TokenCheck } from "@/lib/reviews/token";
 import { reviewExists } from "@/lib/reviews/db";
 import { QUOTE_MAX, QUOTE_MIN, firstNameOf } from "@/lib/reviews/types";
@@ -80,7 +80,7 @@ export default async function ReviewPage({ searchParams }: Props) {
             TIB<span className="text-[#F47C20]">LOGICS</span>
           </Link>
           <nav aria-label="Language" className="flex items-center gap-1 text-xs font-bold">
-            {LOCALES.map((l) => (
+            {ENABLED_LOCALES.map((l) => (
               <Link
                 key={l}
                 href={langHref(l)}

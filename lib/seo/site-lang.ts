@@ -9,7 +9,8 @@
 
 import type { Locale } from "@/lib/i18n/config";
 
-export const SITE_LANGS: readonly Locale[] = ["en", "fr", "sw"];
+// Swahili is off for now (lib/i18n/config.ts ENABLED_LOCALES).
+export const SITE_LANGS: readonly Locale[] = ["en", "fr"];
 
 /** The pages with a URL per language. */
 export const MULTILINGUAL_PATHS: ReadonlySet<string> = new Set([
@@ -35,15 +36,15 @@ export const MULTILINGUAL_PATHS: ReadonlySet<string> = new Set([
 
 /** The ?lang= value of one of these pages, or null (English or not given). */
 export function siteLangParam(v: string | null | undefined): "fr" | "sw" | null {
-  return v === "fr" || v === "sw" ? v : null;
+  return v === "fr" ? v : null;
 }
 
 /** The URL of a multilingual page in a language. */
 export function siteLangPath(path: string, locale: Locale | null | undefined): string {
-  return locale === "fr" || locale === "sw" ? `${path}?lang=${locale}` : path;
+  return locale === "fr" ? `${path}?lang=${locale}` : path;
 }
 
 /** hreflang map: English (also the default), French and Swahili. */
 export function siteAlternates(path: string): Record<string, string> {
-  return { en: path, fr: siteLangPath(path, "fr"), sw: siteLangPath(path, "sw"), "x-default": path };
+  return { en: path, fr: siteLangPath(path, "fr"), "x-default": path };
 }

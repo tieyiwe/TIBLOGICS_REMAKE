@@ -19,31 +19,38 @@ type Cadence = ({ hourly: true } | { everyHours: number; offset?: number } | { d
 /** Job name, endpoint, cadence (UTC). */
 export const PLAN: Array<[string, string, Cadence]> = [
   // Every hour (were every 15 minutes: an hour's delay is fine for each).
-  ["exams", "/api/cron/exam-sweep", { hourly: true }],
+  // Daily safety net: each timed exam is swept a minute after its own
+  // deadline by a timer the server sets when it starts (lib/learn/exam-timers.ts).
+  ["exams", "/api/cron/exam-sweep", { dailyAt: 3 }],
   ["blueprints", "/api/cron/blueprints", { hourly: true }],
   // Off by default (no live sessions running yet); hourly once switched on.
   ["live", "/api/cron/live", { hourly: true, off: true }],
-  ["outreach", "/api/cron/outreach", { hourly: true }],
   ["comms", "/api/cron/comms", { hourly: true }],
   // Off by default: every lesson video is made. New or edited lessons get
   // theirs from Admin › Videos ("Make next video now", "Generate").
   ["videos", "/api/cron/videos", { hourly: true, off: true }],
-  ["carts", "/api/cron/cart-reminders", { hourly: true }],
+  // Every 3 hours (owner's choice): a cart reminder is not urgent.
+  ["carts", "/api/cron/cart-reminders", { everyHours: 3, offset: 1 }],
   // Off until the first Readiness Monitor subscriber, who switches it on
   // (daily: each subscriber is rescanned weekly) — lib/monitor/billing.ts.
   ["monitor", "/api/cron/monitor-scans", { dailyAt: 3, off: true }],
-  ["cohorts", "/api/cron/cohorts", { hourly: true }],
+  // Off for now (owner's choice, December 2026); switch on in Hosting usage.
+  ["cohorts", "/api/cron/cohorts", { hourly: true, off: true }],
   ["reminders", "/api/cron/reminders", { hourly: true }],
   ["scanner", "/api/cron/scanner", { hourly: true }],
-  ["pm", "/api/cron/pm", { hourly: true }],
+  // Off for now (owner's choice, December 2026); switch on in Hosting usage.
+  ["pm", "/api/cron/pm", { hourly: true, off: true }],
   // Every 6 hours.
   // Off by default: the owner publishes AI Times by hand ("Refresh now").
   ["news", "/api/blog/auto-refresh", { everyHours: 6, off: true }],
-  ["translate", "/api/cron/translate", { everyHours: 6, offset: 3 }],
+  // Off: runs by itself when an article or course is saved (lib/i18n/translate-on-demand.ts).
+  ["translate", "/api/cron/translate", { everyHours: 6, offset: 3, off: true }],
   // Daily, at 03:07 UTC (night in the Americas, early morning in Africa).
   ["teams", "/api/cron/teams", { dailyAt: 3 }],
   ["recaps", "/api/cron/recaps", { dailyAt: 3 }],
-  ["scholarship", "/api/cron/scholarship", { dailyAt: 3 }],
+  // Off until the first sponsor, gift or awarded scholarship, which switches
+  // it on (daily) by itself — lib/learn/scholarship/job-switch.ts.
+  ["scholarship", "/api/cron/scholarship", { dailyAt: 3, off: true }],
   ["maintenance", "/api/cron/maintenance", { dailyAt: 3 }],
 ];
 

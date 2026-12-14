@@ -6,7 +6,7 @@ export const maxDuration = 120;
 
 /**
  * Process a few queued leads (one at a time, rate-limited). The workspace
- * calls this repeatedly while the queue is non-empty; the cron drains it too.
+ * calls this repeatedly while the queue is non-empty.
  */
 export async function POST() {
   const deny = await requireGrowth();

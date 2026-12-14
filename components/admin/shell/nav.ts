@@ -33,7 +33,6 @@ import {
   CalendarDays,
   Link2,
   Palette,
-  Send,
   UsersRound,
   Layers,
   MessagesSquare,
@@ -168,7 +167,6 @@ export const NAV_SECTIONS: NavSection[] = [
         subItems: [
           { label: "Hub", href: "/admin_pro/growth", icon: TrendingUp },
           { label: "Leads", href: "/admin_pro/growth/leads", icon: UserSearch, keywords: "crm pipeline hot leads" },
-          { label: "Outreach", href: "/admin_pro/growth/outreach", icon: Send, keywords: "email sequences approve" },
           { label: "Content", href: "/admin_pro/growth/content", icon: Sparkles, keywords: "content kits emails ads" },
           { label: "Campaigns", href: "/admin_pro/growth/campaigns", icon: Megaphone, keywords: "marketing campaign launch" },
           { label: "Acquisition", href: "/admin_pro/growth/acquire", icon: Magnet, keywords: "landing pages lead magnets referrals" },
@@ -454,7 +452,6 @@ export const NAV_PERMISSION_MAP: Record<string, string> = {
   // "growth_content" (admins always).
   "/admin_pro/growth": "growth",
   "/admin_pro/growth/leads": "growth",
-  "/admin_pro/growth/outreach": "growth",
   "/admin_pro/growth/content": "growth_content",
   "/admin_pro/growth/links": "growth_content",
   "/admin_pro/growth/settings": "growth_content",

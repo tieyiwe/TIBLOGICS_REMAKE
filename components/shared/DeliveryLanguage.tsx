@@ -2,7 +2,7 @@
 
 import { Languages } from "lucide-react";
 import { useLocale, useT } from "@/lib/i18n/client";
-import { LOCALES, LOCALE_NAMES, type Locale } from "@/lib/i18n/config";
+import { ENABLED_LOCALES, LOCALE_NAMES, type Locale } from "@/lib/i18n/config";
 
 // Before paying for a report or kit: the language it is delivered in (email
 // and PDF). Shown only to visitors not using English; it starts on the
@@ -27,7 +27,7 @@ export default function DeliveryLanguage({ value, onChange, className = "" }: { 
           className="rounded-lg border border-[#D2DCE8] bg-white px-2.5 py-1.5 font-dm text-sm text-[#0D1B2A]"
           data-testid="delivery-language-select"
         >
-          {LOCALES.map((l) => (
+          {ENABLED_LOCALES.map((l) => (
             <option key={l} value={l}>
               {LOCALE_NAMES[l]}
             </option>

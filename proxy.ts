@@ -132,6 +132,14 @@ export async function proxy(req: NextRequest) {
   // that language (lib/seo/site-lang.ts), so search engines can index each
   // version. No sign-in on these pages, so nothing else to check here. A
   // client-sent x-tib-lang is never trusted: it is always replaced.
+  // Swahili is off for now (lib/i18n/config.ts): old ?lang=sw links (pages
+  // and AI Times articles) go to the English page, permanently, so search
+  // engines drop them.
+  if (req.nextUrl.searchParams.get("lang") === "sw" && !req.nextUrl.pathname.startsWith("/api/")) {
+    const url = req.nextUrl.clone();
+    url.searchParams.delete("lang");
+    return NextResponse.redirect(url, 308);
+  }
   if (MULTILINGUAL_PATHS.has(req.nextUrl.pathname)) {
     const headers = new Headers(req.headers);
     headers.delete("x-tib-lang");
