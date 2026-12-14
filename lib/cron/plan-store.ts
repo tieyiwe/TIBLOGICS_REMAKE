@@ -1,5 +1,5 @@
 import prisma from "@/lib/prisma";
-import { CHOICES, CRON_PLAN_KEY, PLAN, setCronOverrides, type Choice } from "./in-process";
+import { CHOICES, CRON_PLAN_KEY, PLAN, effectiveCadence, setCronOverrides, type Choice } from "./in-process";
 
 // The admin's job schedule (Settings > Hosting usage), stored in AdminSettings.
 
@@ -12,12 +12,45 @@ export async function loadCronPlan(): Promise<Record<string, Choice>> {
   } catch {
     /* defaults */
   }
+  // One-time change (December 2026, the owner's request): live-session
+  // reminders, the AI Times news job, lesson videos and the Readiness Monitor
+  // (until its first subscriber, lib/monitor/billing.ts) are switched off, even
+  // where an older saved schedule had them on. Applied once; later choices
+  // are kept.
+  if (!(await prisma.adminSettings.findUnique({ where: { key: OFF_ONCE_KEY } }).catch(() => null))) {
+    try {
+      // The monitor stays as it is if someone already subscribes.
+      const subscribers = await prisma.$queryRawUnsafe<{ n: bigint }[]>(`SELECT count(*) AS n FROM "MonitorSubscription" WHERE "status" IN ('active','past_due')`).then((r) => Number(r[0]?.n ?? 0)).catch(() => 0);
+      const next: Record<string, Choice> = { ...out, live: "off", news: "off", videos: "off", ...(subscribers > 0 ? { monitor: out.monitor ?? "daily" } : { monitor: "off" }) };
+      await saveCronPlan(next);
+      await prisma.adminSettings.upsert({ where: { key: OFF_ONCE_KEY }, create: { key: OFF_ONCE_KEY, value: new Date().toISOString() }, update: {} });
+      return next;
+    } catch {
+      /* tried again on the next start */
+    }
+  }
   setCronOverrides(out);
   return out;
 }
+
+const OFF_ONCE_KEY = "cron_plan_off_2026_12";
 
 export async function saveCronPlan(plan: Record<string, Choice>): Promise<void> {
   const value = JSON.stringify(plan);
   await prisma.adminSettings.upsert({ where: { key: CRON_PLAN_KEY }, create: { key: CRON_PLAN_KEY, value }, update: { value } });
   setCronOverrides(plan);
+}
+
+/**
+ * Switches a job on (at `choice`) if it is off now; does nothing otherwise.
+ * Used when the first customer of a feature arrives, so the job that serves
+ * them starts by itself (the Readiness Monitor's first subscriber).
+ */
+export async function switchOnJob(name: string, choice: Choice): Promise<boolean> {
+  const job = PLAN.find((p) => p[0] === name);
+  if (!job) return false;
+  const plan = await loadCronPlan();
+  if (effectiveCadence(name, job[2]) !== null) return false;
+  await saveCronPlan({ ...plan, [name]: choice });
+  return true;
 }

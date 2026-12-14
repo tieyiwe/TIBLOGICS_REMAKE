@@ -13,25 +13,32 @@
 // Each job is the same HTTP endpoint scripts/cron.mjs calls, with the same
 // CRON_SECRET, so a job behaves exactly as before. Every job is idempotent.
 
-type Cadence = { hourly: true } | { everyHours: number; offset?: number } | { dailyAt: number };
+// `off`: not run unless switched on in Settings > Hosting usage (then at the cadence given).
+type Cadence = ({ hourly: true } | { everyHours: number; offset?: number } | { dailyAt: number }) & { off?: boolean };
 
 /** Job name, endpoint, cadence (UTC). */
 export const PLAN: Array<[string, string, Cadence]> = [
   // Every hour (were every 15 minutes: an hour's delay is fine for each).
   ["exams", "/api/cron/exam-sweep", { hourly: true }],
   ["blueprints", "/api/cron/blueprints", { hourly: true }],
-  ["live", "/api/cron/live", { hourly: true }],
+  // Off by default (no live sessions running yet); hourly once switched on.
+  ["live", "/api/cron/live", { hourly: true, off: true }],
   ["outreach", "/api/cron/outreach", { hourly: true }],
   ["comms", "/api/cron/comms", { hourly: true }],
-  ["videos", "/api/cron/videos", { hourly: true }],
+  // Off by default: every lesson video is made. New or edited lessons get
+  // theirs from Admin › Videos ("Make next video now", "Generate").
+  ["videos", "/api/cron/videos", { hourly: true, off: true }],
   ["carts", "/api/cron/cart-reminders", { hourly: true }],
-  ["monitor", "/api/cron/monitor-scans", { hourly: true }],
+  // Off until the first Readiness Monitor subscriber, who switches it on
+  // (daily: each subscriber is rescanned weekly) — lib/monitor/billing.ts.
+  ["monitor", "/api/cron/monitor-scans", { dailyAt: 3, off: true }],
   ["cohorts", "/api/cron/cohorts", { hourly: true }],
   ["reminders", "/api/cron/reminders", { hourly: true }],
   ["scanner", "/api/cron/scanner", { hourly: true }],
   ["pm", "/api/cron/pm", { hourly: true }],
   // Every 6 hours.
-  ["news", "/api/blog/auto-refresh", { everyHours: 6 }],
+  // Off by default: the owner publishes AI Times by hand ("Refresh now").
+  ["news", "/api/blog/auto-refresh", { everyHours: 6, off: true }],
   ["translate", "/api/cron/translate", { everyHours: 6, offset: 3 }],
   // Daily, at 03:07 UTC (night in the Americas, early morning in Africa).
   ["teams", "/api/cron/teams", { dailyAt: 3 }],
@@ -57,6 +64,7 @@ export const cronOverrides = (): Record<string, Choice> => gc.__tibCronPlan ?? {
 
 /** The default choice a job has (from PLAN). */
 export function defaultChoice(c: Cadence): Choice {
+  if (c.off) return "off";
   if ("hourly" in c) return "hourly";
   if ("everyHours" in c) return c.everyHours === 3 ? "3h" : "6h";
   return "daily";
@@ -65,7 +73,7 @@ export function defaultChoice(c: Cadence): Choice {
 /** The cadence a job runs at now: the admin's choice, else its default. null: off. */
 export function effectiveCadence(name: string, c: Cadence): Cadence | null {
   const o = cronOverrides()[name];
-  if (!o) return c;
+  if (!o) return c.off ? null : c;
   if (o === "off") return null;
   if (o === "hourly") return { hourly: true };
   if (o === "3h") return { everyHours: 3, offset: "everyHours" in c ? (c.offset ?? 0) % 3 : 0 };

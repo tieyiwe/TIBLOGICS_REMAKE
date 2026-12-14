@@ -135,7 +135,11 @@ if (!secret) {
 console.log(`Target: ${base}`);
 
 const which = (process.argv[2] ?? "all").toLowerCase();
-const names = which === "all" ? Object.keys(JOBS).filter((n) => n !== "dbprep" && n !== "news-now") : [which];
+// "all" leaves out the one-offs and the jobs switched off (news is published
+// by hand; live-session reminders are off until live sessions run; lesson
+// videos are all made, new ones from Admin › Videos; the Readiness Monitor
+// runs once it has a subscriber, from the server's own schedule).
+const names = which === "all" ? Object.keys(JOBS).filter((n) => !["dbprep", "news-now", "news", "live", "videos", "monitor"].includes(n)) : [which];
 
 for (const name of names) {
   if (!JOBS[name]) {

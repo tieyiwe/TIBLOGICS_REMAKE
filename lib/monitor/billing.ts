@@ -53,6 +53,11 @@ export async function activateMonitor(monitorId: string, sub: Stripe.Subscriptio
   // Not awaited: the webhook has to answer Stripe promptly. If this process
   // dies first, nextRunAt is already due and the hourly cron picks it up.
   if (row.status === "active") {
+    // The first subscriber switches the scheduled rescans on (they stay off
+    // while nobody subscribes). Never blocks the activation.
+    await import("@/lib/cron/plan-store")
+      .then((m) => m.switchOnJob("monitor", "daily"))
+      .catch((err) => console.error("[monitor] could not switch the rescans on", err));
     runMonitor(monitorId).catch((err) =>
       console.error("[monitor] first run failed", monitorId, err instanceof Error ? err.message : err),
     );
