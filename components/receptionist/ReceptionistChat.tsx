@@ -58,6 +58,7 @@ function ContactLinks({ c, external }: { c: ChatContact; external: boolean }) {
 export default function ReceptionistChat({
   publicId,
   surface,
+  manageToken,
   businessName,
   greeting,
   contact,
@@ -67,6 +68,8 @@ export default function ReceptionistChat({
 }: {
   publicId: string;
   surface: "demo" | "embed";
+  /** The owner's manage token (manage page only): lets the owner try a live bot. */
+  manageToken?: string;
   businessName: string;
   greeting: string;
   contact: ChatContact;
@@ -108,7 +111,7 @@ export default function ReceptionistChat({
       const res = await fetch("/api/receptionist/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ bot: publicId, surface, messages: next.slice(-HISTORY) }),
+        body: JSON.stringify({ bot: publicId, surface, messages: next.slice(-HISTORY), ...(manageToken ? { manage: manageToken } : {}) }),
       });
       const d = await res.json().catch(() => ({}));
       if (res.ok && typeof d.reply === "string") {

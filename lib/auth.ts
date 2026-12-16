@@ -175,6 +175,7 @@ export const authOptions: NextAuthOptions = {
             isAdmin: true,
             isOwner: true,
             permissions: ["*"],
+            ssv: await import("@/lib/admin/owner-session").then((m) => m.ownerSessionVersion()).catch(() => 0),
           };
 
           // Priority 1: ADMIN_PASSWORD env var acts as a master credential that
@@ -437,6 +438,11 @@ export const authOptions: NextAuthOptions = {
       // apply live too).
       if (!token.studentId && (token.isOwner || token.isAdmin || token.collaboratorId)) {
         if (!token.staffUntil || Date.now() > token.staffUntil) return strippedToken(token);
+        // The owner: a password change ends every earlier owner session.
+        if (token.isOwner && !token.collaboratorId) {
+          const v = await import("@/lib/admin/owner-session").then((m) => m.ownerSessionVersion()).catch(() => null);
+          if (v !== null && v !== (token.ssv ?? 0)) return strippedToken(token);
+        }
         if (token.collaboratorId) {
           const c = await collaboratorState(token.collaboratorId);
           if (c === "gone" || (c && !c.active)) return strippedToken(token);

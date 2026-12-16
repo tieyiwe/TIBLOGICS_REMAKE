@@ -12,7 +12,9 @@ import type { AnswerResult, AssistantId, CheckStatus, CheckView, Competitor, Sto
 export async function findCheckByToken(token: unknown): Promise<AnswerCheck | null> {
   if (!looksLikeToken(token)) return null;
   await ensureAnswersTables();
-  return prisma.answerCheck.findUnique({ where: { tokenHash: hashToken(token) } });
+  const row = await prisma.answerCheck.findUnique({ where: { tokenHash: hashToken(token) } });
+  // A refunded or disputed report closes its private link (lib/payments/refunds.ts).
+  return row && row.status !== "refunded" ? row : null;
 }
 
 const STATUSES: readonly CheckStatus[] = ["draft", "paid", "queued", "running", "done", "failed"];
@@ -129,6 +131,10 @@ export async function createFreeCheck(input: CheckInputT, opts: { locale: string
 
   const fresh = await prisma.answerCheck.count({ where: { kind: "free", parentId: null, createdAt: { gte: new Date(Date.now() - 86_400_000) } } });
   if (fresh >= freeDailyCap()) return { ok: false, code: "cap" };
+  // The count above is a quick read; this atomic counter is the real ceiling
+  // (simultaneous requests cannot slip past it).
+  const { checkRateLimit } = await import("@/lib/rate-limit");
+  if (!(await checkRateLimit("answers-free:global", freeDailyCap(), 86_400_000))) return { ok: false, code: "cap" };
 
   const id = randomUUID();
   await prisma.answerCheck.create({ data: { ...base, id, status: "queued" } });

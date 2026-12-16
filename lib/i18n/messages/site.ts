@@ -41,7 +41,7 @@ const messages: Messages = {
     // Root metadata
     "site.meta.title": "TIBLOGICS: AI Implementation & Digital Solutions",
     "site.meta.description": "TIBLOGICS builds AI agents, workflow automation, and full-stack digital products for businesses in North America, Africa, and beyond. AI-first. Tech-complete.",
-    "site.meta.ogImageAlt": "TIBLOGICS: when customers ask AI, be the answer. AI visibility, AI agents and automation.",
+    "site.meta.ogImageAlt": "TIBLOGICS: software, apps, AI agents and tech consulting. When customers ask AI, be the answer.",
 
     // Header
     "site.nav.home": "TIBLOGICS home",
@@ -178,7 +178,7 @@ const messages: Messages = {
     "site.newsSignup.error": "Inscription impossible. Veuillez réessayer.",
     "site.meta.title": "TIBLOGICS : mise en œuvre de l'IA et solutions numériques",
     "site.meta.description": "TIBLOGICS conçoit des agents IA, de l'automatisation des processus et des produits numériques complets pour les entreprises d'Amérique du Nord, d'Afrique et d'ailleurs. L'IA d'abord. Une technologie complète.",
-    "site.meta.ogImageAlt": "TIBLOGICS : quand vos clients demandent à l'IA, soyez la réponse. Visibilité IA, agents IA et automatisation.",
+    "site.meta.ogImageAlt": "TIBLOGICS : logiciels, applications, agents IA et conseil technologique. Quand vos clients demandent à l'IA, soyez la réponse.",
 
     "site.nav.home": "Accueil TIBLOGICS",
     "site.nav.main": "Navigation principale",

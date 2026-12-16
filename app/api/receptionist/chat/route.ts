@@ -12,7 +12,19 @@ import {
   DEMO_MESSAGES_PER_BOT, DEMO_MESSAGES_PER_IP_DAY, isLiveBot, LIVE_MESSAGES_PER_IP_HOUR, MAX_USER_MESSAGE, monthKeyOf, monthlyMessageCap,
 } from "@/lib/receptionist/config";
 import { effectiveKnowledge, parseKnowledge, parseSettings, publicContact } from "@/lib/receptionist/knowledge";
-import { PUBLIC_ID_RE } from "@/lib/receptionist/token";
+import { PUBLIC_ID_RE, hashManageToken, looksLikeManageToken } from "@/lib/receptionist/token";
+import { timingSafeEqual } from "crypto";
+
+/** Per visitor per bot per day, and per bot per hour, on live bots (a cap on draining a customer's month). */
+const LIVE_PER_IP_BOT_DAY = 50;
+const LIVE_PER_BOT_HOUR = 250;
+
+function ownsBot(token: string | undefined, manageHash: string): boolean {
+  if (!token || !looksLikeManageToken(token)) return false;
+  const a = Buffer.from(hashManageToken(token));
+  const b = Buffer.from(manageHash);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
 
 // POST { bot, surface, messages }: one reply from a business's assistant.
 //
@@ -29,6 +41,8 @@ const Body = z.object({
   bot: z.string().regex(PUBLIC_ID_RE),
   surface: z.enum(["demo", "embed"]),
   messages: z.array(ChatMessage).min(1).max(40),
+  /** The owner's manage token: lets the owner try a live bot from the manage page. */
+  manage: z.string().max(100).optional(),
 });
 
 async function takeMonthly(id: string, cap: number): Promise<boolean> {
@@ -73,8 +87,19 @@ export async function POST(req: NextRequest) {
   if (surface === "embed" && !live) {
     return NextResponse.json({ error: t("tools.rcp.chat.unavailable"), code: "unavailable", contact }, { status: 403 });
   }
+  // A live bot's messages are the customer's paid allowance: besides its own
+  // site (the embed), only its owner (manage page) may chat with it.
+  if (live && surface === "demo" && !ownsBot(parsed.data.manage, bot.manageHash)) {
+    return NextResponse.json({ error: t("tools.rcp.chat.unavailable"), code: "unavailable", contact }, { status: 403 });
+  }
 
   if (live) {
+    if (
+      !(await checkRateLimit(`rcp-live-day:${bot.id}:${ip}`, LIVE_PER_IP_BOT_DAY, 86_400_000)) ||
+      !(await checkRateLimit(`rcp-live-bot:${bot.id}`, LIVE_PER_BOT_HOUR, 3_600_000))
+    ) {
+      return NextResponse.json({ error: t("tools.rcp.err.slowDown"), code: "rate" }, { status: 429 });
+    }
     if (!(await checkRateLimit(`rcp-live:${bot.id}:${ip}`, LIVE_MESSAGES_PER_IP_HOUR, 3_600_000))) {
       return NextResponse.json({ error: t("tools.rcp.err.slowDown"), code: "rate" }, { status: 429 });
     }

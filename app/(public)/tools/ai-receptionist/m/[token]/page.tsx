@@ -104,7 +104,7 @@ export default async function ReceptionistManagePage({
           <section className="min-w-0" aria-labelledby="rcp-try">
             <h2 id="rcp-try" className={`${h2} mb-3`}>{t("tools.rcp.manage.try")}</h2>
             {eff ? (
-              <ReceptionistChat publicId={bot.publicId} surface="demo" businessName={name} greeting={eff.greeting} contact={publicContact(knowledge)} />
+              <ReceptionistChat publicId={bot.publicId} surface="demo" manageToken={token} businessName={name} greeting={eff.greeting} contact={publicContact(knowledge)} />
             ) : (
               <div className={`${card} flex items-center gap-2 font-dm text-sm text-[#3A4A5C]`}>
                 <Clock size={16} aria-hidden /> {t("tools.rcp.manage.noKnowledge")}

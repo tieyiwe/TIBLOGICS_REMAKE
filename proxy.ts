@@ -128,6 +128,57 @@ const LEARN_AREA = /^\/(learn|arfa|api\/learn|p|certificates|badges)(\/|$)/;
 const CONTENT = /^\/(arfa|store|ai-times|free|lp)\/[^/]+(\/[^/]+)?$/;
 
 export async function proxy(req: NextRequest) {
+  // ── Encoded paths ─────────────────────────────────────────────────────────
+  // The router serves /api/admin/%6frders as /api/admin/orders, but every
+  // permission rule below compares the raw path. An encoded character in a
+  // gated area would match no rule and slip past the checks, so such paths
+  // are refused outright (no real link to these areas needs one).
+  const rawPath = req.nextUrl.pathname;
+  if (rawPath.includes("%") && /^\/(api|admin_pro|learn|parent|monitor|blueprint|scholarship|sponsor)(\/|$|%)/i.test(rawPath.replace(/%2f/gi, "/"))) {
+    let decoded = rawPath;
+    try {
+      decoded = decodeURIComponent(rawPath);
+    } catch {
+      return new NextResponse(null, { status: 400 });
+    }
+    if (decoded !== rawPath) return new NextResponse(null, { status: 400 });
+  }
+
+  // ── Cross-site writes ─────────────────────────────────────────────────────
+  // Staff and learner routes run on the session cookie, and the public forms
+  // send email and book slots. A browser-sent write from another site (its
+  // Origin or Sec-Fetch-Site says so) is refused before any route runs, so a
+  // hostile page cannot drive them from its visitors' browsers. Servers
+  // calling us (Stripe, cron) send no Origin and are not affected; the Stripe
+  // webhook and cron paths are not in this proxy's matcher anyway.
+  if (rawPath.startsWith("/api/") && !["GET", "HEAD", "OPTIONS"].includes(req.method)) {
+    // Same rule as sameOrigin() (lib/learn/account-status/admin-auth.ts):
+    // the Origin's host must be the host the request was sent to.
+    const origin = req.headers.get("origin");
+    const site = req.headers.get("sec-fetch-site");
+    const host = req.headers.get("x-forwarded-host") ?? req.headers.get("host");
+    let foreign = false;
+    if (origin) {
+      try {
+        foreign = new URL(origin).host !== host;
+      } catch {
+        foreign = true;
+      }
+    }
+    if (site === "cross-site" || foreign) {
+      return NextResponse.json({ error: "Cross-site request refused" }, { status: 403 });
+    }
+  }
+
+  // The receptionist chat page: framing allowed per bot (lib/receptionist/frame.ts).
+  const chat = /^\/receptionist\/([A-Za-z0-9_-]{22})$/.exec(req.nextUrl.pathname);
+  if (chat) {
+    const { frameAncestorsFor, chatPagePolicy } = await import("@/lib/receptionist/frame");
+    const res = NextResponse.next();
+    res.headers.set("Content-Security-Policy", chatPagePolicy(await frameAncestorsFor(chat[1])));
+    return res;
+  }
+
   // The main marketing pages: ?lang=fr or ?lang=sw renders the whole page in
   // that language (lib/seo/site-lang.ts), so search engines can index each
   // version. No sign-in on these pages, so nothing else to check here. A
@@ -172,5 +223,6 @@ export const config = {
     "/api/admin/:path*", "/api/appointments/:path*", "/api/blog/:path*", "/api/newsletter/:path*", "/api/prospects/:path*",
     "/api/service-requests/:path*", "/api/analytics/realtime", "/api/claude/agents", "/api/contacts", "/api/events/notify",
     "/api/events/register", "/api/partnerships", "/api/scanner-leads", "/api/waitlist",
-    "/admin_pro/:path*", "/learn/:path*", "/arfa/:path*", "/api/learn/:path*", "/p/:path*", "/certificates/:path*", "/badges/:path*", "/store/:path*", "/ai-times/:path*", "/free/:path*", "/lp/:path*"],
+    "/api/shop/:path*", "/api/sessions/:path*", "/api/tools/:path*", "/api/scanner/:path*", "/api/receptionist/:path*", "/api/book/:path*", "/api/scholarship/:path*", "/api/reviews/:path*", "/api/sponsor/:path*", "/api/monitor/:path*", "/api/blueprint/:path*",
+    "/admin_pro/:path*", "/learn/:path*", "/arfa/:path*", "/api/learn/:path*", "/p/:path*", "/certificates/:path*", "/badges/:path*", "/store/:path*", "/ai-times/:path*", "/free/:path*", "/lp/:path*", "/receptionist/:path*"],
 };

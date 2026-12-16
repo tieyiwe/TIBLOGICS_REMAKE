@@ -18,8 +18,11 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ ref: string
   const c = await findCertificate(ref).catch(() => null);
   if (!c || c.studentId !== student.id || c.revoked) return NextResponse.json({ error: "Not found" }, { status: 404 });
   if (!(await checkRateLimit(`cert-preview:${student.id}`, 60, 10 * 60_000))) return NextResponse.json({ error: "Too many previews, wait a few minutes." }, { status: 429 });
-  const typed = req.nextUrl.searchParams.get("name") ?? "";
-  const name = cleanCertificateName(typed) ?? (typed.trim().slice(0, 70) || c.recipientName);
+  // Before the name is confirmed, the learner can preview any spelling (and
+  // the image says SAMPLE). Once confirmed, only the real name is drawn, so a
+  // genuine-looking certificate can't be made out to someone else.
+  const typed = c.nameConfirmedAt ? "" : req.nextUrl.searchParams.get("name") ?? "";
+  const name = c.nameConfirmedAt ? c.recipientName : cleanCertificateName(typed) ?? (typed.trim().slice(0, 70) || c.recipientName);
   const png = await certificatePng(certData(c, await getLocale(), { name, sample: !c.nameConfirmedAt }));
   return new Response(new Uint8Array(png), { headers: { "content-type": "image/png", "cache-control": "private, no-store" } });
 }

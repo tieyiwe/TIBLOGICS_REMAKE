@@ -208,7 +208,7 @@ const nextConfig = {
       },
       {
         // Every page but the receptionist embed: no framing by other sites.
-        source: "/:path((?!receptionist/).*)",
+        source: "/:path((?!receptionist/[^/]+$).*)",
         headers: [
           ...BASE_SECURITY_HEADERS,
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
@@ -218,12 +218,12 @@ const nextConfig = {
       {
         // The Instant AI Receptionist chat (app/receptionist/[publicId]) is
         // shown in an iframe on customers' own websites (the embed script at
-        // /api/receptionist/embed.js), so any site may frame this page only.
-        // It holds no account data: one business's public assistant.
+        // /api/receptionist/embed.js). Its Content-Security-Policy is set per
+        // bot by proxy.ts (lib/receptionist/frame.ts): a live bot may be framed
+        // by its own business's website only, any other bot by us only.
         source: "/receptionist/:publicId",
         headers: [
           ...BASE_SECURITY_HEADERS,
-          { key: "Content-Security-Policy", value: sitePolicy("*") },
           { key: "X-Robots-Tag", value: "noindex, nofollow" },
         ],
       },

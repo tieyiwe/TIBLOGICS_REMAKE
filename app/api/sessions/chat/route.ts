@@ -7,7 +7,9 @@ import { checkRateLimit } from "@/lib/require-admin";
 // unauthenticated write into AdminSettings. Both the key and the value need
 // bounds: `sessionId` and `messages` were used verbatim, which let one caller
 // create unlimited rows of unlimited size in a table the admin UI reads.
-const MAX_TRANSCRIPT_BYTES = 64_000;
+const MAX_TRANSCRIPT_BYTES = 24_000;
+/** New transcripts per visitor per day (each is a row; old ones are pruned by the maintenance job). */
+const NEW_SESSIONS_PER_IP_DAY = 20;
 /**
  * Session ids are made by the browser with crypto (components/public/EchelonFloat.tsx):
  * long and random, so one visitor cannot guess another's id and read or
@@ -32,6 +34,10 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Transcript too large" }, { status: 413 });
     }
     const key = `chat:${sessionId}`;
+    const exists = await prisma.adminSettings.findUnique({ where: { key }, select: { key: true } });
+    if (!exists && !(await checkRateLimit(`sessions-chat-new:${ip}`, NEW_SESSIONS_PER_IP_DAY, 86_400_000))) {
+      return NextResponse.json({ error: "Too many requests" }, { status: 429 });
+    }
     await prisma.adminSettings.upsert({
       where: { key },
       update: { value },

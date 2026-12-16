@@ -65,6 +65,10 @@ export async function handleChargeReversal(kind: Kind, charge: Stripe.Charge): P
     if (scans.count) done.push("Website scanner report locked again.");
     const bps = await prisma.blueprint.updateMany({ where: { stripeSessionId: sid, status: { not: "refunded" } }, data: { status: "refunded" } });
     if (bps.count) done.push("Automation Blueprint marked refunded.");
+    const answers = await prisma.answerCheck.updateMany({ where: { stripeSessionId: sid, status: { not: "refunded" } }, data: { status: "refunded", updatedAt: new Date() } }).catch(() => ({ count: 0 }));
+    if (answers.count) done.push("AI Answer Tracker report closed.");
+    const kits = await prisma.aiPolicy.updateMany({ where: { stripeSessionId: sid, status: { not: "refunded" } }, data: { status: "refunded", updatedAt: new Date() } }).catch(() => ({ count: 0 }));
+    if (kits.count) done.push("AI Policy Kit closed.");
     const plans = await import("@/lib/calculator/plan").then((m) => m.refundPlan(sid)).catch(() => 0);
     if (plans) done.push("Calculator Full Plan ended.");
     const agent = await import("@/lib/agent-ready/service").then((m) => m.refundAgentSession(sid, charge.amount_refunded ?? charge.amount)).catch(() => null);

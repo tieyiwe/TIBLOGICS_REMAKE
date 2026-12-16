@@ -21,7 +21,9 @@ export async function markPolicyPaid(session: Stripe.Checkout.Session): Promise<
   if (session.metadata?.product !== POLICY_PRODUCT || !policyId || typeof policyId !== "string" || policyId.length > 64) return;
   if (session.mode !== "payment" || session.payment_status !== "paid") return;
 
-  const price = policyPrice();
+  // The price quoted at checkout (metadata set by our server), else today's price.
+  const quoted = Number(session.metadata?.priceCents);
+  const price = Number.isInteger(quoted) && quoted >= 100 ? quoted : policyPrice();
   if (!price || session.amount_total !== price || (session.currency ?? "").toLowerCase() !== "usd") {
     console.error("[policy] paid amount does not match the price; not fulfilled", {
       policyId,

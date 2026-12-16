@@ -3,7 +3,6 @@ import stripe from "@/lib/stripe";
 import { clientIp } from "@/lib/client-ip";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { csrfGuard } from "@/lib/learn/account-status/admin-auth";
-import { stripeCodeBoxAllowed } from "@/lib/promotions/service";
 import { getLocale, translatorFor } from "@/lib/i18n/server";
 import { findBotByToken } from "@/lib/receptionist/access";
 import { isLiveBot, manageUrl, monthlyMessageCap, priceCents, stripePriceId } from "@/lib/receptionist/config";
@@ -48,7 +47,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ tok
   const metadata = { product: RECEPTIONIST_PRODUCT, botId: bot.id };
   const back = manageUrl(token);
   try {
-    const codeBox = await stripeCodeBoxAllowed([{ key: "other", amountCents: 0 }]);
+    // No discount codes on this subscription: a dashboard code meant for
+    // another product must not make a bot live for free.
+    const codeBox = false;
     const session = await stripe.checkout.sessions.create({
       mode: "subscription",
       line_items: [lineItem as never],

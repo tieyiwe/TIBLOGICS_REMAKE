@@ -7,6 +7,7 @@ import { presentQuestion, seededShuffle, serveQuestion } from "@/lib/learn/asses
 import { getLocale, translatorFor } from "@/lib/i18n/server";
 import { localizeQuestions } from "@/lib/i18n/sources/labs";
 import { openQuizSession } from "@/lib/learn/quiz-session";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 // Serves a randomized subset of a micro-check or module quiz.
 // Correct answers and explanations are stripped — the client cannot see them
@@ -68,6 +69,11 @@ export async function GET(req: NextRequest) {
     // A module quiz opens once the module's lessons are done.
     if (!(await quizUnlocked(student.id, quiz.id, quiz.moduleId))) {
       return NextResponse.json({ error: t("labs.api.finishLessonsFirst"), locked: true }, { status: 403 });
+    }
+    // Each serve opens a new session with new questions; a daily ceiling per
+    // learner and quiz stops harvesting the bank answer by answer.
+    if (!(await checkRateLimit(`quiz-serve:${student.id}:${quiz.id}`, 15, 86_400_000))) {
+      return NextResponse.json({ error: t("labs.api.tooManyRequests") }, { status: 429 });
     }
     const picked = seededShuffle(quiz.questions, attemptSeed).slice(0, quiz.questionsServed);
     // Chunks are keyed on the whole bank, so pass it and name the ones needed.

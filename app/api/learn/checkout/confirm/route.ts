@@ -43,7 +43,8 @@ export async function GET(req: NextRequest) {
     const owner = session.metadata?.studentId || session.client_reference_id;
     if (owner !== student.id) return go("/learn");
     const product = session.metadata?.product;
-    const paid = session.payment_status === "paid" || session.payment_status === "no_payment_required";
+    // "no_payment_required" (a 100% code) only counts once checkout finished.
+    const paid = session.payment_status === "paid" || (session.payment_status === "no_payment_required" && session.status === "complete");
 
     // ── One track ───────────────────────────────────────────────────────
     if (product === "learn-track" && session.mode === "payment") {

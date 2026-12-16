@@ -58,6 +58,7 @@ export async function POST(req: Request) {
     update: { value: hash },
     create: { key: "admin_password_hash", value: hash },
   });
+    await import("@/lib/admin/owner-session").then((m) => m.bumpOwnerSessionVersion()).catch((err) => console.error("[owner-session]", err));
   await audit(session, "owner.password.change", { type: "owner" });
 
   return NextResponse.json({ success: true });

@@ -8,9 +8,9 @@ const messages: Messages = {
   en: {
     "home.meta.title": "AI Agents, Automation & AI Visibility Agency",
     "home.meta.description": "Get found and recommended by Google, ChatGPT and AI agents: free AI visibility scans, done-for-you fixes, AI agents and automation for businesses worldwide.",
-    "home.meta.ogTitle": "TIBLOGICS: AI agents, automation and AI visibility",
-    "home.meta.ogDescription": "Get your business found and recommended by Google, ChatGPT, Claude and AI agents. Free AI visibility scans, ready-to-use fixes, and custom AI agents and automation.",
-    "home.meta.twitterDescription": "Custom AI agents, workflow automation, and digital products for ambitious businesses.",
+    "home.meta.ogTitle": "TIBLOGICS: software, apps, AI agents and tech consulting",
+    "home.meta.ogDescription": "Custom software and apps, AI agents and automation, and tech consulting for growing businesses, built so Google, ChatGPT and AI agents find and recommend you.",
+    "home.meta.twitterDescription": "Custom software, apps, AI agents and tech consulting for growing businesses.",
 
     // Hero
     "home.hero.badge": "AI implementation · North America & Africa",
@@ -181,9 +181,9 @@ const messages: Messages = {
   fr: {
     "home.meta.title": "Agence IA : agents, automatisation et visibilité IA",
     "home.meta.description": "Soyez trouvé et recommandé par Google, ChatGPT et les agents IA : scans de visibilité IA gratuits, corrections clés en main, agents IA et automatisation.",
-    "home.meta.ogTitle": "TIBLOGICS : agents IA, automatisation et visibilité IA",
-    "home.meta.ogDescription": "Nous concevons des agents IA sur mesure, de l'automatisation des processus et des produits numériques pour les entreprises ambitieuses. L'IA d'abord. Une technologie complète.",
-    "home.meta.twitterDescription": "Agents IA sur mesure, automatisation des processus et produits numériques pour les entreprises ambitieuses.",
+    "home.meta.ogTitle": "TIBLOGICS : logiciels, applications, agents IA et conseil technologique",
+    "home.meta.ogDescription": "Logiciels et applications sur mesure, agents IA et automatisation, et conseil technologique pour les entreprises en croissance, conçus pour que Google, ChatGPT et les agents IA vous trouvent et vous recommandent.",
+    "home.meta.twitterDescription": "Logiciels, applications, agents IA et conseil technologique sur mesure pour les entreprises en croissance.",
 
     "home.hero.badge": "Mise en œuvre de l'IA · Amérique du Nord et Afrique",
     "home.hero.title": "Nous créons l'IA et les logiciels qui règlent <em>ce qui vous freine</em> vraiment.",

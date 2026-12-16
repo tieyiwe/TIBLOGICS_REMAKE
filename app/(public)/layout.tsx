@@ -28,7 +28,11 @@ export default function PublicLayout({
           <script
             // Static string built from a validated id (G- plus letters and digits).
             dangerouslySetInnerHTML={{
-              __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'granted'});gtag('js',new Date());gtag('config','${GA_ID}',{anonymize_ip:true});`,
+              // Private-link pages (reports, kits, manage and sponsor links) never
+              // reach Google: GA is switched off (ga-disable flag) whenever the
+              // address holds a private token, checked on load and on every
+              // in-app navigation before GA records it.
+              __html: `(function(){var T=/\\/(security-report|sponsor|report|r|m|k|parent|monitor|blueprint|scholarship|join-team|play|receptionist)\\/[A-Za-z0-9_.~-]{12,}/;function c(){window['ga-disable-${GA_ID}']=T.test(location.pathname);}c();['pushState','replaceState'].forEach(function(f){var o=history[f];history[f]=function(){var r=o.apply(this,arguments);c();return r;};});addEventListener('popstate',c);})();window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'granted'});gtag('js',new Date());gtag('config','${GA_ID}',{anonymize_ip:true});`,
             }}
           />
         </>

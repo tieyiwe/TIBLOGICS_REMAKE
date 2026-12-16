@@ -54,7 +54,25 @@ const get = (h: Bag, n: string): string | null => {
   return Array.isArray(v) ? v.join(",") : typeof v === "string" ? v : null;
 };
 
+/**
+ * One IPv6 visitor usually holds a whole /64 (2^64 addresses), so limits keyed
+ * on the full address could be dodged by changing the last half. IPv6
+ * addresses are reduced to their /64 network; IPv4 is unchanged.
+ */
+function network(ip: string): string {
+  if (isIP(ip) !== 6) return ip;
+  const [head, tail = ""] = ip.toLowerCase().split("::");
+  const h = head ? head.split(":") : [];
+  const t = tail ? tail.split(":") : [];
+  const groups = ip.includes("::") ? [...h, ...Array(Math.max(0, 8 - h.length - t.length)).fill("0"), ...t] : h;
+  return `${groups.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, "")).join(":")}::/64`;
+}
+
 export function clientIp(h: Bag): string {
+  return network(clientIpRaw(h));
+}
+
+function clientIpRaw(h: Bag): string {
   refreshOwn();
   const hops = (get(h, "x-forwarded-for") ?? "").split(",").map(clean).filter(Boolean);
   const n = Number(process.env.TRUSTED_PROXY_HOPS);
@@ -71,5 +89,5 @@ export function clientIp(h: Bag): string {
 
 /** For the admin check: what the server received and what it uses. */
 export function clientIpDebug(h: Bag) {
-  return { forwardedFor: get(h, "x-forwarded-for"), realIp: get(h, "x-real-ip"), chosen: clientIp(h), trustedHops: process.env.TRUSTED_PROXY_HOPS ?? null, ownAddresses: [...own] };
+  return { forwardedFor: get(h, "x-forwarded-for"), realIp: get(h, "x-real-ip"), chosen: clientIp(h), address: clientIpRaw(h), trustedHops: process.env.TRUSTED_PROXY_HOPS ?? null, ownAddresses: [...own] };
 }

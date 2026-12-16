@@ -53,6 +53,7 @@ export async function POST(req: NextRequest) {
       update: { value: hash },
       create: { key: "admin_password_hash", value: hash },
     });
+    await import("@/lib/admin/owner-session").then((m) => m.bumpOwnerSessionVersion()).catch((err) => console.error("[owner-session]", err));
     await audit({ email: "anonymous", name: "Password recovery", role: "anonymous" }, "owner.password.recover", { type: "owner" }, { ip: anonymiseIp(ip) });
 
     // The sign-in name, only after the recovery password was checked.

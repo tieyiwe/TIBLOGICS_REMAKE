@@ -114,6 +114,21 @@ export async function POST(req: NextRequest) {
       },
     });
 
+    // Two "start" requests at once could each create a session (the check
+    // above and this create are separate steps). Keep one: the earliest wins
+    // and the others are removed before anyone sees an answer from them, so
+    // parallel starts can't buy an extra attempt or skip the cooldown.
+    const open = await prisma.finalExamSession.findMany({
+      where: { studentId: student.id, finalExamId: exam.id, status: "in_progress" },
+      orderBy: [{ startedAt: "asc" }, { id: "asc" }],
+      select: { id: true },
+    });
+    if (open.length > 1 && open[0].id !== session.id) {
+      await prisma.finalExamSession.delete({ where: { id: session.id } }).catch(() => {});
+      const winner = await prisma.finalExamSession.findUnique({ where: { id: open[0].id } });
+      if (winner) return NextResponse.json(await hydrate(winner, exam.id, exam.questions, locale));
+    }
+
     return NextResponse.json({
       ...(await hydrate(session, exam.id, exam.questions, locale)),
       extendedTime: multiplier > 1,

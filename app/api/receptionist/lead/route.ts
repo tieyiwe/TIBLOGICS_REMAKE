@@ -8,6 +8,10 @@ import { csrfGuard } from "@/lib/learn/account-status/admin-auth";
 import { getLocale, translatorFor } from "@/lib/i18n/server";
 import { findBotByPublicId } from "@/lib/receptionist/access";
 import { ChatMessage } from "@/lib/receptionist/chat";
+import { isLiveBot } from "@/lib/receptionist/config";
+
+/** Lead emails across all bots per day: a ceiling, so the form can never become a mail cannon. */
+const LEAD_EMAILS_PER_DAY = 500;
 import { LEADS_PER_BOT_DAY, LEADS_PER_IP_HOUR, MAX_HISTORY } from "@/lib/receptionist/config";
 import { parseSettings } from "@/lib/receptionist/knowledge";
 import { sendLeadEmail } from "@/lib/receptionist/email";
@@ -74,8 +78,11 @@ export async function POST(req: NextRequest) {
     select: { id: true },
   });
 
-  const to = parseSettings(bot.settings).leadEmail || bot.ownerEmail;
-  if (to) {
+  // Emails go only to paying (live) bots' owners: a demo bot's address was
+  // never verified, so anyone could otherwise make us email any address.
+  // Demo leads are kept and shown on the owner's manage page.
+  const to = isLiveBot(bot) ? parseSettings(bot.settings).leadEmail || bot.ownerEmail : null;
+  if (to && (await checkRateLimit("rcp-lead-email:global", LEAD_EMAILS_PER_DAY, 86_400_000))) {
     try {
       await sendLeadEmail({
         to,

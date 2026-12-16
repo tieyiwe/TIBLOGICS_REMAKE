@@ -240,6 +240,16 @@ export async function POST(req: Request) {
     const addOnSlackAccess = false;
 
     if (totalAmount === 0) {
+      // Free consultations confirm straight away and email the address given,
+      // so each address may book two a day, and the site takes at most
+      // FREE_BOOKINGS_PER_DAY (default 25) free bookings a day in all.
+      const freeCap = Number(process.env.FREE_BOOKINGS_PER_DAY) > 0 ? Number(process.env.FREE_BOOKINGS_PER_DAY) : 25;
+      if (
+        !(await checkRateLimit(`appointments:free-to:${String(email).toLowerCase()}`, 2, 86_400_000)) ||
+        !(await checkRateLimit("appointments:free:global", freeCap, 86_400_000))
+      ) {
+        return NextResponse.json({ error: t("pages.api.book.tooManyBookings") }, { status: 429 });
+      }
       const tz = BOOKING_TIMEZONE;
 
       // Auto-create meeting link before saving so it's included in the confirmation email
@@ -289,7 +299,7 @@ export async function POST(req: Request) {
       }
 
       // Link chat session to this appointment for expert intelligence
-      if (sessionId && typeof sessionId === "string") {
+      if (sessionId && typeof sessionId === "string" && /^[A-Za-z0-9_-]{8,100}$/.test(sessionId)) {
         prisma.adminSettings.upsert({
           where: { key: `appt:sid:${appointment.id}` },
           update: { value: sessionId },

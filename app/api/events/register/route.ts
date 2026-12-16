@@ -168,14 +168,24 @@ export async function POST(req: NextRequest) {
     // Non-blocking side effects — newsletter only. Confirmation email fires
     // from the Stripe webhook after payment is confirmed, not here.
     const cleanEmail = email.toLowerCase().trim();
-    prisma.newsletterSubscriber.upsert({
+    // Registering for an event is not a newsletter sign-up: an address is
+    // only tagged if it already subscribed (anyone can type any address here).
+    prisma.newsletterSubscriber.updateMany({
       where: { email: cleanEmail },
-      create: { email: cleanEmail, firstName, source: `event-register:${eventSlug}`, active: true },
-      update: { source: `event-register:${eventSlug}` },
+      data: { source: `event-register:${eventSlug}` },
     }).catch(() => { /* non-critical */ });
 
     // A free event needs no checkout: the seats are confirmed now.
     if (priceInt <= 0) {
+      // Confirmation emails go out at once, so the same address gets at most
+      // three a day, and free registrations site-wide at most 300 a day.
+      if (
+        !(await checkRateLimit(`event-free-to:${cleanEmail}`, 3, 86_400_000)) ||
+        !(await checkRateLimit("event-free:global", 300, 86_400_000))
+      ) {
+        await prisma.eventRegistration.deleteMany({ where: { OR: [{ id: registration.id }, { notes: { startsWith: groupNotePrefix(confirmationNumber) } }], status: "pending" } }).catch(() => {});
+        return NextResponse.json({ error: "Too many registrations for this address today. Please try again tomorrow." }, { status: 429 });
+      }
       await prisma.eventRegistration.updateMany({
         where: { OR: [{ id: registration.id }, { notes: { startsWith: groupNotePrefix(confirmationNumber) } }], status: "pending" },
         data: { status: "paid" },

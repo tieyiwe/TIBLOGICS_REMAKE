@@ -39,6 +39,10 @@ const RULES: Array<[string, string, number, string]> = [
   ["TeamEmailClaim", "createdAt", 120, ""],
   // Rate-limit windows that ended a day ago.
   ["RateLimit", "resetAt", 1, ""],
+  // Anonymous advisor chat transcripts (app/api/sessions/chat) and the free
+  // AI Answer Tracker checks nobody bought (paid reports are kept).
+  ["AdminSettings", "updatedAt", 60, `AND "key" LIKE 'chat:%'`],
+  ["AnswerCheck", "createdAt", 90, `AND "kind" = 'free'`],
 ];
 
 // Heavy columns emptied once they are old, keeping the row (the record and

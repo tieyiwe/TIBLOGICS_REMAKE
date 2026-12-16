@@ -531,6 +531,16 @@ export async function resolveCheckoutDiscount(input: CheckoutDiscountInput): Pro
   let chosen: { promo: PromotionRecord; quote: DiscountQuote; source: "code" | "auto" } | null = null;
   if (input.code && input.code.trim()) {
     const hit = await checkCode(input.code, input.lines, buyer);
+    // A limited code is only counted once a payment lands (the webhook), so
+    // many checkouts opened at once could all carry it. Each checkout holds
+    // one of the uses left for 24 hours (Stripe's checkout lifetime): never
+    // more checkouts than uses can carry the code at the same time.
+    if (hit.promo.maxRedemptions != null) {
+      const used = (await redemptionCounts([hit.promo.id])).get(hit.promo.id) ?? 0;
+      const left = Math.max(0, hit.promo.maxRedemptions - used);
+      const { checkRateLimit } = await import("@/lib/rate-limit");
+      if (left === 0 || !(await checkRateLimit(`promo-hold:${hit.promo.id}`, left, 86_400_000))) throw new CodeRejected("usedUp");
+    }
     chosen = { ...hit, source: "code" };
   } else {
     const hit = await bestAutoSale(input.lines, buyer).catch((err) => {

@@ -334,7 +334,7 @@ export default tri({
     "Your private link is the key to your assistant: keep it safe and don't forward this email.",
     "Votre lien privé est la clé de votre assistant : gardez-le en lieu sûr et ne transférez pas cet e-mail.",
   ),
-  "tools.rcp.email.ready.subject": e("Your AI Receptionist for {name} is ready", "Votre Réceptionniste IA pour {name} est prêt"),
+  "tools.rcp.email.ready.subject": e("Your AI Receptionist is ready", "Votre Réceptionniste IA est prêt"),
   "tools.rcp.email.ready.title": e("Your receptionist is ready", "Votre réceptionniste est prêt"),
   "tools.rcp.email.ready.body": e(
     "We've read {domain} and built a chat assistant for {name}. Open your private page to try it, change what it says, and put it on your website.",
@@ -345,7 +345,7 @@ export default tri({
     "This link is the only way to manage your assistant, and we can't resend it. Keep this email.",
     "Ce lien est le seul moyen de gérer votre assistant, et nous ne pouvons pas le renvoyer. Conservez cet e-mail.",
   ),
-  "tools.rcp.email.lead.subject": e("New contact from your website chat: {who}", "Nouveau contact via la discussion de votre site : {who}"),
+  "tools.rcp.email.lead.subject": e("New contact from your website chat ({domain})", "Nouveau contact via la discussion de votre site ({domain})"),
   "tools.rcp.email.lead.title": e("A visitor left their details for {name}", "Un visiteur a laissé ses coordonnées pour {name}"),
   "tools.rcp.email.lead.intro": e("A visitor asked your website assistant to pass on their details:", "Un visiteur a demandé à l'assistant de votre site de vous transmettre ses coordonnées :"),
   "tools.rcp.email.lead.name": e("Name", "Nom"),

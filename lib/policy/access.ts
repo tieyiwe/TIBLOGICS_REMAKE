@@ -6,5 +6,7 @@ import { hashToken, looksLikeToken } from "./token";
 export async function findPolicyByToken(token: unknown) {
   if (!looksLikeToken(token)) return null;
   await ensurePolicyTables();
-  return prisma.aiPolicy.findUnique({ where: { tokenHash: hashToken(token) } });
+  const row = await prisma.aiPolicy.findUnique({ where: { tokenHash: hashToken(token) } });
+  // A refunded or disputed kit closes its private link (lib/payments/refunds.ts).
+  return row && row.status !== "refunded" ? row : null;
 }

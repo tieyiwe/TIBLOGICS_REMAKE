@@ -32,7 +32,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ tok
   if (!row.email) return NextResponse.json({ error: t("tools.policy.err.email") }, { status: 400 });
 
   const kt = translatorFor(row.locale === "fr" ? "fr" : "en");
-  const metadata = { product: POLICY_PRODUCT, policyId: row.id };
+  // The price quoted here travels with the session (set by us, never by the
+  // buyer), so a price change mid-checkout cannot strand a paid order.
+  const metadata = { product: POLICY_PRODUCT, policyId: row.id, priceCents: String(price) };
   try {
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
