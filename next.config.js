@@ -51,6 +51,40 @@ const GA = /^G-[A-Z0-9]{4,20}$/.test(process.env.GA_MEASUREMENT_ID ?? "G-WTKHY20
 const GA_SCRIPT = GA ? " https://www.googletagmanager.com" : "";
 const GA_CONNECT = GA ? " https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com" : "";
 
+const BASE_SECURITY_HEADERS = [
+  { key: "X-DNS-Prefetch-Control", value: "on" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+  { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
+];
+
+/** The site's Content-Security-Policy; `frameAncestors` is "'self'" everywhere but the receptionist embed. */
+const sitePolicy = (frameAncestors) =>
+  [
+              "default-src 'self'",
+              `script-src 'self' 'unsafe-inline'${GA_SCRIPT}`,
+              "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+              "font-src 'self' https://fonts.gstatic.com",
+              "img-src 'self' https: data: blob:",
+              `connect-src 'self' https://api.anthropic.com https://api.resend.com https://api.stripe.com${GA_CONNECT}`,
+              // Lesson videos embed YouTube/Vimeo (see components/learn/LessonVideo.tsx).
+              // Without these the iframes are silently blocked in production.
+              "frame-src https://js.stripe.com https://hooks.stripe.com https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com",
+              // Self-hosted lesson videos served as <video> files
+              "media-src 'self' https: blob:",
+              "object-src 'none'",
+              "base-uri 'self'",
+              // Defence-in-depth against forms being repointed off-site
+              "form-action 'self'",
+              // Stronger than X-Frame-Options, and honoured by modern browsers
+              `frame-ancestors ${frameAncestors}`,
+              // TIBLOGICS Learn app: the service worker (public/sw.js) and the
+              // web app manifest (app/arfa.webmanifest) are both same-origin.
+              "worker-src 'self'",
+              "manifest-src 'self'",
+            ].join("; ");
+
 const nextConfig = {
   // next build's own type check runs out of memory on Replit's build machine
   // now that the codebase is this size ("Failed to type check" after a heap
@@ -173,40 +207,24 @@ const nextConfig = {
         headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" }],
       },
       {
-        source: "/:path*",
+        // Every page but the receptionist embed: no framing by other sites.
+        source: "/:path((?!receptionist/).*)",
         headers: [
-          { key: "X-DNS-Prefetch-Control", value: "on" },
-          { key: "X-Content-Type-Options", value: "nosniff" },
+          ...BASE_SECURITY_HEADERS,
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
-          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
-          { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
-          {
-            key: "Content-Security-Policy",
-            value: [
-              "default-src 'self'",
-              `script-src 'self' 'unsafe-inline'${GA_SCRIPT}`,
-              "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-              "font-src 'self' https://fonts.gstatic.com",
-              "img-src 'self' https: data: blob:",
-              `connect-src 'self' https://api.anthropic.com https://api.resend.com https://api.stripe.com${GA_CONNECT}`,
-              // Lesson videos embed YouTube/Vimeo (see components/learn/LessonVideo.tsx).
-              // Without these the iframes are silently blocked in production.
-              "frame-src https://js.stripe.com https://hooks.stripe.com https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com",
-              // Self-hosted lesson videos served as <video> files
-              "media-src 'self' https: blob:",
-              "object-src 'none'",
-              "base-uri 'self'",
-              // Defence-in-depth against forms being repointed off-site
-              "form-action 'self'",
-              // Stronger than X-Frame-Options, and honoured by modern browsers
-              "frame-ancestors 'self'",
-              // TIBLOGICS Learn app: the service worker (public/sw.js) and the
-              // web app manifest (app/arfa.webmanifest) are both same-origin.
-              "worker-src 'self'",
-              "manifest-src 'self'",
-            ].join("; "),
-          },
+          { key: "Content-Security-Policy", value: sitePolicy("'self'") },
+        ],
+      },
+      {
+        // The Instant AI Receptionist chat (app/receptionist/[publicId]) is
+        // shown in an iframe on customers' own websites (the embed script at
+        // /api/receptionist/embed.js), so any site may frame this page only.
+        // It holds no account data: one business's public assistant.
+        source: "/receptionist/:publicId",
+        headers: [
+          ...BASE_SECURITY_HEADERS,
+          { key: "Content-Security-Policy", value: sitePolicy("*") },
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
         ],
       },
       {

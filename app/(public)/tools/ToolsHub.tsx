@@ -95,9 +95,9 @@ function AnswersPreview() {
 /** AI agent card: assistants arriving at a site, some let in, some turned away (illustration). */
 function AgentPreview() {
   const t = useT();
-  const rows: [string, boolean][] = [["ChatGPT", true], ["Claude", true], ["Perplexity", false], ["Gemini", true]];
+  const rows: [string, boolean][] = [["ChatGPT", true], ["Perplexity", false], ["Claude", true]];
   return (
-    <div aria-hidden className="grid grid-cols-2 gap-1.5 rounded-xl border border-[#E3E9F2] bg-[#F7F9FC] p-3">
+    <div aria-hidden className="grid gap-1.5 rounded-xl border border-[#E3E9F2] bg-[#F7F9FC] p-3">
       {rows.map(([name, ok], i) => (
         <div key={name} className="tib-hub-row flex items-center justify-between gap-2 rounded-lg bg-white px-2.5 py-1.5" style={{ animationDelay: `${0.3 + i * 0.2}s` }}>
           <span className="truncate font-dm text-[12px] font-medium text-[#0D1B2A]">{name}</span>

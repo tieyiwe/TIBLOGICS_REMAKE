@@ -4,7 +4,7 @@ import prisma from "@/lib/prisma";
 import { clientIp } from "@/lib/client-ip";
 import { checkMemoryRateLimit, checkRateLimit } from "@/lib/rate-limit";
 import { csrfGuard } from "@/lib/learn/account-status/admin-auth";
-import { checkTargetUrl } from "@/lib/ssrf";
+import { checkSiteUrl } from "@/lib/receptionist/crawl";
 import { getLocale, translatorFor } from "@/lib/i18n/server";
 import { ensureReceptionistTables } from "@/lib/receptionist/db";
 import { buildBot } from "@/lib/receptionist/build";
@@ -49,7 +49,7 @@ export async function POST(req: NextRequest) {
   }
   const { url, businessName, locale, ownerEmail } = parsed.data;
 
-  const target = await checkTargetUrl(url);
+  const target = await checkSiteUrl(url);
   if (!target.ok) {
     return NextResponse.json({ error: t(target.reason === "private" ? "tools.rcp.err.private" : "tools.rcp.err.url") }, { status: 400 });
   }

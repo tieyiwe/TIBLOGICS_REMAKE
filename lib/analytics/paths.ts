@@ -9,7 +9,7 @@
 // "/learn/track/ai-foundations") are kept so they group by what they are.
 
 /** Never tracked at all: staff area, APIs, and routes with a secret in the path. */
-const SKIP = [/^\/admin_pro(\/|$)/, /^\/api(\/|$)/, /^\/parent(\/|$)/, /^\/play(\/|$)/, /^\/_next(\/|$)/];
+const SKIP = [/^\/receptionist(\/|$)/, /^\/admin_pro(\/|$)/, /^\/api(\/|$)/, /^\/parent(\/|$)/, /^\/play(\/|$)/, /^\/_next(\/|$)/];
 
 /**
  * Known dynamic routes, first match wins. The replacement keeps the static
@@ -18,6 +18,9 @@ const SKIP = [/^\/admin_pro(\/|$)/, /^\/api(\/|$)/, /^\/parent(\/|$)/, /^\/play(
  */
 const PATTERNS: Array<[RegExp, string]> = [
   [/^\/tools\/scanner\/report\/[^/]+/, "/tools/scanner/report/:token"],
+  [/^\/tools\/ai-answers\/r\/[^/]+/, "/tools/ai-answers/r/:token"],
+  [/^\/tools\/ai-receptionist\/m\/[^/]+/, "/tools/ai-receptionist/m/:token"],
+  [/^\/tools\/ai-policy\/k\/[^/]+/, "/tools/ai-policy/k/:token"],
   [/^\/blueprint\/[^/]+/, "/blueprint/:token"],
   [/^\/monitor\/[^/]+/, "/monitor/:token"],
   [/^\/join-team\/[^/]+/, "/join-team/:token"],

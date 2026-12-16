@@ -167,7 +167,7 @@ export async function proxy(req: NextRequest) {
 
 export const config = {
   matcher: [
-    "/", "/services", "/services/get-started", "/ai-visibility", "/about", "/contact", "/book", "/tools", "/tools/scanner", "/tools/ai-agent-ready",
+    "/", "/services", "/services/get-started", "/ai-visibility", "/about", "/contact", "/book", "/tools", "/tools/scanner", "/tools/ai-agent-ready", "/tools/ai-answers", "/tools/ai-receptionist", "/tools/ai-policy",
     "/tools/calculator", "/tools/readiness-monitor", "/tools/automation-blueprint", "/tools/toolkit-live", "/ai-vs-humans", "/events", "/products", "/tilo-vision-scholarship",
     "/api/admin/:path*", "/api/appointments/:path*", "/api/blog/:path*", "/api/newsletter/:path*", "/api/prospects/:path*",
     "/api/service-requests/:path*", "/api/analytics/realtime", "/api/claude/agents", "/api/contacts", "/api/events/notify",

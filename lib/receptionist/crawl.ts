@@ -22,9 +22,31 @@ interface Fetched {
   html: string;
 }
 
+/**
+ * Test-only: the end-to-end tests install a fake internet here (like
+ * globalThis.__agentReadyFetch for the AI agent check). Never set in production.
+ */
+type TestFetcher = (url: URL) => Promise<Response>;
+export function testFetcher(): TestFetcher | null {
+  return (globalThis as { __receptionistFetch?: TestFetcher }).__receptionistFetch ?? null;
+}
+
+/** checkTargetUrl, or a plain parse when the test fetcher is installed. */
+export async function checkSiteUrl(raw: string): ReturnType<typeof checkTargetUrl> {
+  if (testFetcher()) {
+    try {
+      return { ok: true, url: new URL(/^https?:\/\//i.test(raw.trim()) ? raw.trim() : `https://${raw.trim()}`) } as Awaited<ReturnType<typeof checkTargetUrl>>;
+    } catch {
+      return checkTargetUrl(raw);
+    }
+  }
+  return checkTargetUrl(raw);
+}
+
 async function fetchHtml(url: URL): Promise<Fetched | null> {
   try {
-    const res = await safeFetch(url, {
+    const fake = testFetcher();
+    const res = fake ? await fake(url) : await safeFetch(url, {
       signal: AbortSignal.timeout(PAGE_TIMEOUT_MS),
       headers: { "User-Agent": UA, Accept: "text/html,application/xhtml+xml;q=0.9,*/*;q=0.5", "Accept-Language": "en,fr;q=0.8" },
     });
@@ -200,7 +222,7 @@ export function choosePages(html: string, base: URL): URL[] {
 // ── Crawl ────────────────────────────────────────────────────────────────────
 
 export async function crawlSite(raw: string): Promise<CrawlResult> {
-  const check = await checkTargetUrl(raw);
+  const check = await checkSiteUrl(raw);
   if (!check.ok) return { ok: false, error: check.reason === "private" ? "private" : check.reason === "scheme" ? "invalid" : "unreachable" };
 
   const home = await fetchHtml(check.url);
