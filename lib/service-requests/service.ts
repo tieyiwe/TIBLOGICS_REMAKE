@@ -93,9 +93,19 @@ export async function listRequests(f: RequestFilters): Promise<{ rows: RequestRo
   }
   counts.OPEN = STAGES.filter((s) => s.open).reduce((n, s) => n + counts[s.key], 0);
   const stageWhere = [...where];
-  if (f.waiting) stageWhere.push(`"status" = 'NEW'`);
-  else if (f.stage === "OPEN") stageWhere.push(`"status" IN (${STAGES.filter((s) => s.open).map((s) => `'${s.key}'`).join(",")})`);
-  else if (f.stage && f.stage !== "ALL") stageWhere.push(`"status" = ${arg(normalizeStage(f.stage))}`);
+  // Filter on stages the way the counts above read them: older words
+  // (CONTACTED, pending) and unknown values count as the stage they mean.
+  const stageSql = (keys: string[]): string => {
+    const raw = new Set<string>(keys);
+    if (keys.includes("REPLIED")) raw.add("CONTACTED");
+    if (keys.includes("NEW")) raw.add("PENDING");
+    const known = [...STAGES.map((x) => x.key), "CONTACTED", "PENDING"].map((k) => `'${k}'`).join(",");
+    const list = [...raw].map((k) => `'${k}'`).join(",");
+    return keys.includes("NEW") ? `(UPPER("status") IN (${list}) OR UPPER("status") NOT IN (${known}))` : `UPPER("status") IN (${list})`;
+  };
+  if (f.waiting) stageWhere.push(stageSql(["NEW"]));
+  else if (f.stage === "OPEN") stageWhere.push(stageSql(STAGES.filter((x) => x.open).map((x) => x.key)));
+  else if (f.stage && f.stage !== "ALL") stageWhere.push(stageSql([normalizeStage(f.stage)]));
   const rows = await prisma.$queryRawUnsafe<Raw[]>(
     `SELECT ${COLS} FROM "ServiceRequest" ${stageWhere.length ? `WHERE ${stageWhere.join(" AND ")}` : ""}
      ORDER BY "createdAt" ${f.sort === "old" || f.waiting ? "ASC" : "DESC"} LIMIT 200`,
