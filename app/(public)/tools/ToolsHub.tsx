@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect } from "react";
-import { ArrowRight, BotMessageSquare, Calculator, Check, Clock, FileText, Radar, Search, Wand2, X, type LucideIcon } from "lucide-react";
+import { ArrowRight, BotMessageSquare, Calculator, Check, Clock, FileText, MessagesSquare, Radar, Search, ShieldCheck, Sparkles, Wand2, X, type LucideIcon } from "lucide-react";
 import SmartRecommendations from "@/components/public/SmartRecommendations";
 import { trackPageVisit } from "@/lib/recommendations";
 import { useT } from "@/lib/i18n/client";
@@ -18,7 +18,7 @@ export interface ToolAvailability {
 }
 
 interface Tool {
-  id: "scanner" | "agentReady" | "calculator" | "blueprint" | "monitor" | "toolkit";
+  id: "scanner" | "agentReady" | "answers" | "receptionist" | "policy" | "calculator" | "blueprint" | "monitor" | "toolkit";
   href: string;
   icon: LucideIcon;
   color: string;
@@ -28,9 +28,12 @@ interface Tool {
 
 const START: Tool[] = [
   { id: "scanner", href: "/tools/scanner", icon: Search, color: "#2251A3", time: "tools.hub.time.1", noSignup: true },
+  { id: "answers", href: "/tools/ai-answers", icon: Sparkles, color: "#B8500A", time: "tools.hub.time.1", noSignup: true },
   { id: "agentReady", href: "/tools/ai-agent-ready", icon: BotMessageSquare, color: "#0E7C66", time: "tools.hub.time.1", noSignup: true },
 ];
 const PLAN: Tool[] = [
+  { id: "receptionist", href: "/tools/ai-receptionist", icon: MessagesSquare, color: "#2251A3", time: "tools.hub.time.2", noSignup: true },
+  { id: "policy", href: "/tools/ai-policy", icon: ShieldCheck, color: "#0E7C66", time: "tools.hub.time.5", noSignup: true },
   { id: "blueprint", href: "/tools/automation-blueprint", icon: FileText, color: "#B8500A", time: "tools.hub.time.5" },
   { id: "calculator", href: "/tools/calculator", icon: Calculator, color: "#6D3FD1", time: "tools.hub.time.2", noSignup: true },
   { id: "monitor", href: "/tools/readiness-monitor", icon: Radar, color: "#B8500A", time: "tools.hub.time.weekly" },
@@ -62,6 +65,29 @@ function ScannerPreview() {
           </div>
         ))}
       </div>
+    </div>
+  );
+}
+
+/** Answer Tracker card: a customer's question and where the business lands in the answer (illustration). */
+function AnswersPreview() {
+  const t = useT();
+  return (
+    <div aria-hidden className="grid gap-2 rounded-xl border border-[#E3E9F2] bg-[#F7F9FC] p-3">
+      <div className="tib-hub-row ml-auto max-w-[85%] rounded-2xl rounded-br-sm bg-[#0D1B2A] px-3 py-1.5 font-dm text-[12px] text-white" style={{ animationDelay: "0.2s" }}>{t("tools.hub.demo.ask")}</div>
+      {[1, 2, 3].map((n) => (
+        <div key={n} className={`tib-hub-row flex items-center gap-2 rounded-lg px-2.5 py-1.5 ${n === 2 ? "border border-[#E8731C] bg-[#FFF6EE]" : "bg-white"}`} style={{ animationDelay: `${0.45 + n * 0.2}s` }}>
+          <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md font-dm text-[11px] font-bold ${n === 2 ? "bg-[#E8731C] text-white" : "bg-[#EEF1F5] text-[#7A8FA6]"}`}>{n}</span>
+          {n === 2 ? (
+            <span className="flex min-w-0 flex-1 items-center justify-between gap-2 font-dm text-[12px] font-semibold text-[#0D1B2A]">
+              <span className="truncate">{t("tools.hub.demo.you")}</span>
+              <span className="shrink-0 text-[11px] text-[#B8500A]">{t("tools.hub.demo.named")}</span>
+            </span>
+          ) : (
+            <span className="h-1.5 flex-1 rounded-full bg-[#E3E9F2]" />
+          )}
+        </div>
+      ))}
     </div>
   );
 }
@@ -107,7 +133,7 @@ function ToolCard({ tool, featured = false }: { tool: Tool; featured?: boolean }
         </div>
       </div>
       <p className="font-dm text-[15px] leading-relaxed text-[#3A4A5C]">{t(`tools.hub.${tool.id}.desc`)}</p>
-      {featured && (tool.id === "scanner" ? <ScannerPreview /> : <AgentPreview />)}
+      {featured && (tool.id === "scanner" ? <ScannerPreview /> : tool.id === "answers" ? <AnswersPreview /> : <AgentPreview />)}
       <div>
         <p className="font-dm text-xs font-semibold uppercase tracking-wider text-[#7A8FA6]">{t("tools.hub.youGet")}</p>
         <ul className="mt-2 grid gap-1.5">
@@ -133,7 +159,7 @@ export default function ToolsHub({ available }: { available: ToolAvailability })
   useEffect(() => {
     trackPageVisit("/tools");
   }, []);
-  const plan = PLAN.filter((x) => x.id === "calculator" || available[x.id as keyof ToolAvailability]);
+  const plan = PLAN.filter((x) => !(x.id in available) || available[x.id as keyof ToolAvailability]);
 
   return (
     <div className="min-h-screen bg-[#F4F7FB] pb-16 pt-28 sm:pt-36">
@@ -148,7 +174,7 @@ export default function ToolsHub({ available }: { available: ToolAvailability })
         <section className="mt-12" aria-labelledby="hub-start">
           <h2 id="hub-start" className="font-syne text-2xl font-bold text-[#0D1B2A]">{t("tools.hub.start")}</h2>
           <p className="mt-1 font-dm text-[15px] text-[#5A6A7E]">{t("tools.hub.startSub")}</p>
-          <div className="mt-5 grid gap-6 md:grid-cols-2">
+          <div className="mt-5 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {START.map((x) => <ToolCard key={x.id} tool={x} featured />)}
           </div>
         </section>

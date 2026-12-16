@@ -4,7 +4,7 @@ import PromoBanner from "@/components/promo/PromoBanner";
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronDown, Menu, MessageCircle, X, ArrowRight, Radar, Search, BotMessageSquare, Calculator } from "lucide-react";
+import { ChevronDown, Menu, MessageCircle, X, ArrowRight, Radar, Search, BotMessageSquare, Sparkles, MessagesSquare } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useT } from "@/lib/i18n/client";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
@@ -25,8 +25,9 @@ const mainLinks = [
 /** The tools listed straight in the header's Tools menu (the always-available ones). */
 const menuTools = [
   { key: "scanner", href: "/tools/scanner", icon: Search, color: "#2251A3" },
+  { key: "answers", href: "/tools/ai-answers", icon: Sparkles, color: "#B8500A" },
   { key: "agentReady", href: "/tools/ai-agent-ready", icon: BotMessageSquare, color: "#0E7C66" },
-  { key: "calculator", href: "/tools/calculator", icon: Calculator, color: "#6D3FD1" },
+  { key: "receptionist", href: "/tools/ai-receptionist", icon: MessagesSquare, color: "#2251A3" },
 ];
 const resourceLinks = [
   { key: "tools", href: "/tools", desc: "site.nav.toolsDesc" },

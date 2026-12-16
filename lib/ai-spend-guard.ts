@@ -49,6 +49,8 @@ const ESSENTIAL: ReadonlySet<AiTask> = new Set<AiTask>([
   "toolkit-write",
   "compliance-review",
   "answers-report",
+  "answers-ask-paid",
+  "answers-analyze-paid",
   "receptionist-live",
   "policy-write",
   // Community safety checks stay on.

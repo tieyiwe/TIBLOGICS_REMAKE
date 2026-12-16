@@ -91,6 +91,8 @@ export type AiTask =
   | "acquire-page"
   | "answers-ask"
   | "answers-report"
+  | "answers-ask-paid"
+  | "answers-analyze-paid"
   | "receptionist-build"
   | "policy-preview"
   | "policy-write"
@@ -199,6 +201,9 @@ export const ROUTES: Record<AiTask, Route> = {
   "answers-ask": { tier: "sonnet", maxTokens: 4000, thinking: "off", effort: "low" },
   "answers-report": { tier: "sonnet", maxTokens: 4000, thinking: "off", effort: "low" },
   "answers-analyze": { tier: "haiku", maxTokens: 1500 },
+  // The same two steps inside a paid full report (counted as paid work).
+  "answers-ask-paid": { tier: "sonnet", maxTokens: 4000, thinking: "off", effort: "low" },
+  "answers-analyze-paid": { tier: "haiku", maxTokens: 1500 },
   // Instant AI Receptionist (lib/receptionist): building the knowledge from a
   // site, then the chat (demo on our page, live on the customer's site).
   "receptionist-build": { tier: "sonnet", maxTokens: 8000, thinking: "off", effort: "low" },

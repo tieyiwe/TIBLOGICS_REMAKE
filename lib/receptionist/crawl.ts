@@ -1,0 +1,264 @@
+import { checkTargetUrl, readTextLimited, safeFetch } from "@/lib/ssrf";
+import { MAX_EXTRA_PAGES, MAX_SITE_TEXT, PAGE_MAX_BYTES, PAGE_TIMEOUT_MS } from "./config";
+
+// Reads a business's website for its receptionist: the home page plus up to
+// 12 pages on the same host, preferring the ones a receptionist needs (about,
+// services, prices, menu, contact, hours, FAQ, booking, locations).
+//
+// Every request goes through the internal-address guard (lib/ssrf.ts), each
+// page is capped at 8 seconds and 1.5 MB, and the text kept is capped at
+// about 60,000 characters in all. No DOM on the server: plain, bounded regexes.
+
+const UA = "TIBLOGICS-Receptionist/1.0 (+https://tiblogics.com/tools/ai-receptionist)";
+
+export type CrawlError = "invalid" | "private" | "unreachable" | "empty";
+export type CrawledPage = { url: string; title: string };
+export type CrawlResult =
+  | { ok: true; origin: string; host: string; pages: CrawledPage[]; text: string; siteName: string }
+  | { ok: false; error: CrawlError };
+
+interface Fetched {
+  url: URL;
+  html: string;
+}
+
+async function fetchHtml(url: URL): Promise<Fetched | null> {
+  try {
+    const res = await safeFetch(url, {
+      signal: AbortSignal.timeout(PAGE_TIMEOUT_MS),
+      headers: { "User-Agent": UA, Accept: "text/html,application/xhtml+xml;q=0.9,*/*;q=0.5", "Accept-Language": "en,fr;q=0.8" },
+    });
+    if (!res.ok) {
+      res.body?.cancel().catch(() => {});
+      return null;
+    }
+    const type = (res.headers.get("content-type") ?? "").toLowerCase();
+    if (type && !/html|text\/plain/.test(type)) {
+      res.body?.cancel().catch(() => {});
+      return null;
+    }
+    const html = await readTextLimited(res, PAGE_MAX_BYTES);
+    let final = url;
+    try {
+      if (res.url) final = new URL(res.url);
+    } catch {
+      /* keep the requested URL */
+    }
+    return { url: final, html };
+  } catch {
+    // Timeouts, refused connections and redirects to internal addresses
+    // (SsrfBlockedError) all mean: this page is skipped.
+    return null;
+  }
+}
+
+// ── Text ─────────────────────────────────────────────────────────────────────
+
+const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", eacute: "é", egrave: "è", agrave: "à", ccedil: "ç", ecirc: "ê", ocirc: "ô", rsquo: "'", lsquo: "'", rdquo: '"', ldquo: '"', ndash: "-", mdash: "-", hellip: "...", euro: "€" };
+
+function decode(s: string): string {
+  return s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e: string) => {
+    if (e[0] === "#") {
+      const code = e[1] === "x" || e[1] === "X" ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
+      return Number.isFinite(code) && code > 31 && code < 0x110000 ? String.fromCodePoint(code) : " ";
+    }
+    return ENTITIES[e.toLowerCase()] ?? m;
+  });
+}
+
+function titleOf(html: string): string {
+  return decode(/<title[^>]*>([\s\S]{0,300}?)<\/title>/i.exec(html)?.[1] ?? "").replace(/\s+/g, " ").trim().slice(0, 140);
+}
+
+function metaDescription(html: string): string {
+  const m =
+    /<meta[^>]+name=["']description["'][^>]*content=["']([^"']{0,400})["']/i.exec(html) ??
+    /<meta[^>]+content=["']([^"']{0,400})["'][^>]*name=["']description["']/i.exec(html);
+  return decode(m?.[1] ?? "").replace(/\s+/g, " ").trim();
+}
+
+function siteNameOf(html: string): string {
+  const m =
+    /<meta[^>]+property=["']og:site_name["'][^>]*content=["']([^"']{0,120})["']/i.exec(html) ??
+    /<meta[^>]+content=["']([^"']{0,120})["'][^>]*property=["']og:site_name["']/i.exec(html);
+  return decode(m?.[1] ?? "").trim();
+}
+
+/** Business facts in structured data (hours, address, phone), kept as text. */
+function jsonLdText(html: string): string {
+  const out: string[] = [];
+  const re = /<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
+  let m: RegExpExecArray | null;
+  let n = 0;
+  while ((m = re.exec(html)) && n++ < 6) {
+    const s = m[1].replace(/\s+/g, " ").trim();
+    if (/openingHours|address|telephone|priceRange|LocalBusiness|Restaurant|Organization|Service|Offer/i.test(s)) out.push(s.slice(0, 2500));
+  }
+  return out.join("\n").slice(0, 4000);
+}
+
+/** Contact links a footer often holds (kept even when the footer text is dropped). */
+function contactLinks(html: string): string[] {
+  const out = new Set<string>();
+  const re = /href=["'](tel:[^"']{3,40}|mailto:[^"'?]{3,120}|https?:\/\/(?:wa\.me|api\.whatsapp\.com|calendly\.com|[a-z0-9.-]*(?:booking|book|reserv|resy|opentable|squareup|setmore|acuityscheduling|simplybook|fresha|vagaro|zenoti|planity|doctolib|treatwell)[a-z0-9.-]*)[^"']{0,200})["']/gi;
+  let m: RegExpExecArray | null;
+  let n = 0;
+  while ((m = re.exec(html)) && n++ < 200) {
+    out.add(decode(m[1]).trim());
+    if (out.size >= 15) break;
+  }
+  return [...out];
+}
+
+/** Readable text: no scripts, styles, navigation or (unless asked) footer. */
+export function readableText(html: string, keepFooter: boolean): string {
+  let body = /<body[^>]*>([\s\S]*)<\/body>/i.exec(html)?.[1] ?? html;
+  body = body
+    .replace(/<!--[\s\S]*?-->/g, " ")
+    .replace(/<(script|style|noscript|svg|template|iframe|canvas|select|button)\b[\s\S]*?<\/\1>/gi, " ")
+    .replace(/<nav\b[\s\S]*?<\/nav>/gi, " ")
+    .replace(/<(div|section|aside|ul)\b[^>]*\b(?:role=["']navigation["']|(?:id|class)=["'][^"']*\b(?:cookie|consent|gdpr)[^"']*["'])[^>]*>[\s\S]*?<\/\1>/gi, " ");
+  if (!keepFooter) body = body.replace(/<footer\b[\s\S]*?<\/footer>/gi, " ");
+  const text = body
+    .replace(/<(br|hr)\b[^>]*>/gi, "\n")
+    .replace(/<\/(p|div|li|h[1-6]|tr|section|article|header|footer|dd|dt|table|ul|ol|blockquote|address)>/gi, "\n")
+    .replace(/<(td|th)\b[^>]*>/gi, " | ")
+    .replace(/<[^>]+>/g, " ");
+  const lines = decode(text)
+    .split("\n")
+    .map((l) => l.replace(/[ \t\f\v ]+/g, " ").replace(/^\s*\|\s*/, "").trim())
+    .filter((l) => l.length > 1);
+  // Repeated lines (menus that escaped, "Read more") add nothing.
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const l of lines) {
+    const k = l.toLowerCase();
+    if (l.length < 60 && seen.has(k)) continue;
+    seen.add(k);
+    out.push(l);
+  }
+  return out.join("\n");
+}
+
+// ── Links ────────────────────────────────────────────────────────────────────
+
+const PREFERRED = [
+  /about|a-propos|apropos|qui-sommes|notre-histoire|our-story|who-we-are|team|equipe/,
+  /services?|prestations|offres?|what-we-do|solutions|treatments|soins|products?|produits/,
+  /pric|tarif|prix|rates|packages|forfaits|fees|plans/,
+  /menu|carte/,
+  /contact|nous-joindre|joindre|reach-us|get-in-touch/,
+  /hours|horaires|heures|opening/,
+  /faq|questions|aide|help/,
+  /book|booking|reserv|rendez-vous|rdv|appointment|schedule|prendre/,
+  /locations?|find-us|adresse|address|directions|nous-trouver|stores?|magasins|succursales/,
+  /policy|policies|politique|conditions|terms|shipping|livraison|returns|retours|refund|rembourse/,
+];
+const SKIP = /\/(wp-admin|wp-login|login|signin|sign-in|register|account|cart|panier|checkout|tag|tags|author|feed|search|recherche|cdn-cgi)(\/|\.|$)|\.(pdf|jpe?g|png|gif|webp|svg|zip|mp4|mp3|docx?|xlsx?|pptx?|xml|json|css|js|ics)$/i;
+
+function hostKey(h: string) {
+  return h.toLowerCase().replace(/^www\./, "");
+}
+
+function linksOf(html: string, base: URL): Array<{ url: URL; score: number; depth: number }> {
+  const out = new Map<string, { url: URL; score: number; depth: number }>();
+  const re = /<a\b[^>]*?href=["']([^"'#][^"']{0,400})["'][^>]*>([\s\S]{0,400}?)<\/a>/gi;
+  let m: RegExpExecArray | null;
+  let n = 0;
+  while ((m = re.exec(html)) && n++ < 2000) {
+    let u: URL;
+    try {
+      u = new URL(decode(m[1]).trim(), base);
+    } catch {
+      continue;
+    }
+    if ((u.protocol !== "https:" && u.protocol !== "http:") || hostKey(u.hostname) !== hostKey(base.hostname)) continue;
+    u.hash = "";
+    u.search = "";
+    if (SKIP.test(u.pathname)) continue;
+    const path = u.pathname.replace(/\/+$/, "") || "/";
+    if (path === "/" || path === base.pathname.replace(/\/+$/, "")) continue;
+    const key = path.toLowerCase();
+    const label = decode(m[2].replace(/<[^>]+>/g, " ")).toLowerCase();
+    const hay = `${key} ${label.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, "-")}`;
+    const score = PREFERRED.reduce((s, re2) => s + (re2.test(hay) ? 1 : 0), 0);
+    const depth = path.split("/").filter(Boolean).length;
+    const prev = out.get(key);
+    if (!prev || score > prev.score) out.set(key, { url: u, score, depth });
+  }
+  return [...out.values()];
+}
+
+/** The pages to read after the home page: preferred ones first, then short paths. */
+export function choosePages(html: string, base: URL): URL[] {
+  const all = linksOf(html, base);
+  const preferred = all.filter((l) => l.score > 0).sort((a, b) => b.score - a.score || a.depth - b.depth);
+  const rest = all.filter((l) => l.score === 0 && l.depth <= 2).sort((a, b) => a.depth - b.depth);
+  return [...preferred, ...rest].slice(0, MAX_EXTRA_PAGES).map((l) => l.url);
+}
+
+// ── Crawl ────────────────────────────────────────────────────────────────────
+
+export async function crawlSite(raw: string): Promise<CrawlResult> {
+  const check = await checkTargetUrl(raw);
+  if (!check.ok) return { ok: false, error: check.reason === "private" ? "private" : check.reason === "scheme" ? "invalid" : "unreachable" };
+
+  const home = await fetchHtml(check.url);
+  if (!home) return { ok: false, error: "unreachable" };
+
+  const base = home.url;
+  const extra = choosePages(home.html, base);
+
+  // Four at a time: polite to a small business's server, and done in time.
+  const results: Array<Fetched | null> = new Array(extra.length).fill(null);
+  let next = 0;
+  const deadline = Date.now() + 60_000;
+  await Promise.all(
+    Array.from({ length: Math.min(4, extra.length) }, async () => {
+      while (next < extra.length && Date.now() < deadline) {
+        const i = next++;
+        results[i] = await fetchHtml(extra[i]);
+      }
+    }),
+  );
+
+  const pages: CrawledPage[] = [];
+  const parts: string[] = [];
+  let total = 0;
+  const add = (url: URL, title: string, body: string, perPage: number) => {
+    if (total >= MAX_SITE_TEXT || !body.trim()) return;
+    const room = Math.min(perPage, MAX_SITE_TEXT - total);
+    const chunk = `### PAGE: ${url.toString()}${title ? ` (${title})` : ""}\n${body.slice(0, room)}`;
+    parts.push(chunk);
+    total += chunk.length;
+    pages.push({ url: url.toString(), title });
+  };
+
+  // The home page keeps its footer (where hours, address and phone usually are),
+  // its description, structured data and contact links.
+  const homeTitle = titleOf(home.html);
+  const ld = jsonLdText(home.html);
+  const homeLinks = contactLinks(home.html);
+  const homeBits = [
+    metaDescription(home.html),
+    readableText(home.html, true),
+    ld ? `Structured data: ${ld}` : "",
+    homeLinks.length ? `Links: ${homeLinks.join(" ; ")}` : "",
+  ].filter(Boolean);
+  add(base, homeTitle, homeBits.join("\n"), 16_000);
+
+  const seen = new Set([base.pathname.replace(/\/+$/, "").toLowerCase() || "/"]);
+  for (const r of results) {
+    if (!r || hostKey(r.url.hostname) !== hostKey(base.hostname)) continue;
+    const key = r.url.pathname.replace(/\/+$/, "").toLowerCase() || "/";
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const links = contactLinks(r.html);
+    const body = [readableText(r.html, false), links.length ? `Links: ${links.join(" ; ")}` : ""].filter(Boolean).join("\n");
+    add(r.url, titleOf(r.html), body, 9_000);
+  }
+
+  const text = parts.join("\n\n");
+  if (text.replace(/### PAGE:[^\n]*\n/g, "").trim().length < 80) return { ok: false, error: "empty" };
+  return { ok: true, origin: base.origin, host: hostKey(base.hostname), pages, text, siteName: siteNameOf(home.html) };
+}

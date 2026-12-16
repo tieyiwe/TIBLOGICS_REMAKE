@@ -1,9 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { secretEquals } from "@/lib/require-admin";
 import { generateBlueprint, pendingBlueprints } from "@/lib/blueprint/generate";
+import { emailPending, generatePolicy, pendingPolicies } from "@/lib/policy/generate";
+import { pendingPaidChecks } from "@/lib/answers/service";
+import { runCheck } from "@/lib/answers/run";
 
-// Safety net for blueprints the webhook's first attempt did not finish (a
-// restart mid-generation, a model outage). Run every 15 minutes:
+// Safety net for paid products whose first run did not finish (a restart
+// mid-generation, a model outage, the AI budget saying "later"): Automation
+// Blueprints, AI Policy Kits (and their "ready" emails) and AI Answer Tracker
+// full reports. Each normally runs right after payment; this only catches
+// the stragglers, so one hourly job covers all three:
 //   npm run cron blueprints
 export const maxDuration = 300;
 
@@ -14,11 +20,18 @@ export async function GET(req: NextRequest) {
   if (!secretEquals(bearer, cronSecret)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  const ids = await pendingBlueprints(3);
   const outcomes: Record<string, number> = {};
-  for (const id of ids) {
-    const o = await generateBlueprint(id).catch(() => "failed" as const);
-    outcomes[o] = (outcomes[o] ?? 0) + 1;
-  }
-  return NextResponse.json({ pending: ids.length, ...outcomes });
+  const count = (k: string) => (outcomes[k] = (outcomes[k] ?? 0) + 1);
+
+  const ids = await pendingBlueprints(3);
+  for (const id of ids) count(`blueprint:${await generateBlueprint(id).catch(() => "failed" as const)}`);
+
+  const policies = await pendingPolicies(3).catch(() => ({ write: [] as string[], email: [] as string[] }));
+  for (const id of policies.write) count(`policy:${await generatePolicy(id).catch(() => "failed" as const)}`);
+  for (const id of policies.email) await emailPending(id).catch(() => {});
+
+  const checks = await pendingPaidChecks(3).catch(() => [] as string[]);
+  for (const id of checks) count(`answers:${await runCheck(id).catch(() => "failed" as const)}`);
+
+  return NextResponse.json({ pending: ids.length + policies.write.length + checks.length, policyEmails: policies.email.length, ...outcomes });
 }

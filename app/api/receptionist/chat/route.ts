@@ -1,0 +1,116 @@
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import prisma from "@/lib/prisma";
+import { clientIp } from "@/lib/client-ip";
+import { checkRateLimit } from "@/lib/rate-limit";
+import { csrfGuard } from "@/lib/learn/account-status/admin-auth";
+import { isAiBudgetError } from "@/lib/claude";
+import { getLocale, translatorFor } from "@/lib/i18n/server";
+import { findBotByPublicId } from "@/lib/receptionist/access";
+import { ChatMessage, chatReply, normaliseHistory } from "@/lib/receptionist/chat";
+import {
+  DEMO_MESSAGES_PER_BOT, DEMO_MESSAGES_PER_IP_DAY, isLiveBot, LIVE_MESSAGES_PER_IP_HOUR, MAX_USER_MESSAGE, monthKeyOf, monthlyMessageCap,
+} from "@/lib/receptionist/config";
+import { effectiveKnowledge, parseKnowledge, parseSettings, publicContact } from "@/lib/receptionist/knowledge";
+import { PUBLIC_ID_RE } from "@/lib/receptionist/token";
+
+// POST { bot, surface, messages }: one reply from a business's assistant.
+//
+// surface "demo": our page or the owner's manage page. A demo bot gets 30
+// messages in all, and each visitor address 30 a day. A live bot answers
+// here too, counted against its month.
+// surface "embed": the chat on the customer's site (/receptionist/[id]).
+// Only a live bot with a paid-up subscription answers, up to
+// RECEPTIONIST_MONTHLY_MESSAGES a month, and 60 an hour per visitor address.
+
+export const maxDuration = 60;
+
+const Body = z.object({
+  bot: z.string().regex(PUBLIC_ID_RE),
+  surface: z.enum(["demo", "embed"]),
+  messages: z.array(ChatMessage).min(1).max(40),
+});
+
+async function takeMonthly(id: string, cap: number): Promise<boolean> {
+  const mk = monthKeyOf();
+  const rows = await prisma.$queryRaw<Array<{ n: number }>>`
+    UPDATE "ReceptionistBot"
+    SET "monthMessages" = CASE WHEN "monthKey" = ${mk} THEN "monthMessages" + 1 ELSE 1 END, "monthKey" = ${mk}
+    WHERE "id" = ${id} AND ("monthKey" IS DISTINCT FROM ${mk} OR "monthMessages" < ${cap})
+    RETURNING "monthMessages" AS n`;
+  return rows.length > 0;
+}
+
+async function giveBackMonthly(id: string) {
+  const mk = monthKeyOf();
+  await prisma.$executeRaw`UPDATE "ReceptionistBot" SET "monthMessages" = GREATEST("monthMessages" - 1, 0) WHERE "id" = ${id} AND "monthKey" = ${mk}`.catch(() => {});
+}
+
+export async function POST(req: NextRequest) {
+  const bad = csrfGuard(req);
+  if (bad) return bad;
+  const locale = await getLocale();
+  const t = translatorFor(locale);
+  const ip = clientIp(req.headers);
+
+  const parsed = Body.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) return NextResponse.json({ error: t("tools.rcp.err.invalid") }, { status: 400 });
+  const { surface } = parsed.data;
+  const last = parsed.data.messages[parsed.data.messages.length - 1];
+  if (last.role !== "user" || last.content.length > MAX_USER_MESSAGE) {
+    return NextResponse.json({ error: t("tools.rcp.err.tooLong", { n: MAX_USER_MESSAGE }) }, { status: 400 });
+  }
+  const history = normaliseHistory(parsed.data.messages);
+  if (!history) return NextResponse.json({ error: t("tools.rcp.err.invalid") }, { status: 400 });
+
+  const bot = await findBotByPublicId(parsed.data.bot);
+  if (!bot) return NextResponse.json({ error: t("tools.rcp.err.notFound") }, { status: 404 });
+  const knowledge = parseKnowledge(bot.knowledge);
+  if (!knowledge) return NextResponse.json({ error: t("tools.rcp.err.notReady"), code: "not_ready" }, { status: 409 });
+  const contact = publicContact(knowledge);
+
+  const live = isLiveBot(bot);
+  if (surface === "embed" && !live) {
+    return NextResponse.json({ error: t("tools.rcp.chat.unavailable"), code: "unavailable", contact }, { status: 403 });
+  }
+
+  if (live) {
+    if (!(await checkRateLimit(`rcp-live:${bot.id}:${ip}`, LIVE_MESSAGES_PER_IP_HOUR, 3_600_000))) {
+      return NextResponse.json({ error: t("tools.rcp.err.slowDown"), code: "rate" }, { status: 429 });
+    }
+    if (!(await takeMonthly(bot.id, monthlyMessageCap()))) {
+      return NextResponse.json({ error: t("tools.rcp.chat.capped"), code: "capped", contact }, { status: 429 });
+    }
+  } else {
+    if (!(await checkRateLimit(`rcp-demo:${ip}`, DEMO_MESSAGES_PER_IP_DAY, 86_400_000))) {
+      return NextResponse.json({ error: t("tools.rcp.err.demoIp"), code: "rate" }, { status: 429 });
+    }
+    const took = await prisma.receptionistBot.updateMany({
+      where: { id: bot.id, demoMessages: { lt: DEMO_MESSAGES_PER_BOT } },
+      data: { demoMessages: { increment: 1 } },
+    });
+    if (took.count === 0) {
+      return NextResponse.json({ error: t("tools.rcp.err.demoBot", { n: DEMO_MESSAGES_PER_BOT }), code: "demo_limit" }, { status: 429 });
+    }
+  }
+
+  const k = effectiveKnowledge(knowledge, parseSettings(bot.settings), bot.businessName ?? bot.domain);
+  // The language to fall back on when a message's own is unclear: the
+  // visitor's on the customer's site, the owner's chosen one in the demo.
+  const fallback = surface === "embed" ? (locale === "fr" ? "fr" : "en") : bot.locale === "fr" ? "fr" : "en";
+  try {
+    const out = await chatReply(live ? "receptionist-live" : "receptionist-demo", k, fallback, history, `receptionist:${bot.id}`);
+    if (!out.reply) throw new Error("empty reply");
+    const remaining = live ? null : Math.max(0, DEMO_MESSAGES_PER_BOT - bot.demoMessages - 1);
+    return NextResponse.json({ reply: out.reply, offerLead: out.offerLead, remaining });
+  } catch (err) {
+    // The message was not answered: it does not count.
+    if (live) await giveBackMonthly(bot.id);
+    else await prisma.receptionistBot.updateMany({ where: { id: bot.id, demoMessages: { gt: 0 } }, data: { demoMessages: { decrement: 1 } } }).catch(() => {});
+    if (isAiBudgetError(err)) {
+      return NextResponse.json({ error: t("tools.rcp.err.budget"), code: "budget", contact }, { status: 503 });
+    }
+    console.error("[receptionist/chat]", bot.id, err instanceof Error ? err.message : err);
+    return NextResponse.json({ error: t("tools.rcp.err.chatFailed"), code: "failed", contact }, { status: 502 });
+  }
+}

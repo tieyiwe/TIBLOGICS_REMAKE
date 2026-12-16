@@ -16,7 +16,10 @@ export const dynamic = "force-dynamic";
 
 const LISTED = [
   { id: "scanner", href: "/tools/scanner" },
+  { id: "answers", href: "/tools/ai-answers" },
   { id: "agentReady", href: "/tools/ai-agent-ready" },
+  { id: "receptionist", href: "/tools/ai-receptionist" },
+  { id: "policy", href: "/tools/ai-policy" },
   { id: "blueprint", href: "/tools/automation-blueprint" },
   { id: "calculator", href: "/tools/calculator" },
   { id: "monitor", href: "/tools/readiness-monitor" },
