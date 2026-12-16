@@ -6,11 +6,11 @@ import { getLocale, getT } from "@/lib/i18n/server";
 import { formatMoney } from "@/lib/blueprint/config";
 import { findBotByToken } from "@/lib/receptionist/access";
 import {
-  DEMO_MESSAGES_PER_BOT, embedCode, isLiveBot, monthKeyOf, monthlyMessageCap, priceCents, REBUILD_COOLDOWN_HOURS,
+  DEMO_MESSAGES_PER_BOT, chatLink, embedCode, isLiveBot, monthKeyOf, monthlyMessageCap, priceCents, REBUILD_COOLDOWN_HOURS,
 } from "@/lib/receptionist/config";
 import { effectiveKnowledge, parseKnowledge, parseSettings, publicContact } from "@/lib/receptionist/knowledge";
 import ReceptionistChat from "@/components/receptionist/ReceptionistChat";
-import { BuildingRefresher, CopyBox, PlanActions, RebuildButton, SettingsForm } from "./ManageControls";
+import { BuildingRefresher, CopyBox, InstallForMe, PlanActions, RebuildButton, SettingsForm } from "./ManageControls";
 
 // The owner's private page. The URL is the credential: kept out of search
 // engines and out of the Referer header sent to any site linked from here.
@@ -21,6 +21,12 @@ export const metadata: Metadata = {
 };
 
 export const dynamic = "force-dynamic";
+
+/** The site the chat was last opened from (set by app/receptionist/[publicId]). */
+function installedOn(settings: unknown): string | null {
+  const v = (settings as { seenOn?: unknown } | null)?.seenOn;
+  return typeof v === "string" && /^[a-z0-9.-]{1,253}$/.test(v) ? v : null;
+}
 
 const card = "rounded-2xl border border-[#D2DCE8] bg-white p-5 sm:p-6";
 const h2 = "font-syne text-lg font-bold text-[#0D1B2A]";
@@ -143,12 +149,44 @@ export default async function ReceptionistManagePage({
               <PlanActions token={token} live={live} hasCustomer={!!bot.stripeCustomerId} ready={!!eff} />
             </div>
             {live && (
-              <div className="mt-6">
-                <h3 className="font-syne text-base font-bold text-[#0D1B2A]">{t("tools.rcp.manage.embedTitle")}</h3>
-                <p className="mt-1 font-dm text-sm text-[#3A4A5C]">{t("tools.rcp.manage.embedBody")}</p>
-                <div className="mt-3">
-                  <CopyBox text={embedCode(bot.publicId)} />
+              <div className="mt-6 space-y-6" data-testid="rcp-install">
+                {/* Seen on the owner's site: the chat page was opened from there. */}
+                {installedOn(bot.settings) ? (
+                  <p className="inline-flex items-center gap-2 rounded-full bg-[#E7F5F0] px-3 py-1.5 font-dm text-sm font-semibold text-[#0E7C66]" data-testid="rcp-installed">
+                    <CheckCircle2 size={16} aria-hidden /> {t("tools.rcp.install.seen", { site: installedOn(bot.settings)! })}
+                  </p>
+                ) : (
+                  <InstallForMe token={token} />
+                )}
+                {/* Option 1: nothing to install */}
+                <div>
+                  <h3 className="font-syne text-base font-bold text-[#0D1B2A]">{t("tools.rcp.install.linkTitle")}</h3>
+                  <p className="mt-1 font-dm text-sm text-[#3A4A5C]">{t("tools.rcp.install.linkBody")}</p>
+                  <div className="mt-3">
+                    <CopyBox text={chatLink(bot.publicId)} testId="rcp-chat-link" label={t("tools.rcp.install.copyLink")} />
+                  </div>
                 </div>
+                {/* Option 2: one line on the website */}
+                <div>
+                  <h3 className="font-syne text-base font-bold text-[#0D1B2A]">{t("tools.rcp.manage.embedTitle")}</h3>
+                  <p className="mt-1 font-dm text-sm text-[#3A4A5C]">{t("tools.rcp.manage.embedBody")}</p>
+                  <div className="mt-3">
+                    <CopyBox text={embedCode(bot.publicId)} />
+                  </div>
+                  <details className="mt-3 rounded-xl border border-[#E3E9F2] bg-[#F7F9FC] p-4" data-testid="rcp-where">
+                    <summary className="cursor-pointer font-dm text-sm font-semibold text-[#0D1B2A]">{t("tools.rcp.install.whereTitle")}</summary>
+                    <ul className="mt-3 space-y-2 font-dm text-sm text-[#3A4A5C]">
+                      {["wordpress", "wix", "squarespace", "shopify", "webflow", "other"].map((k) => (
+                        <li key={k}><strong className="text-[#0D1B2A]">{t(`tools.rcp.install.p.${k}.name`)}:</strong> {t(`tools.rcp.install.p.${k}.how`)}</li>
+                      ))}
+                    </ul>
+                  </details>
+                </div>
+                {/* Option 3: we do it */}
+                <p className="font-dm text-sm text-[#3A4A5C]">
+                  {t("tools.rcp.install.helpBody")}{" "}
+                  <a href="/contact?topic=receptionist" className="font-semibold text-[#2251A3] underline">{t("tools.rcp.install.helpLink")}</a>
+                </p>
               </div>
             )}
           </section>

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getLocale } from "@/lib/i18n/server";
+import { headers } from "next/headers";
+import prisma from "@/lib/prisma";
 import { I18nProvider } from "@/lib/i18n/client";
 import { dictionary } from "@/lib/i18n/messages";
 import type { Locale } from "@/lib/i18n/config";
@@ -41,6 +43,22 @@ export default async function ReceptionistEmbedPage({
   const [{ publicId }, sp] = await Promise.all([params, searchParams]);
   const bot = await findBotByPublicId(publicId);
   if (!bot) notFound();
+  // Opened inside the owner's own website (the embed): remember it, so the
+  // manage page can say "Live on example.com" with nothing to check by hand.
+  if (isLiveBot(bot)) {
+    try {
+      const ref = (await headers()).get("referer");
+      const host = ref ? new URL(ref).hostname.toLowerCase().replace(/^www\./, "") : "";
+      const own = bot.domain.toLowerCase().replace(/^www\./, "");
+      const current = (bot.settings as { seenOn?: unknown } | null)?.seenOn;
+      if (host && (host === own || host.endsWith(`.${own}`)) && current !== host) {
+        const settings = { ...((bot.settings as Record<string, unknown> | null) ?? {}), seenOn: host };
+        await prisma.receptionistBot.update({ where: { id: bot.id }, data: { settings } }).catch(() => {});
+      }
+    } catch {
+      /* not a URL: ignore */
+    }
+  }
   const locale: Locale = sp.lang === "fr" ? "fr" : sp.lang === "en" ? "en" : await getLocale();
   const dict = rcpMessages(locale);
   const t = (k: string) => dict[k] ?? k;

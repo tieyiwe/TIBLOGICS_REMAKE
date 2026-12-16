@@ -1,9 +1,8 @@
 import prisma from "@/lib/prisma";
 import { isAiBudgetError } from "@/lib/claude";
 import { ensureAnswersTables } from "./db";
-import { chatGptEnabled, MAX_ATTEMPTS, STALE_MINUTES } from "./config";
+import { MAX_ATTEMPTS, STALE_MINUTES } from "./config";
 import { askClaude } from "./ask-claude";
-import { askChatGpt } from "./openai";
 import { analyzeAnswer } from "./analyze";
 import { competitorsOf, domainsOf, visibilityOf } from "./summary";
 import { writePlan } from "./report";
@@ -62,7 +61,8 @@ export async function runCheck(id: string, opts: { token?: string } = {}): Promi
   const row = await prisma.answerCheck.findUniqueOrThrow({ where: { id } });
   const ref = `answers:${id}`;
   const questions = asQuestions(row.questions);
-  const assistants: AssistantId[] = chatGptEnabled() ? ["claude", "chatgpt"] : ["claude"];
+  // TIBLOGICS runs on Claude only: the assistant checked is Claude (with live web search).
+  const assistants: AssistantId[] = ["claude"];
   const kept = (asResults(row.results)?.answers ?? []).filter((a) => a.ok && a.q < questions.length && assistants.includes(a.assistant));
   const answers: AnswerResult[] = [...kept];
   const done = new Set(kept.map((a) => `${a.q}:${a.assistant}`));
@@ -86,7 +86,7 @@ export async function runCheck(id: string, opts: { token?: string } = {}): Promi
     const question = questions[q];
     try {
       const paid = row.kind === "full";
-      const raw = assistant === "claude" ? await askClaude(question, row.location, ref, paid) : await askChatGpt(question, ref, paid);
+      const raw = await askClaude(question, row.location, ref, paid);
       const read = await analyzeAnswer(
         { q, assistant, business: row.business, website: row.website, location: row.location, question, text: raw.text, sources: raw.sources },
         ref,

@@ -32,6 +32,9 @@ const LABELS: Record<string, string> = {
   "agent-ready": "AI Agent Readiness",
   "toolkit-live": "Toolkit Live subscription",
   "readiness-monitor": "Readiness Monitor subscription",
+  "ai-answers": "AI Answer Tracker full report",
+  "ai-receptionist": "Instant AI Receptionist subscription",
+  "ai-policy": "AI Policy & Team Kit",
 };
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string);

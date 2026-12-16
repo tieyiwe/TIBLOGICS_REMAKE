@@ -28,11 +28,11 @@ function monthStart(d: Date, offsetMonths = 0): Date {
 async function paidRevenueBetween(
   from: Date,
   to: Date,
-): Promise<{ store: number; events: number; bookings: number; blueprints: number; learnTracks: number; scannerReports: number; calculatorPlans: number; agentReady: number; total: number }> {
+): Promise<{ store: number; events: number; bookings: number; blueprints: number; learnTracks: number; scannerReports: number; calculatorPlans: number; agentReady: number; answers: number; policies: number; total: number }> {
   // Tables created on first sale (runtime DDL): absent means nothing sold.
   const sumSql = (sql: string) =>
     prisma.$queryRawUnsafe<Array<{ c: bigint | null }>>(sql, from, to).then((r) => Number(r[0]?.c ?? 0)).catch(() => 0);
-  const [orders, events, bookings, blueprints, learnTracks, scannerReports, calculatorPlans, agentReady] = await Promise.all([
+  const [orders, events, bookings, blueprints, learnTracks, scannerReports, calculatorPlans, agentReady, answers, policies] = await Promise.all([
     prisma.order.aggregate({
       _sum: { total: true },
       where: { status: { in: PAID_ORDER_STATUSES }, createdAt: { gte: from, lt: to } },
@@ -65,6 +65,9 @@ async function paidRevenueBetween(
     sumSql(`SELECT sum("amountPaid")::bigint AS c FROM "CalculatorPass" WHERE "status" = 'paid' AND "paidAt" >= $1 AND "paidAt" < $2`),
     // AI Agent Readiness reports and kits (refunds put the tier back to free).
     sumSql(`SELECT sum("amountPaid")::bigint AS c FROM "AgentReadyScan" WHERE "amountPaid" > 0 AND "paidAt" >= $1 AND "paidAt" < $2`),
+    // AI Answer Tracker full reports and AI Policy Kits (refunded ones excluded).
+    sumSql(`SELECT sum("amountPaid")::bigint AS c FROM "AnswerCheck" WHERE "amountPaid" > 0 AND "status" <> 'refunded' AND "paidAt" >= $1 AND "paidAt" < $2`),
+    sumSql(`SELECT sum("amountPaid")::bigint AS c FROM "AiPolicy" WHERE "amountPaid" > 0 AND "status" <> 'refunded' AND "paidAt" >= $1 AND "paidAt" < $2`),
   ]);
   const store = orders._sum.total ?? 0;
   const ev = events._sum.price ?? 0;
@@ -72,8 +75,8 @@ async function paidRevenueBetween(
   const bp = blueprints._sum.amountPaid ?? 0;
   const lt = learnTracks._sum.amountCents ?? 0;
   return {
-    store, events: ev, bookings: bk, blueprints: bp, learnTracks: lt, scannerReports, calculatorPlans, agentReady,
-    total: store + ev + bk + bp + lt + scannerReports + calculatorPlans + agentReady,
+    store, events: ev, bookings: bk, blueprints: bp, learnTracks: lt, scannerReports, calculatorPlans, agentReady, answers, policies,
+    total: store + ev + bk + bp + lt + scannerReports + calculatorPlans + agentReady + answers + policies,
   };
 }
 

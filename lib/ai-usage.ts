@@ -58,11 +58,6 @@ const PRICES: Array<[RegExp, number, number]> = [
   [/haiku-5/, 0.1, 0.5], // prompts up to 100K tokens; every Haiku task stays under that
   [/haiku-4/, 1, 5],
   [/haiku/, 0.8, 4],
-  // OpenAI, for the AI Answer Tracker's ChatGPT check (lib/answers/openai.ts).
-  [/gpt-5(\.\d)?-nano/, 0.05, 0.4],
-  [/gpt-5(\.\d)?-mini/, 0.25, 2],
-  [/gpt-5/, 1.25, 10],
-  [/gpt-4o-mini/, 0.15, 0.6],
 ];
 
 export function pricePerMTok(model: string): { input: number; output: number } {

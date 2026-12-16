@@ -22,6 +22,6 @@ export async function GET(req: NextRequest) {
     return NextResponse.json(report, { status: report.errors.length > 0 ? 207 : 200 });
   } catch (err) {
     console.error("[cron/live]", err);
-    return NextResponse.json({ error: err instanceof Error ? err.message : String(err) }, { status: 500 });
+    return NextResponse.json({ error: "The job failed; details are in the server log." }, { status: 500 });
   }
 }

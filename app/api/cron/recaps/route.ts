@@ -19,7 +19,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ ok: true, ...r });
   } catch (err) {
     console.error("[cron/recaps]", err);
-    return NextResponse.json({ error: err instanceof Error ? err.message : String(err) }, { status: 500 });
+    return NextResponse.json({ error: "The job failed; details are in the server log." }, { status: 500 });
   }
 }
 

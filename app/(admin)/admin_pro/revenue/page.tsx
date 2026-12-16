@@ -29,6 +29,8 @@ export default async function RevenuePage() {
     { label: "Automation Blueprints", cents: r.allTime.blueprints, color: "#7c3aed" },
     { label: "ARFA track purchases (one-time)", cents: r.allTime.learnTracks, color: "#0EA5E9" },
     { label: "AI Agent Readiness (reports and kits)", cents: r.allTime.agentReady, color: "#0E7C66" },
+    { label: "AI Answer Tracker (full reports)", cents: r.allTime.answers, color: "#B8500A" },
+    { label: "AI Policy & Team Kits", cents: r.allTime.policies, color: "#6D3FD1" },
     { label: "Website scanner reports", cents: r.allTime.scannerReports, color: "#2251A3" },
     { label: "Calculator Full Plans", cents: r.allTime.calculatorPlans, color: "#C2410C" },
   ];

@@ -170,12 +170,12 @@ export function PlanActions({ token, live, hasCustomer, ready }: { token: string
   );
 }
 
-export function CopyBox({ text }: { text: string }) {
+export function CopyBox({ text, testId = "rcp-embed-code", label }: { text: string; testId?: string; label?: string }) {
   const t = useT();
   const [done, setDone] = useState(false);
   return (
     <div className="min-w-0">
-      <pre className="overflow-x-auto whitespace-pre-wrap break-all rounded-xl bg-[#0D1B2A] p-4 font-mono text-xs leading-relaxed text-[#E8EEF6]" data-testid="rcp-embed-code">{text}</pre>
+      <pre className="overflow-x-auto whitespace-pre-wrap break-all rounded-xl bg-[#0D1B2A] p-4 font-mono text-xs leading-relaxed text-[#E8EEF6]" data-testid={testId}>{text}</pre>
       <button
         type="button"
         className="btn-ghost mt-2 text-sm"
@@ -188,8 +188,42 @@ export function CopyBox({ text }: { text: string }) {
           }
         }}
       >
-        {done ? <Check size={14} aria-hidden /> : <Copy size={14} aria-hidden />} {done ? t("tools.rcp.copied") : t("tools.rcp.manage.copyCode")}
+        {done ? <Check size={14} aria-hidden /> : <Copy size={14} aria-hidden />} {done ? t("tools.rcp.copied") : label ?? t("tools.rcp.manage.copyCode")}
       </button>
+    </div>
+  );
+}
+
+/** One click: the TIBLOGICS team installs the receptionist on the owner's site. */
+export function InstallForMe({ token }: { token: string }) {
+  const t = useT();
+  const [state, setState] = useState<"idle" | "busy" | "done" | "error">("idle");
+  return (
+    <div className="rounded-xl border border-[#F1D9C3] bg-[#FFF6EE] p-4" data-testid="rcp-install-for-me">
+      <p className="font-syne text-base font-bold text-[#0D1B2A]">{t("tools.rcp.install.oneClickTitle")}</p>
+      <p className="mt-1 font-dm text-sm text-[#3A4A5C]">{t("tools.rcp.install.oneClickBody")}</p>
+      {state === "done" ? (
+        <p className="mt-3 inline-flex items-center gap-1.5 font-dm text-sm font-semibold text-[#0E7C66]" role="status"><Check size={16} aria-hidden /> {t("tools.rcp.install.oneClickDone")}</p>
+      ) : (
+        <button
+          type="button"
+          className="btn-primary mt-3 justify-center disabled:opacity-60"
+          disabled={state === "busy"}
+          data-testid="rcp-install-button"
+          onClick={async () => {
+            setState("busy");
+            try {
+              const r = await fetch(`/api/receptionist/m/${encodeURIComponent(token)}/install`, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
+              setState(r.ok ? "done" : "error");
+            } catch {
+              setState("error");
+            }
+          }}
+        >
+          {state === "busy" ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <Rocket size={16} aria-hidden />} {t("tools.rcp.install.oneClickButton")}
+        </button>
+      )}
+      {state === "error" && <p className="mt-2 font-dm text-sm text-red-700" role="alert">{t("tools.rcp.err.network")}</p>}
     </div>
   );
 }

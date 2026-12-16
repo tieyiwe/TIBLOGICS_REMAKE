@@ -93,7 +93,7 @@ export async function sendLeadEmail(o: {
 }
 
 /** First activation: the embed code. */
-export async function sendLiveEmail(o: { to: string; locale: Locale; business: string; domain: string; embed: string }) {
+export async function sendLiveEmail(o: { to: string; locale: Locale; business: string; domain: string; embed: string; link?: string }) {
   const t = translatorFor(o.locale);
   const name = o.business || o.domain;
   await send(
@@ -101,7 +101,9 @@ export async function sendLiveEmail(o: { to: string; locale: Locale; business: s
     t("tools.rcp.email.live.subject", { name }),
     frame(
       esc(t("tools.rcp.email.live.title")),
-      p(esc(t("tools.rcp.email.live.body", { name }))) + code(o.embed) + p(esc(t("tools.rcp.email.live.where"))) + p(esc(t("tools.rcp.email.live.manage"))),
+      p(esc(t("tools.rcp.email.live.body", { name }))) +
+        (o.link ? p(esc(t("tools.rcp.email.live.linkIntro"))) + code(o.link) : "") +
+        p(esc(t("tools.rcp.email.live.codeIntro"))) + code(o.embed) + p(esc(t("tools.rcp.email.live.where"))) + p(esc(t("tools.rcp.email.live.help"))) + p(esc(t("tools.rcp.email.live.manage"))),
       esc(t("tools.rcp.email.footer")),
     ),
   );

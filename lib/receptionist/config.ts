@@ -62,6 +62,11 @@ export function appBase(): string {
 export const manageUrl = (token: string) => `${appBase()}${RECEPTIONIST_PATH}/m/${token}`;
 
 /** The one line a customer pastes into their site. Only the public id is in it. */
+/** The receptionist's own chat page: works as a plain link, nothing to install. */
+export function chatLink(publicId: string): string {
+  return `${SITE_URL}/receptionist/${publicId}`;
+}
+
 export function embedCode(publicId: string): string {
   return `<script src="${SITE_URL}/api/receptionist/embed.js" data-bot="${publicId}" async></script>`;
 }

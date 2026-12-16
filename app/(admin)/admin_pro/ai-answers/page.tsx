@@ -5,7 +5,7 @@ import prisma from "@/lib/prisma";
 import { requireAdminPage } from "../_lib/admin-page-auth";
 import { ensureAnswersTables } from "@/lib/answers/db";
 import { formatMoney } from "@/lib/blueprint/config";
-import { chatGptEnabled, freeDailyCap, reportPriceCents } from "@/lib/answers/config";
+import { freeDailyCap, reportPriceCents } from "@/lib/answers/config";
 import type { StoredSummary } from "@/lib/answers/types";
 
 // AI Answer Tracker checks: free checks and paid full reports. Private links
@@ -50,12 +50,7 @@ export default async function AiAnswersAdminPage({ searchParams }: { searchParam
 
   return (
     <div className="space-y-6">
-      <PageHeader title="AI answers" subtitle="What ChatGPT and Claude answer when customers ask for a business: free checks and paid full reports." className="mb-0" />
-      {!chatGptEnabled() && (
-        <Notice tone="info" title="Claude only">
-          Set <code>OPENAI_API_KEY</code> in Replit Secrets and republish to check ChatGPT too.
-        </Notice>
-      )}
+      <PageHeader title="AI answers" subtitle="What AI answers when customers ask for a business: free checks and paid full reports." className="mb-0" />
       <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-4">
         <StatCard label="Free checks, last 24 h" value={`${freeToday} / ${cap}`} icon={Activity} tone="navy" />
         <StatCard label="Full reports sold" value={paid._count} icon={Eye} tone="orange" />

@@ -24,7 +24,7 @@ export { isGeneratedUrl } from "./variants";
 
 export class NeedsTts extends Error {
   constructor() {
-    super("No text-to-speech provider is configured (set GOOGLE_TTS_API_KEY or OPENAI_API_KEY).");
+    super("No text-to-speech provider is configured (set GOOGLE_TTS_API_KEY).");
   }
 }
 export class SkipJob extends Error {}

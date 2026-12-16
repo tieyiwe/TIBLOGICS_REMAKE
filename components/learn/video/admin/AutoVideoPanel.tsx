@@ -251,7 +251,7 @@ export default function AutoVideoPanel() {
           </p>
         ) : (
           <Notice tone="warn" title="No voice provider configured" >
-            Set <code>GOOGLE_TTS_API_KEY</code> (Google Cloud Text-to-Speech) or <code>OPENAI_API_KEY</code> in the Replit Secrets, then restart. Until then
+            Set <code>GOOGLE_TTS_API_KEY</code> (Google Cloud Text-to-Speech) in the Replit Secrets, then restart. Until then
             videos are not made: queued jobs wait as &ldquo;needs voice key&rdquo; and start on their own once a key is set. Silent videos are never published.
           </Notice>
         )}

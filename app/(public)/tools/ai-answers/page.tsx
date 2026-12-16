@@ -7,7 +7,7 @@ import { breadcrumbNode, softwareAppNode } from "@/lib/seo/jsonld";
 import { pageMetadata } from "@/lib/seo/meta";
 import { getLocale, getT } from "@/lib/i18n/server";
 import { formatMoney } from "@/lib/blueprint/config";
-import { chatGptEnabled, FREE_PER_IP_PER_DAY, reportPriceCents } from "@/lib/answers/config";
+import { FREE_PER_IP_PER_DAY, reportPriceCents } from "@/lib/answers/config";
 import CheckForm from "./CheckForm";
 
 // /tools/ai-answers: what ChatGPT and Claude answer when a customer asks for
@@ -37,7 +37,7 @@ const WHAT = [
 export default async function AiAnswersPage() {
   const [t, locale] = await Promise.all([getT(), getLocale()]);
   const price = formatMoney(reportPriceCents(), locale);
-  const assistants = chatGptEnabled() ? t("tools.answers.assistants.both") : t("tools.answers.assistants.claude");
+  const assistants = t("tools.answers.assistants.claude");
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-[#F4F7FB] pb-20 pt-28 sm:pt-36">

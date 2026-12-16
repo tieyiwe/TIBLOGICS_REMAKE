@@ -2,7 +2,7 @@ import type Stripe from "stripe";
 import prisma from "@/lib/prisma";
 import stripe from "@/lib/stripe";
 import { ensureReceptionistTables } from "./db";
-import { embedCode, LIVE_STATUSES } from "./config";
+import { chatLink, embedCode, LIVE_STATUSES } from "./config";
 import { sendLiveEmail } from "./email";
 
 // Instant AI Receptionist payments: a monthly Stripe subscription with
@@ -75,6 +75,7 @@ async function apply(botId: string, sub: Stripe.Subscription): Promise<void> {
       business: bot.businessName ?? "",
       domain: bot.domain,
       embed: embedCode(bot.publicId),
+      link: chatLink(bot.publicId),
     }).catch((err) => console.error("[receptionist/billing] live email failed", botId, err instanceof Error ? err.message : err));
   }
 }

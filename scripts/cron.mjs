@@ -72,7 +72,7 @@ const JOBS = {
   // Narrated lesson videos (AI voice + slides, EN and FR): re-queues lessons
   // whose text changed, plans new ones, then makes up to VIDEO_MAX_PER_RUN
   // videos (default 2). Each job is claimed before it runs; idempotent.
-  // Needs GOOGLE_TTS_API_KEY (or OPENAI_API_KEY) on the server.
+  // Needs GOOGLE_TTS_API_KEY on the server.
   videos: { path: "/api/cron/videos", suggested: "every 15 minutes" },
   // Lesson recaps (key takeaways and recall cards): writes the missing ones
   // with the fast model, a batch per run; then only lessons whose text changed.

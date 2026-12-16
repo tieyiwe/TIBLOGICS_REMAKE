@@ -25,6 +25,6 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ tok
     const key = field === "leadEmail" ? "tools.rcp.err.email" : "tools.rcp.err.settings";
     return NextResponse.json({ error: t(key) }, { status: 400 });
   }
-  await prisma.receptionistBot.update({ where: { id: bot.id }, data: { settings: parsed.data, updatedAt: new Date() } });
+  await prisma.receptionistBot.update({ where: { id: bot.id }, data: { settings: { ...parsed.data, ...(typeof (bot.settings as { seenOn?: unknown } | null)?.seenOn === "string" ? { seenOn: (bot.settings as { seenOn: string }).seenOn } : {}) }, updatedAt: new Date() } });
   return NextResponse.json({ ok: true, settings: parsed.data });
 }

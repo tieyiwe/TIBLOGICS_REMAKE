@@ -33,6 +33,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true, ...r, ...(await recapStats()) });
   } catch (err) {
     console.error("[admin/learn/recaps]", err);
-    return NextResponse.json({ error: err instanceof Error ? err.message.slice(0, 300) : "Something went wrong." }, { status: 500 });
+    return NextResponse.json({ error: "Something went wrong. Details are in the server log." }, { status: 500 });
   }
 }

@@ -1,6 +1,5 @@
-// Text-to-speech for the narrated lesson videos. Pluggable: Google Cloud
-// Text-to-Speech (REST, API key) first, OpenAI TTS as a fallback. With
-// neither key set there is no provider, and the pipeline marks jobs
+// Text-to-speech for the narrated lesson videos: Google Cloud Text-to-Speech
+// (REST, API key). Without the key there is no provider, and the pipeline marks jobs
 // "needs_tts" instead of making silent videos.
 //
 // Environment:
@@ -11,11 +10,6 @@
 //   The voices and speed chosen in the admin (Videos, Voice card) override
 //   these three; they are stored in AdminSettings "video_voice".
 //   GOOGLE_TTS_API_BASE       default https://texttospeech.googleapis.com (tests point it at a mock)
-//   OPENAI_API_KEY            fallback provider
-//   OPENAI_TTS_MODEL          default gpt-4o-mini-tts
-//   OPENAI_TTS_VOICE_EN / _FR default coral
-//   OPENAI_API_BASE           default https://api.openai.com
-//   VIDEO_TTS_PROVIDER        google | openai, to force one when both keys are set
 //   VIDEO_TTS_PRICE_PER_MCHAR override the price used for cost estimates (USD per million characters)
 
 export type TtsLocale = "en" | "fr";
@@ -68,7 +62,7 @@ export function parseVoiceSettings(raw: unknown): VoiceSettings {
 }
 
 export interface TtsProvider {
-  id: "google" | "openai";
+  id: "google";
   voice(locale: TtsLocale): string;
   /** USD per million characters, for estimates. */
   pricePerMChar(locale: TtsLocale): number;
@@ -305,65 +299,15 @@ export async function googleSample(voice: string, text: string, rate: number): P
   return googleSynthesize({ base, key, voice, languageCode, rate, input: plain ? { text } : { ssml: toSsml(text) } });
 }
 
-// ── OpenAI TTS ──────────────────────────────────────────────────────────────
-
-function openAiProvider(key: string): TtsProvider {
-  const base = (process.env.OPENAI_API_BASE || "https://api.openai.com").replace(/\/$/, "");
-  const model = process.env.OPENAI_TTS_MODEL || "gpt-4o-mini-tts";
-  const voices: Record<TtsLocale, string> = {
-    en: process.env.OPENAI_TTS_VOICE_EN || "coral",
-    fr: process.env.OPENAI_TTS_VOICE_FR || "coral",
-  };
-  return {
-    id: "openai",
-    voice: (l) => `${model}/${voices[l]}`,
-    // About $0.015 a minute of audio; a minute is about 900 characters.
-    pricePerMChar: () => Number(process.env.VIDEO_TTS_PRICE_PER_MCHAR) || 17,
-    async synthesize(text, locale) {
-      const out: Buffer[] = [];
-      for (const piece of chunkText(text, 3800, (s) => s.length)) {
-        const buf = await cached(`openai|${model}|${voices[locale]}|${locale}|${piece}`, () => withRetry("OpenAI TTS", async () => {
-          const res = await fetch(`${base}/v1/audio/speech`, {
-            method: "POST",
-            headers: { "content-type": "application/json", authorization: `Bearer ${key}` },
-            body: JSON.stringify({
-              model,
-              voice: voices[locale],
-              input: piece,
-              response_format: "mp3",
-              ...(model.includes("gpt-4o")
-                ? { instructions: `Warm, clear, steady teaching voice${locale === "fr" ? ", in natural French" : ""}. Moderate pace.` }
-                : {}),
-            }),
-            signal: AbortSignal.timeout(TIMEOUT_MS),
-          });
-          if (!res.ok) {
-            const msg = (await res.text().catch(() => "")).slice(0, 300);
-            throw new HttpError(res.status, `OpenAI TTS ${res.status}: ${msg}`);
-          }
-          return Buffer.from(await res.arrayBuffer());
-        }));
-        out.push(buf);
-      }
-      return out;
-    },
-  };
-}
-
 /** The configured provider, or null when no key is set. */
 export function ttsProvider(): TtsProvider | null {
+  // Google Cloud Text-to-Speech only (TIBLOGICS uses no OpenAI service).
   const google = process.env.GOOGLE_TTS_API_KEY?.trim();
-  const openai = process.env.OPENAI_API_KEY?.trim();
-  const forced = process.env.VIDEO_TTS_PROVIDER?.trim().toLowerCase();
-  if (forced === "openai" && openai) return openAiProvider(openai);
-  if (forced === "google" && google) return googleProvider(google);
-  if (google) return googleProvider(google);
-  if (openai) return openAiProvider(openai);
-  return null;
+  return google ? googleProvider(google) : null;
 }
 
 /** For the admin: which provider and voices, without secrets. */
-export function ttsStatus(): { provider: "google" | "openai" | null; voices: Record<TtsLocale, string> | null; pricePerMChar: number } {
+export function ttsStatus(): { provider: "google" | null; voices: Record<TtsLocale, string> | null; pricePerMChar: number } {
   const p = ttsProvider();
   if (!p) return { provider: null, voices: null, pricePerMChar: 16 };
   return { provider: p.id, voices: { en: p.voice("en"), fr: p.voice("fr") }, pricePerMChar: p.pricePerMChar("en") };
