@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { ClipboardList, Workflow, CalendarRange, BadgeDollarSign } from "lucide-react";
+import { ClipboardList, Workflow, CalendarRange, BadgeDollarSign, PenLine, ListOrdered, FileCheck2 } from "lucide-react";
+import HowItWorks from "@/components/tools/HowItWorks";
 import { blueprintPrice, creditDays, formatMoney } from "@/lib/blueprint/config";
 import { getLocale, getT } from "@/lib/i18n/server";
 import BlueprintForm from "./BlueprintForm";
@@ -69,6 +70,16 @@ export default async function AutomationBlueprintPage({ searchParams }: { search
             </div>
           ))}
         </div>
+
+        <HowItWorks
+          className="mt-14"
+          title={t("tools.how.title")}
+          steps={[
+            { icon: PenLine, title: t("tools.how.blueprint.1.t"), body: t("tools.how.blueprint.1.b") },
+            { icon: ListOrdered, title: t("tools.how.blueprint.2.t"), body: t("tools.how.blueprint.2.b") },
+            { icon: FileCheck2, title: t("tools.how.blueprint.3.t"), body: t("tools.how.blueprint.3.b") },
+          ]}
+        />
 
         <KeyTakeaways
           className="mt-10 max-w-3xl"

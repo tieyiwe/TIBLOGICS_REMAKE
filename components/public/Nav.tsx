@@ -4,7 +4,7 @@ import PromoBanner from "@/components/promo/PromoBanner";
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronDown, Menu, MessageCircle, X, ArrowRight, Radar } from "lucide-react";
+import { ChevronDown, Menu, MessageCircle, X, ArrowRight, Radar, Search, BotMessageSquare, Calculator } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useT } from "@/lib/i18n/client";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
@@ -13,7 +13,7 @@ import Image from "next/image";
 import ScanDialog, { openScan } from "./ScanDialog";
 
 // The site header: a quiet bar (the mark and a crisp wordmark, five main
-// links, a "Resources" menu, the language and one call to action), and the
+// links, a "Tools" menu (the tools themselves, then events and the store), the language and one call to action), and the
 // phone menu. `key` is the dictionary key (site.nav.*).
 const mainLinks = [
   { key: "services", href: "/services" },
@@ -21,6 +21,12 @@ const mainLinks = [
   { key: "learningBox", href: "/arfa" },
   { key: "aiTimes", href: "/ai-times" },
   { key: "about", href: "/about" },
+];
+/** The tools listed straight in the header's Tools menu (the always-available ones). */
+const menuTools = [
+  { key: "scanner", href: "/tools/scanner", icon: Search, color: "#2251A3" },
+  { key: "agentReady", href: "/tools/ai-agent-ready", icon: BotMessageSquare, color: "#0E7C66" },
+  { key: "calculator", href: "/tools/calculator", icon: Calculator, color: "#6D3FD1" },
 ];
 const resourceLinks = [
   { key: "tools", href: "/tools", desc: "site.nav.toolsDesc" },
@@ -202,18 +208,36 @@ export default function Nav() {
                   className={cn(linkCls(resActive), "inline-flex items-center gap-1")}
                   data-testid="nav-resources"
                 >
-                  {t("site.nav.resources")}
+                  {t("site.nav.toolsMenu")}
                   <ChevronDown size={14} aria-hidden className={cn("transition-transform", resOpen && "rotate-180")} />
                   {resActive && <span aria-hidden className="absolute inset-x-3 -bottom-0.5 h-[2px] rounded-full bg-[#E8731C]" />}
                 </button>
                 {resOpen && (
-                  <div id="nav-resources" className="absolute left-1/2 top-full z-50 mt-2 w-80 -translate-x-1/2 rounded-2xl border border-[#E7E2DA] bg-white p-2 shadow-[0_24px_48px_-20px_rgba(11,23,38,0.35)]">
-                    {resourceLinks.map((l) => (
-                      <Link key={l.key} href={l.href} className="group flex flex-col rounded-xl px-3.5 py-3 transition-colors hover:bg-[#F6F3EE]">
-                        <span className="font-dm text-[14px] font-semibold text-[#0B1726]">{t(`site.nav.${l.key}`)}</span>
-                        <span className="mt-0.5 font-dm text-[12.5px] leading-snug text-[#5A6A7E]">{t(l.desc)}</span>
+                  <div id="nav-resources" className="absolute left-1/2 top-full z-50 mt-2 w-[22rem] -translate-x-1/2 rounded-2xl border border-[#E7E2DA] bg-white p-2 shadow-[0_24px_48px_-20px_rgba(11,23,38,0.35)]">
+                    {menuTools.map((l) => (
+                      <Link key={l.key} href={l.href} onClick={() => setResOpen(false)} data-testid={`nav-tool-${l.key}`} className="group flex items-start gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-[#F6F3EE]">
+                        <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg" style={{ backgroundColor: `${l.color}14` }}>
+                          <l.icon size={16} style={{ color: l.color }} aria-hidden />
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block font-dm text-[14px] font-semibold text-[#0B1726]">{t(`site.nav.tool.${l.key}`)}</span>
+                          <span className="mt-0.5 block font-dm text-[12.5px] leading-snug text-[#5A6A7E]">{t(`site.nav.tool.${l.key}Desc`)}</span>
+                        </span>
                       </Link>
                     ))}
+                    <Link href="/tools" onClick={() => setResOpen(false)} data-testid="nav-tools-all" className="mx-1 mt-1 flex items-center justify-between rounded-xl bg-[#FFF6EE] px-3 py-2.5 font-dm text-[13.5px] font-semibold text-[#B8500A] transition-colors hover:bg-[#FDEBDC]">
+                      {t("site.nav.toolsAll")}
+                      <ArrowRight size={15} aria-hidden />
+                    </Link>
+                    <div className="mt-2 flex items-center gap-1 border-t border-[#EFEAE2] px-3 pb-1 pt-2.5 font-dm text-[12.5px] text-[#5A6A7E]">
+                      <span>{t("site.nav.toolsMore")}:</span>
+                      {resourceLinks.slice(1).map((l, i) => (
+                        <span key={l.key} className="inline-flex items-center gap-1">
+                          {i > 0 && <span aria-hidden>·</span>}
+                          <Link href={l.href} onClick={() => setResOpen(false)} className="font-semibold text-[#0B1726] hover:underline">{t(`site.nav.${l.key}`)}</Link>
+                        </span>
+                      ))}
+                    </div>
                   </div>
                 )}
               </div>

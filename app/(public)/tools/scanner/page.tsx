@@ -3,7 +3,8 @@
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Search, Loader2, Lock, CalendarCheck, FileText } from "lucide-react";
+import { Search, Loader2, Lock, CalendarCheck, FileText, Globe, ScanSearch, ListChecks, Gauge, Zap, Wrench, AlertTriangle, CheckCircle2 } from "lucide-react";
+import HowItWorks from "@/components/tools/HowItWorks";
 import SmartRecommendations from "@/components/public/SmartRecommendations";
 import { trackPageVisit, trackToolUse } from "@/lib/recommendations";
 import { useLocale, useT } from "@/lib/i18n/client";
@@ -216,10 +217,81 @@ export default function ScannerPage() {
           </div>
         )}
 
+        {!scanning && !limit && (
+          <div className="mt-14 space-y-16" data-testid="scanner-explainer">
+            <HowItWorks
+              title={t("tools.how.title")}
+              steps={[
+                { icon: Globe, title: t("tools.how.scanner.1.t"), body: t("tools.how.scanner.1.b") },
+                { icon: ScanSearch, title: t("tools.how.scanner.2.t"), body: t("tools.how.scanner.2.b") },
+                { icon: ListChecks, title: t("tools.how.scanner.3.t"), body: t("tools.how.scanner.3.b") },
+              ]}
+            />
+            <section aria-labelledby="scanner-get" className="grid items-start gap-8 lg:grid-cols-[1fr_minmax(0,26rem)]">
+              <div>
+                <h2 id="scanner-get" className="font-syne text-2xl font-bold text-[#0D1B2A] sm:text-3xl">{t("tools.scanner.get.title")}</h2>
+                <ul className="mt-6 grid gap-4">
+                  {([[Gauge, 1], [Zap, 2], [Wrench, 3]] as const).map(([Icon, n]) => (
+                    <li key={n} className="flex gap-4 rounded-2xl border border-[#E3E9F2] bg-white p-5">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#2251A3]/10 text-[#2251A3]"><Icon size={19} aria-hidden /></span>
+                      <span>
+                        <span className="block font-syne font-bold text-[#0D1B2A]">{t(`tools.scanner.get.${n}.t`)}</span>
+                        <span className="mt-1 block font-dm text-sm leading-relaxed text-[#4A5A6E]">{t(`tools.scanner.get.${n}.b`)}</span>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <ExampleReport />
+            </section>
+          </div>
+        )}
+
         <div className="mt-12">
           <SmartRecommendations currentPage="/tools/scanner" compact />
         </div>
       </div>
     </div>
+  );
+}
+
+/** A labelled illustration of a report, so visitors know what they will get before they scan. */
+function ExampleReport() {
+  const t = useT();
+  const rows: [string, "bad" | "warn" | "good"][] = [
+    ["tools.scanner.example.f1", "bad"],
+    ["tools.scanner.example.f2", "warn"],
+    ["tools.scanner.example.f3", "bad"],
+    ["tools.scanner.example.f4", "good"],
+  ];
+  return (
+    <figure className="rounded-2xl border border-[#E3E9F2] bg-white p-5 shadow-[0_24px_48px_-32px_rgba(11,23,38,0.4)]" data-testid="scanner-example">
+      <figcaption className="flex items-center justify-between gap-3">
+        <span className="font-syne text-base font-bold text-[#0D1B2A]">{t("tools.scanner.example.title")}</span>
+        <span className="rounded-full bg-[#F1F4F9] px-2.5 py-0.5 font-dm text-[11px] font-semibold uppercase tracking-wider text-[#5A6A7E]">{t("tools.hub.example")}</span>
+      </figcaption>
+      <div className="mt-4 flex items-center gap-4">
+        <span className="relative flex h-20 w-20 shrink-0 items-center justify-center">
+          <svg viewBox="0 0 64 64" className="absolute inset-0 -rotate-90" aria-hidden>
+            <circle cx="32" cy="32" r="27" fill="none" stroke="#E3E9F2" strokeWidth="6" />
+            <circle cx="32" cy="32" r="27" fill="none" stroke="#E8731C" strokeWidth="6" strokeLinecap="round" strokeDasharray="170" strokeDashoffset="61" />
+          </svg>
+          <span className="font-syne text-2xl font-extrabold text-[#0D1B2A]">64</span>
+        </span>
+        <div className="min-w-0">
+          <p className="font-dm text-xs text-[#5A6A7E]">yourbusiness.com</p>
+          <p className="font-syne font-bold text-[#0D1B2A]">{t("tools.scanner.example.verdict")}</p>
+        </div>
+      </div>
+      <ul className="mt-4 grid gap-2">
+        {rows.map(([k, tone]) => (
+          <li key={k} className="flex items-start gap-2.5 rounded-xl bg-[#F7F9FC] px-3 py-2.5 font-dm text-sm text-[#0D1B2A]">
+            {tone === "good" ? <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-[#0E7C66]" aria-hidden /> : <AlertTriangle size={16} className={`mt-0.5 shrink-0 ${tone === "bad" ? "text-[#C2410C]" : "text-[#B8860B]"}`} aria-hidden />}
+            {t(k)}
+          </li>
+        ))}
+      </ul>
+      <p className="mt-3 font-dm text-xs text-[#7A8FA6]">{t("tools.scanner.example.note")}</p>
+    </figure>
   );
 }

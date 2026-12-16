@@ -48,9 +48,9 @@ const en: Record<string, string> = {
   "tools.scanErr.unknown": "Unknown error.",
 
   // ── Metadata (tools layout) ─────────────────────────────────────────────
-  "tools.meta.title": "Platform Testing & AI Tools",
-  "tools.meta.description": "Test your platform with AI-powered analysis. Get instant AI readiness scores, load speed measurements, UX insights and personalized recommendations, free.",
-  "tools.meta.ogTitle": "Platform Testing & AI Tools | TIBLOGICS",
+  "tools.meta.title": "Website and AI Tools: Scanner, AI Agent Check, Cost Calculator",
+  "tools.meta.description": "Check your live website, see whether ChatGPT and other AI assistants can find and recommend you, price an AI product and plan your automation. Each tool tells you in plain words what to fix next.",
+  "tools.meta.ogTitle": "Find what is holding your business back | TIBLOGICS tools",
   "tools.meta.ogDescription": "Scan your website for AI readiness, speed and UX gaps in seconds.",
   "tools.meta.ogAlt": "TIBLOGICS AI tools",
 
@@ -646,9 +646,9 @@ const fr: Record<string, string> = {
   "tools.scanErr.unreachable": "Impossible de joindre le site. Vérifiez l'adresse et réessayez.",
   "tools.scanErr.unknown": "Erreur inconnue.",
 
-  "tools.meta.title": "Tests de plateforme et outils IA",
-  "tools.meta.description": "Testez votre plateforme grâce à une analyse par l'IA. Obtenez gratuitement et en quelques secondes un score d'aptitude à l'IA, des mesures de vitesse, des constats sur l'expérience utilisateur et des recommandations personnalisées.",
-  "tools.meta.ogTitle": "Tests de plateforme et outils IA | TIBLOGICS",
+  "tools.meta.title": "Outils web et IA : scanner, vérification agents IA, calculateur de coûts",
+  "tools.meta.description": "Vérifiez votre site en ligne, voyez si ChatGPT et les autres assistants IA peuvent vous trouver et vous recommander, chiffrez un produit IA et planifiez vos automatisations. Chaque outil vous dit clairement quoi corriger ensuite.",
+  "tools.meta.ogTitle": "Trouvez ce qui freine votre entreprise | Outils TIBLOGICS",
   "tools.meta.ogDescription": "Analysez votre site web en quelques secondes : degré d'aptitude à l'IA, vitesse et points faibles d'expérience utilisateur.",
   "tools.meta.ogAlt": "Outils IA de TIBLOGICS",
 

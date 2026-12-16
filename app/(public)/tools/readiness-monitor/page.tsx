@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Radar, Swords, BellRing, LineChart, Check } from "lucide-react";
+import { Radar, Swords, BellRing, LineChart, Check, Users, RefreshCw, MailCheck } from "lucide-react";
+import HowItWorks from "@/components/tools/HowItWorks";
 import { monitorPricing, formatMonitorPrice, MAX_COMPETITORS, SCAN_INTERVAL_DAYS } from "@/lib/monitor/config";
 import { getLocale, getT } from "@/lib/i18n/server";
 import MonitorSignup from "./MonitorSignup";
@@ -101,6 +102,15 @@ export default async function ReadinessMonitorPage({
             maxCompetitors={MAX_COMPETITORS}
           />
         </div>
+        <HowItWorks
+          className="mt-16"
+          title={t("tools.how.title")}
+          steps={[
+            { icon: Users, title: t("tools.how.monitor.1.t"), body: t("tools.how.monitor.1.b") },
+            { icon: RefreshCw, title: t("tools.how.monitor.2.t"), body: t("tools.how.monitor.2.b") },
+            { icon: MailCheck, title: t("tools.how.monitor.3.t"), body: t("tools.how.monitor.3.b") },
+          ]}
+        />
         <JsonLd
           data={[
             softwareAppNode({
