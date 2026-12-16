@@ -4140,3 +4140,126 @@ model LearnStallNudge {
   @@index([studentId, sentAt])
   @@index([sentAt])
 }
+
+// AI Answer Tracker (lib/answers): one free check or paid full report of what
+// AI assistants answer when customers ask about a kind of business nearby.
+// Created at runtime (lib/answers/db.ts).
+model AnswerCheck {
+  id              String    @id
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @default(now())
+  tokenHash       String    @unique
+  /// free | full
+  kind            String    @default("free")
+  /// queued | running | done | failed (full reports: draft until paid)
+  status          String    @default("queued")
+  locale          String    @default("en")
+  business        String
+  website         String?
+  location        String
+  category        String
+  questions       Json
+  competitors     Json?
+  results         Json?
+  summary         Json?
+  email           String?
+  ipHash          String?
+  error           String?
+  attempts        Int       @default(0)
+  startedAt       DateTime?
+  completedAt     DateTime?
+  parentId        String?
+  stripeSessionId String?   @unique
+  amountPaid      Int       @default(0)
+  paidAt          DateTime?
+  emailedAt       DateTime?
+
+  @@index([createdAt])
+  @@index([status])
+  @@index([ipHash, createdAt])
+}
+
+// Instant AI Receptionist (lib/receptionist): an assistant built from a
+// business's website, tried on our page, then embedded on theirs by
+// subscription. Created at runtime (lib/receptionist/db.ts).
+model ReceptionistBot {
+  id                   String             @id
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @default(now())
+  publicId             String             @unique
+  manageHash           String             @unique
+  /// building | ready | failed
+  status               String             @default("building")
+  /// demo | live
+  plan                 String             @default("demo")
+  locale               String             @default("en")
+  website              String
+  domain               String
+  businessName         String?
+  knowledge            Json?
+  pages                Json?
+  settings             Json?
+  ownerEmail           String?
+  ipHash               String?
+  error                String?
+  demoMessages         Int                @default(0)
+  monthKey             String?
+  monthMessages        Int                @default(0)
+  stripeCustomerId     String?
+  stripeSubscriptionId String?            @unique
+  subscriptionStatus   String?
+  currentPeriodEnd     DateTime?
+  activatedAt          DateTime?
+  lastRebuiltAt        DateTime?
+  leads                ReceptionistLead[]
+
+  @@index([createdAt])
+  @@index([domain])
+  @@index([ipHash, createdAt])
+}
+
+model ReceptionistLead {
+  id         String          @id
+  createdAt  DateTime        @default(now())
+  botId      String
+  bot        ReceptionistBot @relation(fields: [botId], references: [id], onDelete: Cascade)
+  name       String?
+  contact    String
+  message    String?
+  transcript Json?
+  notifiedAt DateTime?
+
+  @@index([botId, createdAt])
+}
+
+// AI Policy & Team Readiness Kit (lib/policy): an organisation's AI usage
+// policy, staff quiz and one-page guide. Created at runtime (lib/policy/db.ts).
+model AiPolicy {
+  id                  String    @id
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @default(now())
+  tokenHash           String    @unique
+  /// preview | paid | generating | ready | failed
+  status              String    @default("preview")
+  locale              String    @default("en")
+  orgName             String
+  email               String?
+  answers             Json
+  preview             Json?
+  document            Json?
+  quiz                Json?
+  guide               Json?
+  ipHash              String?
+  error               String?
+  attempts            Int       @default(0)
+  generationStartedAt DateTime?
+  stripeSessionId     String?   @unique
+  amountPaid          Int       @default(0)
+  paidAt              DateTime?
+  readyAt             DateTime?
+  emailedAt           DateTime?
+
+  @@index([createdAt])
+  @@index([status])
+  @@index([ipHash, createdAt])
+}

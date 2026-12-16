@@ -94,6 +94,14 @@ export async function POST(req: Request) {
       if (sub.metadata?.product === MONITOR_PRODUCT) {
         await syncMonitorSubscription(sub);
       }
+      // ── Instant AI Receptionist: plan and status ─────────────────────────
+      if (sub.metadata?.product === "ai-receptionist") {
+        const { syncReceptionistSubscription } = await import("@/lib/receptionist/billing");
+        await syncReceptionistSubscription(sub).catch((err) => {
+          console.error("[stripe/webhook] receptionist sync FAILED, asking Stripe to retry", err instanceof Error ? err.message : err);
+          retry = true;
+        });
+      }
       // ── AI-Empowered Youth: a sponsor's monthly plan for a young person ──
       if (sub.metadata?.product === SPONSOR_PRODUCT) {
         await syncSponsoredSubscription(sub).catch((err) => {
@@ -340,6 +348,16 @@ export async function POST(req: Request) {
         const subId = typeof session.subscription === "string" ? session.subscription : null;
         if (monitorId && subId) {
           await activateMonitor(monitorId, await stripe.subscriptions.retrieve(subId));
+        }
+      }
+
+      // ── Instant AI Receptionist subscription checkout ────────────────────
+      if (session.metadata?.product === "ai-receptionist" && session.mode === "subscription") {
+        const botId = session.metadata.botId || session.client_reference_id;
+        const subId = typeof session.subscription === "string" ? session.subscription : null;
+        if (botId && subId) {
+          const { activateReceptionist } = await import("@/lib/receptionist/billing");
+          await activateReceptionist(botId, await stripe.subscriptions.retrieve(subId));
         }
       }
 
@@ -633,6 +651,18 @@ async function fulfilPaidProducts(session: Stripe.Checkout.Session): Promise<voi
     const { markPaid } = await import("@/lib/agent-ready/service");
     await markPaid(session);
   }
+  // ── AI Answer Tracker: full report (one-time) ────────────────────────
+  if (session.metadata?.product === "ai-answers" && session.metadata.checkId && session.mode === "payment") {
+    const { markAnswersPaid } = await import("@/lib/answers/billing");
+    await markAnswersPaid(session);
+  }
+
+  // ── AI Policy & Team Readiness Kit (one-time) ────────────────────────
+  if (session.metadata?.product === "ai-policy" && session.metadata.policyId && session.mode === "payment") {
+    const { markPolicyPaid } = await import("@/lib/policy/billing");
+    await markPolicyPaid(session);
+  }
+
   // A paid new scan: run it now too, so the report exists even if the
   // buyer never comes back from Stripe (once per payment).
   if (session.metadata?.product === "agent-ready" && session.metadata.buy === "scan" && session.mode === "payment") {

@@ -58,6 +58,11 @@ const PRICES: Array<[RegExp, number, number]> = [
   [/haiku-5/, 0.1, 0.5], // prompts up to 100K tokens; every Haiku task stays under that
   [/haiku-4/, 1, 5],
   [/haiku/, 0.8, 4],
+  // OpenAI, for the AI Answer Tracker's ChatGPT check (lib/answers/openai.ts).
+  [/gpt-5(\.\d)?-nano/, 0.05, 0.4],
+  [/gpt-5(\.\d)?-mini/, 0.25, 2],
+  [/gpt-5/, 1.25, 10],
+  [/gpt-4o-mini/, 0.15, 0.6],
 ];
 
 export function pricePerMTok(model: string): { input: number; output: number } {
@@ -86,6 +91,8 @@ export function costCents(model: string, u: UsageTokens, batch = false): number 
 
 export interface AiUsageEntry extends UsageTokens {
   task: string;
+  /** Fees on top of tokens, in US cents (e.g. web searches at 1 cent each). */
+  extraCents?: number;
   model: string;
   batch?: boolean;
   stopReason?: string | null;
@@ -109,7 +116,7 @@ export function logAiUsage(e: AiUsageEntry): void {
         Math.max(0, Math.round(e.outputTokens || 0)),
         Math.max(0, Math.round(e.cacheReadTokens || 0)),
         Math.max(0, Math.round(e.cacheWriteTokens || 0)),
-        costCents(e.model, e, e.batch),
+        costCents(e.model, e, e.batch) + (e.extraCents ?? 0),
         e.stopReason ?? null,
         e.studentId ?? null,
         e.ref ? e.ref.slice(0, 200) : null,

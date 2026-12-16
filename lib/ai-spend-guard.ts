@@ -48,6 +48,9 @@ const ESSENTIAL: ReadonlySet<AiTask> = new Set<AiTask>([
   "blueprint",
   "toolkit-write",
   "compliance-review",
+  "answers-report",
+  "receptionist-live",
+  "policy-write",
   // Community safety checks stay on.
   "moderation",
 ]);
@@ -57,7 +60,7 @@ export function isEssentialTask(task: AiTask): boolean {
 }
 
 /** Work anyone can start without signing in. */
-const PUBLIC: readonly AiTask[] = ["chat-sales", "chat-advisor", "estimate"];
+const PUBLIC: readonly AiTask[] = ["chat-sales", "chat-advisor", "estimate", "answers-ask", "answers-analyze", "receptionist-build", "receptionist-demo", "policy-preview"];
 
 export function isPublicTask(task: AiTask): boolean {
   return PUBLIC.includes(task);

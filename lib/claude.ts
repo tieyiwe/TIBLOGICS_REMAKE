@@ -65,6 +65,9 @@ export type AiTask =
   | "game-forge"
   | "scanner-report"
   | "cyber-fix"
+  | "answers-analyze"
+  | "receptionist-demo"
+  | "receptionist-live"
   // Sonnet
   | "code-assist"
   | "grade-code"
@@ -86,6 +89,11 @@ export type AiTask =
   | "growth-campaign"
   | "acquire-magnet"
   | "acquire-page"
+  | "answers-ask"
+  | "answers-report"
+  | "receptionist-build"
+  | "policy-preview"
+  | "policy-write"
   // Opus
   | "blueprint";
 
@@ -186,6 +194,19 @@ export const ROUTES: Record<AiTask, Route> = {
   "scanner-report": { tier: "sonnet", maxTokens: 7000, thinking: "off", effort: "low" },
 
   blueprint: { tier: "opus", maxTokens: 16000, thinking: "adaptive", effort: "medium" },
+  // AI Answer Tracker (lib/answers): the assistant answering a customer's
+  // question with web search, then a cheap read of who it named.
+  "answers-ask": { tier: "sonnet", maxTokens: 4000, thinking: "off", effort: "low" },
+  "answers-report": { tier: "sonnet", maxTokens: 4000, thinking: "off", effort: "low" },
+  "answers-analyze": { tier: "haiku", maxTokens: 1500 },
+  // Instant AI Receptionist (lib/receptionist): building the knowledge from a
+  // site, then the chat (demo on our page, live on the customer's site).
+  "receptionist-build": { tier: "sonnet", maxTokens: 8000, thinking: "off", effort: "low" },
+  "receptionist-demo": { tier: "haiku", maxTokens: 700, cacheSystem: true, cacheHistory: true },
+  "receptionist-live": { tier: "haiku", maxTokens: 700, cacheSystem: true, cacheHistory: true },
+  // AI Policy & Team Readiness Kit (lib/policy): a free outline, then the paid document.
+  "policy-preview": { tier: "haiku", maxTokens: 2500 },
+  "policy-write": { tier: "sonnet", maxTokens: 20000, thinking: "off", effort: "medium" },
 };
 
 const envKey = (task: AiTask) => task.toUpperCase().replace(/-/g, "_");
@@ -238,6 +259,8 @@ export interface ClaudeRequest {
   messages: Anthropic.Messages.MessageParam[];
   /** Overrides the route's default output budget (an env override wins over both). */
   maxTokens?: number;
+  /** Tools for this call, e.g. the server-side web search ({ type: "web_search_20260318", name: "web_search", max_uses: 3 }). */
+  tools?: unknown[];
   meta?: { studentId?: string | null; ref?: string | null };
 }
 
@@ -284,6 +307,7 @@ export function buildParams(task: AiTask, req: ClaudeRequest): Anthropic.Message
     max_tokens: maxTokens,
     system: r.cacheSystem ? withCachedSystem(req.system) : req.system,
     messages: r.cacheHistory ? withCachedHistory(req.messages) : req.messages,
+    ...(req.tools?.length ? { tools: req.tools } : {}),
     ...(reasoningRejected.has(r.model) ? {} : reasoningParams(r.model, r.thinking, r.effort)),
   };
   // thinking {adaptive|between_tools} and output_config are newer than the
@@ -309,6 +333,8 @@ function record(task: AiTask, msg: Anthropic.Messages.Message, meta?: ClaudeRequ
     outputTokens: u?.output_tokens ?? 0,
     cacheReadTokens: u?.cache_read_input_tokens ?? 0,
     cacheWriteTokens: u?.cache_creation_input_tokens ?? 0,
+    // Server-side web searches are billed per search ($10 per 1,000).
+    extraCents: ((u as { server_tool_use?: { web_search_requests?: number } } | undefined)?.server_tool_use?.web_search_requests ?? 0) * 1,
     stopReason: msg.stop_reason ?? null,
     studentId: meta?.studentId ?? null,
     ref: meta?.ref ?? null,
