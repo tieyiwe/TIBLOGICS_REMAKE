@@ -6,6 +6,7 @@ import { clientIp } from "@/lib/client-ip";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { csrfGuard } from "@/lib/learn/account-status/admin-auth";
 import { getLocale, translatorFor } from "@/lib/i18n/server";
+import { chatLangOf, chatT } from "@/lib/receptionist/chat-langs";
 import { findBotByPublicId } from "@/lib/receptionist/access";
 import { ChatMessage } from "@/lib/receptionist/chat";
 import { isLiveBot } from "@/lib/receptionist/config";
@@ -45,7 +46,10 @@ const Body = z.object({
 export async function POST(req: NextRequest) {
   const bad = csrfGuard(req);
   if (bad) return bad;
-  const t = translatorFor(await getLocale());
+  const siteLocale = await getLocale();
+  const rawBody = (await req.clone().json().catch(() => null)) as { lang?: unknown } | null;
+  const leadLang = chatLangOf(rawBody?.lang, siteLocale === "fr" ? "fr" : "en");
+  const t = leadLang === "en" || leadLang === "fr" ? translatorFor(leadLang) : chatT(leadLang);
   const ip = clientIp(req.headers);
 
   if (!(await checkRateLimit(`rcp-lead:${ip}`, LEADS_PER_IP_HOUR, 3_600_000))) {

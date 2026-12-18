@@ -59,6 +59,7 @@ export default function ReceptionistChat({
   publicId,
   surface,
   manageToken,
+  lang,
   businessName,
   greeting,
   contact,
@@ -70,6 +71,8 @@ export default function ReceptionistChat({
   surface: "demo" | "embed";
   /** The owner's manage token (manage page only): lets the owner try a live bot. */
   manageToken?: string;
+  /** The chat window's language on a business's site (sent so replies and errors match). */
+  lang?: string;
   businessName: string;
   greeting: string;
   contact: ChatContact;
@@ -111,7 +114,7 @@ export default function ReceptionistChat({
       const res = await fetch("/api/receptionist/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ bot: publicId, surface, messages: next.slice(-HISTORY), ...(manageToken ? { manage: manageToken } : {}) }),
+        body: JSON.stringify({ bot: publicId, surface, messages: next.slice(-HISTORY), ...(manageToken ? { manage: manageToken } : {}), ...(lang ? { lang } : {}) }),
       });
       const d = await res.json().catch(() => ({}));
       if (res.ok && typeof d.reply === "string") {
@@ -143,7 +146,7 @@ export default function ReceptionistChat({
       const res = await fetch("/api/receptionist/lead", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ bot: publicId, ...lead, transcript: msgs.slice(-HISTORY) }),
+        body: JSON.stringify({ bot: publicId, ...lead, transcript: msgs.slice(-HISTORY), ...(lang ? { lang } : {}) }),
       });
       const d = await res.json().catch(() => ({}));
       if (res.ok) {

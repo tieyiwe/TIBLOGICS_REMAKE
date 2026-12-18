@@ -1,3 +1,4 @@
+import { CHAT_LANG_NAMES, type ChatLang } from "./chat-langs";
 import { z } from "zod";
 import { runClaude } from "@/lib/claude";
 import type { Locale } from "@/lib/i18n/config";
@@ -36,7 +37,7 @@ export function normaliseHistory(messages: ChatTurn[]): ChatTurn[] | null {
   return out;
 }
 
-export function systemPrompt(k: Knowledge, locale: Locale): string {
+export function systemPrompt(k: Knowledge, locale: ChatLang): string {
   const facts = JSON.stringify(k);
   const name = k.businessName || "this business";
   return `You are the virtual receptionist of ${name}, answering visitors in the chat on its website.
@@ -44,7 +45,7 @@ export function systemPrompt(k: Knowledge, locale: Locale): string {
 RULES
 1. Answer ONLY from BUSINESS FACTS below. If the facts do not cover a question, say so simply; never guess.
 2. Never invent or estimate prices, hours, availability, addresses, staff names, policies, discounts or delivery times. Quote them only as the facts give them.
-3. Reply in the language of the visitor's latest message. If unclear, use ${locale === "fr" ? "French" : "English"}.
+3. Reply in the language of the visitor's latest message (any language: English, French, Spanish, German, Chinese and others). If unclear, use ${CHAT_LANG_NAMES[locale]}.
 4. Keep replies short and warm: one to three sentences, at most about 70 words. Plain text only: no markdown, no headings, no bullet symbols, no emojis.
 5. Only help with questions about this business and its services. Politely decline anything else (general knowledge, writing, coding, homework, other companies, opinions) in one sentence, and bring the conversation back to the business.
 6. When you cannot answer, or the visitor wants to book, order, get a quote, be called back or speak to a person: give the booking link or phone number if the facts include them, and offer to take their name and contact details here so the team can get back to them. Whenever you offer to take their details, end the reply with ${LEAD_MARK}
@@ -66,7 +67,7 @@ export interface ChatReply {
 export async function chatReply(
   task: "receptionist-demo" | "receptionist-live",
   k: Knowledge,
-  locale: Locale,
+  locale: ChatLang,
   history: ChatTurn[],
   ref: string,
 ): Promise<ChatReply> {

@@ -6,7 +6,7 @@
 // and adds a floating chat button that opens /receptionist/[id] in an iframe
 // (same origin as this script, so the chat calls our API same-origin). It
 // carries no data and no secret, and builds the DOM without innerHTML.
-// Optional: data-lang="fr" | "en" (default: the visitor's browser),
+// Optional: data-lang="en" | "fr" | "es" | "de" | "zh" (default: the visitor's browser),
 // data-position="left" (default right), data-color="#RRGGBB".
 
 const SCRIPT = `(function () {
@@ -20,11 +20,17 @@ const SCRIPT = `(function () {
   window.__tibReceptionist = true;
 
   var langAttr = (s.getAttribute("data-lang") || navigator.language || "en").slice(0, 2).toLowerCase();
-  var lang = langAttr === "fr" ? "fr" : "en";
+  var lang = ["en", "fr", "es", "de", "zh"].indexOf(langAttr) >= 0 ? langAttr : "en";
   var left = s.getAttribute("data-position") === "left";
   var colorAttr = s.getAttribute("data-color") || "";
   var color = /^#[0-9a-fA-F]{6}$/.test(colorAttr) ? colorAttr : "#1B3A6B";
-  var T = lang === "fr" ? { open: "Discuter avec nous", close: "Fermer la discussion" } : { open: "Chat with us", close: "Close chat" };
+  var T = {
+    en: { open: "Chat with us", close: "Close chat" },
+    fr: { open: "Discuter avec nous", close: "Fermer la discussion" },
+    es: { open: "Chatee con nosotros", close: "Cerrar el chat" },
+    de: { open: "Mit uns chatten", close: "Chat schließen" },
+    zh: { open: "与我们聊天", close: "关闭聊天" }
+  }[lang];
   var side = left ? "left" : "right";
   var NS = "http://www.w3.org/2000/svg";
 

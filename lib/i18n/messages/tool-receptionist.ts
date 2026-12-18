@@ -118,7 +118,7 @@ export default tri({
   "tools.rcp.what.booking.t": e("Points to your booking page", "Renvoie vers votre page de réservation"),
   "tools.rcp.what.booking.b": e("If your site links to online booking or lists a phone number, it gives them when visitors want to book.", "Si votre site propose une réservation en ligne ou un numéro de téléphone, il les indique aux visiteurs qui veulent réserver."),
   "tools.rcp.what.languages.t": e("Speaks your visitors' language", "Parle la langue de vos visiteurs"),
-  "tools.rcp.what.languages.b": e("It replies in the language the visitor writes in, including English and French.", "Il répond dans la langue du visiteur, notamment en français et en anglais."),
+  "tools.rcp.what.languages.b": e("It replies in the language the visitor writes in. The chat window itself comes in English, French, Spanish, German and Chinese, picked from the visitor's browser.", "Il répond dans la langue du visiteur. La fenêtre de discussion existe en anglais, français, espagnol, allemand et chinois, choisie selon le navigateur du visiteur."),
   "tools.rcp.what.control.t": e("You stay in control", "Vous gardez la main"),
   "tools.rcp.what.control.b": e("Change the greeting, add your own questions and answers, correct the hours, and rebuild from your site once a day.", "Modifiez l'accueil, ajoutez vos propres questions-réponses, corrigez les horaires et relancez la lecture de votre site une fois par jour."),
   "tools.rcp.what.honest.t": e("Doesn't make things up", "N'invente rien"),
@@ -173,7 +173,7 @@ export default tri({
     "Une fois en ligne, votre page privée affiche une ligne de code. Collez-la dans votre site (la plupart des outils de création ont une zone de code personnalisé). Un bouton de discussion apparaît alors sur chaque page.",
   ),
   "tools.rcp.faq.lang.q": e("Which languages does it speak?", "Quelles langues parle-t-il ?"),
-  "tools.rcp.faq.lang.a": e("It replies in the language each visitor writes in, including English and French.", "Il répond dans la langue de chaque visiteur, notamment en français et en anglais."),
+  "tools.rcp.faq.lang.a": e("It replies in the language each visitor writes in, whatever it is. The chat window (buttons, the contact form and messages) is in English, French, Spanish, German or Chinese, chosen automatically from the visitor's browser. You can also fix one with data-lang in the embed line, for example data-lang=\"es\".", "Il répond dans la langue de chaque visiteur, quelle qu'elle soit. La fenêtre de discussion (boutons, formulaire de contact et messages) est en anglais, français, espagnol, allemand ou chinois, choisie automatiquement selon le navigateur du visiteur. Vous pouvez aussi en imposer une avec data-lang dans la ligne d'intégration, par exemple data-lang=\"es\"."),
   "tools.rcp.faq.change.q": e("Can I change what it says?", "Puis-je modifier ce qu'il dit ?"),
   "tools.rcp.faq.change.a": e(
     "Yes. On your private page you can change the greeting, add your own questions and answers, correct the hours, choose where visitors' details are sent, and rebuild from your website once a day.",

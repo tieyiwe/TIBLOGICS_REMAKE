@@ -8,6 +8,7 @@ import { dictionary } from "@/lib/i18n/messages";
 import type { Locale } from "@/lib/i18n/config";
 import { findBotByPublicId } from "@/lib/receptionist/access";
 import { isLiveBot } from "@/lib/receptionist/config";
+import { chatLangOf, chatMessages } from "@/lib/receptionist/chat-langs";
 import { effectiveKnowledge, parseKnowledge, parseSettings, publicContact } from "@/lib/receptionist/knowledge";
 import ReceptionistChat from "@/components/receptionist/ReceptionistChat";
 import { SITE_URL } from "@/lib/seo/site";
@@ -26,12 +27,6 @@ export const metadata: Metadata = {
 };
 
 export const dynamic = "force-dynamic";
-
-function rcpMessages(locale: Locale): Record<string, string> {
-  const out: Record<string, string> = {};
-  for (const [k, v] of Object.entries(dictionary(locale))) if (k.startsWith("tools.rcp.chat.") || k.startsWith("tools.rcp.lead.") || k.startsWith("tools.rcp.err.")) out[k] = v;
-  return out;
-}
 
 export default async function ReceptionistEmbedPage({
   params,
@@ -59,8 +54,12 @@ export default async function ReceptionistEmbedPage({
       /* not a URL: ignore */
     }
   }
-  const locale: Locale = sp.lang === "fr" ? "fr" : sp.lang === "en" ? "en" : await getLocale();
-  const dict = rcpMessages(locale);
+  // The chat window's language: ?lang from the embed script (the visitor's
+  // browser), else the site's. English, French, Spanish, German, Chinese.
+  const siteLocale = await getLocale();
+  const lang = chatLangOf(sp.lang, siteLocale === "fr" ? "fr" : "en");
+  const locale: Locale = lang === "fr" ? "fr" : "en";
+  const dict = chatMessages(lang);
   const t = (k: string) => dict[k] ?? k;
 
   const knowledge = parseKnowledge(bot.knowledge);
@@ -74,7 +73,7 @@ export default async function ReceptionistEmbedPage({
 
   if (!knowledge || !isLiveBot(bot)) {
     return (
-      <div className="fixed inset-0 flex flex-col items-center justify-center gap-3 bg-white p-6 text-center" lang={locale}>
+      <div className="fixed inset-0 flex flex-col items-center justify-center gap-3 bg-white p-6 text-center" lang={lang}>
         <p className="font-syne text-lg font-bold text-[#0D1B2A]">{name}</p>
         <p className="max-w-xs font-dm text-sm text-[#3A4A5C]">{t("tools.rcp.chat.unavailable")}</p>
         <div className="flex flex-col items-center gap-1 font-dm text-sm">
@@ -95,10 +94,14 @@ export default async function ReceptionistEmbedPage({
   }
 
   const eff = effectiveKnowledge(knowledge, parseSettings(bot.settings), name);
+  // The owner's greeting is written in their language; a visitor browsing in
+  // another one is greeted in theirs instead.
+  const ownerLang = bot.locale === "fr" ? "fr" : "en";
+  const greeting = lang === ownerLang ? eff.greeting : (dict["tools.rcp.chat.defaultGreeting"] ?? "").replace("{name}", name);
   return (
     <I18nProvider locale={locale} dict={dict}>
-      <div className="fixed inset-0" lang={locale}>
-        <ReceptionistChat publicId={bot.publicId} surface="embed" businessName={name} greeting={eff.greeting} contact={contact} fill footer={byline} />
+      <div className="fixed inset-0" lang={lang}>
+        <ReceptionistChat publicId={bot.publicId} surface="embed" lang={lang} businessName={name} greeting={greeting} contact={contact} fill footer={byline} />
       </div>
     </I18nProvider>
   );

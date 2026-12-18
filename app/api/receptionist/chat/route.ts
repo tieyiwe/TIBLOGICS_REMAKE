@@ -6,6 +6,7 @@ import { checkRateLimit } from "@/lib/rate-limit";
 import { csrfGuard } from "@/lib/learn/account-status/admin-auth";
 import { isAiBudgetError } from "@/lib/claude";
 import { getLocale, translatorFor } from "@/lib/i18n/server";
+import { chatLangOf, chatT, type ChatLang } from "@/lib/receptionist/chat-langs";
 import { findBotByPublicId } from "@/lib/receptionist/access";
 import { ChatMessage, chatReply, normaliseHistory } from "@/lib/receptionist/chat";
 import {
@@ -43,6 +44,8 @@ const Body = z.object({
   messages: z.array(ChatMessage).min(1).max(40),
   /** The owner's manage token: lets the owner try a live bot from the manage page. */
   manage: z.string().max(100).optional(),
+  /** The chat window's language (the visitor's browser): en, fr, es, de, zh. */
+  lang: z.string().max(10).optional(),
 });
 
 async function takeMonthly(id: string, cap: number): Promise<boolean> {
@@ -64,7 +67,11 @@ export async function POST(req: NextRequest) {
   const bad = csrfGuard(req);
   if (bad) return bad;
   const locale = await getLocale();
-  const t = translatorFor(locale);
+  // Answers to visitors use the chat window's language; the demo on our own
+  // pages uses the site's language (English or French).
+  const rawBody = await req.clone().json().catch(() => null) as { lang?: unknown; surface?: unknown } | null;
+  const chatLang = rawBody?.surface === "embed" ? chatLangOf(rawBody?.lang, locale === "fr" ? "fr" : "en") : (locale === "fr" ? "fr" : "en");
+  const t = chatLang === "en" || chatLang === "fr" ? translatorFor(chatLang) : chatT(chatLang);
   const ip = clientIp(req.headers);
 
   const parsed = Body.safeParse(await req.json().catch(() => null));
@@ -122,7 +129,7 @@ export async function POST(req: NextRequest) {
   const k = effectiveKnowledge(knowledge, parseSettings(bot.settings), bot.businessName ?? bot.domain);
   // The language to fall back on when a message's own is unclear: the
   // visitor's on the customer's site, the owner's chosen one in the demo.
-  const fallback = surface === "embed" ? (locale === "fr" ? "fr" : "en") : bot.locale === "fr" ? "fr" : "en";
+  const fallback: ChatLang = surface === "embed" ? chatLang : bot.locale === "fr" ? "fr" : "en";
   try {
     const out = await chatReply(live ? "receptionist-live" : "receptionist-demo", k, fallback, history, `receptionist:${bot.id}`);
     if (!out.reply) throw new Error("empty reply");
