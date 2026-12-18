@@ -4,7 +4,7 @@ import PromoBanner from "@/components/promo/PromoBanner";
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronDown, Menu, MessageCircle, X, ArrowRight, Radar, Search, BotMessageSquare, Sparkles, MessagesSquare } from "lucide-react";
+import { ChevronDown, Menu, MessageCircle, X, ArrowRight, Radar, Search, BotMessageSquare, Sparkles, MessagesSquare, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useT } from "@/lib/i18n/client";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
@@ -23,11 +23,18 @@ const mainLinks = [
   { key: "about", href: "/about" },
 ];
 /** The tools listed straight in the header's Tools menu (the always-available ones). */
+/**
+ * The Tools menu, in the order that sells: something a business can use
+ * today (the receptionist, featured), then the quick checks that show them a
+ * problem, then the team kit. The planning tools (cost calculator, blueprint,
+ * monitor) are one click away under "See all tools", so the menu stays short.
+ */
 const menuTools = [
-  { key: "scanner", href: "/tools/scanner", icon: Search, color: "#2251A3" },
+  { key: "receptionist", href: "/tools/ai-receptionist", icon: MessagesSquare, color: "#2251A3", featured: true },
   { key: "answers", href: "/tools/ai-answers", icon: Sparkles, color: "#B8500A" },
+  { key: "scanner", href: "/tools/scanner", icon: Search, color: "#2251A3" },
   { key: "agentReady", href: "/tools/ai-agent-ready", icon: BotMessageSquare, color: "#0E7C66" },
-  { key: "receptionist", href: "/tools/ai-receptionist", icon: MessagesSquare, color: "#2251A3" },
+  { key: "policy", href: "/tools/ai-policy", icon: ShieldCheck, color: "#0E7C66" },
 ];
 const resourceLinks = [
   { key: "tools", href: "/tools", desc: "site.nav.toolsDesc" },
@@ -216,12 +223,24 @@ export default function Nav() {
                 {resOpen && (
                   <div id="nav-resources" className="absolute left-1/2 top-full z-50 mt-2 w-[22rem] -translate-x-1/2 rounded-2xl border border-[#E7E2DA] bg-white p-2 shadow-[0_24px_48px_-20px_rgba(11,23,38,0.35)]">
                     {menuTools.map((l) => (
-                      <Link key={l.key} href={l.href} onClick={() => setResOpen(false)} data-testid={`nav-tool-${l.key}`} className="group flex items-start gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-[#F6F3EE]">
-                        <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg" style={{ backgroundColor: `${l.color}14` }}>
-                          <l.icon size={16} style={{ color: l.color }} aria-hidden />
+                      <Link
+                        key={l.key}
+                        href={l.href}
+                        onClick={() => setResOpen(false)}
+                        data-testid={`nav-tool-${l.key}`}
+                        className={cn(
+                          "group flex items-start gap-3 rounded-xl px-3 py-2.5 transition-colors",
+                          l.featured ? "mb-1 border border-[#DCE6F5] bg-[#F3F7FD] py-3 hover:bg-[#EAF1FB]" : "hover:bg-[#F6F3EE]",
+                        )}
+                      >
+                        <span className={cn("mt-0.5 flex shrink-0 items-center justify-center rounded-lg", l.featured ? "h-9 w-9" : "h-8 w-8")} style={{ backgroundColor: l.featured ? l.color : `${l.color}14` }}>
+                          <l.icon size={l.featured ? 18 : 16} style={{ color: l.featured ? "#fff" : l.color }} aria-hidden />
                         </span>
                         <span className="min-w-0">
-                          <span className="block font-dm text-[14px] font-semibold text-[#0B1726]">{t(`site.nav.tool.${l.key}`)}</span>
+                          <span className="flex items-center gap-2 font-dm text-[14px] font-semibold text-[#0B1726]">
+                            {t(`site.nav.tool.${l.key}`)}
+                            {l.featured && <span className="rounded-full bg-[#E8731C] px-1.5 py-px font-dm text-[10px] font-bold uppercase tracking-wide text-white">{t("site.nav.new")}</span>}
+                          </span>
                           <span className="mt-0.5 block font-dm text-[12.5px] leading-snug text-[#5A6A7E]">{t(`site.nav.tool.${l.key}Desc`)}</span>
                         </span>
                       </Link>

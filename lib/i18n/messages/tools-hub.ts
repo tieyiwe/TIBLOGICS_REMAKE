@@ -16,7 +16,10 @@ export default tri({
   "site.nav.tool.answers": ["AI Answer Tracker", "Suivi des réponses IA", "AI Answer Tracker"],
   "site.nav.tool.answersDesc": ["Does AI recommend you, or a competitor?", "L'IA vous recommande-t-elle, ou un concurrent ?", "Does AI recommend you, or a competitor?"],
   "site.nav.tool.receptionist": ["Instant AI Receptionist", "Réceptionniste IA instantané", "Instant AI Receptionist"],
-  "site.nav.tool.receptionistDesc": ["An assistant that answers from your website, day and night", "Un assistant qui répond à partir de votre site, jour et nuit", "An assistant that answers from your website, day and night"],
+  "site.nav.tool.receptionistDesc": ["Answers your website visitors day and night, and sends you new leads", "Répond aux visiteurs de votre site jour et nuit, et vous envoie de nouveaux contacts", "Answers your website visitors day and night, and sends you new leads"],
+  "site.nav.tool.policy": ["AI Policy & Team Kit", "Kit politique IA et équipe", "AI Policy & Team Kit"],
+  "site.nav.tool.policyDesc": ["Clear AI rules for your team, ready to sign", "Des règles IA claires pour votre équipe, prêtes à signer", "Clear AI rules for your team, ready to sign"],
+  "site.nav.new": ["New", "Nouveau", "New"],
   "site.nav.tool.calculator": ["AI Cost Calculator", "Calculateur de coûts IA", "AI Cost Calculator"],
   "site.nav.tool.calculatorDesc": ["What your AI product will cost to run", "Ce que coûtera votre produit IA", "What your AI product will cost to run"],
 
