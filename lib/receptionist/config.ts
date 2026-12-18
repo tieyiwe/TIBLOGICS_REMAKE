@@ -1,0 +1,72 @@
+import { SITE_URL } from "@/lib/seo/site";
+
+// Instant AI Receptionist: limits, price and the URLs it hands out.
+//
+//   RECEPTIONIST_PRICE_CENTS        monthly price to go live (default 3900 = $39)
+//   STRIPE_RECEPTIONIST_PRICE_ID    optional pre-created Stripe Price; when
+//                                   absent the checkout sends the amount inline
+//   RECEPTIONIST_MONTHLY_MESSAGES   live messages per bot per month (default 1500)
+//   RECEPTIONIST_DAILY_BUILD_CAP    builds and rebuilds per day, whole site (default 100)
+
+export const RECEPTIONIST_PATH = "/tools/ai-receptionist";
+
+/** Demo chat: messages per bot in total, and per visitor address per day. */
+export const DEMO_MESSAGES_PER_BOT = 30;
+export const DEMO_MESSAGES_PER_IP_DAY = 30;
+/** Builds per visitor address per day. */
+export const BUILDS_PER_IP_DAY = 3;
+/** Live chat: messages per visitor address per bot per hour. */
+export const LIVE_MESSAGES_PER_IP_HOUR = 60;
+/** Leads: per visitor address per hour, and per bot per day. */
+export const LEADS_PER_IP_HOUR = 5;
+export const LEADS_PER_BOT_DAY = 40;
+/** "Rebuild from my website": once per this many hours. */
+export const REBUILD_COOLDOWN_HOURS = 24;
+/** A build still "building" after this long died with its process. */
+export const STALE_BUILD_MINUTES = 10;
+
+/** Chat bounds. */
+export const MAX_USER_MESSAGE = 500;
+export const MAX_HISTORY = 10;
+
+/** Crawl bounds. */
+export const MAX_EXTRA_PAGES = 12;
+export const PAGE_TIMEOUT_MS = 8_000;
+export const PAGE_MAX_BYTES = 1_500_000;
+export const MAX_SITE_TEXT = 60_000;
+
+function intEnv(name: string, fallback: number, min = 1): number {
+  const n = Number(process.env[name]);
+  return Number.isInteger(n) && n >= min ? n : fallback;
+}
+
+export const priceCents = () => intEnv("RECEPTIONIST_PRICE_CENTS", 3900, 100);
+export const monthlyMessageCap = () => intEnv("RECEPTIONIST_MONTHLY_MESSAGES", 1500);
+export const dailyBuildCap = () => intEnv("RECEPTIONIST_DAILY_BUILD_CAP", 100);
+export const stripePriceId = () => process.env.STRIPE_RECEPTIONIST_PRICE_ID?.trim() || undefined;
+
+/** "YYYY-MM" in UTC: the month live messages are counted against. */
+export const monthKeyOf = (d = new Date()) => d.toISOString().slice(0, 7);
+
+/** Live plan and a subscription Stripe says is paid up. */
+export const LIVE_STATUSES = new Set(["active", "trialing"]);
+export function isLiveBot(b: { plan: string; subscriptionStatus: string | null }): boolean {
+  return b.plan === "live" && LIVE_STATUSES.has(b.subscriptionStatus ?? "");
+}
+
+/** Where links in emails and Stripe redirects point (the running site). */
+export function appBase(): string {
+  return (process.env.NEXT_PUBLIC_APP_URL ?? process.env.NEXTAUTH_URL ?? SITE_URL).replace(/\/$/, "");
+}
+
+export const manageUrl = (token: string) => `${appBase()}${RECEPTIONIST_PATH}/m/${token}`;
+
+/** The one line a customer pastes into their site. Only the public id is in it. */
+/** The receptionist's own chat page: works as a plain link, nothing to install. */
+export function chatLink(publicId: string): string {
+  return `${SITE_URL}/receptionist/${publicId}`;
+}
+
+export function embedCode(publicId: string): string {
+  return `<script src="${SITE_URL}/api/receptionist/embed.js" data-bot="${publicId}" async></script>`;
+}

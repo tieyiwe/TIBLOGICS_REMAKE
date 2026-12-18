@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B1726">
+<meta name="robots" content="noindex">
+<title>Offline · TIBLOGICS Admin</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100dvh; display: grid; place-items: center; padding: 24px; background: radial-gradient(60% 50% at 80% 0%, rgba(232,115,28,.10), transparent 70%), #F7F5F1; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #0B1726; }
+  .card { max-width: 380px; width: 100%; background: #fff; border: 1px solid #E8E2D8; border-radius: 22px; padding: 32px 28px; text-align: center; box-shadow: 0 30px 60px -30px rgba(11,23,38,.35); }
+  img { width: 64px; height: 64px; border-radius: 16px; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 600; font-size: 24px; margin: 18px 0 8px; letter-spacing: -0.01em; }
+  p { margin: 0; color: #4A5A6E; font-size: 15px; line-height: 1.55; }
+  button { margin-top: 22px; border: 0; border-radius: 999px; background: #0B1726; color: #fff; font: 600 15px system-ui, sans-serif; padding: 12px 22px; cursor: pointer; }
+</style>
+</head>
+<body>
+  <main class="card">
+    <img src="/pwa/admin-192.png" alt="">
+    <h1>You're offline</h1>
+    <p>The admin needs a connection to show live bookings, requests and payments. Alerts will still arrive once you're back online.</p>
+    <button type="button" onclick="location.reload()">Try again</button>
+  </main>
+</body>
+</html>

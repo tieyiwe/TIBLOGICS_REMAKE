@@ -1,0 +1,274 @@
+/*
+ * TIBLOGICS admin console tokens + small primitives.
+ * Imported once by app/(admin)/admin_pro/layout.tsx. Everything is scoped
+ * under `.admin-root` so the public site is untouched.
+ * Components in components/admin/ui read these via Tailwind arbitrary values,
+ * e.g. bg-[var(--a-surface)].
+ */
+.admin-root {
+  /* Warm, quiet premium palette shared with the public site: ivory canvas,
+     white surfaces, deep ink text, one orange accent used sparingly. */
+  --a-bg: #f7f5f1;
+  --a-surface: #ffffff;
+  --a-surface-2: #f4f1eb;
+  --a-surface-3: #efebe3;
+  --a-border: #e9e3d9;
+  --a-border-strong: #d6cdbf;
+
+  --a-ink: #0b1726;
+  --a-ink-2: #3a4a5e;
+  --a-ink-3: #6b7889;
+
+  --a-navy: #13294b;
+  --a-navy-deep: #0b1726;
+  --a-blue: #2251a3;
+
+  --a-orange: #e8731c;
+  --a-orange-text: #b4561a;
+
+  --a-success: #1e7a4f;
+  --a-success-bg: #e9f5ee;
+  --a-warn: #a35a0a;
+  --a-warn-bg: #fbf1e1;
+  --a-danger: #b42318;
+  --a-danger-bg: #fdeeec;
+  --a-info: #2251a3;
+  --a-info-bg: #edf2fb;
+  --a-orange-bg: #fbeee2;
+
+  --a-radius-control: 10px;
+  --a-radius-card: 16px;
+  --a-radius-hero: 22px;
+
+  --a-shadow-card: 0 1px 2px rgba(11, 23, 38, 0.04), 0 0 0 1px rgba(11, 23, 38, 0.01);
+  --a-shadow-raise: 0 1px 2px rgba(11, 23, 38, 0.05), 0 12px 28px -16px rgba(11, 23, 38, 0.22);
+  --a-shadow-pop: 0 24px 60px -20px rgba(11, 23, 38, 0.35), 0 2px 6px rgba(11, 23, 38, 0.06);
+
+  --a-sidebar-w: 268px;
+  --a-sidebar-w-collapsed: 72px;
+
+  --a-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --a-dur: 160ms;
+
+  /* Older admin screens (Learn editors, forms) use the public-site tokens.
+     Map them onto the admin palette so every screen shares one look. */
+  --ink: var(--a-ink);
+  --ink2: var(--a-ink-2);
+  --ink3: var(--a-ink-3);
+  --border: var(--a-border);
+  --blue2: var(--a-blue);
+  --s2: var(--a-surface-2);
+
+  background: var(--a-bg);
+  color: var(--a-ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Page titles and section titles: the site's serif, set like the public pages. */
+.admin-root h1[class~="font-syne"],
+.admin-root h2[class~="font-syne"] {
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+/* Older screens written with the previous palette: one look everywhere. */
+.admin-root #admin-main :is([class~="bg-[#F4F7FB]"], [class~="bg-[#f4f7fb]"], [class~="bg-[#F6F8FB]"], [class~="bg-[#f6f8fb]"], [class~="bg-[#F1F4F9]"]) {
+  background-color: var(--a-surface-2);
+}
+.admin-root #admin-main :is([class~="border-[#E3E9F1]"], [class~="border-[#e3e9f1]"], [class~="border-[#D2DCE8]"], [class~="border-[#E6EBF1]"], [class~="border-[#E2E8F0]"], [class~="border-[#DDE3EA]"]) {
+  border-color: var(--a-border);
+}
+.admin-root #admin-main :is([class~="text-[#0D1B2A]"], [class~="text-[#0d1b2a]"]) {
+  color: var(--a-ink);
+}
+.admin-root #admin-main :is([class~="text-[#7A8FA6]"], [class~="text-[#7a8fa6]"], [class~="text-[#5A6E84]"]) {
+  color: var(--a-ink-3);
+}
+/* Plain tables written without the kit: quiet header row, hairlines. */
+.admin-root #admin-main table thead th {
+  font-weight: 600;
+  color: var(--a-ink-3);
+}
+
+/* Native form controls inside admin get the kit focus treatment. */
+.admin-root
+  :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus-visible, select:focus-visible, textarea:focus-visible) {
+  outline: 2px solid var(--a-blue);
+  outline-offset: 0;
+  border-color: var(--a-blue);
+}
+.admin-root input[type="checkbox"],
+.admin-root input[type="radio"] {
+  accent-color: var(--a-blue);
+}
+
+/* Subtle lift for interactive cards. */
+.admin-root .a-lift {
+  transition: transform var(--a-dur) var(--a-ease), box-shadow var(--a-dur) var(--a-ease), border-color var(--a-dur) var(--a-ease);
+}
+.admin-root .a-lift:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--a-shadow-raise);
+}
+
+/* Focus ring: 2px blue at 2px offset, keyboard only. */
+/* :where() keeps specificity low so a component's own focus style wins. */
+.admin-root :where(:focus-visible) {
+  outline: 2px solid var(--a-blue);
+  outline-offset: 2px;
+}
+.admin-root .a-sidebar :where(:focus-visible) {
+  outline-offset: 0;
+}
+
+.admin-root .tabular-nums,
+.admin-root .a-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-root .a-micro {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--a-ink-3);
+}
+
+.admin-root .a-scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(11, 23, 38, 0.16) transparent;
+}
+
+@keyframes a-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes a-slide-in-right {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes a-slide-in-left {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes a-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes a-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+.admin-root .a-anim-pop {
+  animation: a-pop-in var(--a-dur) var(--a-ease);
+}
+.admin-root .a-anim-fade {
+  animation: a-fade-in var(--a-dur) var(--a-ease);
+}
+.admin-root .a-anim-right {
+  animation: a-slide-in-right 200ms var(--a-ease);
+}
+.admin-root .a-anim-left {
+  animation: a-slide-in-left 200ms var(--a-ease);
+}
+.admin-root .a-skeleton {
+  background: linear-gradient(90deg, var(--a-surface-2) 25%, var(--a-surface-3) 37%, var(--a-surface-2) 63%);
+  background-size: 400% 100%;
+  animation: a-shimmer 1.4s ease infinite;
+}
+
+/*
+ * Phones (< 640px). Desktop and tablet are untouched.
+ * - 16px form text so iOS Safari does not zoom the page on focus.
+ * - Wide native tables (kit `tableStyles.wrap`) scroll inside their card with
+ *   the first column pinned, so the row label stays visible while scrolling.
+ */
+@media (max-width: 639.98px) {
+  .admin-root
+    :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]), select, textarea):not(.a-keep-size) {
+    font-size: 16px;
+  }
+  /* Comfortable touch height for form fields (40px minimum). */
+  .admin-root
+    :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]), select, textarea):not(.a-keep-size) {
+    min-height: 40px;
+  }
+  /* The row label (first cell) of a scrolled table never collapses to "AI…". */
+  .admin-root :is(.overflow-x-auto, .overflow-auto, .a-table-scroll) > table > tbody > tr > td:first-child:not(:has(> input[type="checkbox"])) {
+    min-width: 9rem;
+  }
+  .admin-root .a-table-scroll {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+  }
+  .admin-root .a-table-scroll > table > thead > tr > th:first-child,
+  .admin-root .a-table-scroll > table > tbody > tr > td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    max-width: 52vw;
+    background: var(--a-surface);
+    box-shadow: inset -1px 0 0 var(--a-border);
+  }
+  .admin-root .a-table-scroll > table > thead > tr > th:first-child {
+    background: var(--a-surface-2);
+  }
+}
+
+/*
+ * Phones and tablets: a table inside a horizontal scroller keeps its words
+ * whole and scrolls, instead of being squeezed into one-letter columns.
+ * (globals.css sets `word-break: break-word` on td/th/span, which lets the
+ * browser shrink every cell to a single character before it scrolls.)
+ */
+@media (max-width: 1023.98px) {
+  /* A single-column grid sizes its track to the widest child's min-content;
+     a wide table or code line in one card then pushes every card off screen. */
+  .admin-root #admin-main .grid > * {
+    min-width: 0;
+  }
+  .admin-root :is(.overflow-x-auto, .overflow-auto, .a-table-scroll) > table :is(th, td, td span, td a) {
+    word-break: normal;
+  }
+  .admin-root :is(.overflow-x-auto, .overflow-auto, .a-table-scroll) > table > thead th {
+    white-space: nowrap;
+  }
+  /* Keep absolutely positioned bits (sr-only labels) inside the scroller
+     instead of stretching the page sideways. */
+  .admin-root :is(.overflow-x-auto, .overflow-auto, .a-table-scroll) > table {
+    position: relative;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-root *,
+  .admin-root *::before,
+  .admin-root *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
