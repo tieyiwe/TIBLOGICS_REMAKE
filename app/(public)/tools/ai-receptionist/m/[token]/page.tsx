@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { AlertTriangle, Check, Clock, ExternalLink, Inbox, Loader2, Lock, Mail, Phone, ShieldCheck } from "lucide-react";
+import { AlertTriangle, CalendarCheck, Check, Clock, ExternalLink, Headset, Inbox, Languages, Loader2, Lock, Mail, Phone, ShieldCheck, UserRoundCheck } from "lucide-react";
 import prisma from "@/lib/prisma";
 import { getLocale, getT } from "@/lib/i18n/server";
 import { formatMoney } from "@/lib/blueprint/config";
@@ -11,6 +11,14 @@ import {
 import { effectiveKnowledge, parseKnowledge, parseSettings, publicContact, suggestionsFor } from "@/lib/receptionist/knowledge";
 import { accentOf } from "@/components/receptionist/accent";
 import { BuildingRefresher, InstallCenter, PayButton, PaymentLanding, RebuildButton, Workspace, type TabId } from "./ManageControls";
+
+/** What the owner gets from it, in the order they care about. */
+const VALUES = [
+  { k: "service", icon: Headset },
+  { k: "leads", icon: UserRoundCheck },
+  { k: "booking", icon: CalendarCheck },
+  { k: "languages", icon: Languages },
+];
 
 // The owner's private page. The URL is the credential: kept out of search
 // engines and out of the Referer header sent to any site linked from here.
@@ -157,10 +165,14 @@ export default async function ReceptionistManagePage({
               <div className="min-w-0">
                 <h2 id="rcp-plan" className="font-syne text-3xl font-bold leading-tight sm:text-4xl">{t("tools.rcp.golive.title", { domain: bot.domain })}</h2>
                 <p className="mt-3 max-w-xl font-dm text-base leading-relaxed text-white/75">{t("tools.rcp.golive.body")}</p>
-                <ul className="mt-6 grid gap-x-8 gap-y-3 sm:grid-cols-2">
-                  {[1, 2, 3, 4].map((n) => (
-                    <li key={n} className="flex gap-2.5 font-dm text-sm leading-snug text-white/90">
-                      <Check size={17} className="mt-0.5 shrink-0 text-[#F0A366]" aria-hidden /> {t(`tools.rcp.golive.p${n}`, { n: num(cap) })}
+                <ul className="mt-8 grid gap-x-10 gap-y-7 sm:grid-cols-2" data-testid="rcp-values">
+                  {VALUES.map((v) => (
+                    <li key={v.k} className="flex min-w-0 gap-4">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/[0.08] text-[#F0A366]"><v.icon size={20} aria-hidden /></span>
+                      <span className="min-w-0">
+                        <span className="block font-dm text-base font-semibold leading-snug text-white">{t(`tools.rcp.value.${v.k}.t`)}</span>
+                        <span className="mt-1 block font-dm text-sm leading-relaxed text-white/70">{t(`tools.rcp.value.${v.k}.b`)}</span>
+                      </span>
                     </li>
                   ))}
                 </ul>
@@ -170,7 +182,14 @@ export default async function ReceptionistManagePage({
                   <span className="font-syne text-5xl font-bold">{price}</span>
                   <span className="font-dm text-base text-white/70">{t("tools.rcp.price.perMonth")}</span>
                 </p>
-                <p className="mb-5 mt-1.5 font-dm text-sm text-white/70">{t("tools.rcp.golive.cancel")}</p>
+                <p className="mt-1.5 font-dm text-sm text-white/70">{t("tools.rcp.golive.cancel")}</p>
+                <ul className="my-6 space-y-2.5">
+                  {[1, 2, 3, 4].map((n) => (
+                    <li key={n} className="flex gap-2.5 font-dm text-sm leading-snug text-white/90">
+                      <Check size={17} className="mt-0.5 shrink-0 text-[#F0A366]" aria-hidden /> {t(`tools.rcp.golive.p${n}`, { n: num(cap) })}
+                    </li>
+                  ))}
+                </ul>
                 <PayButton token={token} kind="checkout" tone="light">{t("tools.rcp.manage.goLive")}</PayButton>
                 <p className="mt-3 flex items-center justify-center gap-1.5 font-dm text-xs text-white/60">
                   <ShieldCheck size={13} aria-hidden /> {t("tools.rcp.golive.secure")}

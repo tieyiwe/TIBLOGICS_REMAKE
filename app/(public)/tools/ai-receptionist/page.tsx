@@ -103,6 +103,7 @@ export default async function AiReceptionistPage() {
                 t("tools.rcp.price.p2"),
                 t("tools.rcp.price.p3"),
                 t("tools.rcp.price.p4"),
+                t("tools.rcp.price.p5"),
               ].map((x) => (
                 <li key={x} className="flex gap-2.5 font-dm text-sm text-[#3A4A5C]">
                   <span aria-hidden className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#F47C20]" />
