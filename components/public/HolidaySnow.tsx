@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { Snowflake } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 
@@ -36,6 +37,8 @@ export default function HolidaySnow() {
   const [ready, setReady] = useState(false);
   const [on, setOn] = useState(true);
   const [flakes, setFlakes] = useState<Flake[]>([]);
+  // Not over a tool someone is working or paying in.
+  const working = usePathname()?.startsWith("/tools/ai-receptionist");
 
   useEffect(() => {
     if (!inSeason()) return;
@@ -49,7 +52,7 @@ export default function HolidaySnow() {
     setReady(true);
   }, []);
 
-  if (!ready) return null;
+  if (!ready || working) return null;
 
   function toggle() {
     setOn((v) => {

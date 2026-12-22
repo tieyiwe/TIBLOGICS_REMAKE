@@ -206,7 +206,7 @@ export const ROUTES: Record<AiTask, Route> = {
   "answers-analyze-paid": { tier: "haiku", maxTokens: 1500 },
   // Instant AI Receptionist (lib/receptionist): building the knowledge from a
   // site, then the chat (demo on our page, live on the customer's site).
-  "receptionist-build": { tier: "sonnet", maxTokens: 8000, thinking: "off", effort: "low" },
+  "receptionist-build": { tier: "sonnet", maxTokens: 16000, thinking: "off", effort: "low" },
   "receptionist-demo": { tier: "haiku", maxTokens: 700, cacheSystem: true, cacheHistory: true },
   "receptionist-live": { tier: "haiku", maxTokens: 700, cacheSystem: true, cacheHistory: true },
   // AI Policy & Team Readiness Kit (lib/policy): a free outline, then the paid document.

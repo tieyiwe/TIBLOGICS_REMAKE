@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { BookOpenText, CalendarCheck, Code2, Languages, Link2, MessagesSquare, ShieldCheck, SlidersHorizontal, UserRoundPlus } from "lucide-react";
 import HowItWorks from "@/components/tools/HowItWorks";
 import JsonLd from "@/components/seo/JsonLd";
@@ -40,9 +41,12 @@ export default async function AiReceptionistPage() {
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-[#F4F7FB] pb-20 pt-28 sm:pt-36">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="grid min-w-0 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-          <div className="min-w-0 max-w-2xl">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div id="build" className="scroll-mt-28">
+        <ReceptionistBuilder
+          price={price}
+          intro={
+          <div className="min-w-0 max-w-2xl lg:pt-4">
             <span className="section-tag">{t("tools.rcp.name")}</span>
             <h1 className="mt-2 break-words font-syne text-4xl font-extrabold leading-tight text-[#0D1B2A] md:text-5xl">{t("tools.rcp.hero.title")}</h1>
             <p className="mt-4 font-dm text-lg text-[#3A4A5C]">{t("tools.rcp.hero.lead")}</p>
@@ -54,10 +58,13 @@ export default async function AiReceptionistPage() {
                 </li>
               ))}
             </ul>
+            <p className="mt-8 font-dm text-sm text-[#3A4A5C]">
+              {t("tools.rcp.open.have")}{" "}
+              <Link href={`${RECEPTIONIST_PATH}/open`} className="font-semibold text-[#2251A3] underline underline-offset-4" data-testid="rcp-open-link">{t("tools.rcp.open.link")}</Link>
+            </p>
           </div>
-          <div className="min-w-0" id="build">
-            <ReceptionistBuilder price={price} />
-          </div>
+          }
+        />
         </div>
 
         <HowItWorks
@@ -112,20 +119,21 @@ export default async function AiReceptionistPage() {
             <h2 className="mt-3 font-syne text-xl font-bold">{t("tools.rcp.embed.title")}</h2>
             <p className="mt-2 font-dm text-sm text-white/75">{t("tools.rcp.embed.body")}</p>
             <pre className="mt-4 overflow-x-auto whitespace-pre-wrap break-all rounded-xl bg-white/[0.06] p-4 font-mono text-xs leading-relaxed text-[#E8EEF6]">
-              {`<script src="${SITE_URL}/api/receptionist/embed.js" data-bot="…" async></script>`}
+              {`<script src="${SITE_URL}/api/receptionist/embed.js?bot=…" async></script>`}
             </pre>
             <p className="mt-3 font-dm text-xs text-white/60">{t("tools.rcp.embed.note")}</p>
           </div>
         </section>
 
+        <div className="mt-12 grid min-w-0 gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start">
         <KeyTakeaways
-          className="mt-12 max-w-3xl"
+          className="min-w-0"
           title={t("seo.takeaways")}
           items={[t("tools.rcp.tldr.1"), t("tools.rcp.tldr.2"), t("tools.rcp.tldr.3", { price, n: cap })]}
         />
 
         <FaqBlock
-          className="mt-10 max-w-3xl"
+          className="min-w-0"
           title={t("seo.faq")}
           path={RECEPTIONIST_PATH}
           items={[
@@ -138,6 +146,7 @@ export default async function AiReceptionistPage() {
             { q: t("tools.rcp.faq.cancel.q"), a: t("tools.rcp.faq.cancel.a") },
           ]}
         />
+        </div>
 
         <JsonLd
           data={[

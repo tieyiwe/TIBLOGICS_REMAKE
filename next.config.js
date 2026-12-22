@@ -70,7 +70,7 @@ const sitePolicy = (frameAncestors) =>
               `connect-src 'self' https://api.anthropic.com https://api.resend.com https://api.stripe.com${GA_CONNECT}`,
               // Lesson videos embed YouTube/Vimeo (see components/learn/LessonVideo.tsx).
               // Without these the iframes are silently blocked in production.
-              "frame-src https://js.stripe.com https://hooks.stripe.com https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com",
+              "frame-src 'self' https://js.stripe.com https://hooks.stripe.com https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com",
               // Self-hosted lesson videos served as <video> files
               "media-src 'self' https: blob:",
               "object-src 'none'",

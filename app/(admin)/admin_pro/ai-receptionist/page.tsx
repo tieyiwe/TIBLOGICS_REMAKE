@@ -25,7 +25,7 @@ export default async function ReceptionistAdminPage() {
     take: 300,
     select: {
       id: true, createdAt: true, domain: true, website: true, businessName: true, status: true, error: true, plan: true,
-      subscriptionStatus: true, monthKey: true, monthMessages: true, demoMessages: true, ownerEmail: true,
+      subscriptionStatus: true, currentPeriodEnd: true, monthKey: true, monthMessages: true, demoMessages: true, ownerEmail: true,
       _count: { select: { leads: true } },
     },
   });

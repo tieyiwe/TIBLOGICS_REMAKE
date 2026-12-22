@@ -50,8 +50,21 @@ export const monthKeyOf = (d = new Date()) => d.toISOString().slice(0, 7);
 
 /** Live plan and a subscription Stripe says is paid up. */
 export const LIVE_STATUSES = new Set(["active", "trialing"]);
-export function isLiveBot(b: { plan: string; subscriptionStatus: string | null }): boolean {
-  return b.plan === "live" && LIVE_STATUSES.has(b.subscriptionStatus ?? "");
+/**
+ * A card that fails at renewal does not take the chat off the customer's
+ * site the same minute: it keeps answering for about a week while Stripe
+ * retries. At a failed renewal the period has already moved on, so the week
+ * is counted from its start (its end, less a month, plus 7 days).
+ */
+const GRACE_BEFORE_PERIOD_END_MS = 23 * 86_400_000;
+export function inPaymentGrace(b: { plan: string; subscriptionStatus: string | null; currentPeriodEnd: Date | null }): boolean {
+  return (
+    b.plan === "live" && b.subscriptionStatus === "past_due" && !!b.currentPeriodEnd &&
+    Date.now() < b.currentPeriodEnd.getTime() - GRACE_BEFORE_PERIOD_END_MS
+  );
+}
+export function isLiveBot(b: { plan: string; subscriptionStatus: string | null; currentPeriodEnd: Date | null }): boolean {
+  return b.plan === "live" && (LIVE_STATUSES.has(b.subscriptionStatus ?? "") || inPaymentGrace(b));
 }
 
 /** Where links in emails and Stripe redirects point (the running site). */
@@ -61,12 +74,16 @@ export function appBase(): string {
 
 export const manageUrl = (token: string) => `${appBase()}${RECEPTIONIST_PATH}/m/${token}`;
 
-/** The one line a customer pastes into their site. Only the public id is in it. */
 /** The receptionist's own chat page: works as a plain link, nothing to install. */
 export function chatLink(publicId: string): string {
   return `${SITE_URL}/receptionist/${publicId}`;
 }
 
+/**
+ * The one line a customer pastes into their site. Only the public id is in
+ * it, and it sits in the address: tag managers and "optimiser" plugins often
+ * drop data- attributes. (Lines from before, with data-bot, keep working.)
+ */
 export function embedCode(publicId: string): string {
-  return `<script src="${SITE_URL}/api/receptionist/embed.js" data-bot="${publicId}" async></script>`;
+  return `<script src="${SITE_URL}/api/receptionist/embed.js?bot=${publicId}" async></script>`;
 }

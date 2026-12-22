@@ -43,7 +43,7 @@ export async function checkSiteUrl(raw: string): ReturnType<typeof checkTargetUr
   return checkTargetUrl(raw);
 }
 
-async function fetchHtml(url: URL): Promise<Fetched | null> {
+async function fetchHtml(url: URL, xml = false): Promise<Fetched | null> {
   try {
     const fake = testFetcher();
     const res = fake ? await fake(url) : await safeFetch(url, {
@@ -55,7 +55,7 @@ async function fetchHtml(url: URL): Promise<Fetched | null> {
       return null;
     }
     const type = (res.headers.get("content-type") ?? "").toLowerCase();
-    if (type && !/html|text\/plain/.test(type)) {
+    if (type && !(xml ? /xml|text\/plain/ : /html|text\/plain/).test(type)) {
       res.body?.cancel().catch(() => {});
       return null;
     }
@@ -211,6 +211,82 @@ function linksOf(html: string, base: URL): Array<{ url: URL; score: number; dept
   return [...out.values()];
 }
 
+// ── Fallbacks ────────────────────────────────────────────────────────────────
+
+/** The home page, trying what a browser's address bar would: again, with or without www, then http. */
+async function fetchHome(url: URL): Promise<Fetched | null> {
+  const tries: URL[] = [url, url];
+  const alt = new URL(url);
+  alt.hostname = /^www\./i.test(url.hostname) ? url.hostname.replace(/^www\./i, "") : `www.${url.hostname}`;
+  tries.push(alt);
+  if (url.protocol === "https:") {
+    const plain = new URL(url);
+    plain.protocol = "http:";
+    tries.push(plain);
+  }
+  const deadline = Date.now() + 25_000;
+  for (const u of tries) {
+    if (Date.now() > deadline) break;
+    // Every address goes through the same internal-address guard.
+    const check = await checkSiteUrl(u.toString());
+    if (!check.ok) continue;
+    const got = await fetchHtml(check.url);
+    if (got) return got;
+  }
+  return null;
+}
+
+/** Same-site pages from /sitemap.xml, for sites whose menu is drawn by scripts. */
+async function sitemapPages(base: URL): Promise<URL[]> {
+  const read = async (u: URL) => {
+    const got = await fetchHtml(u, true);
+    return [...(got?.html ?? "").matchAll(/<loc>\s*(?:<!\[CDATA\[)?\s*([^<\]\s]{1,500})/gi)].slice(0, 500).map((m) => decode(m[1]));
+  };
+  const same = (raw: string) => {
+    try {
+      const u = new URL(raw);
+      return hostKey(u.hostname) === hostKey(base.hostname) && /^https?:$/.test(u.protocol) ? u : null;
+    } catch {
+      return null;
+    }
+  };
+  let locs = await read(new URL("/sitemap.xml", base));
+  // An index of sitemaps: open the one most likely to list the pages.
+  const children = locs.filter((l) => /\.xml$/i.test(l));
+  if (children.length) {
+    const pick = same(children.find((c) => /page/i.test(c)) ?? children[0]);
+    locs = [...locs.filter((l) => !/\.xml$/i.test(l)), ...(pick ? await read(pick) : [])];
+  }
+  const html = locs.map(same).filter((u): u is URL => !!u && !SKIP.test(u.pathname)).map((u) => `<a href="${u.pathname}">x</a>`).join("");
+  return choosePages(html, base);
+}
+
+/** Text a script-built page still carries in its HTML: its description, its <noscript>, its page data. */
+function hiddenText(html: string): string {
+  const out: string[] = [];
+  const og = /<meta[^>]+property=["']og:description["'][^>]*content=["']([^"']{0,400})["']/i.exec(html)?.[1];
+  if (og) out.push(decode(og));
+  for (const m of [...html.matchAll(/<noscript[^>]*>([\s\S]{0,20000}?)<\/noscript>/gi)].slice(0, 5)) out.push(readableText(m[1], true));
+  const data = /<script[^>]+id=["']__(?:NEXT|NUXT)_DATA__["'][^>]*>([\s\S]{0,400000}?)<\/script>/i.exec(html)?.[1];
+  if (data) {
+    // Sentences only: strings with spaces, not ids, classes or addresses.
+    for (const m of [...data.matchAll(/"((?:[^"\\]|\\.){12,600})"/g)].slice(0, 4000)) {
+      const s = m[1].replace(/\\n/g, " ").replace(/\\u003c[^>]*?\\u003e|<[^>]+>/gi, " ").replace(/\\(.)/g, "$1").trim();
+      if (/\s\S+\s/.test(s) && !/[{};]|^https?:/.test(s)) out.push(s);
+    }
+  }
+  return [...new Set(out)].join("\n").slice(0, 12_000);
+}
+
+/** Is the bot's chat line on the home page of this website? */
+export async function findOnSite(website: string, publicId: string): Promise<"found" | "missing" | "unreachable"> {
+  const check = await checkSiteUrl(website);
+  if (!check.ok) return "unreachable";
+  const home = await fetchHome(check.url);
+  if (!home) return "unreachable";
+  return home.html.includes("/api/receptionist/embed.js") && home.html.includes(publicId) ? "found" : "missing";
+}
+
 /** The pages to read after the home page: preferred ones first, then short paths. */
 export function choosePages(html: string, base: URL): URL[] {
   const all = linksOf(html, base);
@@ -219,17 +295,27 @@ export function choosePages(html: string, base: URL): URL[] {
   return [...preferred, ...rest].slice(0, MAX_EXTRA_PAGES).map((l) => l.url);
 }
 
+/** Readable text, plus what a nearly empty (script-built) page hides. */
+function withHidden(html: string, keepFooter: boolean): string {
+  const text = readableText(html, keepFooter);
+  return text.length >= 400 ? text : [text, hiddenText(html)].filter(Boolean).join("\n");
+}
+
 // ── Crawl ────────────────────────────────────────────────────────────────────
 
 export async function crawlSite(raw: string): Promise<CrawlResult> {
   const check = await checkSiteUrl(raw);
   if (!check.ok) return { ok: false, error: check.reason === "private" ? "private" : check.reason === "scheme" ? "invalid" : "unreachable" };
 
-  const home = await fetchHtml(check.url);
+  const home = await fetchHome(check.url);
   if (!home) return { ok: false, error: "unreachable" };
 
   const base = home.url;
-  const extra = choosePages(home.html, base);
+  let extra = choosePages(home.html, base);
+  if (extra.length < 3) {
+    const known = new Set(extra.map((u) => u.pathname));
+    extra = [...extra, ...(await sitemapPages(base)).filter((u) => !known.has(u.pathname))].slice(0, MAX_EXTRA_PAGES);
+  }
 
   // Four at a time: polite to a small business's server, and done in time.
   const results: Array<Fetched | null> = new Array(extra.length).fill(null);
@@ -263,7 +349,7 @@ export async function crawlSite(raw: string): Promise<CrawlResult> {
   const homeLinks = contactLinks(home.html);
   const homeBits = [
     metaDescription(home.html),
-    readableText(home.html, true),
+    withHidden(home.html, true),
     ld ? `Structured data: ${ld}` : "",
     homeLinks.length ? `Links: ${homeLinks.join(" ; ")}` : "",
   ].filter(Boolean);
@@ -276,7 +362,7 @@ export async function crawlSite(raw: string): Promise<CrawlResult> {
     if (seen.has(key)) continue;
     seen.add(key);
     const links = contactLinks(r.html);
-    const body = [readableText(r.html, false), links.length ? `Links: ${links.join(" ; ")}` : ""].filter(Boolean).join("\n");
+    const body = [withHidden(r.html, false), links.length ? `Links: ${links.join(" ; ")}` : ""].filter(Boolean).join("\n");
     add(r.url, titleOf(r.html), body, 9_000);
   }
 

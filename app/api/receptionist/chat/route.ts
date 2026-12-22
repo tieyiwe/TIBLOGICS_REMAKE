@@ -8,7 +8,7 @@ import { isAiBudgetError } from "@/lib/claude";
 import { getLocale, translatorFor } from "@/lib/i18n/server";
 import { chatLangOf, chatT, type ChatLang } from "@/lib/receptionist/chat-langs";
 import { findBotByPublicId } from "@/lib/receptionist/access";
-import { ChatMessage, chatReply, normaliseHistory } from "@/lib/receptionist/chat";
+import { ChatMessage, chatReply, type ChatReply, chatReplyStream, normaliseHistory } from "@/lib/receptionist/chat";
 import {
   DEMO_MESSAGES_PER_BOT, DEMO_MESSAGES_PER_IP_DAY, isLiveBot, LIVE_MESSAGES_PER_IP_HOUR, MAX_USER_MESSAGE, monthKeyOf, monthlyMessageCap,
 } from "@/lib/receptionist/config";
@@ -46,6 +46,8 @@ const Body = z.object({
   manage: z.string().max(100).optional(),
   /** The chat window's language (the visitor's browser): en, fr, es, de, zh. */
   lang: z.string().max(10).optional(),
+  /** Send the reply as it is written (one JSON object per line). */
+  stream: z.boolean().optional(),
 });
 
 async function takeMonthly(id: string, cap: number): Promise<boolean> {
@@ -88,7 +90,8 @@ export async function POST(req: NextRequest) {
   if (!bot) return NextResponse.json({ error: t("tools.rcp.err.notFound") }, { status: 404 });
   const knowledge = parseKnowledge(bot.knowledge);
   if (!knowledge) return NextResponse.json({ error: t("tools.rcp.err.notReady"), code: "not_ready" }, { status: 409 });
-  const contact = publicContact(knowledge);
+  const k = effectiveKnowledge(knowledge, parseSettings(bot.settings), bot.businessName ?? bot.domain);
+  const contact = publicContact(k);
 
   const live = isLiveBot(bot);
   if (surface === "embed" && !live) {
@@ -126,23 +129,77 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  const k = effectiveKnowledge(knowledge, parseSettings(bot.settings), bot.businessName ?? bot.domain);
   // The language to fall back on when a message's own is unclear: the
   // visitor's on the customer's site, the owner's chosen one in the demo.
   const fallback: ChatLang = surface === "embed" ? chatLang : bot.locale === "fr" ? "fr" : "en";
-  try {
-    const out = await chatReply(live ? "receptionist-live" : "receptionist-demo", k, fallback, history, `receptionist:${bot.id}`);
-    if (!out.reply) throw new Error("empty reply");
-    const remaining = live ? null : Math.max(0, DEMO_MESSAGES_PER_BOT - bot.demoMessages - 1);
-    return NextResponse.json({ reply: out.reply, offerLead: out.offerLead, remaining });
-  } catch (err) {
-    // The message was not answered: it does not count.
+  const task = live ? "receptionist-live" : "receptionist-demo";
+  const remaining = live ? null : Math.max(0, DEMO_MESSAGES_PER_BOT - bot.demoMessages - 1);
+  // The message was not answered: it does not count.
+  const giveBack = async () => {
     if (live) await giveBackMonthly(bot.id);
     else await prisma.receptionistBot.updateMany({ where: { id: bot.id, demoMessages: { gt: 0 } }, data: { demoMessages: { decrement: 1 } } }).catch(() => {});
-    if (isAiBudgetError(err)) {
-      return NextResponse.json({ error: t("tools.rcp.err.budget"), code: "budget", contact }, { status: 503 });
-    }
+  };
+  const failure = (err: unknown) => {
+    if (isAiBudgetError(err)) return { status: 503, body: { error: t("tools.rcp.err.budget"), code: "budget", contact } };
     console.error("[receptionist/chat]", bot.id, err instanceof Error ? err.message : err);
-    return NextResponse.json({ error: t("tools.rcp.err.chatFailed"), code: "failed", contact }, { status: 502 });
+    return { status: 502, body: { error: t("tools.rcp.err.chatFailed"), code: "failed", contact } };
+  };
+
+  if (parsed.data.stream) {
+    const parts = chatReplyStream(task, k, fallback, history, `receptionist:${bot.id}`, req.signal);
+    // Wait for the first words before answering, so a failure up front is
+    // still an ordinary error response the window can retry.
+    type Part = IteratorResult<{ delta: string } | { done: ChatReply }>;
+    let first: Part;
+    try {
+      first = await parts.next();
+      if (first.done || ("done" in first.value && !first.value.done.reply)) throw new Error("empty reply");
+    } catch (err) {
+      await giveBack();
+      const f = failure(err);
+      return NextResponse.json(f.body, { status: f.status });
+    }
+    const enc = new TextEncoder();
+    const line = (o: unknown) => enc.encode(`${JSON.stringify(o)}\n`);
+    const body = new ReadableStream<Uint8Array>({
+      async start(controller) {
+        try {
+          for (let r = first as Part; !r.done; r = await parts.next()) {
+            if ("delta" in r.value) controller.enqueue(line({ d: r.value.delta }));
+            else controller.enqueue(line({ done: true, reply: r.value.done.reply, offerLead: r.value.done.offerLead, remaining }));
+          }
+        } catch (err) {
+          if (!req.signal.aborted) {
+            await giveBack();
+            try {
+              controller.enqueue(line(failure(err).body));
+            } catch {
+              /* the visitor has gone */
+            }
+          }
+        }
+        try {
+          controller.close();
+        } catch {
+          /* already closed */
+        }
+      },
+      cancel() {
+        void parts.return(undefined);
+      },
+    });
+    return new Response(body, {
+      headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store, no-transform", "X-Accel-Buffering": "no" },
+    });
+  }
+
+  try {
+    const out = await chatReply(task, k, fallback, history, `receptionist:${bot.id}`);
+    if (!out.reply) throw new Error("empty reply");
+    return NextResponse.json({ reply: out.reply, offerLead: out.offerLead, remaining });
+  } catch (err) {
+    await giveBack();
+    const f = failure(err);
+    return NextResponse.json(f.body, { status: f.status });
   }
 }

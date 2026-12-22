@@ -28,6 +28,15 @@ export function chatLangOf(raw: unknown, fallback: ChatLang = "en"): ChatLang {
 type Dict = Record<string, string>;
 
 const ES: Dict = {
+  "tools.rcp.chat.restart": "Empezar de nuevo",
+  "tools.rcp.chat.close": "Cerrar el chat",
+  "tools.rcp.chat.retry": "Reintentar",
+  "tools.rcp.chat.ask.services": "¿Qué ofrecen?",
+  "tools.rcp.chat.ask.prices": "¿Cuánto cuesta?",
+  "tools.rcp.chat.ask.hours": "¿Cuál es su horario?",
+  "tools.rcp.chat.ask.book": "¿Cómo reservo?",
+  "tools.rcp.chat.ask.where": "¿Dónde están?",
+  "tools.rcp.chat.ask.contact": "¿Pueden contactarme?",
   "tools.rcp.chat.subtitle": "Asistente virtual · suele responder en segundos",
   "tools.rcp.chat.defaultGreeting": "¡Hola! Bienvenido a {name}. ¿En qué puedo ayudarle hoy?",
   "tools.rcp.chat.placeholder": "Escriba su pregunta...",
@@ -62,6 +71,15 @@ const ES: Dict = {
 };
 
 const DE: Dict = {
+  "tools.rcp.chat.restart": "Neu beginnen",
+  "tools.rcp.chat.close": "Chat schließen",
+  "tools.rcp.chat.retry": "Erneut versuchen",
+  "tools.rcp.chat.ask.services": "Was bieten Sie an?",
+  "tools.rcp.chat.ask.prices": "Was kostet das?",
+  "tools.rcp.chat.ask.hours": "Wann haben Sie geöffnet?",
+  "tools.rcp.chat.ask.book": "Wie kann ich buchen?",
+  "tools.rcp.chat.ask.where": "Wo finde ich Sie?",
+  "tools.rcp.chat.ask.contact": "Kann mich jemand kontaktieren?",
   "tools.rcp.chat.subtitle": "Virtueller Assistent · antwortet meist in Sekunden",
   "tools.rcp.chat.defaultGreeting": "Hallo! Willkommen bei {name}. Wie kann ich Ihnen heute helfen?",
   "tools.rcp.chat.placeholder": "Ihre Frage eingeben...",
@@ -96,6 +114,15 @@ const DE: Dict = {
 };
 
 const ZH: Dict = {
+  "tools.rcp.chat.restart": "重新开始",
+  "tools.rcp.chat.close": "关闭聊天",
+  "tools.rcp.chat.retry": "重试",
+  "tools.rcp.chat.ask.services": "你们提供哪些服务？",
+  "tools.rcp.chat.ask.prices": "价格是多少？",
+  "tools.rcp.chat.ask.hours": "营业时间是什么时候？",
+  "tools.rcp.chat.ask.book": "如何预约？",
+  "tools.rcp.chat.ask.where": "你们在哪里？",
+  "tools.rcp.chat.ask.contact": "可以联系我吗？",
   "tools.rcp.chat.subtitle": "虚拟助手 · 通常几秒内回复",
   "tools.rcp.chat.defaultGreeting": "您好！欢迎来到{name}。今天有什么可以帮您？",
   "tools.rcp.chat.placeholder": "请输入您的问题……",

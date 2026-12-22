@@ -26,6 +26,11 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ tok
   }
   if (!bot.knowledge) return NextResponse.json({ error: t("tools.rcp.err.notReady") }, { status: 409 });
   if (isLiveBot(bot)) return NextResponse.json({ error: t("tools.rcp.err.alreadyLive") }, { status: 409 });
+  // A subscription with a failed card is fixed on the billing page: a new
+  // checkout would leave the owner paying twice.
+  if (bot.plan === "live" && ["past_due", "unpaid"].includes(bot.subscriptionStatus ?? "")) {
+    return NextResponse.json({ error: t("tools.rcp.err.fixBilling") }, { status: 409 });
+  }
   if (!process.env.STRIPE_SECRET_KEY) return NextResponse.json({ error: t("tools.rcp.err.paymentsOff") }, { status: 503 });
 
   const priceId = stripePriceId();
@@ -57,7 +62,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ tok
       ...(codeBox ? { allow_promotion_codes: true } : {}),
       client_reference_id: bot.id,
       locale: locale === "fr" ? "fr" : "auto",
-      success_url: `${back}?live=1`,
+      success_url: `${back}?live=1&session={CHECKOUT_SESSION_ID}`,
       cancel_url: `${back}?canceled=1`,
       metadata,
       subscription_data: { metadata },

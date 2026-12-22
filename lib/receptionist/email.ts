@@ -1,6 +1,7 @@
 import { mailTransport, MAIL_FROM } from "@/lib/resend";
 import { translatorFor } from "@/lib/i18n/server";
 import type { Locale } from "@/lib/i18n/config";
+import { appBase, RECEPTIONIST_PATH } from "./config";
 
 // Instant AI Receptionist emails, in the owner's language. Everything a
 // visitor or a website supplied is escaped.
@@ -31,6 +32,26 @@ const code = (s: string) =>
 
 async function send(to: string, subject: string, html: string, replyTo?: string) {
   await mailTransport().sendMail({ from: MAIL_FROM, to, subject, html, ...(replyTo ? { replyTo } : {}) });
+}
+
+/** Where an owner changes what their assistant says, from any email. */
+const editLine = (t: (k: string) => string) =>
+  `<p style="font-size:13px;color:#3A4A5C;line-height:1.7;margin:18px 0 0;">${esc(t("tools.rcp.email.edit"))} <a href="${esc(`${appBase()}${RECEPTIONIST_PATH}/open`)}" style="color:#2251A3;font-weight:700;">${esc(t("tools.rcp.email.editLink"))}</a></p>`;
+
+/** The way back in, asked for on /tools/ai-receptionist/open. */
+export async function sendOpenLinksEmail(o: { to: string; locale: Locale; bots: Array<{ name: string; domain: string; link: string }> }) {
+  const t = translatorFor(o.locale);
+  await send(
+    o.to,
+    t("tools.rcp.email.open.subject"),
+    frame(
+      esc(t("tools.rcp.email.open.title")),
+      p(esc(t("tools.rcp.email.open.body"))) +
+        o.bots.map((b) => `<p style="font-size:15px;color:#0D1B2A;margin:20px 0 -10px;"><strong>${esc(b.name)}</strong> · ${esc(b.domain)}</p>${button(b.link, t("tools.rcp.email.ready.button"))}`).join("") +
+        p(esc(t("tools.rcp.email.open.ignore"))),
+      esc(t("tools.rcp.email.footer")),
+    ),
+  );
 }
 
 /** The build finished: the private manage link (sent once; only its hash is kept). */
@@ -85,7 +106,7 @@ export async function sendLeadEmail(o: {
     t("tools.rcp.email.lead.subject", { who, domain: o.domain }),
     frame(
       esc(t("tools.rcp.email.lead.title", { name: o.business || o.domain })),
-      p(esc(t("tools.rcp.email.lead.intro"))) + `<table style="border-collapse:collapse;margin:0 0 8px;">${rows}</table>` + convo,
+      p(esc(t("tools.rcp.email.lead.intro"))) + `<table style="border-collapse:collapse;margin:0 0 8px;">${rows}</table>` + convo + editLine(t),
       esc(t("tools.rcp.email.lead.footer")),
     ),
     replyTo,
@@ -103,7 +124,7 @@ export async function sendLiveEmail(o: { to: string; locale: Locale; business: s
       esc(t("tools.rcp.email.live.title")),
       p(esc(t("tools.rcp.email.live.body", { name }))) +
         (o.link ? p(esc(t("tools.rcp.email.live.linkIntro"))) + code(o.link) : "") +
-        p(esc(t("tools.rcp.email.live.codeIntro"))) + code(o.embed) + p(esc(t("tools.rcp.email.live.where"))) + p(esc(t("tools.rcp.email.live.help"))) + p(esc(t("tools.rcp.email.live.manage"))),
+        p(esc(t("tools.rcp.email.live.codeIntro"))) + code(o.embed) + p(esc(t("tools.rcp.email.live.where"))) + p(esc(t("tools.rcp.email.live.help"))) + p(esc(t("tools.rcp.email.live.manage"))) + editLine(t),
       esc(t("tools.rcp.email.footer")),
     ),
   );
