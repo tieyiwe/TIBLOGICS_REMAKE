@@ -35,7 +35,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const access = await getAccess(student.id);
-    const r = await pickTrack(student, parsed.data.scholarshipId, parsed.data.trackId, access.purchased);
+    const r = await pickTrack(student, parsed.data.scholarshipId, parsed.data.trackId, [...access.purchased, ...access.youthHeld]);
     if (r.kind === "error") return NextResponse.json({ error: t(`learn.scholar.error.${r.error}`), reason: r.error }, { status: r.status });
     if (r.kind === "unlocked") return NextResponse.json({ ok: true, url: `/learn/track/${r.slug}?welcome=1` });
 

@@ -1,3 +1,4 @@
+import { alertDuplicatePayment } from "@/lib/payments/sale-alert";
 import type Stripe from "stripe";
 import prisma from "@/lib/prisma";
 import stripe from "@/lib/stripe";
@@ -35,7 +36,10 @@ async function apply(botId: string, sub: Stripe.Subscription): Promise<void> {
 
   // An older subscription (an abandoned or replaced one) never overrides a
   // different one that is paid up.
-  if (bot.stripeSubscriptionId && bot.stripeSubscriptionId !== sub.id && LIVE_STATUSES.has(bot.subscriptionStatus ?? "")) return;
+  if (bot.stripeSubscriptionId && bot.stripeSubscriptionId !== sub.id && LIVE_STATUSES.has(bot.subscriptionStatus ?? "")) {
+    if (sub.status === "active") await alertDuplicatePayment(sub.id, "AI Receptionist subscription", bot.stripeSubscriptionId);
+    return;
+  }
 
   const live = LIVE_STATUSES.has(sub.status);
   const plan = live ? "live" : ENDED.has(sub.status) ? "demo" : bot.plan;

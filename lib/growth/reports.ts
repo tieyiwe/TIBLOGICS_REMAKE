@@ -75,7 +75,7 @@ async function resolveAttributions(from: Date, to?: Date): Promise<Resolved[]> {
     trackPairs.length ? tryMany(() => prisma.trackPurchase.findMany({ where: { studentId: { in: trackPairs.map((p) => p[0]) } }, select: { studentId: true, trackId: true, amountCents: true } })) : [],
     ids("learn_subscription_checkout").length ? tryMany(() => prisma.learnSubscription.findMany({ where: { studentId: { in: ids("learn_subscription_checkout") } }, select: { studentId: true, status: true } })) : [],
     ids("toolkit_checkout").length ? tryMany(() => prisma.toolkitSubscription.findMany({ where: { studentId: { in: ids("toolkit_checkout") } }, select: { studentId: true, status: true } })) : [],
-    ids("blueprint").length ? tryMany(() => prisma.blueprint.findMany({ where: { id: { in: ids("blueprint") } }, select: { id: true, paidAt: true, amountPaid: true } })) : [],
+    ids("blueprint").length ? tryMany(() => prisma.blueprint.findMany({ where: { id: { in: ids("blueprint") } }, select: { id: true, status: true, paidAt: true, amountPaid: true } })) : [],
     ids("order").length ? tryMany(() => prisma.order.findMany({ where: { id: { in: ids("order") } }, select: { id: true, status: true, total: true } })) : [],
     ids("event_registration").length ? tryMany(() => prisma.eventRegistration.findMany({ where: { id: { in: ids("event_registration") } }, select: { id: true, status: true, price: true } })) : [],
     ids("appointment").length ? tryMany(() => prisma.appointment.findMany({ where: { id: { in: ids("appointment") } }, select: { id: true, status: true, paymentStatus: true, totalAmount: true } })) : [],
@@ -107,7 +107,7 @@ async function resolveAttributions(from: Date, to?: Date): Promise<Resolved[]> {
         break;
       case "blueprint": {
         const b = bpMap.get(r.refId);
-        if (b?.paidAt) { converted = true; revenue = b.amountPaid; }
+        if (b?.paidAt && b.status !== "refunded") { converted = true; revenue = b.amountPaid; }
         break;
       }
       case "order": {

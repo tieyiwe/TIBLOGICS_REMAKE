@@ -1,7 +1,6 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import type { Metadata } from "next";
-import { getStudent } from "@/lib/learn/session";
+import { requireMemberPage } from "@/lib/learn/session";
 import { weeklyLeaderboard, type BoardRow } from "@/lib/learn/leaderboard";
 import { fmtDate, fmtNumber } from "@/lib/learn/format";
 import { getLocale, getT } from "@/lib/i18n/server";
@@ -16,8 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
 const MEDALS = ["🥇", "🥈", "🥉"];
 
 export default async function LeaderboardPage() {
-  const student = await getStudent();
-  if (!student) redirect("/learn/login");
+  const student = await requireMemberPage();
 
   const [t, locale, board] = await Promise.all([
     getT(),

@@ -30,6 +30,7 @@ export async function DELETE(
   if (unauth) return unauth;
 
   const { id } = await params;
-  await prisma.agentLead.delete({ where: { id } });
+  const gone = await prisma.agentLead.deleteMany({ where: { id } });
+  if (!gone.count) return NextResponse.json({ error: "Not found" }, { status: 404 });
   return NextResponse.json({ success: true });
 }

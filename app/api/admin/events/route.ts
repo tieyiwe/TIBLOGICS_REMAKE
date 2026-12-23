@@ -1,3 +1,5 @@
+import { eventInputError } from "@/lib/events/input";
+import { readBody } from "@/lib/http/body";
 import { INDEXNOW_SECTIONS, indexNowSoon } from "@/lib/seo/indexnow";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
@@ -25,7 +27,6 @@ export async function GET() {
         create: TRAINING_EVENT_SEED,
         // Create-only: this runs on every visit to Admin → Events, and
         // resetting the fields here undid the admin's own edits each time.
-        // The explicit "Sync database" action still applies the seed.
         update: {},
       })
       .catch((err) => {
@@ -71,7 +72,9 @@ export async function POST(req: NextRequest) {
   const unauth = await requireAdmin();
   if (unauth) return unauth;
 
-  const body = await req.json();
+  const body = await readBody<any>(req); // eslint-disable-line @typescript-eslint/no-explicit-any
+  const invalid = eventInputError(body, true);
+  if (invalid) return NextResponse.json({ error: invalid }, { status: 400 });
   const base = slugify(body.title ?? "event");
   // Every candidate the loop could try (`base`, `base-1`, `base-2`, …) starts
   // with `base`, so one prefix query replaces a findUnique per attempt.
@@ -103,6 +106,7 @@ export async function POST(req: NextRequest) {
       published: body.published ?? false,
       registrationOpen: body.registrationOpen ?? true,
       stripePaymentLink: body.stripePaymentLink ?? null,
+      zoomLink: body.zoomLink ?? null,
     },
   });
   // Search engines and AI search (IndexNow) learn about the new event now.

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
-import { getStudent } from "@/lib/learn/session";
+import { requireMemberPage } from "@/lib/learn/session";
 import { getLocale, getT } from "@/lib/i18n/server";
 import { fmtNumber } from "@/lib/learn/format";
 import { getPortfolioSettings, loadPortfolio } from "@/lib/learn/method/portfolio";
@@ -20,8 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 // The learner's own portfolio: everything, including private reflections,
 // plus the sharing settings for the public page.
 export default async function PortfolioPage() {
-  const student = await getStudent();
-  if (!student) redirect("/learn/login");
+  const student = await requireMemberPage();
   const [t, locale] = await Promise.all([getT(), getLocale()]);
 
   const [settings, data, skills, minor] = await Promise.all([

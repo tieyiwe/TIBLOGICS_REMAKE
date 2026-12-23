@@ -6,7 +6,7 @@ import { audit } from "@/lib/admin/audit";
 import { badRequest, currentStaff, deleteGuard, jsonBody, writeGuard, zodMessage } from "@/lib/admin/command-center/guard";
 import { ensureFinanceTables } from "@/lib/admin/command-center/db";
 import { dayToDate, keyOf } from "@/lib/admin/command-center/dates";
-import { generateRecurringExpenses } from "@/lib/admin/command-center/finance";
+import { generateRecurringExpenses, occurrence } from "@/lib/admin/command-center/finance";
 import { assertProject, FinanceInputError, MONEY_KEYS, usdFields } from "@/lib/admin/command-center/finance-writes";
 import { recurringPatchSchema } from "@/lib/admin/command-center/schemas";
 import { PERM_FINANCE } from "@/lib/admin/command-center/permissions";
@@ -52,6 +52,15 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
       const fx = b.fxRate ?? before.fxRate;
       const tax = b.taxCents ?? before.taxCents;
       Object.assign(data, { amountCents, currency, taxCents: tax, ...usdFields(amountCents, currency, fx, tax) });
+    }
+    if (b.active === true && !before.active && !data.nextDate) {
+      // Resumed: it starts again with the next period. The months it was
+      // paused were not paid, so they must not be booked as expenses.
+      const today = keyOf(new Date())!;
+      let i = 0;
+      while (occurrence(keyOf(before.startDate)!, before.interval, i) < today && i < 1200) i++;
+      const next = occurrence(keyOf(before.startDate)!, before.interval, i);
+      if (next > keyOf(before.nextDate)!) data.nextDate = dayToDate(next);
     }
     const row = await prisma.finRecurring.update({ where: { id }, data });
     const generated = row.active ? await generateRecurringExpenses() : 0;

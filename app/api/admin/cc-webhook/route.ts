@@ -1,3 +1,4 @@
+import { jsonObject } from "@/lib/http/body";
 import { clientIp } from "@/lib/client-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
@@ -35,7 +36,7 @@ export async function POST(req: NextRequest) {
   try {
     // The Command Center added columns to Project/ProjectTask at runtime.
     await ensurePmTables();
-    const body = await req.json();
+    const body = await jsonObject(req);
     const updates = body.action === "batch" ? body.updates : [body];
 
     const results = [];

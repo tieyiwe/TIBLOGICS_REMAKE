@@ -1,3 +1,5 @@
+import { refusedWrite } from "@/lib/http/db-error";
+import { jsonObject } from "@/lib/http/body";
 import { NextRequest, NextResponse } from "next/server";
 import { cleanCopy, cleanLine } from "@/lib/text/clean-copy";
 import { prisma } from "@/lib/prisma";
@@ -40,7 +42,7 @@ export async function POST(req: NextRequest) {
   if (authErr) return authErr;
 
   try {
-    const body = await req.json();
+    const body = await jsonObject(req);
     // Saved clean: no markdown or stray characters from pasted copy.
     const name = cleanLine(String(body.name ?? ""));
     if (!name) return NextResponse.json({ error: "Name is required" }, { status: 400 });
@@ -56,7 +58,7 @@ export async function POST(req: NextRequest) {
     if (!delivery.ok) return NextResponse.json({ error: delivery.error }, { status: 400 });
 
     // Ensure a unique slug
-    let base = slugify(body.slug || name) || `product-${Date.now()}`;
+    let base = slugify(typeof body.slug === "string" && body.slug ? body.slug : name) || `product-${Date.now()}`;
     // Every candidate (`base`, `base-1`, `base-2`, …) shares the `base` prefix,
     // so one query covers them all instead of a findUnique per attempt.
     const taken = new Set(
@@ -97,6 +99,8 @@ export async function POST(req: NextRequest) {
     if (product.published) await auditFromRequest("product.publish", { type: "product", id: product.id, label: product.name }, { created: true });
     return NextResponse.json({ product });
   } catch (err) {
+    const refused = refusedWrite(err);
+    if (refused) return refused;
     console.error("[admin/products POST]", err);
     return NextResponse.json({ error: "Failed to create product" }, { status: 500 });
   }

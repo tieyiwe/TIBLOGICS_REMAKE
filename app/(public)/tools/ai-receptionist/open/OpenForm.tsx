@@ -13,9 +13,9 @@ const STORE = "tib-rcp-last";
 async function post(body: unknown) {
   try {
     const r = await fetch("/api/receptionist/open", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-    return { ok: r.ok, data: (await r.json().catch(() => ({}))) as Record<string, unknown> };
+    return { ok: r.ok, refused: r.status >= 400 && r.status < 500 && r.status !== 429, data: (await r.json().catch(() => ({}))) as Record<string, unknown> };
   } catch {
-    return { ok: false, data: {} as Record<string, unknown> };
+    return { ok: false, refused: false, data: {} as Record<string, unknown> };
   }
 }
 
@@ -61,7 +61,8 @@ export default function OpenForm() {
     if (r.ok) setSent(true);
     else {
       setErr(String(r.data.error ?? t("tools.rcp.err.network")));
-      if (key) setKey(null);
+      // Offline or busy: the key was not used, so it can be tried again.
+      if (key && r.refused) setKey(null);
     }
   }
 

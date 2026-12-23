@@ -1,3 +1,4 @@
+import { jsonObject } from "@/lib/http/body";
 import { NextRequest, NextResponse } from "next/server";
 import { requirePermission } from "@/lib/require-admin";
 import {
@@ -20,7 +21,7 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
   const id = (await params).id;
   const cohort = await getCohort(id);
   if (!cohort) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  const raw = (await req.json().catch(() => ({}))) as Record<string, unknown>;
+  const raw = (await jsonObject(req)) as Record<string, unknown>;
   const parsed = parseCohortInput({ ...raw, trackId: cohort.trackId });
   if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
   await updateCohort(id, parsed.value);
@@ -43,7 +44,7 @@ export async function POST(req: NextRequest, { params }: Ctx) {
   const id = (await params).id;
   const cohort = await getCohort(id);
   if (!cohort) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  const b = (await req.json().catch(() => ({}))) as Record<string, unknown>;
+  const b = (await jsonObject(req)) as Record<string, unknown>;
   const s = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
   switch (b.action) {

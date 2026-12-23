@@ -1,3 +1,4 @@
+import { jsonObject } from "@/lib/http/body";
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { limitGrowthAi, requireGrowth } from "@/lib/growth/outreach/auth";
@@ -19,7 +20,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
   const { id } = await ctx.params;
   const lead = await prisma.growthLead.findUnique({ where: { id } });
   if (!lead) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  const { action } = ((await req.json().catch(() => ({}))) ?? {}) as { action?: string };
+  const { action } = ((await jsonObject(req)) ?? {}) as { action?: string };
 
   switch (action) {
     case "replied":

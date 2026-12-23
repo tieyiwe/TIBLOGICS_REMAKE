@@ -72,6 +72,11 @@ export default function ArticleDiscussion({ title }: { title: string }) {
   async function confirmNow() {
     if (!confirmTok) return;
     const r = await postJson("/api/blog/engage/confirm", { t: confirmTok });
+    // Offline, too many tries or a server error: the link still works.
+    if (r.status === 0 || r.status === 429 || r.status >= 500) {
+      setFlash({ tone: "err", text: String(r.data.error ?? t("pages.article.talk.err.generic")) });
+      return;
+    }
     const status = String(r.data.status ?? "");
     dropConfirmParam();
     if (status === "published") setFlash({ tone: "ok", text: t("pages.article.talk.confirm.done") });
@@ -530,7 +535,8 @@ function CommentItem({
 
   async function report(reason: string) {
     setReporting(false);
-    await postJson(`/api/blog/engage/comment/${c.id}`, { action: "report", reason });
+    const r = await postJson(`/api/blog/engage/comment/${c.id}`, { action: "report", reason });
+    if (!r.ok) return onFlash({ tone: "err", text: String(r.data.error ?? t("pages.article.talk.err.generic")) });
     onFlash({ tone: "info", text: t("pages.article.talk.report.thanks") });
   }
 
@@ -538,6 +544,7 @@ function CommentItem({
     if (!window.confirm(t("pages.article.talk.delete.confirm"))) return;
     const r = await postJson(`/api/blog/engage/comment/${c.id}`, { action: "delete" });
     if (r.ok) await reload();
+    else onFlash({ tone: "err", text: String(r.data.error ?? t("pages.article.talk.err.generic")) });
   }
 
   async function moderate(action: "pin" | "unpin" | "hide") {

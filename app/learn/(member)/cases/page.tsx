@@ -1,7 +1,6 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import type { Metadata } from "next";
-import { getStudent } from "@/lib/learn/session";
+import { requireMemberPage } from "@/lib/learn/session";
 import { getLocale, getT } from "@/lib/i18n/server";
 import { loadTrackSources, localizedTracks } from "@/lib/i18n/sources/learn";
 import { CASES, pick } from "@/lib/learn/cases/cases";
@@ -18,8 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function CasesPage({ searchParams }: { searchParams: Promise<{ track?: string }> }) {
-  const student = await getStudent();
-  if (!student) redirect("/learn/login");
+  const student = await requireMemberPage();
   const [t, locale] = await Promise.all([getT(), getLocale()]);
 
   const trackSlugs = [...new Set(CASES.map((c) => c.trackSlug))];

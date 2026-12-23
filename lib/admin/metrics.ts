@@ -48,7 +48,7 @@ async function paidRevenueBetween(
     // One-time Automation Blueprints. The table is created on first sale, so
     // its absence means nothing has been sold, not an error.
     prisma.blueprint
-      .aggregate({ _sum: { amountPaid: true }, where: { paidAt: { gte: from, lt: to } } })
+      .aggregate({ _sum: { amountPaid: true }, where: { paidAt: { gte: from, lt: to }, status: { not: "refunded" } } })
       .catch(() => ({ _sum: { amountPaid: 0 } })),
     // Learning Box one-time track purchases (lifetime access to one track).
     ensureTrackPurchaseTable()

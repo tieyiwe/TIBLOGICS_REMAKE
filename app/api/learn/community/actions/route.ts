@@ -1,3 +1,4 @@
+import { jsonObject } from "@/lib/http/body";
 import { NextRequest, NextResponse } from "next/server";
 import { communityGuard, fail, limited, str } from "@/lib/learn/community/api";
 import { getPost, report, setAnswer, toggleVote, visibleThread } from "@/lib/learn/community/discussion";
@@ -10,7 +11,7 @@ export async function POST(req: NextRequest) {
   const g = await communityGuard();
   if (g.error) return g.error;
   const { t, student, tracks } = g;
-  const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
+  const body = (await jsonObject(req)) as Record<string, unknown>;
   const action = str(body.action, 20);
 
   if (action === "vote" || action === "report") {

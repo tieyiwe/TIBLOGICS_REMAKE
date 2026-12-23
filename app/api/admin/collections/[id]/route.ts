@@ -1,3 +1,5 @@
+import { refusedWrite } from "@/lib/http/db-error";
+import { jsonObject } from "@/lib/http/body";
 import { NextRequest, NextResponse } from "next/server";
 import { cleanCopy, cleanLine } from "@/lib/text/clean-copy";
 import { prisma } from "@/lib/prisma";
@@ -9,7 +11,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
 
   const { id } = await params;
   try {
-    const body = await req.json();
+    const body = await jsonObject(req);
     const data: Record<string, unknown> = {};
     if (body.name != null) data.name = cleanLine(String(body.name));
     if (body.description != null) data.description = cleanCopy(String(body.description));
@@ -26,6 +28,8 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     const collection = await prisma.collection.update({ where: { id }, data });
     return NextResponse.json({ collection });
   } catch (err) {
+    const refused = refusedWrite(err);
+    if (refused) return refused;
     console.error("[admin/collections PATCH]", err);
     return NextResponse.json({ error: "Failed to update collection" }, { status: 500 });
   }
@@ -52,6 +56,8 @@ export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ 
     await prisma.collection.delete({ where: { id } });
     return NextResponse.json({ ok: true });
   } catch (err) {
+    const refused = refusedWrite(err);
+    if (refused) return refused;
     console.error("[admin/collections DELETE]", err);
     return NextResponse.json({ error: "Failed to delete collection" }, { status: 500 });
   }

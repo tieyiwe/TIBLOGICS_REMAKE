@@ -37,6 +37,7 @@ export default async function NewsletterAdminPage() {
         recipientCount: c.recipientCount,
         sentBy: c.sentBy,
         createdAt: c.createdAt.toISOString(),
+        updatedAt: c.updatedAt.toISOString(),
       }))}
       subscriberCount={subscriberCount}
       subscribers={subscribers.map((s) => ({

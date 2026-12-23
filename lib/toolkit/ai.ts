@@ -172,9 +172,11 @@ export async function deepReview(
     const json = raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1);
     parsed = JSON.parse(json);
   } catch {
-    return { findings: [], usage };
+    // Never "nothing flagged" for an answer that could not be read.
+    throw new Error("deep review: the answer was not readable");
   }
-  const list = Array.isArray((parsed as { findings?: unknown })?.findings) ? (parsed as { findings: unknown[] }).findings : [];
+  const list = (parsed as { findings?: unknown })?.findings;
+  if (!Array.isArray(list)) throw new Error("deep review: the answer had no findings list");
 
   const findings: GuardFinding[] = [];
   for (const item of list.slice(0, 30)) {
@@ -196,5 +198,7 @@ export async function deepReview(
       source: "ai",
     });
   }
+  // It flagged something but quoted none of it exactly: not a clean result.
+  if (list.length > 0 && findings.length === 0) throw new Error("deep review: no finding could be placed in the text");
   return { findings, usage };
 }

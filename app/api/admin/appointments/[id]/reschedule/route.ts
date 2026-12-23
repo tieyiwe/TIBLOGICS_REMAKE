@@ -1,3 +1,4 @@
+import { jsonObject } from "@/lib/http/body";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import resend from "@/lib/resend";
@@ -13,7 +14,7 @@ export async function POST(
   if (unauth) return unauth;
 
   const { id } = await params;
-  const { suggestedDate, suggestedTimeSlot, message } = await req.json();
+  const { suggestedDate, suggestedTimeSlot, message } = await jsonObject(req);
 
   // All three land in an email and in appointment.notes, which the admin UI
   // parses as JSON elsewhere — so bound the types and lengths here.
@@ -32,23 +33,28 @@ export async function POST(
 
   const note = `[Reschedule suggested] New time: ${suggestedDate} at ${suggestedTimeSlot}${message ? ` — "${message}"` : ""}`;
 
+  // The email is the point: a failure is said, and nothing is noted as sent.
+  try {
+    await sendRescheduleEmail({
+      firstName: appt.firstName,
+      lastName: appt.lastName,
+      email: appt.email,
+      serviceType: appt.serviceType,
+      serviceDuration: appt.serviceDuration,
+      originalDate: appt.date.toISOString(),
+      originalTimeSlot: appt.timeSlot,
+      timezone: appt.timezone,
+      suggestedDate,
+      suggestedTimeSlot,
+      message: message ?? null,
+    });
+  } catch (err) {
+    console.error("[reschedule email]", err instanceof Error ? err.message : err);
+    return NextResponse.json({ error: "The email could not be sent. Nothing was changed." }, { status: 502 });
+  }
   await prisma.appointment.update({
     where: { id },
     data: { notes: note },
-  });
-
-  await sendRescheduleEmail({
-    firstName: appt.firstName,
-    lastName: appt.lastName,
-    email: appt.email,
-    serviceType: appt.serviceType,
-    serviceDuration: appt.serviceDuration,
-    originalDate: appt.date.toISOString(),
-    originalTimeSlot: appt.timeSlot,
-    timezone: appt.timezone,
-    suggestedDate,
-    suggestedTimeSlot,
-    message: message ?? null,
   });
 
   return NextResponse.json({ success: true });
@@ -149,5 +155,5 @@ async function sendRescheduleEmail(data: {
     </div>
   </div>
 </body></html>`,
-  }).catch((e: unknown) => console.error("[reschedule email]", e));
+  });
 }

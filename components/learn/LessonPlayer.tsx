@@ -184,6 +184,9 @@ export default function LessonPlayer({
         if (data.pointsAwarded > 0) setToast(t("learn.lesson.pointsToast", { n: data.pointsAwarded }));
         celebrate({ points: data.pointsAwarded, reason: "lesson", newBadges: data.newBadges, levelUp: data.levelUp });
         router.refresh();
+      } else {
+        // Not saved: say so, the learner would otherwise leave thinking it was.
+        setToast(t("learn.error.tryAgain"));
       }
     } finally {
       setSaving(false);

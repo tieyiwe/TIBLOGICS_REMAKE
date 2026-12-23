@@ -30,15 +30,18 @@ export async function PUT(req: NextRequest) {
     data[f] = v.trim();
   }
   if (body.vertical !== undefined) {
-    if (!(body.vertical in VERTICAL_LABELS)) return NextResponse.json({ error: t("toolkit.api.unknownIndustry") }, { status: 400 });
+    if (typeof body.vertical !== "string" || !Object.hasOwn(VERTICAL_LABELS, body.vertical)) return NextResponse.json({ error: t("toolkit.api.unknownIndustry") }, { status: 400 });
     data.vertical = body.vertical;
   }
 
   await ensureToolkitTables();
-  const profile = await prisma.toolkitProfile.upsert({
-    where: { studentId: student.id },
-    create: { studentId: student.id, ...data },
-    update: data,
-  });
+  const save = () =>
+    prisma.toolkitProfile.upsert({
+      where: { studentId: student.id },
+      create: { studentId: student.id, ...data },
+      update: data,
+    });
+  // Two first saves at once can collide on the new row; the second then updates it.
+  const profile = await save().catch(save);
   return NextResponse.json({ ok: true, profile });
 }

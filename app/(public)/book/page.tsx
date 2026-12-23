@@ -213,13 +213,16 @@ export default function BookPage() {
   }
 
 
+  const wantedDay = useRef("");
   async function handleDateSelect(date: Date) {
     setSelectedDate(date);
     setSelectedSlot(null);
     const dateStr = toDateKey(date);
+    wantedDay.current = dateStr;
     try {
       const r = await fetch(`/api/appointments/available?date=${dateStr}`);
       const data = await r.json();
+      if (wantedDay.current !== dateStr) return; // another day was picked meanwhile
       setBookedSlots(data.bookedSlots ?? []);
       setIsBlocked(data.isBlocked ?? false);
     } catch {
@@ -247,6 +250,8 @@ export default function BookPage() {
       });
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
+        // Just taken by someone else: show what is left that day.
+        if (res.status === 409 && selectedDate) void handleDateSelect(selectedDate);
         setSubmitError(body?.error || t("pages.book.err.generic"));
         setSubmitting(false);
         return;

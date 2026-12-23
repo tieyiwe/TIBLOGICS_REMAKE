@@ -1,3 +1,4 @@
+import { alertDuplicatePayment } from "@/lib/payments/sale-alert";
 import type Stripe from "stripe";
 import prisma from "@/lib/prisma";
 import { ensureToolkitTables } from "./db";
@@ -33,7 +34,16 @@ export async function upsertToolkitSubscription(sub: Stripe.Subscription, studen
   // no live subscription, is updated.
   const existing = await prisma.toolkitSubscription.findUnique({ where: { studentId } });
   if (existing?.stripeSubscriptionId && existing.stripeSubscriptionId !== sub.id && ["active", "trialing", "past_due"].includes(existing.status)) {
+    if (sub.status === "active") await alertDuplicatePayment(sub.id, "Toolkit Live subscription", existing.stripeSubscriptionId);
     return;
   }
-  await prisma.toolkitSubscription.upsert({ where: { studentId }, create: { studentId, ...data }, update: data });
+  // Seven days from the first failed renewal. Stripe has already moved the
+  // period a month ahead by then, so it cannot be counted from period end.
+  const graceUntil =
+    data.status !== "past_due"
+      ? null
+      : existing?.status === "past_due" && existing.stripeSubscriptionId === sub.id && existing.graceUntil
+        ? existing.graceUntil
+        : new Date(Date.now() + 7 * 86_400_000);
+  await prisma.toolkitSubscription.upsert({ where: { studentId }, create: { studentId, ...data, graceUntil }, update: { ...data, graceUntil } });
 }

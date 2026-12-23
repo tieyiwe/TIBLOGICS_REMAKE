@@ -1,3 +1,4 @@
+import { jsonObject } from "@/lib/http/body";
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { checkRateLimit } from "@/lib/rate-limit";
@@ -25,7 +26,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ tok
 
   let body: { siteUrl?: unknown; competitors?: unknown };
   try {
-    body = await req.json();
+    body = await jsonObject(req);
   } catch {
     return NextResponse.json({ error: t("tools.api.invalidRequest") }, { status: 400 });
   }

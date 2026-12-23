@@ -32,7 +32,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     const existing = await prisma.capstoneSubmission.findUnique({
       where: { id },
       select: {
-        id: true, studentId: true, status: true,
+        id: true, studentId: true, status: true, score: true, reviewerNotes: true,
         capstone: { select: { trackId: true, passThreshold: true, track: { select: { title: true } } } },
         student: { select: { email: true, name: true } },
       },
@@ -69,7 +69,9 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     if (status === "passed") await awardSkillBadgesSafe(existing.studentId);
 
     // Notify the learner on any status the learner cares about
-    if (status !== "submitted") {
+    // (saving the same review again is not news)
+    const news = status !== existing.status || (score ?? existing.score) !== existing.score || (reviewerNotes ?? existing.reviewerNotes) !== existing.reviewerNotes;
+    if (status !== "submitted" && news) {
       sendCapstoneStatusEmail({
         email: existing.student.email,
         name: existing.student.name,

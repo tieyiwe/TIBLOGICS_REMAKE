@@ -1,3 +1,4 @@
+import { jsonObject } from "@/lib/http/body";
 import { NextRequest, NextResponse } from "next/server";
 import { liveFail, liveGuard } from "@/lib/learn/live/api";
 import { limited } from "@/lib/learn/community/api";
@@ -15,7 +16,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   if (g.error) return g.error;
   const { t, student } = g;
   const id = (await params).id;
-  const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
+  const body = (await jsonObject(req)) as Record<string, unknown>;
   const session = await getSession(id);
   if (!session) return liveFail(t, "live.err.notFound", 404);
 

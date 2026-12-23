@@ -1,3 +1,5 @@
+import { refusedWrite } from "@/lib/http/db-error";
+import { jsonObject } from "@/lib/http/body";
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requireAdmin } from "@/lib/require-admin";
@@ -23,13 +25,15 @@ export async function POST(req: NextRequest) {
   if (unauth) return unauth;
 
   try {
-    const { date, reason } = await req.json();
+    const { date, reason } = await jsonObject(req);
     if (!date) return NextResponse.json({ error: "date required" }, { status: 400 });
     const blocked = await prisma.blockedDate.create({
       data: { date: new Date(date + "T12:00:00.000Z"), reason: reason || null },
     });
     return NextResponse.json({ blocked }, { status: 201 });
-  } catch {
+  } catch (err) {
+    const refused = refusedWrite(err);
+    if (refused) return refused;
     return NextResponse.json({ error: "Failed to block date" }, { status: 500 });
   }
 }
@@ -42,10 +46,12 @@ export async function DELETE(req: NextRequest) {
   if (unauth) return unauth;
 
   try {
-    const { id } = await req.json();
+    const { id } = await jsonObject(req);
     await prisma.blockedDate.delete({ where: { id } });
     return NextResponse.json({ ok: true });
-  } catch {
+  } catch (err) {
+    const refused = refusedWrite(err);
+    if (refused) return refused;
     return NextResponse.json({ error: "Failed to delete" }, { status: 500 });
   }
 }

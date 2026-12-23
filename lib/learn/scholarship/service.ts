@@ -1,3 +1,4 @@
+import { isReversed } from "@/lib/payments/guard";
 import { createHash, randomBytes, randomUUID } from "crypto";
 import type Stripe from "stripe";
 import prisma from "@/lib/prisma";
@@ -425,9 +426,16 @@ export async function resendScholarship(id: string): Promise<{ emailed: boolean;
  */
 export async function sendOfferReminder(id: string): Promise<void> {
   const token = newToken();
+  const before = await prisma.scholarship.findUnique({ where: { id }, select: { tokenHash: true } });
   const n = await prisma.scholarship.updateMany({ where: { id, status: "approved" }, data: { tokenHash: hashToken(token), updatedAt: new Date() } });
   if (n.count !== 1) return;
-  await emailAward(id, token, { reminder: true });
+  try {
+    await emailAward(id, token, { reminder: true });
+  } catch (err) {
+    // The email did not leave: the link they already have must keep working.
+    await prisma.scholarship.updateMany({ where: { id, tokenHash: hashToken(token) }, data: { tokenHash: before?.tokenHash ?? null } });
+    throw err;
+  }
 }
 
 /**
@@ -701,7 +709,7 @@ export async function recordScholarshipPayment(session: Stripe.Checkout.Session)
   const trackId = session.metadata?.trackId;
   if (!scholarshipId || !studentId || !trackId) return;
   const paid = session.payment_status === "paid" || (session.status === "complete" && session.payment_status === "no_payment_required");
-  if (!paid) return;
+  if (!paid || (await isReversed(session.id))) return;
   await ensureScholarshipTables();
   const s = await prisma.scholarship.findUnique({ where: { id: scholarshipId }, select: { studentId: true, trackCount: true } });
   if (!s || s.studentId !== studentId) return;

@@ -115,6 +115,7 @@ const STATEMENTS = [
   )`,
   `CREATE UNIQUE INDEX IF NOT EXISTS "ScholarshipDonation_stripeSessionId_key" ON "ScholarshipDonation"("stripeSessionId")`,
   `CREATE UNIQUE INDEX IF NOT EXISTS "ScholarshipDonation_stripeInvoiceId_key" ON "ScholarshipDonation"("stripeInvoiceId")`,
+  `ALTER TABLE "ScholarshipDonation" ADD COLUMN IF NOT EXISTS "refundedAt" TIMESTAMP(3)`,
   `CREATE INDEX IF NOT EXISTS "ScholarshipDonation_createdAt_idx" ON "ScholarshipDonation"("createdAt")`,
   `CREATE INDEX IF NOT EXISTS "ScholarshipDonation_stripeSubscriptionId_idx" ON "ScholarshipDonation"("stripeSubscriptionId")`,
   // Sponsor impact reports sent (./sponsor-reports.ts): the automatic monthly

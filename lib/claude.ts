@@ -400,6 +400,13 @@ export function streamClaude(task: AiTask, req: ClaudeRequest) {
       // Errors and aborts are handled by whoever iterates the stream; a
       // settings rejection is remembered so the next request goes through.
       if (isReasoningRejection(err)) reasoningRejected.add(routeFor(task).model);
+      // The reader closed the tab mid-answer: what was read and written so far
+      // is billed all the same, so it counts toward the AI budget.
+      const part = stream.currentMessage;
+      if (part?.usage) {
+        const written = Math.ceil(textOf(part as Anthropic.Message).length / 4);
+        record(task, { ...part, usage: { ...part.usage, output_tokens: Math.max(part.usage.output_tokens ?? 0, written) } } as Anthropic.Message, req.meta);
+      }
     },
   );
   return stream;

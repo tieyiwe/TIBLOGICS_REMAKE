@@ -240,6 +240,7 @@ model ToolkitSubscription {
   stripeSubscriptionId String?   @unique
   currentPeriodEnd     DateTime?
   cancelAtPeriodEnd    Boolean   @default(false)
+  graceUntil           DateTime?
 }
 
 /// What the tool knows about the customer's business, sent with every run.
@@ -584,6 +585,15 @@ model NewsletterCampaign {
   sentBy         String    @default("Echelon")
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
+}
+
+/// Who a campaign was already sent to (lib/newsletter/db.ts creates it).
+model NewsletterSend {
+  campaignId String
+  email      String
+  createdAt  DateTime @default(now())
+
+  @@id([campaignId, email])
 }
 
 model ServiceRequest {
@@ -3621,6 +3631,7 @@ model ScholarshipDonation {
   thankedAt            DateTime?
   canceledAt           DateTime?
   createdAt            DateTime  @default(now())
+  refundedAt           DateTime?
 
   @@index([createdAt])
   @@index([stripeSubscriptionId])
@@ -3694,6 +3705,22 @@ model ScholarshipSponsorReport {
 /// created at runtime). The id is the Stripe Checkout session or invoice id.
 model SaleAlert {
   id        String   @id
+  createdAt DateTime @default(now())
+}
+
+/// A refunded or disputed Checkout Session: it never opens access again
+/// (lib/payments/guard.ts, created at runtime).
+model ReversedPayment {
+  sessionId String   @id
+  kind      String
+  createdAt DateTime @default(now())
+}
+
+/// The latest open Checkout Session per thing being bought; opening another
+/// expires the one before (lib/payments/guard.ts, created at runtime).
+model OpenCheckout {
+  key       String   @id
+  sessionId String
   createdAt DateTime @default(now())
 }
 

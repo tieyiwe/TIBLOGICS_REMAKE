@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { requireEntitledStudent } from "@/lib/learn/session";
+import { accessibleTrackIds, requireEntitledStudent } from "@/lib/learn/session";
 import { checkRateLimit } from "@/lib/require-admin";
 import { awardPoints, getTotalPoints } from "@/lib/learn/points";
 import { checkLevelUp } from "@/lib/learn/milestones";
@@ -27,10 +27,14 @@ export async function POST(req: NextRequest) {
   const day = validDay(parsed.data.day) ?? serverDay();
 
   try {
+    // The same tracks as the review page: a card of a track no longer open is
+    // never offered, so it must not count as left to do.
+    const open = await accessibleTrackIds(student.id);
+    const scope = open === "all" ? null : open;
     // Counted at MIN_FOR_COMPLETE answers, or on a light day once everything
     // on offer is done (fewer cards due than the minimum is not the
     // learner's fault).
-    const [{ answered }, status] = await Promise.all([reviewedRecently(student.id), reviewStatus(student.id)]);
+    const [{ answered }, status] = await Promise.all([reviewedRecently(student.id), reviewStatus(student.id, scope)]);
     const enough = answered > 0 && (answered >= MIN_FOR_COMPLETE || status.due === 0);
 
     let pointsAwarded = 0;

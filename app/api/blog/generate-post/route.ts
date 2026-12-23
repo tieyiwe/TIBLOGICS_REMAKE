@@ -1,3 +1,4 @@
+import { jsonObject } from "@/lib/http/body";
 import { staffAiLimit } from "@/lib/rate-limit";
 export const maxDuration = 120;
 import { translateArticleSoon } from "@/lib/i18n/sources/blog";
@@ -31,7 +32,7 @@ export async function POST(req: NextRequest) {
   if (slow) return slow;
 
   try {
-    const body = await req.json();
+    const body = await jsonObject(req);
     const { title, sourceUrl, source } = body;
 
     // Input validation with strict length limits
@@ -93,13 +94,10 @@ Use "advanced-tech" for frontier technology beyond AI software (chips and semico
       generated.content = sanitizeAiHtml(generated.content);
       // Enforce category whitelist
       if (!VALID_CATEGORIES.has(generated.category)) generated.category = "industry";
-    } catch {
-      generated = {
-        excerpt: `${title.slice(0, 155)} — a key development in AI worth knowing about.`,
-        content: `<p>${escapeAiText(title)}</p><h2>Overview</h2><p>This topic is rapidly evolving. Stay tuned for our full coverage.</p>`,
-        category: "industry",
-        tags: ["ai", "technology"],
-      };
+    } catch (err) {
+      // Nothing is saved: a made-up two-line stub used to be published here.
+      console.error("[blog/generate-post]", err instanceof Error ? err.message : err);
+      return NextResponse.json({ error: "The article could not be written. Nothing was published. Try again." }, { status: 502 });
     }
 
     const meta = CATEGORY_MAP[generated.category] ?? CATEGORY_MAP["industry"];

@@ -20,7 +20,7 @@ import { EDITORIAL_SPOTLIGHTS } from "@/lib/blog/content/spotlights";
 import { streamChat } from "@/lib/claude";
 import resend from "@/lib/resend";
 import { assignCoverImage } from "@/lib/blog-cover";
-import { requireAdmin, secretEquals } from "@/lib/require-admin";
+import { checkRateLimit, requirePermission, secretEquals } from "@/lib/require-admin";
 import { CURATED_ARTICLES as CURATED_BASE, renderSources } from "@/lib/blog/content/curated";
 import { CURATED_OCTOBER } from "@/lib/blog/content/curated-october";
 import { CURATED_MID_OCTOBER } from "@/lib/blog/content/curated-mid-october";
@@ -984,8 +984,17 @@ export async function GET(req: NextRequest) {
       secretEquals(bearer, cronSecret);
 
     if (!isCron) {
-      const staffErr = await requireAdmin();
-      if (staffErr) return staffErr;
+      // It publishes and spends on AI, so a view-only seat cannot start it (this
+      // is a GET, which the read/write gate lets through), nor can another
+      // site's link or image.
+      const denied = await requirePermission("blog:manage");
+      if (denied) return denied;
+      if (!["same-origin", "none", null].includes(req.headers.get("sec-fetch-site"))) {
+        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      }
+      if (!(await checkRateLimit("blog-refresh:staff", 10, 3_600_000))) {
+        return NextResponse.json({ error: "Started many times this hour. Please wait a little." }, { status: 429 });
+      }
     }
   }
 

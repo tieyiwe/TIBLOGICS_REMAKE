@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
-import { accessibleTrackIds, getStudent } from "@/lib/learn/session";
+import { accessibleTrackIds, requireMemberPage } from "@/lib/learn/session";
 import { getT } from "@/lib/i18n/server";
 import MasteryGrid from "@/components/learn/mastery/MasteryGrid";
 import MasteryDashboard from "@/components/learn/mastery/MasteryDashboard";
@@ -14,8 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 // "My mastery": every started track, module by module.
 export default async function MasteryPage() {
-  const student = await getStudent();
-  if (!student) redirect("/learn/login");
+  const student = await requireMemberPage();
   const [t, open] = await Promise.all([getT(), accessibleTrackIds(student.id)]);
   return (
     <div className="space-y-6">

@@ -64,7 +64,10 @@ export async function getMembership(studentId: string | null | undefined): Promi
       // An organization deal past its end date no longer opens anything.
       if (team) rows.push({ memberId: s.id, role: s.role as TeamRole, team, entitled: teamEntitled(team) && orgActive(readOrg(team.settings)), inGrace: teamInGrace(team) });
     }
-    rows.sort((a, b) => Number(b.entitled) - Number(a.entitled));
+    // An open team first; between two, the one they own (its owner page and
+    // billing were unreachable for an owner who also sits in another team).
+    const owns = (r: TeamMembership) => Number(r.team.ownerStudentId === studentId);
+    rows.sort((a, b) => Number(b.entitled) - Number(a.entitled) || owns(b) - owns(a));
     return rows[0] ?? null;
   } catch (err) {
     console.error("[learn/team] membership", err);

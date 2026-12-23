@@ -1,5 +1,7 @@
 import prisma from "@/lib/prisma";
 import { ensureCommunityTables } from "./db";
+import { lockedOutIds } from "@/lib/learn/account-status/mailable";
+import { hasTrackAccess } from "@/lib/learn/session";
 import { cohortEnded, cohortMemberRows, listCohorts, memberProgress, planModules } from "./cohorts";
 import { currentWeek, expectedPercent, nextSession, weekPlan } from "./shared";
 import { sendBehindNudge, sendReplyDigest, sendSessionReminder } from "./emails";
@@ -24,6 +26,15 @@ export interface CronReport {
   errors: string[];
 }
 
+/** Members who can still open the track and whose account is active: only they get the meeting link and the nudges. */
+async function reachable(cohortId: string, trackId: string) {
+  const rows = await cohortMemberRows(cohortId);
+  const locked = await lockedOutIds(rows.map((m) => m.studentId));
+  const out: typeof rows = [];
+  for (const m of rows) if (!locked.has(m.studentId) && (await hasTrackAccess(m.studentId, trackId))) out.push(m);
+  return out;
+}
+
 export async function runCommunityJobs(now = new Date()): Promise<CronReport> {
   await ensureCommunityTables();
   const report: CronReport = { reminders: 0, nudges: 0, digests: 0, errors: [] };
@@ -39,7 +50,7 @@ export async function runCommunityJobs(now = new Date()): Promise<CronReport> {
           UPDATE "Cohort" SET "remindedFor" = ${s.start}
           WHERE "id" = ${c.id} AND ("remindedFor" IS NULL OR "remindedFor" <> ${s.start})`;
         if (claimed > 0) {
-          for (const m of await cohortMemberRows(c.id)) {
+          for (const m of await reachable(c.id, c.trackId)) {
             try {
               await sendSessionReminder({ email: m.email, name: m.name, locale: m.locale }, c, s.start);
               report.reminders++;
@@ -57,7 +68,7 @@ export async function runCommunityJobs(now = new Date()): Promise<CronReport> {
     try {
       const week = currentWeek(c, now);
       if (week >= 2 && !cohortEnded(c, now)) {
-        const [mods, progress, members] = await Promise.all([planModules(c.trackId), memberProgress(c.id, c.trackId), cohortMemberRows(c.id)]);
+        const [mods, progress, members] = await Promise.all([planModules(c.trackId), memberProgress(c.id, c.trackId), reachable(c.id, c.trackId)]);
         const plan = weekPlan(c, mods);
         const expected = expectedPercent(plan, week, progress.total);
         for (const m of members) {
@@ -121,7 +132,9 @@ async function sendDigests(now: Date, errors: string[]): Promise<number> {
   for (const r of rows) byAuthor.set(r.authorId, [...(byAuthor.get(r.authorId) ?? []), r]);
 
   let sent = 0;
+  const locked = await lockedOutIds([...byAuthor.keys()]);
   for (const [authorId, threads] of byAuthor) {
+    if (locked.has(authorId)) continue;
     // Claim first: a concurrent run then finds lastDigestAt fresh and skips.
     const claimed = await prisma.$executeRaw`
       INSERT INTO "CommunityProfile" ("studentId", "lastDigestAt") VALUES (${authorId}, ${now})

@@ -1,3 +1,4 @@
+import { jsonObject } from "@/lib/http/body";
 import { NextRequest, NextResponse } from "next/server";
 import { communityGuard, fail, limited, str } from "@/lib/learn/community/api";
 import { deletePost, editPost, getPost, postingBlock, visibleThread } from "@/lib/learn/community/discussion";
@@ -11,7 +12,7 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
   if (g.error) return g.error;
   const { t, student } = g;
   const id = (await params).id;
-  const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
+  const body = (await jsonObject(req)) as Record<string, unknown>;
   const bodyMd = str(body.bodyMd);
   if (bodyMd.length < LIMITS.replyMin || bodyMd.length > LIMITS.bodyMax) {
     return fail(t, "community.err.bodyLength", 400, { min: LIMITS.replyMin, max: LIMITS.bodyMax });

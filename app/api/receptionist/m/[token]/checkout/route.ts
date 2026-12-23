@@ -1,3 +1,4 @@
+import { onlyOpenCheckout } from "@/lib/payments/guard";
 import { NextRequest, NextResponse } from "next/server";
 import stripe from "@/lib/stripe";
 import { clientIp } from "@/lib/client-ip";
@@ -68,6 +69,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ tok
       subscription_data: { metadata },
     });
     if (!session.url) throw new Error("Stripe did not return a checkout URL");
+    await onlyOpenCheckout(`receptionist:${bot.id}`, session.id);
     return NextResponse.json({ url: session.url });
   } catch (err) {
     console.error("[receptionist/checkout]", bot.id, err instanceof Error ? err.message : err);

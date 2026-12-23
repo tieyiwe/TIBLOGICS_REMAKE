@@ -40,6 +40,10 @@ export async function POST(req: NextRequest) {
   let runsLeft: number | null = null;
 
   if (deep) {
+    // A review that fails is not counted against the plan, so retries are capped here.
+    if (!(await checkRateLimit(`toolkit-deep:${student.id}`, 30, 60 * 60_000))) {
+      return NextResponse.json({ error: t("toolkit.api.slowDown") }, { status: 429 });
+    }
     const used = await runsUsed(student.id);
     if (used >= plan!.monthlyRuns) {
       return NextResponse.json({ error: t("toolkit.api.deepLimit", { n: plan!.monthlyRuns }) }, { status: 429 });

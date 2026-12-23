@@ -1,3 +1,4 @@
+import { jsonObject } from "@/lib/http/body";
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { canAccessTrack } from "@/lib/learn/session";
@@ -16,7 +17,7 @@ export async function POST(req: NextRequest) {
   const g = await communityGuard();
   if (g.error) return g.error;
   const { t, student, access } = g;
-  const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
+  const body = (await jsonObject(req)) as Record<string, unknown>;
 
   if (body.action === "optin") {
     const capstone = await prisma.capstone.findUnique({ where: { id: str(body.capstoneId, 64) }, select: { id: true, trackId: true } });

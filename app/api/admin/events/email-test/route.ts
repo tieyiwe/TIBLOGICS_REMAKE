@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { sendEventWelcomeEmail, sendEventRegistrationConfirmation } from "@/lib/resend";
+import { sendEventRegistrationConfirmation } from "@/lib/resend";
+import { sendEventWelcomeEmail } from "@/lib/events/emails";
+import { TRAINING_EVENT_SEED } from "@/lib/event-seeds";
 import { requireAdmin, checkRateLimit } from "@/lib/require-admin";
 
 export async function GET() {
@@ -44,12 +46,11 @@ export async function GET() {
 
   // Test 2: welcome email
   try {
-    await sendEventWelcomeEmail({
-      firstName: "Test",
-      email: to,
-      eventName: "AI Practical Training — June Cohort",
-      confirmationNumber: "ARFA-TEST-000000",
-    });
+    const seed = TRAINING_EVENT_SEED;
+    await sendEventWelcomeEmail(
+      { firstName: "Test", email: to, confirmationNumber: "ARFA-TEST-000000" },
+      { title: seed.title, slug: seed.slug, date: seed.date as Date, endDate: seed.endDate as Date, timeSlot: seed.timeSlot ?? null, timezone: "America/New_York", location: "Live on Zoom", zoomLink: null },
+    );
     results.welcomeEmail = `✓ sent to ${to}`;
   } catch (e) {
     results.welcomeEmail = `✗ FAILED: ${e instanceof Error ? e.message : String(e)}`;

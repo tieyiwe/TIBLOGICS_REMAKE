@@ -1,3 +1,4 @@
+import { jsonObject } from "@/lib/http/body";
 import { clientIp } from "@/lib/client-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { boundedObject } from "@/lib/validate/json";
@@ -13,7 +14,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const { event, page, sessionId, meta } = await req.json();
+    const { event, page, sessionId, meta } = await jsonObject(req);
     if (!event || typeof event !== "string") return NextResponse.json({ ok: true });
 
     await prisma.toolUsage.create({

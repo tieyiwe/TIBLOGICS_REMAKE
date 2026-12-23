@@ -1,5 +1,6 @@
 import { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
+import { lockedOutIds } from "@/lib/learn/account-status/mailable";
 import { ensureLiveTables } from "./db";
 import { listSessions } from "./sessions";
 import { sessionOver } from "./shared";
@@ -32,6 +33,12 @@ const COLUMN = {
   "1h": Prisma.sql`"reminded1For"`,
 } as const;
 
+/** The claimed learners an email may go to (not suspended, blocked or deleted). */
+async function mailable(rows: Claimed[]): Promise<Claimed[]> {
+  const locked = await lockedOutIds(rows.map((r) => r.studentId));
+  return rows.filter((r) => !locked.has(r.studentId));
+}
+
 async function claimReminders(sessionId: string, startsAt: Date, which: "24h" | "1h"): Promise<Claimed[]> {
   const col = COLUMN[which];
   return prisma.$queryRaw<Claimed[]>`
@@ -61,7 +68,7 @@ export async function runLiveJobs(now = new Date()): Promise<LiveCronReport> {
     if (until > 0 && until <= 24 * HOUR && s.status === "scheduled") {
       const which = until <= HOUR ? "1h" : "24h";
       try {
-        for (const m of await claimReminders(s.id, s.startsAt, which)) {
+        for (const m of await mailable(await claimReminders(s.id, s.startsAt, which))) {
           try {
             await sendReminder({ email: m.email, name: m.name, locale: m.locale }, s, which);
             if (which === "1h") report.reminders1h++;
@@ -84,7 +91,7 @@ export async function runLiveJobs(now = new Date()): Promise<LiveCronReport> {
           FROM "Student" st
           WHERE st."id" = r."studentId" AND r."sessionId" = ${s.id} AND r."status" = 'going' AND r."recordingSentFor" IS NULL
           RETURNING r."studentId", st."email", st."name", st."locale"`;
-        for (const m of claimed) {
+        for (const m of await mailable(claimed)) {
           const to: To = { email: m.email, name: m.name, locale: m.locale };
           try {
             await sendRecordingEmail(to, s);

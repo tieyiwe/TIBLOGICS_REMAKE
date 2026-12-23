@@ -58,49 +58,44 @@ export async function grantDownloadsForOrder(
       select: {
         token: true,
         expiresAt: true,
+        productId: true,
         product: {
           select: { name: true, deliveryType: true, fileName: true, fileFormat: true },
         },
       },
-    })
-    .catch(() => []);
+    });
 
-  if (existing.length > 0) {
-    return existing.map((g) => ({
-      productName: g.product.name,
-      token: g.token,
-      deliveryType: g.product.deliveryType as DeliveryType,
-      fileName: g.product.fileName,
-      fileFormat: g.product.fileFormat,
-      expiresAt: g.expiresAt,
-    }));
-  }
+  const kept: GrantedItem[] = existing.map((g) => ({
+    productName: g.product.name,
+    token: g.token,
+    deliveryType: g.product.deliveryType as DeliveryType,
+    fileName: g.product.fileName,
+    fileFormat: g.product.fileFormat,
+    expiresAt: g.expiresAt,
+  }));
 
   // Only the line items are needed to work out what to grant.
-  const order = await prisma.order
-    .findUnique({ where: { id: orderId }, select: { items: true } })
-    .catch(() => null);
-  if (!order) return [];
+  const order = await prisma.order.findUnique({ where: { id: orderId }, select: { items: true } });
+  if (!order) return kept;
 
   const items = Array.isArray(order.items)
     ? (order.items as unknown as Array<{ productId?: string }>)
     : [];
   const productIds = [...new Set(items.map((i) => i.productId).filter(Boolean) as string[])];
-  if (productIds.length === 0) return [];
+  if (productIds.length === 0) return kept;
 
   const products = await prisma.product
     .findMany({
-      where: { id: { in: productIds }, deliveryType: { not: "none" } },
+      where: { id: { in: productIds.filter((id) => !existing.some((g) => g.productId === id)) }, deliveryType: { not: "none" } },
       select: {
         id: true, slug: true, name: true, deliveryType: true,
         fileName: true, fileFormat: true, downloadDays: true, maxDownloads: true,
       },
-    })
-    .catch(() => []);
+    });
 
   // One insert per deliverable product, all in flight at once. Each keeps its
-  // own try/catch so a single failed grant still logs and is skipped rather
-  // than losing the rest of the order's downloads.
+  // own try/catch so the others still go through; a failure is then thrown, so
+  // Stripe retries and only the missing ones are created.
   const results = await Promise.all(
     products.map(async (product): Promise<GrantedItem | null> => {
       const expiresAt = new Date(Date.now() + product.downloadDays * 86_400_000);
@@ -130,7 +125,9 @@ export async function grantDownloadsForOrder(
       }
     }),
   );
-  return results.filter((g): g is GrantedItem => g !== null);
+  const made = results.filter((g): g is GrantedItem => g !== null);
+  if (made.length < products.length) throw new Error(`${products.length - made.length} download(s) of order ${orderId} not granted`);
+  return [...kept, ...made];
 }
 
 export type RedeemResult =

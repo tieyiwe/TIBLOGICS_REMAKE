@@ -1,3 +1,5 @@
+import { refusedWrite } from "@/lib/http/db-error";
+import { jsonObject } from "@/lib/http/body";
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requireAdmin } from "@/lib/require-admin";
@@ -23,7 +25,7 @@ export async function POST(req: NextRequest) {
   const unauth = await requireAdmin();
   if (unauth) return unauth;
   try {
-    const body = await req.json();
+    const body = await jsonObject(req);
     let week = cleanWeek(body?.week);
     if (!body?.week && Array.isArray(body?.days)) {
       const slots = cleanSlots(body?.slots);
@@ -47,7 +49,9 @@ export async function POST(req: NextRequest) {
       save("avail_slots", cleanSlots(Object.values(week).flat()).join(",")),
     ]);
     return NextResponse.json({ ok: true, ...(await getAvailability()) });
-  } catch {
+  } catch (err) {
+    const refused = refusedWrite(err);
+    if (refused) return refused;
     return NextResponse.json({ error: "Failed to save" }, { status: 500 });
   }
 }

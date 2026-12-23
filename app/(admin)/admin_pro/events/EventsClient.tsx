@@ -95,6 +95,15 @@ function CopyBtn({ text, label }: { text: string; label?: string }) {
   );
 }
 
+/** One date per weekly session, as the reminder email counts them (lib/events/emails.ts). */
+function sessionList(e: { date?: string | Date | null; endDate?: string | Date | null }) {
+  if (!e.date) return [];
+  const out = [new Date(e.date)];
+  const last = new Date(e.endDate ?? e.date).getTime();
+  while (out.length < 12 && out[out.length - 1].getTime() + 7 * 86_400_000 <= last) out.push(new Date(out[out.length - 1].getTime() + 7 * 86_400_000));
+  return out.map((d, i) => ({ n: i + 1, date: d.toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" }) }));
+}
+
 function StatusBadge({ status, onChange }: { status: string; onChange: (s: string) => void }) {
   const [open, setOpen] = useState(false);
   return (
@@ -343,11 +352,12 @@ export default function EventsClient({
   }
 
   async function updateRegGlobal(id: string, data: { status?: string; notes?: string }) {
-    await fetch("/api/admin/registrations", {
+    const res = await fetch("/api/admin/registrations", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id, ...data }),
-    });
+    }).catch(() => null);
+    if (!res?.ok) return void toast.error("Not saved", "Please try again.");
     setRegistrations(regs => regs.map(r => r.id === id ? { ...r, ...data } : r));
   }
 
@@ -355,14 +365,16 @@ export default function EventsClient({
     if (selectedRegIds.size === 0) return;
     setBulkUpdating(true);
     try {
-      await Promise.all([...selectedRegIds].map(id =>
+      const done = await Promise.all([...selectedRegIds].map(id =>
         fetch("/api/admin/registrations", {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ id, status }),
-        })
+        }).then(r => (r.ok ? id : null)).catch(() => null)
       ));
-      setRegistrations(regs => regs.map(r => selectedRegIds.has(r.id) ? { ...r, status } : r));
+      const ok = new Set(done.filter(Boolean));
+      setRegistrations(regs => regs.map(r => ok.has(r.id) ? { ...r, status } : r));
+      if (ok.size < done.length) toast.error(`${done.length - ok.size} not saved`, "Please try again.");
       setSelectedRegIds(new Set());
     } finally { setBulkUpdating(false); }
   }
@@ -503,11 +515,16 @@ export default function EventsClient({
         registrationOpen: form.registrationOpen, featured: form.featured,
         published: form.published,
       };
-      await fetch(editId ? `/api/admin/events/${editId}` : "/api/admin/events", {
+      const res = await fetch(editId ? `/api/admin/events/${editId}` : "/api/admin/events", {
         method: editId ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
-      });
+      }).catch(() => null);
+      if (!res?.ok) {
+        const d = await res?.json().catch(() => null);
+        toast.error("The event was not saved", d?.error ?? "Please try again.");
+        return;
+      }
       setShowModal(false);
       await loadEvents();
     } finally { setSaving(false); }
@@ -1670,8 +1687,8 @@ export default function EventsClient({
                   <label className="block font-dm font-semibold text-sm text-[var(--a-ink)] mb-2">Send to</label>
                   <div className="flex gap-2 flex-wrap">
                     {[
-                      { id: "all", label: "All registrants" },
-                      { id: "confirmed", label: "Confirmed only" },
+                      { id: "all", label: "Everyone (not cancelled)" },
+                      { id: "confirmed", label: "Paid or confirmed" },
                       { id: "pending", label: "Pending only" },
                     ].map(r => (
                       <button key={r.id} onClick={() => setMsgForm(f => ({ ...f, recipients: r.id }))}
@@ -1734,17 +1751,12 @@ export default function EventsClient({
               <div>
                 <label className="block font-dm font-semibold text-sm text-[var(--a-ink)] mb-2">Which session?</label>
                 <div className="flex flex-col gap-2">
-                  {[
-                    { n: 1, date: "June 27", topic: "AI Foundations" },
-                    { n: 2, date: "July 4",  topic: "AI in Your Work" },
-                    { n: 3, date: "July 11", topic: "Build Income with AI" },
-                    { n: 4, date: "July 18", topic: "AI Agents & Vibe Coding" },
-                  ].map(s => (
+                  {!reminderModal.date && <p className="font-dm text-xs text-[var(--a-ink-3)]">Set the event&apos;s date first.</p>}
+                  {sessionList(reminderModal).map(s => (
                     <label key={s.n} className={`flex items-center gap-3 px-3 py-2.5 rounded-[var(--a-radius-control)] border cursor-pointer transition-colors ${reminderSession === s.n ? "border-[var(--a-blue)] bg-[var(--a-info-bg)]" : "border-[var(--a-border)] hover:bg-[var(--a-surface-2)]"}`}>
                       <input type="radio" name="session" value={s.n} checked={reminderSession === s.n} onChange={() => setReminderSession(s.n)} className="text-[var(--a-blue)]" />
                       <div>
                         <span className="font-dm text-sm font-semibold text-[var(--a-ink)]">Session {s.n} · {s.date}</span>
-                        <span className="font-dm text-xs text-[var(--a-ink-3)] ml-2">{s.topic}</span>
                       </div>
                     </label>
                   ))}
@@ -1754,7 +1766,7 @@ export default function EventsClient({
                 <p className="font-dm text-sm text-center py-1">{reminderResult}</p>
               )}
               <div className="flex gap-3">
-                <button onClick={sendReminder} disabled={reminderSending}
+                <button onClick={sendReminder} disabled={reminderSending || !reminderModal.date}
                   className="flex-1 inline-flex items-center justify-center gap-2 bg-[var(--a-blue)] hover:bg-[var(--a-navy)] text-white font-dm font-semibold text-sm px-4 py-2.5 rounded-[var(--a-radius-control)] transition-colors disabled:opacity-50">
                   {reminderSending ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
                   {reminderSending ? "Sending…" : "Send Reminder"}

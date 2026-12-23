@@ -104,6 +104,7 @@ function ActionMenu({
     <div ref={ref} className="relative">
       <button
         onClick={() => setOpen((v) => !v)}
+        aria-label="More actions"
         className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-[var(--a-surface-2)] text-[var(--a-ink-3)]"
       >
         <MoreVertical size={15} />
@@ -260,8 +261,10 @@ function DetailPanel({
       });
       if (!res.ok) throw new Error();
       const updated = await res.json();
-      onUpdated({ ...appt, ...updated, zoomLink: meetingLink.trim() || null, status: "CONFIRMED", confirmedAt: new Date().toISOString() });
-      showToast("ok", "Appointment confirmed. Confirmation email sent to client.");
+      // The server creates the meeting when no link was typed: keep its link.
+      onUpdated({ ...appt, zoomLink: updated.meetingLink ?? null, status: "CONFIRMED", confirmedAt: new Date().toISOString() });
+      if (updated.emailed) showToast("ok", "Appointment confirmed. Confirmation email sent to client.");
+      else showToast("err", "Confirmed, but the email to the client failed. Use Resend.");
     } catch {
       showToast("err", "Failed to confirm appointment.");
     } finally {
@@ -351,9 +354,10 @@ function DetailPanel({
       const res = await fetch(`/api/admin/appointments/${appt.id}/confirm`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ meetingLink: appt.zoomLink, resendOnly: true }),
+        body: JSON.stringify({ resendOnly: true }),
       });
-      if (!res.ok) throw new Error();
+      const sent = await res.json().catch(() => null);
+      if (!res.ok || !sent?.emailed) throw new Error();
       showToast("ok", "Confirmation email resent to client.");
     } catch {
       showToast("err", "Failed to resend email.");
@@ -418,7 +422,7 @@ function DetailPanel({
           </div>
           <div className="flex items-center gap-3">
             <Badge label={appt.status} cls={STATUS_COLOR[appt.status] ?? "bg-gray-100 text-gray-500"} />
-            <button onClick={onClose} className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-[var(--a-surface-2)] text-[var(--a-ink-3)]">
+            <button onClick={onClose} aria-label="Close" className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-[var(--a-surface-2)] text-[var(--a-ink-3)]">
               <X size={16} />
             </button>
           </div>

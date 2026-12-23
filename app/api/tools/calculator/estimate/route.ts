@@ -1,3 +1,4 @@
+import { jsonObject } from "@/lib/http/body";
 import { clientIp } from "@/lib/client-ip";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -25,7 +26,7 @@ const Body = z.object({
 export async function POST(req: NextRequest) {
   let raw: unknown;
   try {
-    raw = await req.json();
+    raw = await jsonObject(req);
   } catch {
     raw = null;
   }

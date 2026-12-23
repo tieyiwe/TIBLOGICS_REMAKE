@@ -1,10 +1,12 @@
+import { jsonObject } from "@/lib/http/body";
+import { tameHtml } from "@/lib/html/tame";
 import { staffAiLimit } from "@/lib/rate-limit";
 export const maxDuration = 30;
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { streamChat } from "@/lib/claude";
 import { requirePermission } from "@/lib/require-admin";
-import { checkTargetUrl, safeFetch } from "@/lib/ssrf";
+import { checkTargetUrl, safeFetch, readTextLimited } from "@/lib/ssrf";
 
 /**
  * The lead's website as a URL we are willing to fetch, or null.
@@ -29,7 +31,7 @@ export async function POST(req: NextRequest) {
   const slow = await staffAiLimit("rex-scrape");
   if (slow) return slow;
 
-  const { leadId } = await req.json();
+  const { leadId } = await jsonObject(req);
   if (!leadId) return NextResponse.json({ error: "leadId required" }, { status: 400 });
 
   const lead = await prisma.agentLead.findUnique({ where: { id: leadId } });
@@ -51,7 +53,7 @@ export async function POST(req: NextRequest) {
         signal: AbortSignal.timeout(8000),
       });
       if (res.ok) {
-        const html = await res.text();
+        const html = tameHtml(await readTextLimited(res, 2_000_000));
         // Strip HTML tags and collapse whitespace
         pageText = html
           .replace(/<script[\s\S]*?<\/script>/gi, "")

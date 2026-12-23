@@ -271,10 +271,13 @@ export async function runOp(op: ContentOp): Promise<Record<string, unknown>> {
     case "track.delete": {
       const track = await prisma.learnTrack.findUnique({ where: { id: op.id }, select: { slug: true } });
       if (!track) throw new ContentError("Track not found", 404);
-      const [certs, progress] = await Promise.all([
+      const [bought, subs, certs, progress] = await Promise.all([
+        prisma.trackPurchase.count({ where: { trackId: op.id } }),
+        prisma.trackSubscription.count({ where: { trackId: op.id, status: { in: ["active", "trialing", "past_due", "comped"] } } }).catch(() => 0),
         prisma.learnCertificate.count({ where: { trackId: op.id } }),
         prisma.lessonProgress.count({ where: { lesson: { module: { trackId: op.id } } } }),
       ]);
+      if (bought + subs > 0) throw new ContentError(`${bought + subs} learner${bought + subs === 1 ? " has" : "s have"} paid for this track. Set it to draft instead: they keep their access.`, 409);
       if (certs > 0) throw new ContentError(`This track has issued ${certs} certificate${certs === 1 ? "" : "s"}, which would stop verifying. Set it to draft instead.`, 409);
       confirmOrThrow(op.confirm, { "lesson completions": progress }, "track");
       await prisma.learnTrack.delete({ where: { id: op.id } });

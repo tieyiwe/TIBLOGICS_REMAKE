@@ -49,8 +49,7 @@ const F = "pages.recs.fallback";
 
 const CATALOGUE: Item[] = [
   { id: "scanner", type: "tool", href: "/tools/scanner", name: `${F}.scanner`, tagline: `${F}.scannerTagline`, base: 2 },
-  { id: "advisor", type: "tool", href: "/tools/advisor", name: `${F}.advisor`, tagline: `${F}.advisorTagline`, base: 1.5 },
-  { id: "calculator", type: "tool", href: "/tools/calculator", name: `${R}.calculator`, tagline: `${R}.calculatorTagline`, base: 0.5 },
+  { id: "calculator", type: "tool", href: "/tools/calculator", name: `${R}.calculator`, tagline: `${R}.calculatorTagline`, base: 1.5 },
   { id: "discovery", type: "session", href: "/book", name: `${F}.discovery`, tagline: `${F}.discoveryTagline`, base: 1.8 },
   { id: "audit", type: "session", href: "/book", name: `${R}.audit`, tagline: `${R}.auditTagline`, base: 0.6 },
   { id: "strategy", type: "session", href: "/book", name: `${R}.strategy`, tagline: `${R}.strategyTagline`, base: 0.4 },

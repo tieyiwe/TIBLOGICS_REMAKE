@@ -1,3 +1,4 @@
+import { tameHtml } from "@/lib/html/tame";
 import { checkTargetUrl, readTextLimited, safeFetch } from "@/lib/ssrf";
 import { MAX_EXTRA_PAGES, MAX_SITE_TEXT, PAGE_MAX_BYTES, PAGE_TIMEOUT_MS } from "./config";
 
@@ -59,7 +60,8 @@ async function fetchHtml(url: URL, xml = false): Promise<Fetched | null> {
       res.body?.cancel().catch(() => {});
       return null;
     }
-    const html = await readTextLimited(res, PAGE_MAX_BYTES);
+    const raw = await readTextLimited(res, PAGE_MAX_BYTES);
+    const html = xml ? raw : tameHtml(raw);
     let final = url;
     try {
       if (res.url) final = new URL(res.url);

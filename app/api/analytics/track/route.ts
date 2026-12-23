@@ -1,3 +1,4 @@
+import { jsonObject } from "@/lib/http/body";
 import { NextRequest, NextResponse, after } from "next/server";
 import { randomUUID } from "crypto";
 import prisma from "@/lib/prisma";
@@ -66,7 +67,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const body = await req.json();
+    const body = await jsonObject(req);
     const rawPage = typeof body?.page === "string" ? body.page.slice(0, 500) : "";
     const sessionId = typeof body?.sessionId === "string" ? body.sessionId.slice(0, 64) : "";
     const beat = body?.beat;

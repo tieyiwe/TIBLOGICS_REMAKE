@@ -1,3 +1,4 @@
+import { jsonObject } from "@/lib/http/body";
 import { clientIp } from "@/lib/client-ip";
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
@@ -25,7 +26,7 @@ export async function POST(req: Request) {
   }
 
   try {
-    const { sessionId, messages } = await req.json();
+    const { sessionId, messages } = await jsonObject(req);
     if (typeof sessionId !== "string" || !SESSION_ID.test(sessionId) || !Array.isArray(messages)) {
       return NextResponse.json({ error: "Invalid" }, { status: 400 });
     }

@@ -40,9 +40,6 @@ export async function POST(req: NextRequest) {
   if (!(await checkRateLimit(`lab-run:${student.id}`, 20, 3_600_000))) {
     return NextResponse.json({ error: t("labs.api.sandboxRate") }, { status: 429 });
   }
-  if (!(await withinDailyAiBudget(student.id))) {
-    return NextResponse.json({ error: (await getT())("common.aiDailyLimit") }, { status: 429 });
-  }
 
   const parsed = bodyFor(t).safeParse(await req.json().catch(() => ({})));
   if (!parsed.success) {
@@ -93,6 +90,11 @@ export async function POST(req: NextRequest) {
     const runCount = attempt?.runCount ?? 0;
     if (runCount >= maxRuns) {
       return NextResponse.json({ error: t("labs.api.runsUsed", { n: maxRuns }), runsLeft: 0 }, { status: 429 });
+    }
+
+    // Counted last, once the request is one the AI will really answer.
+    if (!(await withinDailyAiBudget(student.id))) {
+      return NextResponse.json({ error: (await getT())("common.aiDailyLimit") }, { status: 429 });
     }
 
     const system = withYouth(

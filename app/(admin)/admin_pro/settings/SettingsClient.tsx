@@ -132,7 +132,7 @@ export default function SettingsClient() {
                 className="flex items-center gap-1.5 bg-[var(--a-info-bg)] text-[var(--a-blue)] text-sm font-dm px-3 py-1 rounded-full"
               >
                 {slot}
-                <button onClick={() => removeSlot(slot)} className="hover:text-red-500 transition-colors">
+                <button onClick={() => removeSlot(slot)} aria-label={`Remove ${slot}`} className="hover:text-red-500 transition-colors">
                   <X size={12} />
                 </button>
               </span>
@@ -215,6 +215,8 @@ export default function SettingsClient() {
               <span className="font-dm text-sm text-[var(--a-ink)]">{n.label}</span>
               <button
                 onClick={() => toggleNotif(n.id)}
+                role="switch"
+                aria-label={n.label}
                 className={`relative w-11 h-6 rounded-full transition-colors ${
                   toggles[n.id] ? "bg-[var(--a-blue)]" : "bg-[var(--a-border)]"
                 }`}
@@ -269,6 +271,7 @@ export default function SettingsClient() {
               />
               <button
                 onClick={() => setShowToken(v => !v)}
+                aria-label={showToken ? "Hide the token" : "Show the token"}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--a-ink-3)] hover:text-[var(--a-ink)]"
               >
                 {showToken ? <EyeOff size={15} /> : <Eye size={15} />}

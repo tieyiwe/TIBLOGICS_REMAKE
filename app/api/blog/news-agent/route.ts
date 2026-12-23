@@ -1,3 +1,4 @@
+import { jsonObject } from "@/lib/http/body";
 import { staffAiLimit } from "@/lib/rate-limit";
 export const maxDuration = 120;
 import { NextRequest, NextResponse } from "next/server";
@@ -60,7 +61,7 @@ export async function POST(req: NextRequest) {
   if (slow) return slow;
 
   try {
-    const { messages } = await req.json();
+    const { messages } = await jsonObject(req);
     if (!messages || !Array.isArray(messages)) {
       return NextResponse.json({ error: "Invalid messages" }, { status: 400 });
     }

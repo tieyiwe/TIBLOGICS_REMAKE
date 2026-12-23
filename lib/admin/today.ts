@@ -1,3 +1,4 @@
+import { TOOL_SALES, toolSalesReady } from "@/lib/payments/tool-sales";
 import { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
 
@@ -115,7 +116,7 @@ export async function getToday(): Promise<TodayData> {
   const in30 = new Date(todayStart.getTime() + 30 * DAY);
   const in7 = new Date(todayStart.getTime() + 7 * DAY);
 
-  const has = await present();
+  const [has, tools] = await Promise.all([present(), toolSalesReady()]);
 
   // 1. Revenue rows by day since the earlier of last month start / 14 days ago.
   const revenueQ = prisma.$queryRaw<Array<{ day: Date; cents: bigint | number }>>`
@@ -123,11 +124,12 @@ export async function getToday(): Promise<TodayData> {
       SELECT "createdAt" AS at, "total" AS cents FROM "Order"
         WHERE "status" IN ('paid','fulfilled') AND "createdAt" >= ${revFrom}
       UNION ALL
-      SELECT "createdAt", "price" FROM "EventRegistration" WHERE "status" = 'paid' AND "createdAt" >= ${revFrom}
+      SELECT "createdAt", "price" FROM "EventRegistration" WHERE ("status" = 'paid' OR ("status" = 'confirmed' AND "stripeSessionId" IS NOT NULL)) AND "createdAt" >= ${revFrom}
       UNION ALL
       SELECT "createdAt", "totalAmount" FROM "Appointment" WHERE "paymentStatus" = 'paid' AND "createdAt" >= ${revFrom}
-      ${has.Blueprint ? Prisma.sql`UNION ALL SELECT "paidAt", "amountPaid" FROM "Blueprint" WHERE "paidAt" >= ${revFrom}` : Prisma.empty}
+      ${has.Blueprint ? Prisma.sql`UNION ALL SELECT "paidAt", "amountPaid" FROM "Blueprint" WHERE "status" <> 'refunded' AND "paidAt" >= ${revFrom}` : Prisma.empty}
       ${has.TrackPurchase ? Prisma.sql`UNION ALL SELECT "createdAt", "amountCents" FROM "TrackPurchase" WHERE "createdAt" >= ${revFrom}` : Prisma.empty}
+      ${tools ? Prisma.sql`UNION ALL SELECT t.at, t.cents FROM (${TOOL_SALES}) t WHERE t.at >= ${revFrom}` : Prisma.empty}
     ) r GROUP BY 1`;
 
   // 2. Learn sign-ups by day (14 days).
@@ -166,7 +168,7 @@ export async function getToday(): Promise<TodayData> {
       ${has.SupportTicket ? Prisma.sql`(SELECT count(*) FROM "SupportTicket" WHERE "status" = 'open')` : Prisma.sql`0`} AS support_open,
       ${has.ScholarshipApplication ? Prisma.sql`(SELECT count(*) FROM "ScholarshipApplication" WHERE "status" = 'new')` : Prisma.sql`0`} AS scholarship_apps,
       ${has.Scholarship ? Prisma.sql`(SELECT count(*) FROM "Scholarship" WHERE "status" = 'draft')` : Prisma.sql`0`} AS scholarship_drafts,
-      ${has.ScholarshipDonation ? Prisma.sql`(SELECT coalesce(sum("amountCents"), 0) FROM "ScholarshipDonation" WHERE "createdAt" >= ${monthStart})` : Prisma.sql`0`} AS donations_mtd,
+      ${has.ScholarshipDonation ? Prisma.sql`(SELECT coalesce(sum("amountCents"), 0) FROM "ScholarshipDonation" WHERE to_jsonb("ScholarshipDonation")->>'refundedAt' IS NULL AND "createdAt" >= ${monthStart})` : Prisma.sql`0`} AS donations_mtd,
       ${has.ScholarshipDonation ? Prisma.sql`(SELECT count(*) FROM "ScholarshipDonation" WHERE "stage" = 'first' AND "frequency" = 'monthly' AND "canceledAt" IS NULL)` : Prisma.sql`0`} AS monthly_donors`;
 
   // 5. Upcoming appointments (next 30 days, capped).

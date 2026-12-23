@@ -329,27 +329,38 @@ export async function runYouthPauses(opts: { now?: Date; deadline?: number; hold
     const name = firstName(child.name);
     try {
       if (stage === "nudge") {
-        await createNotification({ studentId: child.studentId, kind: "nudge", title: t("learn.youth.nudge.title", { name }), body: t("learn.youth.nudge.body"), linkUrl: "/learn", linkLabel: t("learn.youth.nudge.cta") });
+        // The email first: it can fail, and a retry must not add a second notice.
         await arfaMailer.emails.send({
           to: child.email,
           subject: t("learn.youth.nudge.title", { name }),
           html: shell(t, esc(t("learn.youth.nudge.title", { name })), p(t("learn.youth.nudge.body")), { href: `${LEARN_SITE}/learn`, label: `${t("learn.youth.nudge.cta")} →` }),
         });
+        await createNotification({ studentId: child.studentId, kind: "nudge", title: t("learn.youth.nudge.title", { name }), body: t("learn.youth.nudge.body"), linkUrl: "/learn", linkLabel: t("learn.youth.nudge.cta") });
         nudges++;
       } else {
+        let told = 0;
+        let failed: unknown = null;
         for (const adult of await adultsOf(child)) {
-          const link = await createLoginLink(adult.email, `/portal?encourage=${child.studentId}`, ALERT_LINK_TTL);
-          await arfaMailer.emails.send({
-            to: adult.email,
-            subject: t("learn.email.youth.pause.subject", { name, days }),
-            html: shell(
-              t,
-              t("learn.email.youth.pause.title", { name: esc(name), days }),
-              p(t("learn.email.youth.pause.p1", { name: esc(name), days })) + p(t("learn.email.youth.pause.p2", { name: esc(name) })),
-              { href: link, label: `${t("learn.email.youth.pause.cta")} →` },
-            ),
-          });
+          try {
+            const link = await createLoginLink(adult.email, `/portal?encourage=${child.studentId}`, ALERT_LINK_TTL);
+            await arfaMailer.emails.send({
+              to: adult.email,
+              subject: t("learn.email.youth.pause.subject", { name, days }),
+              html: shell(
+                t,
+                t("learn.email.youth.pause.title", { name: esc(name), days }),
+                p(t("learn.email.youth.pause.p1", { name: esc(name), days })) + p(t("learn.email.youth.pause.p2", { name: esc(name) })),
+                { href: link, label: `${t("learn.email.youth.pause.cta")} →` },
+              ),
+            });
+            told++;
+          } catch (err) {
+            failed = err;
+          }
         }
+        // Tried again tomorrow only if nobody got it: the others would hear it twice.
+        if (!told && failed) throw failed;
+        if (failed) errors.push(`${row.id}: one adult not reached`);
         alerts++;
       }
     } catch (err) {

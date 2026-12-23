@@ -1,3 +1,5 @@
+import { refusedWrite } from "@/lib/http/db-error";
+import { jsonObject } from "@/lib/http/body";
 import { NextRequest, NextResponse } from "next/server";
 import { cleanCopy, cleanLine } from "@/lib/text/clean-copy";
 import { prisma } from "@/lib/prisma";
@@ -30,7 +32,7 @@ export async function POST(req: NextRequest) {
   if (authErr) return authErr;
 
   try {
-    const body = await req.json();
+    const body = await jsonObject(req);
     // A new collection is published (on the store) unless asked otherwise: "store.publish".
     if (body.published !== false) {
       const denied = await requirePermission("store.publish");
@@ -39,7 +41,7 @@ export async function POST(req: NextRequest) {
     const name = cleanLine(String(body.name ?? ""));
     if (!name) return NextResponse.json({ error: "Name is required" }, { status: 400 });
 
-    let base = slugify(body.slug || name) || `collection-${Date.now()}`;
+    let base = slugify(typeof body.slug === "string" && body.slug ? body.slug : name) || `collection-${Date.now()}`;
     // Every candidate (`base`, `base-1`, …) shares the `base` prefix, so one
     // query covers them all instead of a findUnique per attempt.
     const taken = new Set(
@@ -64,6 +66,8 @@ export async function POST(req: NextRequest) {
     revalidateShop();
     return NextResponse.json({ collection });
   } catch (err) {
+    const refused = refusedWrite(err);
+    if (refused) return refused;
     console.error("[admin/collections POST]", err);
     return NextResponse.json({ error: "Failed to create collection" }, { status: 500 });
   }

@@ -1,3 +1,5 @@
+import { SEAT_STATUSES } from "@/lib/events/statuses";
+import { readBody } from "@/lib/http/body";
 import { NextRequest, NextResponse } from "next/server";
 import { maskEmail } from "@/lib/log/redact";
 import prisma from "@/lib/prisma";
@@ -11,7 +13,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   if (unauth) return unauth;
 
   const { id } = await params;
-  const { subject, body, recipients } = await req.json();
+  const { subject, body, recipients } = await readBody<Record<string, unknown>>(req);
 
   if (typeof subject !== "string" || !subject.trim() || subject.length > 300) {
     return NextResponse.json({ error: "subject required (max 300 chars)" }, { status: 400 });
@@ -23,11 +25,13 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   const event = await prisma.event.findUnique({ where: { id }, select: { slug: true, title: true } });
   if (!event) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
-  let where: Record<string, unknown> = { eventSlug: event.slug };
-  if (recipients === "confirmed") where = { ...where, status: "confirmed" };
-  if (recipients === "pending") where = { ...where, status: "pending" };
-
-  const regs = await prisma.eventRegistration.findMany({ where, select: { email: true, firstName: true } });
+  // "Confirmed" means everyone holding a seat (paid online or confirmed by
+  // hand); nobody who cancelled or was refunded is ever written to.
+  const status =
+    recipients === "confirmed" ? { in: SEAT_STATUSES } : recipients === "pending" ? "pending" : { notIn: ["cancelled", "refunded"] };
+  const found = await prisma.eventRegistration.findMany({ where: { eventSlug: event.slug, status }, select: { email: true, firstName: true } });
+  // One email per address, however many times it registered.
+  const regs = [...new Map(found.filter((r) => r.email.includes("@")).map((r) => [r.email.toLowerCase(), r])).values()];
   if (regs.length === 0) return NextResponse.json({ sent: 0, error: "No matching participants" });
 
   // `body` is staff-composed rich text and stays as HTML on purpose. The

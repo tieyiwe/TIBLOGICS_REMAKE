@@ -1,3 +1,5 @@
+import { requirePermission } from "@/lib/require-admin";
+import { auditFromRequest } from "@/lib/admin/audit";
 import { NextRequest, NextResponse } from "next/server";
 import { jsonBody } from "@/lib/growth/content-auth";
 import { actor, requireAcquireAdmin } from "@/lib/growth/acquire/admin";
@@ -14,7 +16,15 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   const b = await jsonBody(req);
   const by = await actor();
   try {
-    if (b?.action === "approve") return NextResponse.json(await approveReward(id, by));
+    if (b?.action === "approve") {
+      // Approving gives free academy access: the owner's decision, not part
+      // of the growth role, and recorded.
+      const owner = await requirePermission("*");
+      if (owner) return owner;
+      const result = await approveReward(id, by);
+      await auditFromRequest("learn.referral.approve", { type: "referral_reward", id, label: by }, null);
+      return NextResponse.json(result);
+    }
     if (b?.action === "reject") {
       await rejectReward(id, by, typeof b.note === "string" ? b.note : null);
       return NextResponse.json({ status: "rejected" });

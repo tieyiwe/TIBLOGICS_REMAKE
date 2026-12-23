@@ -197,7 +197,7 @@ export async function examResults(f: { trackId?: string | null; outcome?: string
     },
   });
   const now = Date.now();
-  let rows: ExamResultRow[] = sessions.map((s) => ({
+  const all: ExamResultRow[] = sessions.map((s) => ({
     id: s.id,
     studentId: s.studentId,
     name: s.student.name,
@@ -210,12 +210,14 @@ export async function examResults(f: { trackId?: string | null; outcome?: string
     score: s.score,
     outcome: outcomeOf(s, s.finalExam.distinctionScore, now),
   }));
-  if (f.outcome && (OUTCOMES as string[]).includes(f.outcome)) {
-    rows = rows.filter((r) => (f.outcome === "passed" ? r.outcome === "passed" || r.outcome === "distinction" : r.outcome === f.outcome));
-  }
+  // Pass rates are over every attempt: after "Passed" only, each track read 100%.
+  const rows =
+    f.outcome && (OUTCOMES as string[]).includes(f.outcome)
+      ? all.filter((r) => (f.outcome === "passed" ? r.outcome === "passed" || r.outcome === "distinction" : r.outcome === f.outcome))
+      : all;
 
   const stats = new Map<string, ExamTrackStats & { learnerSet: Set<string>; passSet: Set<string>; scoreSum: number; scored: number }>();
-  for (const r of rows) {
+  for (const r of all) {
     const s = stats.get(r.trackId) ?? { trackId: r.trackId, trackTitle: r.trackTitle, attempts: 0, learners: 0, passed: 0, passRate: null, averageScore: null, learnerSet: new Set(), passSet: new Set(), scoreSum: 0, scored: 0 };
     s.attempts++;
     s.learnerSet.add(r.studentId);

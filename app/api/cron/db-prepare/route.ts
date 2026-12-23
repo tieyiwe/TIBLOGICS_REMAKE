@@ -26,6 +26,8 @@ const STEPS: Array<[string, () => Promise<unknown>]> = [
   ["lib/promotions/db", () => import("@/lib/promotions/db").then((m) => m.ensurePromotionTables())],
   ["lib/monitor/db", () => import("@/lib/monitor/db").then((m) => m.ensureMonitorTables())],
   ["lib/payments/sale-alert", () => import("@/lib/payments/sale-alert").then((m) => m.ensureSaleAlertTable())],
+  ["lib/payments/guard", () => import("@/lib/payments/guard").then((m) => m.ensurePaymentGuardTables())],
+  ["lib/newsletter/db", () => import("@/lib/newsletter/db").then((m) => m.ensureNewsletterSendTable())],
   ["lib/scanner/db", () => import("@/lib/scanner/db").then((m) => m.ensureScannerColumns())],
   ["lib/booking/db", () => import("@/lib/booking/db").then((m) => m.ensureBookingColumns())],
   ["lib/analytics/db", () => import("@/lib/analytics/db").then((m) => m.ensureAnalyticsTables())],

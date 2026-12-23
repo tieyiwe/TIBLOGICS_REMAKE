@@ -1,3 +1,4 @@
+import { jsonObject } from "@/lib/http/body";
 import { staffAiLimit } from "@/lib/rate-limit";
 export const maxDuration = 60;
 import { NextRequest, NextResponse } from "next/server";
@@ -52,7 +53,7 @@ export async function POST(req: NextRequest) {
   if (slow) return slow;
 
   try {
-    const { instructions, location, industry, count = 8 } = await req.json();
+    const { instructions, location, industry, count = 8 } = await jsonObject(req);
 
     if (!location?.trim()) {
       return NextResponse.json({ error: "Location is required" }, { status: 400 });

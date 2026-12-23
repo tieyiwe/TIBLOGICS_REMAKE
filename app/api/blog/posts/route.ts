@@ -1,3 +1,5 @@
+import { refusedWrite } from "@/lib/http/db-error";
+import { jsonObject } from "@/lib/http/body";
 import { sanitizeTranslatedHtml } from "@/lib/i18n/sanitize-html";
 import { setFeaturedPin } from "@/lib/blog/featured";
 import { translateArticleSoon } from "@/lib/i18n/sources/blog";
@@ -93,8 +95,11 @@ export async function POST(req: NextRequest) {
   if (unauth) return unauth;
 
   try {
-    const body = await req.json();
-    const baseSlug = slugify(body.title);
+    const body = await jsonObject(req);
+    if (typeof body.title !== "string" || !body.title.trim() || typeof body.content !== "string") {
+      return NextResponse.json({ error: "A title and the article text are required." }, { status: 400 });
+    }
+    const baseSlug = slugify(body.title) || `article-${Date.now()}`;
     // Every candidate (`baseSlug`, `baseSlug-1`, …) shares the prefix, so one
     // query covers them all instead of a findUnique per attempt.
     const taken = new Set(
@@ -140,6 +145,8 @@ export async function POST(req: NextRequest) {
     indexNowSoon(INDEXNOW_SECTIONS.article(post.slug));
     return NextResponse.json({ post }, { status: 201 });
   } catch (err) {
+    const refused = refusedWrite(err);
+    if (refused) return refused;
     console.error("Blog POST error:", err);
     return NextResponse.json({ error: "Failed to create post" }, { status: 500 });
   }

@@ -14,6 +14,7 @@
 //      again by themselves; saving settings ends the pause at once).
 //   6. Send: WhatsApp template (next lesson, streak) or the email.
 import prisma from "@/lib/prisma";
+import { lockedOutIds } from "@/lib/learn/account-status/mailable";
 import { ensureReminderTables } from "./db";
 import { IGNORED_LIMIT, PAUSE_DAYS, localMidnight, reminderDue, type ReminderLanguage } from "./shared";
 import { sendReminderTemplate, whatsappConfigured } from "./whatsapp";
@@ -77,7 +78,9 @@ export async function runReminders(now = new Date()): Promise<ReminderReport> {
     },
   });
 
+  const locked = await lockedOutIds(prefs.map((p) => p.studentId));
   for (const pref of prefs) {
+    if (locked.has(pref.studentId)) continue; // suspended, blocked or deleted
     const useWhatsapp = wa && pref.whatsappOn && !!pref.phoneE164 && !!pref.consentAt && !pref.optedOutAt;
     const channel = useWhatsapp ? "whatsapp" : pref.emailOn ? "email" : null;
     if (!channel) continue;

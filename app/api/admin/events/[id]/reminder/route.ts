@@ -1,6 +1,8 @@
+import { readBody } from "@/lib/http/body";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { sendSessionReminder } from "@/lib/resend";
+import { sendSessionReminder, sessionDates } from "@/lib/events/emails";
+import { SEAT_STATUSES } from "@/lib/events/statuses";
 import { requireAdmin } from "@/lib/require-admin";
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -10,16 +12,17 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   if (unauth) return unauth;
 
   const { id } = await params;
-  const { sessionNumber } = await req.json();
-  if (![1, 2, 3, 4].includes(sessionNumber)) {
-    return NextResponse.json({ error: "sessionNumber must be 1–4" }, { status: 400 });
-  }
-
+  const sessionNumber = Number((await readBody<{ sessionNumber: number }>(req)).sessionNumber);
   const event = await prisma.event.findUnique({ where: { id } });
   if (!event) return NextResponse.json({ error: "Event not found" }, { status: 404 });
+  const dates = sessionDates(event);
+  if (!dates.length) return NextResponse.json({ error: "Set the event's date first." }, { status: 400 });
+  if (!Number.isInteger(sessionNumber) || sessionNumber < 1 || sessionNumber > dates.length) {
+    return NextResponse.json({ error: `This event has ${dates.length} session${dates.length === 1 ? "" : "s"}.` }, { status: 400 });
+  }
 
   const registrations = await prisma.eventRegistration.findMany({
-    where: { eventSlug: event.slug, status: "paid" },
+    where: { eventSlug: event.slug, status: { in: SEAT_STATUSES } },
   });
 
   if (registrations.length === 0) {
@@ -32,13 +35,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
 
   for (const reg of registrations) {
     try {
-      await sendSessionReminder({
-        firstName: reg.firstName,
-        email: reg.email,
-        sessionNumber,
-        zoomLink: event.zoomLink ?? undefined,
-        eventName: event.title,
-      });
+      await sendSessionReminder(reg, event, sessionNumber);
       sent++;
     } catch (err) {
       failed++;

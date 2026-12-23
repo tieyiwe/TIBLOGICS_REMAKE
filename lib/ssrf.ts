@@ -20,7 +20,7 @@ import dns from "dns";
 import http from "http";
 import https from "https";
 import zlib from "zlib";
-import { Readable } from "stream";
+import { pipeline, Readable } from "stream";
 import { isIP } from "net";
 
 export type BlockReason =
@@ -298,11 +298,14 @@ function pinnedFetch(url: URL, init: RequestInit): Promise<Response> {
         // fetch() decompressed bodies itself; so does this (the header stays,
         // the scanner reports it).
         const enc = String(res.headers["content-encoding"] ?? "").toLowerCase();
-        const body: NodeJS.ReadableStream =
-          enc === "gzip" || enc === "x-gzip" ? res.pipe(zlib.createGunzip())
-          : enc === "br" ? res.pipe(zlib.createBrotliDecompress())
-          : enc === "deflate" ? res.pipe(zlib.createInflate())
-          : res;
+        const unzip =
+          enc === "gzip" || enc === "x-gzip" ? zlib.createGunzip()
+          : enc === "br" ? zlib.createBrotliDecompress()
+          : enc === "deflate" ? zlib.createInflate()
+          : null;
+        // pipeline, not pipe: when the site stalls and the timeout ends the
+        // connection, the reader is told. With pipe it waited forever.
+        const body: NodeJS.ReadableStream = unzip ? pipeline(res, unzip, () => {}) : res;
         const status = res.statusCode ?? 502;
         const noBody = status === 204 || status === 304 || (init.method ?? "GET").toUpperCase() === "HEAD";
         const out = new Response(noBody ? null : (Readable.toWeb(body as Readable) as unknown as ReadableStream), { status: status < 200 ? 502 : status, headers: h });

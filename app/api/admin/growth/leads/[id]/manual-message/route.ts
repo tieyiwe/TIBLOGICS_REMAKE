@@ -1,3 +1,4 @@
+import { jsonObject } from "@/lib/http/body";
 import { safeErrorMessage } from "@/lib/admin/safe-error";
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
@@ -20,7 +21,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
   const { id } = await ctx.params;
   const lead = await prisma.growthLead.findUnique({ where: { id } });
   if (!lead) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  const { channel } = ((await req.json().catch(() => ({}))) ?? {}) as { channel?: string };
+  const { channel } = ((await jsonObject(req)) ?? {}) as { channel?: string };
   if (channel !== "whatsapp" && channel !== "linkedin") return NextResponse.json({ error: "channel must be whatsapp or linkedin" }, { status: 400 });
   const cfg = outreachConfig();
   const bookingUrl = utm("/book", "manual-outreach", lead.id, channel);

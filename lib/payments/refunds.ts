@@ -1,3 +1,6 @@
+import { SEAT_STATUSES } from "@/lib/events/statuses";
+import { markReversed } from "@/lib/payments/guard";
+import { ensureScholarshipTables } from "@/lib/learn/scholarship/db";
 import type Stripe from "stripe";
 import prisma from "@/lib/prisma";
 import stripe from "@/lib/stripe";
@@ -33,12 +36,15 @@ export async function handleChargeReversal(kind: Kind, charge: Stripe.Charge): P
   const invoiceId = (charge as unknown as { invoice?: string | { id: string } | null }).invoice;
   const invId = typeof invoiceId === "string" ? invoiceId : invoiceId?.id ?? null;
   if (invId) {
-    const invoice = await stripe.invoices.retrieve(invId).catch(() => null);
+    const invoice = await stripe.invoices.retrieve(invId);
     const raw = invoice as unknown as { subscription?: string | { id: string } | null; parent?: { subscription_details?: { subscription?: string } } } | null;
     const subId =
       (typeof raw?.subscription === "string" ? raw.subscription : raw?.subscription?.id) ?? raw?.parent?.subscription_details?.subscription ?? null;
     if (subId && kind === "dispute") {
-      await stripe.subscriptions.cancel(subId).catch((err) => console.error("[refunds] cancel subscription", subId, err instanceof Error ? err.message : err));
+      // Already ended is fine; any other failure throws, so Stripe sends the
+      // event again instead of an alert that says "cancelled" when it is not.
+      const sub = await stripe.subscriptions.retrieve(subId);
+      if (sub.status !== "canceled") await stripe.subscriptions.cancel(subId);
       done.push(`Subscription ${subId} cancelled (the cancellation removes access).`);
     } else if (subId) {
       done.push(`Subscription ${subId} payment refunded. Access is unchanged: cancel the subscription in Stripe if it should end.`);
@@ -47,17 +53,21 @@ export async function handleChargeReversal(kind: Kind, charge: Stripe.Charge): P
 
   // A one-time checkout.
   const session = pi
-    ? (await stripe.checkout.sessions.list({ payment_intent: pi, limit: 1 }).catch(() => null))?.data[0] ?? null
+    ? (await stripe.checkout.sessions.list({ payment_intent: pi, limit: 1 })).data[0] ?? null
     : null;
   if (session && session.mode === "payment") {
     const sid = session.id;
+    // First, so nothing below can be undone by the buyer reopening the link.
+    await markReversed(sid, kind);
     const tracks = await prisma.trackPurchase.deleteMany({ where: { OR: [{ stripeSessionId: sid }, ...(pi ? [{ stripePaymentIntent: pi }] : [])] } });
     if (tracks.count) done.push(`${tracks.count} track purchase(s) removed (lifetime access ended).`);
+    // A scholarship track paid in part: the award's slot is free again.
+    await prisma.scholarshipTrack.deleteMany({ where: { stripeSessionId: sid } }).catch(() => ({ count: 0 }));
     const sponsor = await prisma.youthSponsorship.updateMany({ where: { stripeSessionId: sid }, data: { status: "refunded" } }).catch(() => ({ count: 0 }));
     if (sponsor.count) done.push("Youth sponsorship marked refunded.");
     const orders = await prisma.order.updateMany({ where: { stripeSessionId: sid, status: { in: ["paid", "fulfilled"] } }, data: { status: "refunded" } });
     if (orders.count) done.push("Store order marked refunded (downloads stop).");
-    const regs = await prisma.eventRegistration.updateMany({ where: { stripeSessionId: sid, status: "paid" }, data: { status: "refunded" } });
+    const regs = await prisma.eventRegistration.updateMany({ where: { stripeSessionId: sid, status: { in: SEAT_STATUSES } }, data: { status: "refunded" } });
     if (regs.count) done.push(`${regs.count} event seat(s) marked refunded.`);
     const appts = await prisma.appointment.updateMany({ where: { stripeSessionId: sid }, data: { paymentStatus: "refunded", status: "CANCELLED" } });
     if (appts.count) done.push("Appointment cancelled.");
@@ -71,9 +81,17 @@ export async function handleChargeReversal(kind: Kind, charge: Stripe.Charge): P
     if (kits.count) done.push("AI Policy Kit closed.");
     const plans = await import("@/lib/calculator/plan").then((m) => m.refundPlan(sid)).catch(() => 0);
     if (plans) done.push("Calculator Full Plan ended.");
-    const agent = await import("@/lib/agent-ready/service").then((m) => m.refundAgentSession(sid, charge.amount_refunded ?? charge.amount)).catch(() => null);
+    const agent = await import("@/lib/agent-ready/service").then((m) => m.refundAgentSession(sid, kind === "dispute" ? charge.amount : charge.amount_refunded));
     if (agent) done.push(agent);
   }
+
+  // Scholarship gifts leave the totals (a renewal is found by its invoice).
+  const gifts = await ensureScholarshipTables()
+    .then(() => prisma.scholarshipDonation.updateMany({
+      where: { refundedAt: null, OR: [...(session ? [{ stripeSessionId: session.id }] : []), ...(invId ? [{ stripeInvoiceId: invId }] : [])] },
+      data: { refundedAt: new Date() },
+    }));
+  if (gifts.count) done.push("Scholarship gift taken off the totals.");
 
   const amount = `${(charge.amount / 100).toFixed(2)} ${charge.currency.toUpperCase()}`;
   const who = charge.billing_details?.email ?? (session?.customer_details?.email ?? "unknown");

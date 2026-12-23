@@ -1,3 +1,5 @@
+import { SEAT_STATUSES } from "@/lib/events/statuses";
+import { isReversed } from "@/lib/payments/guard";
 import { headers } from "next/headers";
 import { maskEmail } from "@/lib/log/redact";
 import prisma from "@/lib/prisma";
@@ -283,6 +285,17 @@ export async function POST(req: Request) {
               if (full.status === "active" || full.status === "trialing") {
                 await completePendingEnrollment(studentId, { kind: "monthly", track: session.metadata?.trackSlug || null });
               }
+              // Referral: this plan carries the welcome coupon too, so the
+              // referrer earns their reward here as well (idempotent).
+              if (full.status === "active") {
+                await recordReferralPayment({
+                  studentId,
+                  kind: "subscription",
+                  amountCents: session.amount_total,
+                  payerEmail: session.customer_details?.email ?? session.customer_email,
+                  customerId: typeof session.customer === "string" ? session.customer : session.customer?.id ?? null,
+                });
+              }
             })
             .catch((err) => {
               console.error("[stripe/webhook] track monthly activation FAILED, asking Stripe to retry", err);
@@ -420,6 +433,8 @@ async function handleTrackPurchase(session: Stripe.Checkout.Session) {
 // conditional update before any stock, email or meeting is touched.
 async function fulfillOneTimePurchases(session: Stripe.Checkout.Session) {
   if (session.payment_status !== "paid" && session.payment_status !== "no_payment_required") return;
+  // Refunded before a late retry of this event: it stays taken back.
+  if (await isReversed(session.id)) return;
   const appointmentId = session.metadata?.appointmentId;
   const registrationId = session.metadata?.registrationId;
   const orderId = session.metadata?.orderId;
@@ -539,7 +554,7 @@ async function fulfillOneTimePurchases(session: Stripe.Checkout.Session) {
     // "cancelled" too: a buyer who pressed Back on Stripe (which cancels the
     // registration) and then paid on the still-open checkout gets their seat.
     const claimedReg = await prisma.eventRegistration.updateMany({
-      where: { id: registrationId, status: { in: ["pending", "cancelled"] } },
+      where: { id: registrationId, status: { in: ["pending", "waitlisted", "cancelled"] } },
       data: { status: "paid", stripeSessionId: session.id },
     });
     if (claimedReg.count === 0) {
@@ -560,15 +575,16 @@ async function fulfillOneTimePurchases(session: Stripe.Checkout.Session) {
     // checked before checkout): tell sales when an event ends up overbooked.
     const reg = await prisma.eventRegistration.findUnique({ where: { id: registrationId }, select: { eventSlug: true, eventName: true } });
     if (reg) {
-      const ev = await prisma.event.findUnique({ where: { slug: reg.eventSlug }, select: { capacity: true } }).catch(() => null);
-      if (ev?.capacity) {
-        const seats = await prisma.eventRegistration.count({ where: { eventSlug: reg.eventSlug, status: "paid" } });
-        if (seats > ev.capacity) {
+      const ev = await prisma.event.findUnique({ where: { slug: reg.eventSlug }, select: { capacity: true, spots: true } }).catch(() => null);
+      const limit = ev?.spots ?? ev?.capacity;
+      if (limit) {
+        const seats = await prisma.eventRegistration.count({ where: { eventSlug: reg.eventSlug, status: { in: SEAT_STATUSES } } });
+        if (seats > limit) {
           const { sendSalesAlertEmail } = await import("@/lib/resend");
           const safe = (v: string) => v.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
           await sendSalesAlertEmail(
             `⚠️ Overbooked: ${reg.eventName}`,
-            `<p>${safe(reg.eventName)} now has <strong>${seats} paid seats for ${ev.capacity}</strong>: two buyers paid for the last seats at the same time.</p><p>Add a seat or offer a refund or a later date.</p>`,
+            `<p>${safe(reg.eventName)} now has <strong>${seats} paid seats for ${limit}</strong>: two buyers paid for the last seats at the same time.</p><p>Add a seat or offer a refund or a later date.</p>`,
           ).catch((err) => console.error("[stripe/webhook] overbooking alert", err instanceof Error ? err.message : err));
         }
       }
@@ -629,6 +645,7 @@ async function fulfillOneTimePurchases(session: Stripe.Checkout.Session) {
  * the payment and claims its record once, so calling it twice is harmless.
  */
 async function fulfilPaidProducts(session: Stripe.Checkout.Session): Promise<void> {
+  if (await isReversed(session.id)) return;
   // ── Automation Blueprint (one-time) ──────────────────────────────────
   if (session.metadata?.product === BLUEPRINT_PRODUCT && session.metadata.blueprintId) {
     await markBlueprintPaid(session.metadata.blueprintId, session);

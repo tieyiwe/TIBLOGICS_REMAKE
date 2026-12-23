@@ -1,4 +1,5 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { SEAT_STATUSES } from "@/lib/events/statuses";
 import prisma from "@/lib/prisma";
 import { TRAINING_EVENT_SLUG } from "@/lib/event-seeds";
 import ConfirmedPage from "./ConfirmedPage";
@@ -32,8 +33,12 @@ export default async function EventConfirmedPage({ params, searchParams }: Props
       }).catch(() => null)
     : null;
 
+  // Nothing booked under that number: the event page, not a false "confirmed".
+  if (!registration) redirect(`/events/${slug}`);
+
   return (
     <ConfirmedPage
+      state={SEAT_STATUSES.includes(registration.status) ? "confirmed" : "waiting"}
       eventSlug={slug}
       eventTitle={event.title}
       eventDate={event.date?.toISOString() ?? null}
@@ -42,8 +47,8 @@ export default async function EventConfirmedPage({ params, searchParams }: Props
       eventPrice={event.price}
       eventCurrency={event.currency}
       eventUrl={`${SITE_URL}/events/${slug}`}
-      confirmationNumber={conf ?? null}
-      firstName={registration?.firstName ?? null}
+      confirmationNumber={registration.confirmationNumber}
+      firstName={registration.firstName}
     />
   );
 }

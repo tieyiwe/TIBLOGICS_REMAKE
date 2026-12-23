@@ -1,3 +1,4 @@
+import { onlyOpenCheckout } from "@/lib/payments/guard";
 import { randomUUID } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
@@ -92,6 +93,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ tok
       payment_intent_data: { metadata },
     });
     if (!session.url) throw new Error("Stripe did not return a checkout URL");
+    await onlyOpenCheckout(`ai-answers:${source.id}`, session.id);
     await prisma.answerCheck.update({ where: { id }, data: { stripeSessionId: session.id, updatedAt: new Date() } });
     return NextResponse.json({ url: session.url });
   } catch (err) {

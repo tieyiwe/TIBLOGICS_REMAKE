@@ -1,3 +1,4 @@
+import { isReversed } from "@/lib/payments/guard";
 import type Stripe from "stripe";
 import prisma from "@/lib/prisma";
 import { normEmail } from "@/lib/growth/outreach/normalize";
@@ -53,6 +54,8 @@ export async function markReportPaid(leadId: string, session: Stripe.Checkout.Se
   const paid = session.payment_status === "paid" || (session.status === "complete" && session.payment_status === "no_payment_required");
   if (!paid) return false;
   if (session.metadata?.leadId !== leadId) return false;
+  // Refunded or disputed: reopening the paid link must not unlock it again.
+  if (await isReversed(session.id)) return false;
   return unlock(leadId, "paid", {
     amountPaid: session.amount_total ?? 0,
     stripeSessionId: session.id,

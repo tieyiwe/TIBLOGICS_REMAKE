@@ -1,3 +1,4 @@
+import { jsonObject } from "@/lib/http/body";
 import { clientIp } from "@/lib/client-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { getT } from "@/lib/i18n/server";
@@ -38,7 +39,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const body = await req.json();
+    const body = await jsonObject(req);
     const { firstName, lastName, email, phone, company, service, description, budget, timeline, tiboAssisted, aiSummary } = body;
 
     // Validate required fields
@@ -121,10 +122,10 @@ async function sendClientConfirmation(data: { firstName: string; lastName: strin
     </div>
     <div style="padding:40px 32px;">
       <h2 style="color:#0D1B2A;font-size:22px;margin:0 0 8px;">Hey ${safeFirst}! We got it 👋</h2>
-      <p style="color:#3A4A5C;font-size:15px;line-height:1.7;margin:0 0 24px;">Your project details have been received. We'll be in touch within <strong>1–2 business days</strong> with next steps.</p>
+      <p style="color:#3A4A5C;font-size:15px;line-height:1.7;margin:0 0 24px;">Your project details have been received. We'll be in touch within <strong>one business day</strong> with next steps.</p>
       <div style="background:#F4F7FB;border-radius:12px;padding:20px 24px;margin-bottom:28px;border-left:4px solid #F47C20;">
         <p style="margin:0 0 8px;font-size:13px;color:#7A8FA6;text-transform:uppercase;letter-spacing:0.5px;font-weight:600;">Your Request Summary</p>
-        <p style="margin:0;font-size:14px;color:#3A4A5C;line-height:1.6;">${safeService ? "We have your project details and will reply within one business day." : ""}</p>
+        <p style="margin:0;font-size:14px;color:#3A4A5C;line-height:1.6;">${safeService ? `Service: ${safeService}` : ""}</p>
       </div>
     </div>
     <div style="background:#F4F7FB;padding:20px 32px;text-align:center;">
@@ -153,7 +154,7 @@ async function sendTeamNotification(data: { firstName: string; lastName: string;
         ${data.tiboAssisted ? `<p><strong>Tibo Assisted:</strong> Yes ✨</p>` : ""}
         <p><strong>Description:</strong></p><p style="color:#3A4A5C;">${escapeHtml(data.description)}</p>
       </div>
-      <p><a href="${process.env.NEXT_PUBLIC_APP_URL ?? "https://tiblogics.com"}/admin/service-requests" style="color:#F47C20;">View in Admin →</a></p>
+      <p><a href="${process.env.NEXT_PUBLIC_APP_URL ?? "https://tiblogics.com"}/admin_pro/service-requests" style="color:#F47C20;">View in Admin →</a></p>
     </div>`,
   }).catch(() => {});
 }

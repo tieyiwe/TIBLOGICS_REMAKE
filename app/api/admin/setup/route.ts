@@ -1,3 +1,4 @@
+import { jsonObject } from "@/lib/http/body";
 import { OWNER_EMAIL } from "@/lib/auth";
 import { clientIp } from "@/lib/client-ip";
 import { NextRequest, NextResponse } from "next/server";
@@ -49,7 +50,7 @@ export async function POST(req: NextRequest) {
     );
   }
   try {
-    const { password } = await req.json();
+    const { password } = await jsonObject(req);
 
     if (typeof password !== "string" || password.length < 8 || password.length > 200) {
       return NextResponse.json(
@@ -100,7 +101,7 @@ export async function DELETE(req: NextRequest) {
   }
 
   try {
-    const { password, resetToken } = await req.json().catch(() => ({}));
+    const { password, resetToken } = await jsonObject(req);
 
     // Check reset token first (for production recovery). Constant-time: a
     // correct token here wipes the admin password with no session at all.

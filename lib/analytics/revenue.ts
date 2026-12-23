@@ -35,9 +35,11 @@ export const LINES: Record<string, string> = {
   blueprints: "AI Blueprints",
   calculator_plans: "Calculator Full Plans",
   agent_ready: "AI Agent Readiness",
+  ai_answers: "AI Answer Tracker",
+  ai_policies: "AI Policy Kits",
 };
 
-const OPTIONAL = ["TrackPurchase", "TrackSubscription", "YouthSponsorship", "ScholarshipDonation", "Blueprint", "TouchAttribution", "LearnTrack", "CalculatorPass", "AgentReadyScan"] as const;
+const OPTIONAL = ["TrackPurchase", "TrackSubscription", "YouthSponsorship", "ScholarshipDonation", "Blueprint", "TouchAttribution", "LearnTrack", "CalculatorPass", "AgentReadyScan", "AnswerCheck", "AiPolicy"] as const;
 
 async function present(): Promise<Record<string, boolean>> {
   const rows = await prisma.$queryRawUnsafe<Array<{ t: string; ok: boolean }>>(
@@ -63,27 +65,31 @@ function revSql(has: Record<string, boolean>): string {
   const parts = [
     `SELECT 'store' AS line, o."createdAt" AS at, o."total"::bigint AS cents, lower(o."email") AS buyer, 'order' AS kind, o."id" AS ref, NULL::text AS product FROM "Order" o WHERE o."status" IN ('paid','fulfilled')`,
     `SELECT 'bookings', a."createdAt", a."totalAmount"::bigint, lower(a."email"), 'appointment', a."id", a."serviceType" FROM "Appointment" a WHERE a."paymentStatus" = 'paid'`,
-    `SELECT 'events', e."createdAt", e."price"::bigint, lower(e."email"), 'event_registration', e."id", e."eventName" FROM "EventRegistration" e WHERE e."status" = 'paid'`,
+    `SELECT 'events', e."createdAt", e."price"::bigint, lower(e."email"), 'event_registration', e."id", e."eventName" FROM "EventRegistration" e WHERE (e."status" = 'paid' OR (e."status" = 'confirmed' AND e."stripeSessionId" IS NOT NULL))`,
     `SELECT 'scanner_reports', COALESCE(l."unlockedAt", l."createdAt"), COALESCE(l."amountPaid", 0)::bigint, lower(l."email"), 'scanner', l."id", 'Website scanner full report' FROM "ScannerLead" l WHERE l."unlockSource" = 'paid'`,
     `SELECT 'arfa_plans', ls."createdAt", ${PLANS.monthly.amount}::bigint, ls."studentId", 'learn_subscription_checkout', ls."studentId", 'ARFA all-tracks monthly plan' FROM "LearnSubscription" ls WHERE ls."stripeSubscriptionId" IS NOT NULL`,
   ];
   if (has.TrackPurchase)
     parts.push(
-      `SELECT 'arfa_tracks', tp."createdAt", tp."amountCents"::bigint, tp."studentId", 'track_checkout', tp."studentId" || ':' || tp."trackId", ${has.LearnTrack ? `(SELECT t."title" FROM "LearnTrack" t WHERE t."id" = tp."trackId")` : `tp."trackId"`} FROM "TrackPurchase" tp`,
+      `SELECT 'arfa_tracks', tp."createdAt", tp."amountCents"::bigint, tp."studentId", 'track_checkout', tp."studentId" || ':' || tp."trackId", ${has.LearnTrack ? `(SELECT t."title" FROM "LearnTrack" t WHERE t."id" = tp."trackId")` : `tp."trackId"`} FROM "TrackPurchase" tp WHERE true${has.YouthSponsorship ? ` AND NOT EXISTS (SELECT 1 FROM "YouthSponsorship" y WHERE y."stripeSessionId" = tp."stripeSessionId")` : ""}`,
     );
   if (has.TrackSubscription && monthly)
     parts.push(
-      `SELECT 'arfa_plans', ts."createdAt", COALESCE(p.c, 0)::bigint, ts."studentId", 'track_checkout', ts."studentId" || ':' || ts."trackId", COALESCE(t."title", 'Track') || ' monthly' FROM "TrackSubscription" ts LEFT JOIN "LearnTrack" t ON t."id" = ts."trackId" LEFT JOIN (VALUES ${monthly}) AS p(slug, c) ON p.slug = t."slug"`,
+      `SELECT 'arfa_plans', ts."createdAt", COALESCE(p.c, 0)::bigint, ts."studentId", 'track_checkout', ts."studentId" || ':' || ts."trackId", COALESCE(t."title", 'Track') || ' monthly' FROM "TrackSubscription" ts LEFT JOIN "LearnTrack" t ON t."id" = ts."trackId" LEFT JOIN (VALUES ${monthly}) AS p(slug, c) ON p.slug = t."slug" WHERE true${has.YouthSponsorship ? ` AND NOT EXISTS (SELECT 1 FROM "YouthSponsorship" y WHERE y."plan" = 'monthly' AND y."childStudentId" = ts."studentId" AND y."lane" = t."slug")` : ""}`,
     );
   if (has.YouthSponsorship)
-    parts.push(`SELECT 'youth', y."createdAt", y."amountCents"::bigint, lower(y."sponsorEmail"), 'youth_sponsor', y."id", 'AI-Empowered Youth (' || y."plan" || ')' FROM "YouthSponsorship" y WHERE y."status" <> 'checkout'`);
+    parts.push(`SELECT 'youth', y."createdAt", y."amountCents"::bigint, lower(y."sponsorEmail"), 'youth_sponsor', y."id", 'AI-Empowered Youth (' || y."plan" || ')' FROM "YouthSponsorship" y WHERE y."status" IN ('awaiting_consent','active','canceled')`);
   if (has.ScholarshipDonation)
-    parts.push(`SELECT 'donations', d."createdAt", d."amountCents"::bigint, lower(d."email"), 'donation', d."stripeSessionId", 'Scholarship donation (' || d."frequency" || ')' FROM "ScholarshipDonation" d`);
-  if (has.Blueprint) parts.push(`SELECT 'blueprints', b."paidAt", b."amountPaid"::bigint, lower(b."email"), 'blueprint', b."id", 'AI Blueprint' FROM "Blueprint" b WHERE b."paidAt" IS NOT NULL`);
+    parts.push(`SELECT 'donations', d."createdAt", d."amountCents"::bigint, lower(d."email"), 'donation', d."stripeSessionId", 'Scholarship donation (' || d."frequency" || ')' FROM "ScholarshipDonation" d WHERE to_jsonb(d)->>'refundedAt' IS NULL`);
+  if (has.Blueprint) parts.push(`SELECT 'blueprints', b."paidAt", b."amountPaid"::bigint, lower(b."email"), 'blueprint', b."id", 'AI Blueprint' FROM "Blueprint" b WHERE b."paidAt" IS NOT NULL AND b."status" <> 'refunded'`);
   if (has.CalculatorPass)
     parts.push(`SELECT 'calculator_plans', cp."paidAt", cp."amountPaid"::bigint, lower(cp."email"), 'calculator_plan', cp."id", 'AI Product Cost Calculator Full Plan' FROM "CalculatorPass" cp WHERE cp."status" = 'paid' AND cp."paidAt" IS NOT NULL`);
   if (has.AgentReadyScan)
     parts.push(`SELECT 'agent_ready', ar."paidAt", ar."amountPaid"::bigint, lower(ar."email"), 'agent-ready', ar."id", CASE WHEN ${has.AgentReadyScanSession ? `ar."scanSessionId" IS NOT NULL` : "false"} THEN 'AI Agent Readiness scan' WHEN ar."tier" = 'kit' THEN 'AI Agent Readiness fix kit' ELSE 'AI Agent Readiness report' END FROM "AgentReadyScan" ar WHERE ar."amountPaid" > 0 AND ar."paidAt" IS NOT NULL`);
+  if (has.AnswerCheck)
+    parts.push(`SELECT 'ai_answers', ac."paidAt", ac."amountPaid"::bigint, lower(ac."email"), 'ai-answers', ac."id", 'AI Answer Tracker full report' FROM "AnswerCheck" ac WHERE ac."amountPaid" > 0 AND ac."status" <> 'refunded' AND ac."paidAt" IS NOT NULL`);
+  if (has.AiPolicy)
+    parts.push(`SELECT 'ai_policies', po."paidAt", po."amountPaid"::bigint, lower(po."email"), 'ai-policy', po."id", 'AI Policy Kit' FROM "AiPolicy" po WHERE po."amountPaid" > 0 AND po."status" <> 'refunded' AND po."paidAt" IS NOT NULL`);
   return parts.join("\n UNION ALL ");
 }
 

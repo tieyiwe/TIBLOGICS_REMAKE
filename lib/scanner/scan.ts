@@ -1,3 +1,4 @@
+import { tameHtml } from "@/lib/html/tame";
 import { checkTargetUrl, safeFetch, readTextLimited, BLOCK_MESSAGES, SsrfBlockedError } from "@/lib/ssrf";
 import { probeSecurity } from "./security";
 import { audit, type AuditResult, type Signals } from "@/lib/scanner/audit";
@@ -90,7 +91,7 @@ export async function scanSite(raw: string, timeoutMs = 20_000, opts: { extra?: 
 
     const ttfb = Math.round(performance.now() - start);
     // Capped read (not res.text()): an endless body would exhaust memory.
-    const html = (await readTextLimited(res, 3_000_000)).slice(0, 900_000);
+    const html = tameHtml((await readTextLimited(res, 3_000_000)).slice(0, 900_000));
     const totalTime = Math.round(performance.now() - start);
 
     const encoding = res.headers.get("content-encoding") ?? "";

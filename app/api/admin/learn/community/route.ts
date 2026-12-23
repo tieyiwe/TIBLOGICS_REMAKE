@@ -1,3 +1,4 @@
+import { jsonObject } from "@/lib/http/body";
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requirePermission } from "@/lib/require-admin";
@@ -16,7 +17,7 @@ export async function POST(req: NextRequest) {
   const authErr = await requirePermission("events");
   if (authErr) return authErr;
   await ensureCommunityTables();
-  const b = (await req.json().catch(() => ({}))) as Record<string, unknown>;
+  const b = (await jsonObject(req)) as Record<string, unknown>;
   const s = (v: unknown, max = 64) => (typeof v === "string" ? v.trim().slice(0, max) : "");
   const targetType = b.targetType === "thread" ? "thread" : b.targetType === "post" ? "post" : null;
   const targetId = s(b.targetId);

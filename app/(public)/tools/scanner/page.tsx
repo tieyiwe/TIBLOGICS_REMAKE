@@ -18,7 +18,7 @@ import { useLocale, useT } from "@/lib/i18n/client";
 /** Progress messages: tools.scanner.stage.0 … 5. */
 const SCAN_STAGES = 6;
 
-interface Limit {
+interface Limit { target: string;
   domain: string;
   resetAt: string;
   price: string | null;
@@ -92,7 +92,7 @@ export default function ScannerPage() {
       });
       const data = await res.json().catch(() => ({}));
       if (res.status === 402 && data?.code === "limit") {
-        setLimit({ domain: data.domain, resetAt: data.resetAt, price: data.price, message: data.error });
+        setLimit({ target, domain: data.domain, resetAt: data.resetAt, price: data.price, message: data.error });
         return;
       }
       if (!res.ok) throw new Error(typeof data?.error === "string" && data.error ? data.error : t("tools.scanner.failed"));
@@ -174,7 +174,7 @@ export default function ScannerPage() {
               {limit.price && (
                 <button
                   type="button" disabled={buying}
-                  onClick={() => { setBuying(true); void runScan(url || limit.domain, true); }}
+                  onClick={() => { setBuying(true); void runScan(limit.target, true); }}
                   className="btn-primary justify-center rounded-xl px-5 py-3" data-testid="limit-buy" data-track="cta-buy-scan-report"
                 >
                   {buying ? <Loader2 size={16} className="animate-spin" /> : <Lock size={16} aria-hidden />} {t("tools.sr.limit.buy", { price: limit.price })}

@@ -1,3 +1,7 @@
+import { trackMonthlyCents } from "@/lib/learn/track-monthly";
+import { monitorPricing } from "@/lib/monitor/config";
+import { priceCents as receptionistPriceCents } from "@/lib/receptionist/config";
+import { TOOL_SALES, toolSalesReady } from "@/lib/payments/tool-sales";
 import { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import { PLANS } from "@/lib/payments/provider";
@@ -86,7 +90,7 @@ async function tablesPresent(names: string[]): Promise<Record<string, boolean>> 
   return Object.fromEntries(rows.map((r) => [r.t, r.ok]));
 }
 
-const OPTIONAL = ["Blueprint", "TrackPurchase", "Team", "ToolkitSubscription", "AiUsage", "LearnSubscription"];
+const OPTIONAL = ["Blueprint", "TrackPurchase", "Team", "ToolkitSubscription", "AiUsage", "LearnSubscription", "TrackSubscription", "MonitorSubscription", "ReceptionistBot"];
 
 // ── Platform income ──────────────────────────────────────────────────────────
 
@@ -99,6 +103,7 @@ export interface MonthAmount {
 
 /** One-time Stripe-backed income per source and month, USD cents. */
 async function platformOneTime(from: Date, to: Date, s: FinanceSettings, has: Record<string, boolean>): Promise<MonthAmount[]> {
+  const tools = await toolSalesReady();
   const rows = await prisma.$queryRaw<Array<{ src: string; m: string; cur: string; cents: bigint; n: number }>>`
     SELECT src, to_char(date_trunc('month', at), 'YYYY-MM') AS m, upper(cur) AS cur, COALESCE(SUM(c), 0)::bigint AS cents, COUNT(*)::int AS n FROM (
       SELECT 'store' AS src, "createdAt" AS at, "total" AS c, "currency" AS cur FROM "Order"
@@ -107,9 +112,10 @@ async function platformOneTime(from: Date, to: Date, s: FinanceSettings, has: Re
         WHERE "status" = 'paid' AND "createdAt" >= ${from} AND "createdAt" < ${to}
       UNION ALL SELECT 'bookings', "createdAt", "totalAmount", 'USD' FROM "Appointment"
         WHERE "paymentStatus" = 'paid' AND "createdAt" >= ${from} AND "createdAt" < ${to}
-      ${has.Blueprint ? Prisma.sql`UNION ALL SELECT 'blueprints', "paidAt", "amountPaid", 'USD' FROM "Blueprint" WHERE "paidAt" >= ${from} AND "paidAt" < ${to}` : Prisma.empty}
+      ${has.Blueprint ? Prisma.sql`UNION ALL SELECT 'blueprints', "paidAt", "amountPaid", 'USD' FROM "Blueprint" WHERE "status" <> 'refunded' AND "paidAt" >= ${from} AND "paidAt" < ${to}` : Prisma.empty}
       ${has.TrackPurchase ? Prisma.sql`UNION ALL SELECT 'tracks', "createdAt", "amountCents", "currency" FROM "TrackPurchase" WHERE "createdAt" >= ${from} AND "createdAt" < ${to}` : Prisma.empty}
-    ) x GROUP BY 1, 2, 3`;
+      ${tools ? Prisma.sql`UNION ALL SELECT t.src, t.at, t.cents, 'USD' FROM (${TOOL_SALES}) t WHERE t.at >= ${from} AND t.at < ${to}` : Prisma.empty}
+    ) x WHERE c > 0 GROUP BY 1, 2, 3`;
   const out = new Map<string, MonthAmount>();
   for (const r of rows) {
     const k = `${r.src}|${r.m}`;
@@ -196,6 +202,30 @@ async function platformSubscriptions(months: string[], has: Record<string, boole
       if (count) out.push({ key: "toolkit", month: m, cents, count });
     }
   }
+  // Plans with one price each: tracks sold monthly, Monitor, Receptionist.
+  const flat = (key: string, rows: Array<SubRow & { cents: number }>) => {
+    for (const m of months) {
+      const on = rows.filter((r) => r.cents > 0 && activeInMonth(r, m, now));
+      if (on.length) out.push({ key, month: m, cents: on.reduce((n, r) => n + r.cents, 0), count: on.length });
+    }
+  };
+  if (has.TrackSubscription) {
+    const [subs, tracks] = await Promise.all([
+      prisma.trackSubscription.findMany({ select: { trackId: true, status: true, createdAt: true, updatedAt: true } }),
+      prisma.learnTrack.findMany({ select: { id: true, slug: true } }),
+    ]);
+    const slug = new Map(tracks.map((t) => [t.id, t.slug]));
+    flat("track_subs", subs.map((s) => ({ ...s, plan: "", cents: trackMonthlyCents(slug.get(s.trackId)) ?? 0 })));
+  }
+  if (has.MonitorSubscription) {
+    const subs = await prisma.monitorSubscription.findMany({ where: { stripeSubscriptionId: { not: null } }, select: { status: true, createdAt: true, updatedAt: true } });
+    const cents = monitorPricing()?.amount ?? 0;
+    flat("monitor", subs.map((s) => ({ ...s, plan: "", cents })));
+  }
+  if (has.ReceptionistBot) {
+    const bots = await prisma.receptionistBot.findMany({ where: { stripeSubscriptionId: { not: null } }, select: { subscriptionStatus: true, activatedAt: true, createdAt: true, updatedAt: true } });
+    flat("receptionist", bots.map((b) => ({ plan: "", status: b.subscriptionStatus ?? "", createdAt: b.activatedAt ?? b.createdAt, updatedAt: b.updatedAt, cents: receptionistPriceCents() })));
+  }
   return out;
 }
 
@@ -210,7 +240,8 @@ export async function currentMrr() {
   const learn = by("learn_subs");
   const team = by("team_seats");
   const toolkit = by("toolkit");
-  return { learn, team, toolkit, retainers: retainerCents, total: learn + team + toolkit + retainerCents };
+  const other = by("track_subs") + by("monitor") + by("receptionist");
+  return { learn, team, toolkit, other, retainers: retainerCents, total: learn + team + toolkit + other + retainerCents };
 }
 
 // ── Automatic expenses ───────────────────────────────────────────────────────
@@ -235,7 +266,7 @@ function stripeFees(income: MonthAmount[], s: FinanceSettings): Map<string, numb
 
 // ── Recurring expenses ───────────────────────────────────────────────────────
 
-function occurrence(startKey: string, interval: string, i: number): string {
+export function occurrence(startKey: string, interval: string, i: number): string {
   return addMonths(startKey, interval === "annual" ? 12 * i : i);
 }
 
@@ -603,17 +634,19 @@ export function expenseRow(r: ExpenseDb): ExpenseRow {
 /** Individual platform payments in a date range, newest first. */
 async function platformIncomeRows(from: Date, to: Date, s: FinanceSettings, limit: number): Promise<IncomeRow[]> {
   const has = await tablesPresent(OPTIONAL);
+  const tools = await toolSalesReady();
   const rows = await prisma.$queryRaw<Array<{ src: string; id: string; at: Date; c: number; cur: string; who: string | null; what: string | null }>>`
     SELECT * FROM (
       SELECT 'store' AS src, "id", "createdAt" AS at, "total" AS c, "currency" AS cur, COALESCE("customerName", "email") AS who, 'Store order' AS what
         FROM "Order" WHERE "status" IN ('paid', 'fulfilled') AND "createdAt" >= ${from} AND "createdAt" < ${to}
       UNION ALL SELECT 'events', "id", "createdAt", "price", "currency", trim("firstName" || ' ' || "lastName"), "eventName"
-        FROM "EventRegistration" WHERE "status" = 'paid' AND "createdAt" >= ${from} AND "createdAt" < ${to}
+        FROM "EventRegistration" WHERE ("status" = 'paid' OR ("status" = 'confirmed' AND "stripeSessionId" IS NOT NULL)) AND "createdAt" >= ${from} AND "createdAt" < ${to}
       UNION ALL SELECT 'bookings', "id", "createdAt", "totalAmount", 'USD', trim("firstName" || ' ' || "lastName"), "serviceType"
         FROM "Appointment" WHERE "paymentStatus" = 'paid' AND "createdAt" >= ${from} AND "createdAt" < ${to}
-      ${has.Blueprint ? Prisma.sql`UNION ALL SELECT 'blueprints', "id", "paidAt", "amountPaid", 'USD', "name", 'Automation Blueprint' FROM "Blueprint" WHERE "paidAt" >= ${from} AND "paidAt" < ${to}` : Prisma.empty}
+      ${has.Blueprint ? Prisma.sql`UNION ALL SELECT 'blueprints', "id", "paidAt", "amountPaid", 'USD', "name", 'Automation Blueprint' FROM "Blueprint" WHERE "status" <> 'refunded' AND "paidAt" >= ${from} AND "paidAt" < ${to}` : Prisma.empty}
       ${has.TrackPurchase ? Prisma.sql`UNION ALL SELECT 'tracks', "id", "createdAt", "amountCents", "currency", NULL, 'Track purchase' FROM "TrackPurchase" WHERE "createdAt" >= ${from} AND "createdAt" < ${to}` : Prisma.empty}
-    ) x ORDER BY at DESC LIMIT ${limit}`;
+      ${tools ? Prisma.sql`UNION ALL SELECT t.src, t."id", t.at, t.cents, 'USD', t.who, t.what FROM (${TOOL_SALES}) t WHERE t.at >= ${from} AND t.at < ${to}` : Prisma.empty}
+    ) x WHERE c > 0 ORDER BY at DESC LIMIT ${limit}`;
   return rows.map((r) => {
     const cur = (r.cur || "USD").toUpperCase();
     const fx = rateFor(cur, s);

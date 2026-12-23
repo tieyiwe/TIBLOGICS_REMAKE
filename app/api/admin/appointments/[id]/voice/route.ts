@@ -1,3 +1,4 @@
+import { jsonObject } from "@/lib/http/body";
 import { staffAiLimit } from "@/lib/rate-limit";
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
@@ -21,7 +22,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const { id } = await params;
 
   try {
-    const { transcript, source = "session" } = await req.json();
+    const { transcript, source = "session" } = await jsonObject(req);
     if (!transcript || typeof transcript !== "string" || transcript.trim().length < 10) {
       return NextResponse.json({ error: "Transcript too short" }, { status: 400 });
     }

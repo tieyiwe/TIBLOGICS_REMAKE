@@ -1,3 +1,4 @@
+import { jsonObject } from "@/lib/http/body";
 import { clientIp } from "@/lib/client-ip";
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
@@ -15,7 +16,7 @@ export async function POST(req: NextRequest) {
   if (!(await checkRateLimit(`blueprint-link:${ip}`, 5, 3_600_000))) {
     return NextResponse.json({ error: t("tools.api.rateLimit") }, { status: 429 });
   }
-  const { email } = await req.json().catch(() => ({}));
+  const { email } = await jsonObject(req);
   if (!isValidEmail(email)) return NextResponse.json({ error: t("tools.api.invalidEmail") }, { status: 400 });
   const clean = email.trim().toLowerCase();
 

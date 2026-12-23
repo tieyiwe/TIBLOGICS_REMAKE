@@ -18,13 +18,15 @@ export async function markLessonComplete(studentId: string, lessonId: string) {
   });
   if (!lesson) return { ok: false as const, error: "Lesson not found" };
 
-  await prisma.lessonProgress
-    .upsert({
+  // A failed save is an error: it used to answer "done" and lose the lesson.
+  const save = () =>
+    prisma.lessonProgress.upsert({
       where: { studentId_lessonId: { studentId, lessonId } },
       create: { studentId, lessonId },
       update: {}, // keep the original completedAt
-    })
-    .catch(() => {});
+    });
+  // Two taps at once can collide on the same new row: the second try finds it.
+  await save().catch(save);
 
   // Awarding points and looking up the next lesson share no data — the second
   // only needs `lesson`, which is already in hand.

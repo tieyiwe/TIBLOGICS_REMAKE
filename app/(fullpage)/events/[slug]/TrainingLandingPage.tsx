@@ -9,7 +9,8 @@ interface Props {
   eventTitle: string;
   eventDescription: string;
   startDate: string;
-  spots: number;   // live spotsLeft = totalSpots - paidCount
+  spots: number | null;   // seats left; null = no limit set, nothing shown
+  totalSpots: number | null;
   price: number;       // in cents, e.g. 84900 = $849
   currency: string;
   location: string;
@@ -917,7 +918,7 @@ function RegistrationForm({ eventSlug, eventTitle, price, currency, location, pr
 
 // ─── Main Component ───────────────────────────────────────────────────────────
 export default function TrainingLandingPage({
-  eventSlug, eventTitle, eventDescription, startDate, spots,
+  eventSlug, eventTitle, eventDescription, startDate, spots, totalSpots,
   price, currency, location, timeSlot,
   stripeLink, registrationOpen, content, comingSoon = false,
   paymentResult, confirmationNumber,
@@ -1344,7 +1345,7 @@ export default function TrainingLandingPage({
                   🔔 Waitlist open — limited early-bird spots
                 </span>
               </div>
-            ) : spots > 0 ? (
+            ) : spots == null ? null : spots > 0 ? (
               <div style={{ marginTop:"24px", display:"inline-flex", flexDirection:"column", alignItems:"center", gap:"10px" }}>
                 <div style={{
                   display:"inline-flex", alignItems:"center", gap:"10px",
@@ -1362,7 +1363,7 @@ export default function TrainingLandingPage({
                   <div style={{
                     height:"100%", borderRadius:"10px",
                     background: spots <= 5 ? "linear-gradient(90deg,#EF4444,#F87171)" : "linear-gradient(90deg,#F47C4C,#F9A738)",
-                    width:`${Math.max(4, Math.round((spots / 30) * 100))}%`,
+                    width:`${Math.max(4, Math.round((spots / Math.max(1, totalSpots ?? spots)) * 100))}%`,
                     transition:"width .6s ease",
                   }} />
                 </div>

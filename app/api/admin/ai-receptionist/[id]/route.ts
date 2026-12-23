@@ -1,3 +1,4 @@
+import { jsonObject } from "@/lib/http/body";
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requirePermission } from "@/lib/require-admin";
@@ -15,7 +16,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   const denied = await requirePermission("*");
   if (denied) return denied;
   const { id } = await params;
-  const body = await req.json().catch(() => ({}));
+  const body = await jsonObject(req);
   if (body?.action !== "new-link") return NextResponse.json({ error: "Unknown action" }, { status: 400 });
   await ensureReceptionistTables();
   const token = newManageToken();

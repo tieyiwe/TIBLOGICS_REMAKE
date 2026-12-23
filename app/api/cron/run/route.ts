@@ -19,7 +19,7 @@ async function run(req: NextRequest) {
   const secret = process.env.CRON_SECRET;
   if (!authorized(req, secret)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  await loadCronPlan();
+  await loadCronPlan().catch((err) => console.error("[cron/run] schedule not read, keeping the current one", err instanceof Error ? err.message : err));
   const port = Number(process.env.SERVE_PORT) || 5000;
   const base = `http://127.0.0.1:${port}`;
   const hourUtc = new Date().getUTCHours();

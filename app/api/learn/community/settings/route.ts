@@ -1,3 +1,4 @@
+import { jsonObject } from "@/lib/http/body";
 import { NextRequest, NextResponse } from "next/server";
 import { communityGuard } from "@/lib/learn/community/api";
 import { getProfile, setReplyDigest } from "@/lib/learn/community/discussion";
@@ -13,7 +14,7 @@ export async function GET() {
 export async function PATCH(req: NextRequest) {
   const g = await communityGuard();
   if (g.error) return g.error;
-  const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
+  const body = (await jsonObject(req)) as Record<string, unknown>;
   if (typeof body.replyDigest === "boolean") await setReplyDigest(g.student.id, body.replyDigest);
   const p = await getProfile(g.student.id);
   return NextResponse.json({ ok: true, replyDigest: p.replyDigest });

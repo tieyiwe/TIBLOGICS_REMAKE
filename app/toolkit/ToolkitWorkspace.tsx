@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   AlertTriangle, Check, ClipboardCopy, CreditCard, History, Loader2, Search, ShieldCheck, Sparkles, UserRound, Wand2, XCircle,
@@ -357,6 +357,7 @@ function WriteTab(props: {
     setLoadingPrompt(false);
     if (!res?.ok) return setError(d.error ?? t("toolkit.write.openFailed"));
     setSelected(d.prompt);
+    openId.current = d.prompt.id;
     setSelectedPending(!!d.pending);
     setDeepDone(false);
     setCache((c) => ({ ...c, [d.prompt.id]: { prompt: d.prompt, pending: !!d.pending } }));
@@ -364,8 +365,10 @@ function WriteTab(props: {
     setExtra("");
   }
 
+  const openId = useRef<string | null>(null);
   async function run() {
     if (!selected) return;
+    const forId = selected.id;
     setBusy(true);
     setError(null);
     const { ok, data } = await post<{ output?: string; findings?: Finding[]; runsLeft?: number }>(
@@ -375,17 +378,19 @@ function WriteTab(props: {
       t("toolkit.err.network"),
     );
     setBusy(false);
+    if (typeof data.runsLeft === "number") props.onRun(data.runsLeft);
+    // Another prompt was opened meanwhile: this draft does not belong there.
+    if (openId.current !== forId) return;
     if (!ok) return setError(data.error ?? t("toolkit.write.genFailed"));
     setOutput(data.output ?? "");
     setFindings(data.findings ?? []);
     setDeepDone(false);
-    if (typeof data.runsLeft === "number") props.onRun(data.runsLeft);
   }
 
   async function deepCheck() {
     if (!output) return;
     setDeepBusy(true);
-    const { ok, data } = await post<{ findings?: Finding[]; runsLeft?: number }>("/api/toolkit/check", { text: output, vertical, deep: true }, t("toolkit.err.network"));
+    const { ok, data } = await post<{ findings?: Finding[]; runsLeft?: number }>("/api/toolkit/check", { text: output, vertical: selected?.vertical ?? vertical, deep: true }, t("toolkit.err.network"));
     setDeepBusy(false);
     if (!ok) return setError(data.error ?? t("toolkit.guard.deepFailed"));
     setFindings(data.findings ?? []);

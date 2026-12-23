@@ -1,3 +1,4 @@
+import { SEAT_STATUSES } from "@/lib/events/statuses";
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
 import prisma from "@/lib/prisma";
@@ -10,25 +11,16 @@ import JsonLd from "@/components/seo/JsonLd";
 import { breadcrumbNode, priceFromCents, type JsonLdNode } from "@/lib/seo/jsonld";
 import { OG_IMAGE, ORG_ID, SITE_NAME, absUrl } from "@/lib/seo/site";
 
-export const revalidate = 60; // edits made in admin appear within ~1 min
+// Rendered per request: it reads the query string and the live seat count. It
+// used to be prerendered for the events that existed at build time, so every
+// event created after a deploy answered with a server error.
+export const dynamic = "force-dynamic";
 
 interface Props {
   params: Promise<{ slug: string }>;
   searchParams: Promise<{ payment?: string; conf?: string }>;
 }
 
-
-export async function generateStaticParams() {
-  try {
-    const events = await prisma.event.findMany({
-      where: { published: true },
-      select: { slug: true },
-    });
-    return events.map((e) => ({ slug: e.slug }));
-  } catch {
-    return [{ slug: "ai-practical-training-cohort-1" }];
-  }
-}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
@@ -74,10 +66,11 @@ export default async function EventPage({ params, searchParams }: Props) {
 
   // Live seat count: total spots minus paid registrations
   const paidCount = await prisma.eventRegistration.count({
-    where: { eventSlug: event.slug, status: "paid" },
+    where: { eventSlug: event.slug, status: { in: SEAT_STATUSES } },
   }).catch(() => 0);
-  const totalSpots = event.spots ?? 30;
-  const spotsLeft = Math.max(0, totalSpots - paidCount);
+  // No number set: no limit, and no seat count is shown.
+  const totalSpots = event.spots ?? event.capacity ?? null;
+  const spotsLeft = totalSpots == null ? null : Math.max(0, totalSpots - paidCount);
 
   // "Coming soon" events (e.g. AI for Parents) have no set date and closed
   // registration — render the landing page in waitlist mode instead of paid checkout.
@@ -116,12 +109,12 @@ export default async function EventPage({ params, searchParams }: Props) {
         "@type": "Offer",
         price: priceFromCents(event.price),
         priceCurrency: event.currency ?? "USD",
-        availability: event.registrationOpen && spotsLeft > 0 ? "https://schema.org/InStock" : "https://schema.org/SoldOut",
+        availability: event.registrationOpen && spotsLeft !== 0 ? "https://schema.org/InStock" : "https://schema.org/SoldOut",
         validFrom: event.createdAt.toISOString(),
         url: eventUrl,
       },
       maximumAttendeeCapacity: event.capacity ?? event.spots ?? undefined,
-      remainingAttendeeCapacity: event.spots != null ? spotsLeft : undefined,
+      remainingAttendeeCapacity: spotsLeft ?? undefined,
       inLanguage: "en",
     });
   }
@@ -135,6 +128,7 @@ export default async function EventPage({ params, searchParams }: Props) {
         eventDescription={event.description}
         startDate={event.date ? event.date.toISOString() : new Date().toISOString()}
         spots={spotsLeft}
+        totalSpots={totalSpots}
         price={event.price}
         currency={event.currency}
         location={event.location}

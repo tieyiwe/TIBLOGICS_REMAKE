@@ -158,9 +158,9 @@ export interface DonationSummary {
 export async function donationSummary(): Promise<DonationSummary> {
   await ensureScholarshipTables();
   const [sum, donors, monthly, recent] = await Promise.all([
-    prisma.scholarshipDonation.aggregate({ _sum: { amountCents: true } }),
-    prisma.scholarshipDonation.findMany({ where: { stage: "first" }, distinct: ["email"], select: { email: true } }),
-    prisma.scholarshipDonation.findMany({ where: { stage: "first", frequency: "monthly", canceledAt: null }, select: { amountCents: true } }),
+    prisma.scholarshipDonation.aggregate({ where: { refundedAt: null }, _sum: { amountCents: true } }),
+    prisma.scholarshipDonation.findMany({ where: { stage: "first", refundedAt: null }, distinct: ["email"], select: { email: true } }),
+    prisma.scholarshipDonation.findMany({ where: { stage: "first", frequency: "monthly", canceledAt: null, refundedAt: null }, select: { amountCents: true } }),
     prisma.scholarshipDonation.findMany({ orderBy: { createdAt: "desc" }, take: 50 }),
   ]);
   return {

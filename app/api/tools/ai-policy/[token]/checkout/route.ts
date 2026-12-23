@@ -1,3 +1,4 @@
+import { onlyOpenCheckout } from "@/lib/payments/guard";
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import stripe from "@/lib/stripe";
@@ -58,6 +59,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ tok
       payment_intent_data: { metadata },
     });
     if (!session.url) throw new Error("Stripe did not return a checkout URL");
+    await onlyOpenCheckout(`ai-policy:${row.id}`, session.id);
     // The latest session; the webhook records the one actually paid.
     await prisma.aiPolicy.updateMany({ where: { id: row.id, status: "preview" }, data: { stripeSessionId: session.id, updatedAt: new Date() } });
     return NextResponse.json({ url: session.url });

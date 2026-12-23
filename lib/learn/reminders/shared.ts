@@ -105,6 +105,16 @@ export function localMidnight(tz: string, c: LocalClock): Date {
 export function reminderDue(pref: { timeLocal: string; timezone: string; days: string }, at = new Date()): { due: boolean; clock: LocalClock } {
   const clock = localClock(pref.timezone, at);
   const time = parseTime(pref.timeLocal);
+  // Shortly after midnight, last evening's reminder may still be owed: the
+  // hourly run at 00:07 is the first one after a 23:15 reminder. It counts as
+  // yesterday's (its weekday, its day), or late reminders were never sent.
+  if (time) {
+    const over = clock.minutes + 24 * 60 - (time.hh * 60 + time.mm);
+    if (over < SEND_WINDOW_HOURS * 60) {
+      const eve = localClock(pref.timezone, new Date(at.getTime() - 24 * 3_600_000));
+      return { due: parseDays(pref.days).includes(eve.weekday), clock: eve };
+    }
+  }
   if (!time || !parseDays(pref.days).includes(clock.weekday)) return { due: false, clock };
   const start = time.hh * 60 + time.mm;
   const late = clock.minutes - start;

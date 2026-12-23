@@ -1,3 +1,4 @@
+import { readBody } from "@/lib/http/body";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { createMeeting } from "@/lib/meeting-providers";
@@ -17,7 +18,7 @@ export async function POST(
   if (unauth) return unauth;
 
   const { id } = await params;
-  const { meetingLink: manualLink, resendOnly } = await req.json();
+  const { meetingLink: manualLink, resendOnly } = await readBody<{ meetingLink?: string | null; resendOnly?: boolean }>(req);
 
   // This link is stored and then emailed to the customer as a clickable button,
   // so only an http(s) URL is accepted — not `javascript:` or arbitrary text.
@@ -56,7 +57,8 @@ export async function POST(
       },
     });
   } else {
-    if (manualLink !== undefined) {
+    // A resend without a link keeps the one on the booking (null erased it).
+    if (manualLink) {
       resolvedLink = manualLink;
       await prisma.appointment.update({
         where: { id },
@@ -67,7 +69,13 @@ export async function POST(
 
   // The client's confirmation, with "Will you attend?" and the calendar invite.
   const fresh = await prisma.appointment.findUnique({ where: { id } });
-  if (fresh) await sendClientConfirmation(fresh).catch((err) => console.error("[admin/appointments/confirm] email", err));
+  let emailed = false;
+  if (fresh) {
+    emailed = await sendClientConfirmation(fresh).then(
+      () => true,
+      (err) => (console.error("[admin/appointments/confirm] email", err instanceof Error ? err.message : err), false),
+    );
+  }
 
-  return NextResponse.json({ success: true, status: "CONFIRMED", meetingLink: resolvedLink });
+  return NextResponse.json({ success: true, status: resendOnly ? appt.status : "CONFIRMED", meetingLink: resolvedLink, emailed });
 }

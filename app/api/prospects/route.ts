@@ -1,3 +1,4 @@
+import { refusedWrite } from "@/lib/http/db-error";
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { ProspectSource } from "@prisma/client";
@@ -17,7 +18,9 @@ export async function GET(req: Request) {
     if (status) where.status = status;
     const prospects = await prisma.prospect.findMany({ where, orderBy: { createdAt: "desc" } });
     return NextResponse.json(prospects);
-  } catch {
+  } catch (err) {
+    const refused = refusedWrite(err);
+    if (refused) return refused;
     return NextResponse.json({ error: "Failed to fetch prospects" }, { status: 500 });
   }
 }
@@ -39,7 +42,13 @@ export async function POST(req: Request) {
   try {
     const raw = await req.text();
     if (raw.length > MAX_BODY) return NextResponse.json({ error: "Too large" }, { status: 413 });
-    const body = JSON.parse(raw) as Record<string, unknown>;
+    let body: Record<string, unknown>;
+    try {
+      const parsed: unknown = JSON.parse(raw);
+      body = parsed && typeof parsed === "object" ? (parsed as Record<string, unknown>) : {};
+    } catch {
+      return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+    }
 
     const name = str(body.name, 200);
     const business = str(body.business, 200);
@@ -87,7 +96,9 @@ export async function POST(req: Request) {
     }).catch((err) => console.error("[sendProspectEmail]", err));
 
     return NextResponse.json({ id: prospect.id }, { status: 201 });
-  } catch {
+  } catch (err) {
+    const refused = refusedWrite(err);
+    if (refused) return refused;
     return NextResponse.json({ error: "Failed to create prospect" }, { status: 500 });
   }
 }

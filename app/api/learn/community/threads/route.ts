@@ -1,3 +1,4 @@
+import { jsonObject } from "@/lib/http/body";
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { canAccessTrack } from "@/lib/learn/session";
@@ -28,7 +29,7 @@ export async function POST(req: NextRequest) {
   const g = await communityGuard();
   if (g.error) return g.error;
   const { t, student, access } = g;
-  const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
+  const body = (await jsonObject(req)) as Record<string, unknown>;
   const title = str(body.title, 400);
   const bodyMd = str(body.bodyMd, 20000);
   if (title.length < LIMITS.titleMin || title.length > LIMITS.titleMax) {

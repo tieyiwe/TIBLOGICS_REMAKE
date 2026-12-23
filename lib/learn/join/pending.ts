@@ -152,7 +152,13 @@ export async function completePendingEnrollment(studentId: string, purchase: Com
       data: { welcomeSentAt: new Date() },
     });
     if (!claimed.count) return;
-    await sendPurchased(studentId, purchase, row.trackSlug);
+    try {
+      await sendPurchased(studentId, purchase, row.trackSlug);
+    } catch (err) {
+      // Not sent: owed again, so the next sweep retries it.
+      await prisma.pendingEnrollment.updateMany({ where: { studentId }, data: { welcomeSentAt: null } });
+      throw err;
+    }
   } catch (err) {
     console.error("[learn/join] complete", err);
   }
@@ -208,9 +214,9 @@ export async function sweepPendingEnrollments(now = new Date()): Promise<{ check
     await ensurePendingEnrollmentTable();
     const rows = await prisma.pendingEnrollment.findMany({
       where: {
-        completedAt: null,
         updatedAt: { lt: new Date(now.getTime() - HOUR), gt: new Date(now.getTime() - 7 * 24 * HOUR) },
-        OR: [{ welcomeDeferred: true, welcomeSentAt: null }, { reminderSentAt: null }],
+        // Paid ones too, while their welcome is still owed (a failed send).
+        OR: [{ welcomeDeferred: true, welcomeSentAt: null }, { completedAt: null, reminderSentAt: null }],
       },
       orderBy: { updatedAt: "asc" },
       take: 100,
@@ -250,6 +256,7 @@ export async function sweepPendingEnrollments(now = new Date()): Promise<{ check
           out.completed++;
           continue;
         }
+        if (row.completedAt) continue; // closed without a purchase
         const pending = {
           kind: "pending" as const,
           choice,
@@ -262,7 +269,12 @@ export async function sweepPendingEnrollments(now = new Date()): Promise<{ check
             data: { welcomeSentAt: new Date(), reminderSentAt: new Date() },
           });
           if (!claimed.count) continue;
-          await sendJoinWelcomeEmail({ ...student, state: pending });
+          try {
+            await sendJoinWelcomeEmail({ ...student, state: pending });
+          } catch (err) {
+            await prisma.pendingEnrollment.updateMany({ where: { studentId: row.studentId }, data: { welcomeSentAt: null, reminderSentAt: null } });
+            throw err;
+          }
           out.welcomes++;
         } else if (!row.reminderSentAt) {
           const claimed = await prisma.pendingEnrollment.updateMany({
@@ -270,7 +282,12 @@ export async function sweepPendingEnrollments(now = new Date()): Promise<{ check
             data: { reminderSentAt: new Date() },
           });
           if (!claimed.count) continue;
-          await sendJoinWelcomeEmail({ ...student, state: { ...pending, reminderOnly: true } });
+          try {
+            await sendJoinWelcomeEmail({ ...student, state: { ...pending, reminderOnly: true } });
+          } catch (err) {
+            await prisma.pendingEnrollment.updateMany({ where: { studentId: row.studentId }, data: { reminderSentAt: null } });
+            throw err;
+          }
           out.reminders++;
         }
       } catch (err) {

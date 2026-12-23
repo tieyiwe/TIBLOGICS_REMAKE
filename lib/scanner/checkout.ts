@@ -1,3 +1,4 @@
+import { onlyOpenCheckout } from "@/lib/payments/guard";
 import type { ScannerLead } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import stripe from "@/lib/stripe";
@@ -55,6 +56,7 @@ export async function startReportCheckout(
       payment_intent_data: { metadata },
     });
     if (!session.url) throw new Error("Stripe did not return a checkout URL");
+    await onlyOpenCheckout(`scanner:${lead.id}`, session.id);
     await prisma.scannerLead.update({ where: { id: lead.id }, data: { stripeSessionId: session.id } });
     await recordAttribution({ kind: "scanner", refId: lead.id, cookieHeader, amountCents: price }).catch(() => {});
     return { ok: true, url: session.url };

@@ -1,3 +1,4 @@
+import { jsonObject } from "@/lib/http/body";
 import { clientIp } from "@/lib/client-ip";
 import { NextResponse } from "next/server";
 import { boundedObject } from "@/lib/validate/json";
@@ -14,7 +15,7 @@ export async function POST(req: Request) {
   }
 
   try {
-    const body = await req.json();
+    const body = await jsonObject(req);
     const { tool, sessionId, metadata } = body;
 
     if (!tool || typeof tool !== "string") {

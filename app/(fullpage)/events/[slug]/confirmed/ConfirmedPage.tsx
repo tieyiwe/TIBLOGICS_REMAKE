@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { DM, SYNE } from "@/lib/fonts/brand";
 
 interface Props {
+  /** waiting: the payment has not reached us yet (it can take a minute). */
+  state: "confirmed" | "waiting";
   eventSlug: string;
   eventTitle: string;
   eventDate: string | null;
@@ -50,7 +52,7 @@ const S = {
 
 function fmtDate(iso: string) {
   return new Date(iso).toLocaleDateString("en-US", {
-    weekday: "long", year: "numeric", month: "long", day: "numeric",
+    weekday: "long", year: "numeric", month: "long", day: "numeric", timeZone: "UTC",
   });
 }
 
@@ -139,6 +141,7 @@ function ShareBtn({ href, bg, label, icon }: { href: string; bg: string; label: 
 
 // ─── Main ─────────────────────────────────────────────────────────────────────
 export default function ConfirmedPage({
+  state,
   eventSlug, eventTitle, eventDate, eventTimeSlot, eventLocation,
   eventPrice, eventCurrency, eventUrl, confirmationNumber, firstName,
 }: Props) {
@@ -192,7 +195,7 @@ export default function ConfirmedPage({
             color: "#4ade80", borderRadius: "50px", padding: "8px 20px", marginBottom: "24px",
             fontFamily: dm, fontSize: ".82rem", fontWeight: 600, letterSpacing: ".04em",
           }}>
-            <span style={{ fontSize: "1rem" }}>✅</span> Payment Confirmed
+            <span style={{ fontSize: "1rem" }}>✅</span> {state === "waiting" ? "Registration received" : eventPrice > 0 ? "Payment Confirmed" : "Registration Confirmed"}
           </div>
 
           <h1 style={{
@@ -213,7 +216,7 @@ export default function ConfirmedPage({
           </h1>
 
           <p style={{ color: S.muted, fontSize: "1rem", lineHeight: 1.7, maxWidth: "480px", margin: "0 auto" }}>
-            Your spot is secured. A welcome email with all session details is on its way to your inbox from{" "}
+            {state === "waiting" ? "We are confirming your payment, which can take a minute. As soon as it is confirmed, a welcome email" : "Your spot is secured. A welcome email"} with all session details is on its way to your inbox from{" "}
             <span style={{ color: "#fff" }}>arfa_edu@tiblogics.com</span>.
           </p>
         </div>
@@ -266,7 +269,7 @@ export default function ConfirmedPage({
             </div>
             <div style={{ display: "flex", gap: "12px", alignItems: "center" }}>
               <span style={{ fontSize: "1rem", width: "22px", textAlign: "center" }}>💳</span>
-              <span style={{ fontSize: ".88rem", color: "#4ade80", fontWeight: 600 }}>{priceStr} — Paid ✓</span>
+              <span style={{ fontSize: ".88rem", color: "#4ade80", fontWeight: 600 }}>{priceStr}{eventPrice > 0 ? (state === "waiting" ? " (being confirmed)" : " — Paid ✓") : ""}</span>
             </div>
           </div>
         </div>

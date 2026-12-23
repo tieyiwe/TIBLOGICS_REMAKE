@@ -1,3 +1,4 @@
+import { jsonObject } from "@/lib/http/body";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/require-admin";
@@ -23,7 +24,7 @@ export async function POST(req: Request) {
   const unauth = await requireAdmin();
   if (unauth) return unauth;
 
-  const body = await req.json() as {
+  const body = await jsonObject(req) as {
     provider: "zoom" | "google";
     test?: boolean;
     zoom?: { accountId: string; clientId: string; clientSecret: string };
@@ -71,8 +72,9 @@ export async function DELETE(req: Request) {
   const unauth = await requireAdmin();
   if (unauth) return unauth;
 
-  const { provider } = await req.json() as { provider: "zoom" | "google" };
+  const { provider } = await jsonObject(req) as { provider: "zoom" | "google" };
 
+  if (provider !== "zoom" && provider !== "google") return NextResponse.json({ error: "Invalid request" }, { status: 400 });
   const keys =
     provider === "zoom"
       ? ["zoom_account_id", "zoom_client_id", "zoom_client_secret"]

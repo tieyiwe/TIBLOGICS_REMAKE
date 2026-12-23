@@ -1,3 +1,4 @@
+import { jsonObject } from "@/lib/http/body";
 import { OWNER_EMAIL } from "@/lib/auth";
 import { clientIp } from "@/lib/client-ip";
 import { NextRequest, NextResponse } from "next/server";
@@ -23,7 +24,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const { masterPassword, newPassword } = await req.json();
+    const { masterPassword, newPassword } = await jsonObject(req);
 
     if (!masterPassword || !newPassword) {
       return NextResponse.json({ error: "Missing fields" }, { status: 400 });

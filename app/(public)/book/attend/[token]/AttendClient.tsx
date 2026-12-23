@@ -36,6 +36,8 @@ export default function AttendClient({ token, initial, pick, cancelled, joinUrl 
     if (started.current || cancelled || !pick) return;
     started.current = true;
     void save(pick);
+    // Once: a reload after changing the answer must not bring the link's back.
+    window.history.replaceState(null, "", window.location.pathname);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

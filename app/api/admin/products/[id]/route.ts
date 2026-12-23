@@ -1,3 +1,5 @@
+import { refusedWrite } from "@/lib/http/db-error";
+import { jsonObject } from "@/lib/http/body";
 import { NextRequest, NextResponse } from "next/server";
 import { cleanCopy, cleanLine } from "@/lib/text/clean-copy";
 import { prisma } from "@/lib/prisma";
@@ -15,7 +17,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   const { id } = await params;
 
   try {
-    const body = await req.json();
+    const body = await jsonObject(req);
     const data: Record<string, unknown> = {};
 
     // Saved clean: no markdown or stray characters from pasted copy.
@@ -62,6 +64,8 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     if (current.published !== product.published) await auditFromRequest(product.published ? "product.publish" : "product.unpublish", { type: "product", id: product.id, label: product.name }, null);
     return NextResponse.json({ product });
   } catch (err) {
+    const refused = refusedWrite(err);
+    if (refused) return refused;
     console.error("[admin/products PATCH]", err);
     return NextResponse.json({ error: "Failed to update product" }, { status: 500 });
   }
@@ -79,10 +83,19 @@ export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ 
     if (denied) return denied;
   }
   try {
-    await prisma.product.delete({ where: { id } });
+    // Buyers' download rights go with the row, so a product somebody paid for
+    // is taken off sale, not deleted.
+    const buyers = await prisma.downloadGrant.count({ where: { productId: id } });
+    if (buyers) {
+      return NextResponse.json({ error: `${buyers} buyer${buyers === 1 ? "" : "s"} can still download this product. Unpublish it instead.` }, { status: 409 });
+    }
+    const gone = await prisma.product.deleteMany({ where: { id } });
+    if (!gone.count) return NextResponse.json({ error: "Not found" }, { status: 404 });
     revalidateShop();
     return NextResponse.json({ ok: true });
   } catch (err) {
+    const refused = refusedWrite(err);
+    if (refused) return refused;
     console.error("[admin/products DELETE]", err);
     return NextResponse.json({ error: "Failed to delete product" }, { status: 500 });
   }

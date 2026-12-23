@@ -24,6 +24,7 @@ export interface Campaign {
   recipientCount: number;
   sentBy: string;
   createdAt: string;
+  updatedAt: string;
 }
 
 export interface Article {
@@ -101,8 +102,9 @@ export default function NewsletterClient(initial: {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ campaignId }),
     }).catch(() => null);
-    if (res?.ok) toast.success("Campaign sent");
-    else toast.error("Send failed", "Check the campaign and try again.");
+    const d = await res?.json().catch(() => null);
+    if (res?.ok) toast.success("Campaign sent", d?.failed ? `${d.failed} address${d.failed === 1 ? "" : "es"} refused the email.` : undefined);
+    else toast.error("Send failed", d?.error ?? "Check the campaign and try again.");
     await loadData();
     setSending(null);
   }
@@ -240,7 +242,7 @@ export default function NewsletterClient(initial: {
                       <td className="px-5 py-4 font-dm text-sm text-[var(--a-ink-3)]">{c.recipientCount}</td>
                       <td className="px-5 py-4 font-dm text-xs text-[var(--a-ink-3)]">{fmt(c.createdAt)}</td>
                       <td className="px-5 py-4">
-                        {c.status === "DRAFT" && (
+                        {(c.status === "DRAFT" || (c.status === "SENDING" && Date.now() - new Date(c.updatedAt).getTime() > 600_000)) && (
                           <button
                             onClick={() => sendCampaign(c.id)}
                             disabled={sending === c.id}

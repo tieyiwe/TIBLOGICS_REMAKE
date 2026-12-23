@@ -25,6 +25,8 @@ import { getNudgeSettings, type NudgeSettings } from "./settings";
 const LOOKBACK_DAYS = 90;
 /** Emails per run, so a first run after deploy is spread over hours. */
 const PER_RUN = 60;
+/** Learners looked at per run: many have nothing to be reminded of, and must not hide the next ones. */
+const SCAN = 400;
 
 export interface StalledLearner {
   studentId: string;
@@ -140,9 +142,10 @@ export async function runNudges(): Promise<NudgeReport> {
     const s = await getNudgeSettings();
     report.enabled = s.enabled;
     if (!s.enabled) return report;
-    const due = await dueLearners(s);
+    const due = await dueLearners(s, SCAN);
     report.candidates = due.length;
     for (const l of due) {
+      if (report.sent >= PER_RUN) break;
       try {
         if (await nudgeLearner(l, l.sentThisSpell + 1)) report.sent++;
         else report.skipped++;

@@ -1,3 +1,4 @@
+import { jsonObject } from "@/lib/http/body";
 import { NextRequest, NextResponse } from "next/server";
 import { liveFail, liveGuard } from "@/lib/learn/live/api";
 import { limited, str } from "@/lib/learn/community/api";
@@ -28,7 +29,7 @@ export async function POST(req: NextRequest, { params }: Ctx) {
   const id = (await params).id;
   const session = await getSession(id);
   if (!session) return liveFail(t, "live.err.notFound", 404);
-  const b = (await req.json().catch(() => ({}))) as Record<string, unknown>;
+  const b = (await jsonObject(req)) as Record<string, unknown>;
 
   if (b.action === "ask") {
     if (!questionsOpen(session)) return liveFail(t, "live.err.questionsClosed", 409);

@@ -138,7 +138,7 @@ async function activity(studentIds: string[]): Promise<Map<string, MemberActivit
     trackPercents(studentIds),
     prisma.quizAttempt.findMany({ where: { studentId: { in: studentIds } }, select: { studentId: true, quizId: true, score: true, passed: true } }),
     prisma.finalExamSession.findMany({
-      where: { studentId: { in: studentIds }, status: "submitted", score: { not: null } },
+      where: { studentId: { in: studentIds }, status: { in: ["submitted", "expired"] }, score: { not: null } },
       select: { studentId: true, score: true, finalExam: { select: { trackId: true } } },
     }),
     prisma.learnCertificate.findMany({

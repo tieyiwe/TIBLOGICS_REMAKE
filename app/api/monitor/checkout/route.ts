@@ -1,3 +1,4 @@
+import { jsonObject } from "@/lib/http/body";
 import { clientIp } from "@/lib/client-ip";
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
@@ -38,7 +39,7 @@ export async function POST(req: NextRequest) {
 
   let body: { email?: unknown; name?: unknown; siteUrl?: unknown; competitors?: unknown };
   try {
-    body = await req.json();
+    body = await jsonObject(req);
   } catch {
     return NextResponse.json({ error: t("tools.api.invalidRequest") }, { status: 400 });
   }

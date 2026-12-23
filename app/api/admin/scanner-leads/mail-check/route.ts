@@ -1,3 +1,4 @@
+import { jsonObject } from "@/lib/http/body";
 import { NextResponse } from "next/server";
 import { resolveMx, resolveTxt } from "node:dns/promises";
 import { getServerSession } from "next-auth";
@@ -37,7 +38,7 @@ export async function POST(req: Request) {
   if (denied) return denied;
   const limited = await staffAiLimit("scanner-mail-check", 20);
   if (limited) return limited;
-  const body = (await req.json().catch(() => ({}))) as { sample?: boolean };
+  const body = (await jsonObject(req)) as { sample?: boolean };
   const domain = FROM.split("@")[1] ?? "tiblogics.com";
 
   // 1. SMTP

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import prisma from "@/lib/prisma";
 import { denyTrack, requireEntitledStudent } from "@/lib/learn/session";
+import { labUnlocked } from "@/lib/learn/progress";
 import { getT } from "@/lib/i18n/server";
 
 // Opens a fresh attempt. Previous attempts are kept, so a learner can see
@@ -26,6 +27,10 @@ export async function POST(req: NextRequest) {
     }
     const denied = await denyTrack(access, lab.trackId);
     if (denied) return denied;
+
+    if (!(await labUnlocked(student.id, lab.id))) {
+      return NextResponse.json({ error: t("labs.api.finishLessonsFirst"), locked: true }, { status: 403 });
+    }
 
     // Close any attempt still open so there's exactly one in_progress row
     await prisma.labAttempt.updateMany({

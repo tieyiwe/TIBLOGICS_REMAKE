@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { getStudent } from "@/lib/learn/session";
+import { requireMemberPage } from "@/lib/learn/session";
 import { STUDIO_BY_ID } from "@/lib/learn/studio/catalog";
 import { studioProgress } from "@/lib/learn/studio/progress";
 import { getT } from "@/lib/i18n/server";
@@ -23,8 +23,7 @@ export default async function StudioToolPage({
   params: Promise<{ tool: string }>;
   searchParams: Promise<{ c?: string }>;
 }) {
-  const student = await getStudent();
-  if (!student) redirect("/learn/login");
+  const student = await requireMemberPage();
   const [{ tool }, { c }, t] = await Promise.all([params, searchParams, getT()]);
   const meta = STUDIO_BY_ID.get(tool);
   if (!meta || !meta.ready) notFound();

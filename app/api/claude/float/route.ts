@@ -1,3 +1,4 @@
+import { consultationPriceList } from "@/lib/booking/services";
 import { checkRateLimit } from "@/lib/rate-limit";
 export const maxDuration = 120;
 import { NextRequest, NextResponse } from "next/server";
@@ -6,6 +7,9 @@ import { getLocale } from "@/lib/i18n/server";
 import { replyInLanguage } from "@/lib/i18n/config";
 import { boundChatMessages } from "@/lib/chat-bounds";
 import { clientIp } from "@/lib/geo";
+
+// The real session list, so the chat never quotes a price of its own.
+const CONSULTATIONS = consultationPriceList();
 
 const FLOAT_SYSTEM_PROMPT = `You are Tibo, the AI assistant for TIBLOGICS — an AI implementation and digital solutions agency serving businesses and individual builders across North America and Africa.
 
@@ -81,12 +85,7 @@ UPCOMING TIBLOGICS TRAINING EVENTS:
 Architecture for complex, multi-service systems. We design distributed backends, microservices, and IoT integrations for hardware + software products. Great for industrial, healthcare, and smart-device companies.
 
 == CONSULTING SESSIONS ==
-- Project Discovery Meeting — 30 min, FREE — best entry point for new clients
-- AI Strategy Session — 60 min, $497
-- AI Readiness Audit — 90 min + Deliverable, $897
-- Website AI Transformation — 45 min, $397
-- AI Cost & Price Strategy for AI Product Builders — 60 min, $297
-- General Tech Consulting — 45 min, $297
+${CONSULTATIONS}
 
 == PRODUCTS ==
 - InStory: AI-personalized learning for K-8 schools

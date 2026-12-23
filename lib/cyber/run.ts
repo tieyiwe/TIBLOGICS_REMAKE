@@ -1,3 +1,4 @@
+import { tameHtml } from "@/lib/html/tame";
 import { writeScanLog } from "@/lib/analytics/scan-log";
 import { randomBytes } from "crypto";
 import prisma from "@/lib/prisma";
@@ -67,7 +68,7 @@ export async function runCyber(baseCtx: CyberContext, rawUrl: string, opts: RunO
     status: first.status,
     headers: hdrs,
     setCookies: first.setCookies,
-    html: first.body.slice(0, 900_000),
+    html: tameHtml(first.body.slice(0, 900_000)),
     host: fin.hostname.toLowerCase(),
     apex: fin.hostname.toLowerCase().replace(/^www\./, ""),
     https: fin.protocol === "https:",

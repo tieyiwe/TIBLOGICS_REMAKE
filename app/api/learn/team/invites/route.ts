@@ -1,3 +1,4 @@
+import { jsonObject } from "@/lib/http/body";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import prisma from "@/lib/prisma";
@@ -29,7 +30,7 @@ const Body = z.object({
 });
 
 export async function POST(req: NextRequest) {
-  const parsed0 = await req.json().catch(() => ({}));
+  const parsed0 = await jsonObject(req);
   const isPreview = parsed0?.preview === true;
   const limited = await teamRateLimit(req, isPreview ? "invite-preview" : "invite", isPreview ? 60 : 20);
   if (limited) return limited;

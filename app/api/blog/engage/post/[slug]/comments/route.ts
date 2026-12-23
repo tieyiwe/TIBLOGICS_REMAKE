@@ -126,10 +126,10 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ slu
 
   if (viewer.kind === "anon") {
     // One confirmation email per address per hour or so: no inbox flooding.
-    const mailOk = await checkRateLimit(`comment-confirm-mail:${email}`, 3, 3_600_000);
+    const mailOk = await checkRateLimit(`comment-confirm-mail:${email}`, 3, 3_600_000) && await checkRateLimit("comment-confirm-mail:global", 300, 86_400_000);
     try {
       if (!mailOk) throw new Error("mail limit");
-      await sendConfirmEmail({ to: email!, name, locale, commentId: saved.id, body: text.body, postTitle: post.title, slug, newsletter: !!b.newsletter });
+      await sendConfirmEmail({ to: email!, name, locale, commentId: saved.id, postTitle: post.title, slug, newsletter: !!b.newsletter });
     } catch (err) {
       console.error("[POST comment] confirmation email", err instanceof Error ? err.message : "failed");
       await prisma.articleComment.delete({ where: { id: saved.id } }).catch(() => {});

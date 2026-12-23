@@ -1,3 +1,5 @@
+import { jsonObject } from "@/lib/http/body";
+import { onlyOpenCheckout } from "@/lib/payments/guard";
 import { NextRequest, NextResponse } from "next/server";
 import stripe from "@/lib/stripe";
 import prisma from "@/lib/prisma";
@@ -22,7 +24,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: t("toolkit.api.tooManyAttempts") }, { status: 429 });
   }
 
-  const { plan: planId } = await req.json().catch(() => ({}));
+  const { plan: planId } = await jsonObject(req);
   const plans = toolkitPlans();
   const plan = plans[planId as ToolkitPlan];
   if (!plan) return NextResponse.json({ error: t("toolkit.api.choosePlan") }, { status: 400 });
@@ -70,6 +72,7 @@ export async function POST(req: NextRequest) {
       subscription_data: { metadata },
     });
     if (!session.url) throw new Error("Stripe did not return a checkout URL");
+    await onlyOpenCheckout(`toolkit:${student.id}`, session.id);
     await recordAttribution({ kind: "toolkit_checkout", refId: student.id, cookieHeader: req.headers.get("cookie"), headers: req.headers, amountCents: plan.amount });
     return NextResponse.json({ url: session.url });
   } catch (err) {

@@ -1,3 +1,4 @@
+import { jsonObject } from "@/lib/http/body";
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { canAccessTrack } from "@/lib/learn/session";
@@ -12,7 +13,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   if (g.error) return g.error;
   const { t, student, access } = g;
   const id = (await params).id;
-  const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
+  const body = (await jsonObject(req)) as Record<string, unknown>;
   const cohort = await getCohort(id);
   if (!cohort) return fail(t, "community.err.notFound", 404);
 

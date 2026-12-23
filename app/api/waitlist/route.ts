@@ -1,3 +1,4 @@
+import { jsonObject } from "@/lib/http/body";
 import { clientIp } from "@/lib/client-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
@@ -11,7 +12,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: t("tools.api.rateLimit") }, { status: 429 });
   }
 
-  const { email, product } = await req.json().catch(() => ({}));
+  const { email, product } = await jsonObject(req);
 
   if (!isValidEmail(email)) {
     return NextResponse.json({ error: t("tools.api.invalidEmail") }, { status: 400 });

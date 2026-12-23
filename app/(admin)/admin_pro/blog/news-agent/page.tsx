@@ -260,6 +260,7 @@ export default function NewsAgentPage() {
         <button
           onClick={() => sendMessage()}
           disabled={loading || !input.trim()}
+          aria-label="Send"
           className="w-12 h-12 rounded-[var(--a-radius-control)] bg-[var(--a-navy)] flex items-center justify-center hover:bg-[var(--a-blue)] disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex-shrink-0"
         >
           {loading ? (

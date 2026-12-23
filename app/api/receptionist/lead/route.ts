@@ -52,9 +52,6 @@ export async function POST(req: NextRequest) {
   const t = leadLang === "en" || leadLang === "fr" ? translatorFor(leadLang) : chatT(leadLang);
   const ip = clientIp(req.headers);
 
-  if (!(await checkRateLimit(`rcp-lead:${ip}`, LEADS_PER_IP_HOUR, 3_600_000))) {
-    return NextResponse.json({ error: t("tools.rcp.err.leadLimit") }, { status: 429 });
-  }
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
     const contactIssue = parsed.error.issues.some((i) => i.path[0] === "contact");
@@ -62,6 +59,10 @@ export async function POST(req: NextRequest) {
   }
   const d = parsed.data;
   if (d.website) return NextResponse.json({ ok: true }); // a bot filled the hidden field
+  // After the checks: a mistyped number must not use up the visitor's tries.
+  if (!(await checkRateLimit(`rcp-lead:${ip}`, LEADS_PER_IP_HOUR, 3_600_000))) {
+    return NextResponse.json({ error: t("tools.rcp.err.leadLimit") }, { status: 429 });
+  }
 
   const bot = await findBotByPublicId(d.bot);
   if (!bot || !bot.knowledge) return NextResponse.json({ error: t("tools.rcp.err.notFound") }, { status: 404 });

@@ -1,8 +1,7 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import prisma from "@/lib/prisma";
-import { getStudent } from "@/lib/learn/session";
+import { requireMemberPage } from "@/lib/learn/session";
 import { readyTools } from "@/lib/learn/studio/catalog";
 import { studioProgress } from "@/lib/learn/studio/progress";
 import { getT } from "@/lib/i18n/server";
@@ -15,8 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function StudioPage({ searchParams }: { searchParams: Promise<{ track?: string }> }) {
-  const student = await getStudent();
-  if (!student) redirect("/learn/login");
+  const student = await requireMemberPage();
   const { track } = await searchParams;
   const [t, progress, tracks] = await Promise.all([
     getT(),

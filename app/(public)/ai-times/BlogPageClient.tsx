@@ -134,6 +134,7 @@ export default function BlogPageClient({
       if (category !== "all") params.set("category", category);
       if (search.trim()) params.set("search", search.trim());
       const res = await fetch(`/api/blog/posts?${params}`, { signal: controller.signal });
+      if (!res.ok) throw new Error(String(res.status)); // keep the list shown
       const data = await res.json();
       if (inFlight.current === controller) {
         setPosts(data.posts ?? []);
@@ -189,8 +190,11 @@ export default function BlogPageClient({
       const params = new URLSearchParams({ limit: "100", page: String(Math.floor(rawPosts.length / 100) + 1) });
       if (category !== "all") params.set("category", category);
       if (search.trim()) params.set("search", search.trim());
+      const query = inFlight.current;
       const res = await fetch(`/api/blog/posts?${params}`);
+      if (!res.ok) throw new Error(String(res.status));
       const data = await res.json();
+      if (inFlight.current !== query) return; // the category or search changed
       const more: BlogPost[] = data.posts ?? [];
       setPosts((prev) => {
         const have = new Set(prev.map((p) => p.id));

@@ -33,9 +33,6 @@ export async function POST(req: NextRequest) {
   if (!(await checkRateLimit(`lab-assist:${student.id}`, 30, 3_600_000))) {
     return NextResponse.json({ error: t("labs.api.assistRate") }, { status: 429 });
   }
-  if (!(await withinDailyAiBudget(student.id))) {
-    return NextResponse.json({ error: (await getT())("common.aiDailyLimit") }, { status: 429 });
-  }
   const parsed = bodyFor(t).safeParse(await req.json().catch(() => ({})));
   if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? t("labs.api.invalid") }, { status: 400 });
   const { labId, code, request } = parsed.data;
@@ -65,6 +62,10 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: t("labs.api.assistUsed", { n: maxRuns }), runsLeft: 0 }, { status: 429 });
   }
 
+  // Counted last, once the request is one the AI will really answer.
+  if (!(await withinDailyAiBudget(student.id))) {
+    return NextResponse.json({ error: (await getT())("common.aiDailyLimit") }, { status: 429 });
+  }
   try {
     const raw = await streamChat(
       [{ role: "user", content: `CURRENT FILE:\n\`\`\`html\n${code}\n\`\`\`\n\nMY REQUEST:\n${request}` }],

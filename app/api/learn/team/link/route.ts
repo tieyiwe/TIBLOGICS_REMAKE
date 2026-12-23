@@ -48,6 +48,8 @@ export async function POST(req: NextRequest) {
     if (live !== trackIds.length) return NextResponse.json({ error: t("team.api.unknownTrack") }, { status: 400 });
   }
   const dueAt = parsed.data.dueAt ? new Date(`${parsed.data.dueAt}T23:59:59.000Z`) : null;
+  // 2026-02-31 has the right shape but is not a day.
+  if (dueAt && (Number.isNaN(dueAt.getTime()) || dueAt.toISOString().slice(0, 10) !== parsed.data.dueAt)) return NextResponse.json({ error: t("team.api.invalid") }, { status: 400 });
   const link = await createTeamLink(g.m.team.id, { domain, trackIds, dueAt, createdById: g.student.id });
   return NextResponse.json({ ok: true, link: view(link) });
 }

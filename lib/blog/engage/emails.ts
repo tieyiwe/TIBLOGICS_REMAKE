@@ -22,12 +22,14 @@ export const articleUrl = (slug: string, commentId?: string) => `${SITE}/ai-time
  * press "Publish" (a POST), so a mail scanner that opens links cannot publish
  * a comment on its own.
  */
-export async function sendConfirmEmail(c: { to: string; name: string; locale: string; commentId: string; body: string; postTitle: string; slug: string; newsletter: boolean }): Promise<void> {
+// The comment itself is not quoted: anyone can type anyone's address, and a
+// stranger's words must not reach an inbox under our name.
+export async function sendConfirmEmail(c: { to: string; name: string; locale: string; commentId: string; postTitle: string; slug: string; newsletter: boolean }): Promise<void> {
   const t = translatorFor(loc(c.locale));
   const href = `${SITE}/ai-times/${c.slug}?confirm=${encodeURIComponent(confirmToken(c.commentId, c.to, c.newsletter))}#discussion`;
   const html = tiblogicsShell(
     t("engageMail.confirm.title", { name: esc(c.name) }),
-    p(t("engageMail.confirm.p1", { title: `<strong>${esc(c.postTitle)}</strong>` })) + quote(c.body) + p(t("engageMail.confirm.p2")),
+    p(t("engageMail.confirm.p1", { title: `<strong>${esc(c.postTitle)}</strong>` })) + p(t("engageMail.confirm.p2")),
     { href, label: `${t("engageMail.confirm.cta")} →` },
     t("engageMail.confirm.foot"),
   );

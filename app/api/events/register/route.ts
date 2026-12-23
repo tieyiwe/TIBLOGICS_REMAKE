@@ -1,3 +1,5 @@
+import { jsonObject } from "@/lib/http/body";
+import { SEAT_STATUSES } from "@/lib/events/statuses";
 import { clientIp } from "@/lib/client-ip";
 import { randomInt } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
@@ -22,6 +24,14 @@ function generateConfirmationNumber(): string {
   return `ARFA-${ymd}-${rand}`;
 }
 
+async function withinMailLimits(emails: string[]): Promise<boolean> {
+  for (const to of new Set(emails.filter((e) => e.includes("@")))) {
+    if (!(await checkRateLimit(`event-free-to:${to}`, 3, 86_400_000))) return false;
+    if (!(await checkRateLimit("event-free:global", 300, 86_400_000))) return false;
+  }
+  return true;
+}
+
 export async function POST(req: NextRequest) {
   const ip = clientIp(req.headers);
   if (!(await checkRateLimit(`event-register:${ip}`, 5, 60_000))) {
@@ -29,7 +39,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const body = await req.json();
+    const body = await jsonObject(req);
 
     const {
       firstName, lastName, email, whatsapp, role, goal, referral,
@@ -42,11 +52,18 @@ export async function POST(req: NextRequest) {
     if (!firstName || !lastName || !email || !paymentMethod || !eventName) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
     }
-    if (!email.includes("@")) {
+    if ([firstName, lastName, email, eventName].some((v) => typeof v !== "string") || !email.includes("@")) {
       return NextResponse.json({ error: "Invalid email" }, { status: 400 });
     }
 
-    const seats = Math.max(1, Math.min(Math.floor(typeof numSeats === "number" ? numSeats : 1), 10));
+    // The seats paid for and the people registered must be the same number:
+    // naming more people than seats dropped them silently, and paying for
+    // unnamed seats left them out of the count.
+    const people = Array.isArray(additionalParticipants) ? additionalParticipants.length : 0;
+    const seats = Math.max(1, Math.min(Math.floor(typeof numSeats === "number" && Number.isFinite(numSeats) ? numSeats : 1), 10));
+    if (people !== seats - 1) {
+      return NextResponse.json({ error: "Please give the name and email of each participant." }, { status: 400 });
+    }
 
     const slugMap: Record<string, string> = {
       "AI Practical Training — June Cohort": "ai-practical-training-cohort-1",
@@ -91,7 +108,7 @@ export async function POST(req: NextRequest) {
     // (the row's own figure is never decremented, so comparing it alone let
     // every cohort overbook).
     if (typeof eventRow.spots === "number") {
-      const taken = await prisma.eventRegistration.count({ where: { eventSlug, status: "paid" } });
+      const taken = await prisma.eventRegistration.count({ where: { eventSlug, status: { in: SEAT_STATUSES } } });
       const left = Math.max(0, eventRow.spots - taken);
       if (left < seats) {
         return NextResponse.json(
@@ -180,8 +197,9 @@ export async function POST(req: NextRequest) {
       // Confirmation emails go out at once, so the same address gets at most
       // three a day, and free registrations site-wide at most 300 a day.
       if (
-        !(await checkRateLimit(`event-free-to:${cleanEmail}`, 3, 86_400_000)) ||
-        !(await checkRateLimit("event-free:global", 300, 86_400_000))
+        // Every address written to counts, the extra seats' too: they are typed
+        // by the visitor and would otherwise be mailed without any limit.
+        !(await withinMailLimits([cleanEmail, ...extras.map((p) => String(p.email ?? "").toLowerCase().trim())]))
       ) {
         await prisma.eventRegistration.deleteMany({ where: { OR: [{ id: registration.id }, { notes: { startsWith: groupNotePrefix(confirmationNumber) } }], status: "pending" } }).catch(() => {});
         return NextResponse.json({ error: "Too many registrations for this address today. Please try again tomorrow." }, { status: 429 });

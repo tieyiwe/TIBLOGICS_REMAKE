@@ -1,3 +1,4 @@
+import { jsonObject } from "@/lib/http/body";
 import { NextRequest, NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
@@ -22,7 +23,7 @@ type Body = Record<string, unknown> & { tool?: unknown; action?: unknown };
 
 export async function POST(req: NextRequest) {
   if (!(await ownerSession())) return NextResponse.json({ error: "Only the owner or an admin can do this." }, { status: 403 });
-  const body = (await req.json().catch(() => ({}))) as Body;
+  const body = (await jsonObject(req)) as Body;
 
   const res =
     body.tool === "learn" ? await learn(body)

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
-import { getStudent } from "@/lib/learn/session";
+import { requireMemberPage } from "@/lib/learn/session";
 import { skillBadgeShelf, type ShelfBadge, type ReqProgress } from "@/lib/learn/skill-badges/engine";
 import { CAPSTONE_DISTINCTION_SCORE, FAMILY_LABEL_EN, type SkillBadgeFamily } from "@/lib/learn/skill-badges/catalog";
 import { badgeSvg } from "@/lib/learn/skill-badges/svg";
@@ -37,8 +36,7 @@ function reqLabel(t: T, r: ReqProgress): CardReq["label"] {
 }
 
 export default async function SkillBadgesPage() {
-  const student = await getStudent();
-  if (!student) redirect("/learn/login");
+  const student = await requireMemberPage();
   const [{ badges, tracks }, t, locale] = await Promise.all([skillBadgeShelf(student.id), getT(), getLocale()]);
 
   // Track and module titles in the learner's language (English until cached).

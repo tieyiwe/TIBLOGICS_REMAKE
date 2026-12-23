@@ -48,6 +48,20 @@ export async function sendRsvpEmail(to: To, s: MailSession, kind: RsvpMail, posi
   });
 }
 
+/** The session moved to another time, or was cancelled: everyone with a seat or a waitlist place hears it. */
+export async function sendChangeEmail(to: To, s: MailSession, kind: "moved" | "cancelled") {
+  const t = translator(to.locale);
+  const vars = { session: strong(s.title), expert: esc(s.expertName), when: esc(fmtSession(s.startsAt, s.timezone, loc(to.locale))) };
+  await arfaMailer.emails.send({
+    to: to.email,
+    subject: t(`live.email.${kind}.subject`, { session: s.title }),
+    html: shell(t, t(`live.email.${kind}.title`, { name: first(to.name) }), p(t(`live.email.${kind}.p1`, vars)) + p(t(`live.email.${kind}.p2`)), {
+      href: kind === "moved" ? page(s) : `${LEARN_SITE}/learn/live`,
+      label: `${t("live.email.open")} →`,
+    }),
+  });
+}
+
 export async function sendReminder(to: To, s: MailSession, which: "24h" | "1h") {
   const t = translator(to.locale);
   const when = esc(fmtSession(s.startsAt, s.timezone, loc(to.locale)));

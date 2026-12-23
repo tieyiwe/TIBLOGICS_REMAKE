@@ -41,7 +41,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ tok
   const existing = Array.isArray(lead.compare) ? (lead.compare as unknown as CompareRow[]) : [];
   const used = Number((lead.extra as { compareScans?: number } | null)?.compareScans ?? existing.length);
   const wanted = [...new Set(parsed.data.urls.map((u) => siteKey(u)).filter((k): k is string => !!k && k !== lead.domain))]
-    .filter((k) => !existing.some((r) => r.host === k))
+    .filter((k) => !existing.some((r) => r.host === k && r.ok))
     .slice(0, MAX_COMPETITORS);
   if (!wanted.length) return NextResponse.json({ error: t("tools.sr.err.compareInput") }, { status: 400 });
   if (!staff && used + wanted.length > MAX_COMPARE_SCANS) {
@@ -76,8 +76,17 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ tok
       };
     }),
   );
+  // A site that could not be read did not use up a comparison.
+  const missed = rows.filter((r) => !r.ok).length;
+  if (missed && !staff) {
+    await prisma.$executeRawUnsafe(
+      `UPDATE "ScannerLead" SET "extra" = jsonb_set("extra", '{compareScans}', to_jsonb(GREATEST(0, ("extra"->>'compareScans')::int - $2))) WHERE "id" = $1`,
+      lead.id,
+      missed,
+    );
+  }
   // Newest first, at most three kept.
-  const compare = [...rows, ...existing].slice(0, MAX_COMPETITORS);
+  const compare = [...rows, ...existing.filter((r) => !rows.some((x) => x.host === r.host))].slice(0, MAX_COMPETITORS);
   // The count was reserved above; only the results are written here.
   const fresh = await prisma.scannerLead.update({
     where: { id: lead.id },

@@ -1,3 +1,5 @@
+import { jsonObject } from "@/lib/http/body";
+import { consultationPriceList } from "@/lib/booking/services";
 import { checkRateLimit } from "@/lib/rate-limit";
 export const maxDuration = 120;
 import { NextRequest, NextResponse } from "next/server";
@@ -14,7 +16,7 @@ TIBLOGICS products: InStory (AI-personalized learning platform for K-8, school l
 
 Target markets: Enterprise/airports (SSR Airport Mauritius active client), SMBs & restaurants (Caribbean Flavor active client), Schools & educators, African diaspora businesses, Startups & tech companies.
 
-Pricing ranges: Website $2,500–$8,000 | AI implementation $4,000–$15,000+ | Full digital transformation $10,000–$50,000+ | Monthly retainer $500–$2,500/mo | Discovery meeting: Free | AI Strategy Session $297 | AI Readiness Audit $497 | Website AI Transformation $197 | AI Cost & Price Strategy for AI Product Builders $197.
+Pricing ranges: Website $2,500–$8,000 | AI implementation $4,000–$15,000+ | Full digital transformation $10,000–$50,000+ | Monthly retainer $500–$2,500/mo | Consultations (book at /book): ${consultationPriceList(" | ")}.
 
 Your role: Have a warm, professional conversation. Ask ONE question at a time. Explore their business type, main challenges, goals, current tech stack, budget range, and timeline. After 4-6 exchanges, summarize their needs and recommend 2-3 specific TIBLOGICS solutions with rationale. Be honest about pricing. Never oversell. Always offer the free discovery meeting as a next step.
 
@@ -37,7 +39,7 @@ export async function POST(req: NextRequest) {
       ? ADVISOR_SYSTEM_PROMPT
       : `${ADVISOR_SYSTEM_PROMPT}\n\n${replyInLanguage(locale)} Keep the PROSPECT_PROFILE line's markers and field names (PROSPECT_PROFILE, name:, biz:, industry:, challenge:, budget:, solutions:) exactly as specified; write the values in that language.`;
   try {
-    const messages = boundChatMessages((await req.json().catch(() => ({})))?.messages);
+    const messages = boundChatMessages((await jsonObject(req))?.messages);
     if (!messages) return NextResponse.json({ error: t("tools.api.invalidRequest") }, { status: 400 });
 
     const { aiBudgetBlock, streamClaude } = await import("@/lib/claude");

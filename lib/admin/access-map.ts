@@ -161,6 +161,8 @@ export const API_RULES: AccessRule[] = [
   // Progress & "come back" emails: the handler checks read vs manage itself.
   { path: "/api/admin/learn/nudges", key: "learners" },
   { path: "/api/admin/learn/scholarships", key: "learners" },
+  // Children's details, like the Youth page.
+  { path: "/api/admin/learn/youth-sponsorships", key: "learners" },
   { path: "/api/admin/learn/organizations", key: "__admin__" },
   // The message composer's learner picker.
   { path: "/api/admin/learn/learners/search", key: "communications" },

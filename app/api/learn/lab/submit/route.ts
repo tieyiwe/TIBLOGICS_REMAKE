@@ -39,6 +39,8 @@ const Body = z.object({
   commits: z.array(z.object({ message: z.string().max(200), at: z.string().max(40) })).max(60).optional(),
 });
 
+class DailyAiLimit extends Error {}
+
 export async function POST(req: NextRequest) {
   const { error, student, access } = await requireEntitledStudent();
   if (error) return error;
@@ -47,9 +49,6 @@ export async function POST(req: NextRequest) {
 
   if (!(await checkRateLimit(`lab-submit:${student.id}`, 30, 3_600_000))) {
     return NextResponse.json({ error: t("labs.api.submitRate") }, { status: 429 });
-  }
-  if (!(await withinDailyAiBudget(student.id))) {
-    return NextResponse.json({ error: (await getT())("common.aiDailyLimit") }, { status: 429 });
   }
 
   const parsed = Body.safeParse(await req.json().catch(() => ({})));
@@ -85,6 +84,11 @@ export async function POST(req: NextRequest) {
       orderBy: { createdAt: "desc" },
     });
 
+    // Only the kinds an AI grades count towards the daily allowance, and only
+    // when it is really asked (not for a missing answer or the same work).
+    const spend = async () => {
+      if (!(await withinDailyAiBudget(student.id))) throw new DailyAiLimit();
+    };
     let evaluation: LabEvaluation;
     let submission: Record<string, unknown>;
 
@@ -135,7 +139,7 @@ export async function POST(req: NextRequest) {
       }
       const transcript = Array.isArray(attempt?.transcript) ? (attempt!.transcript as Array<{ prompt?: string }>) : [];
       submission = { code, checkResults: checkResults ?? [], commits: commits ?? [], answers: work, requests: transcript.length, lang: locale };
-      evaluation = (await lastGraded(submission)) ?? await evaluateCode({
+      evaluation = (await lastGraded(submission)) ?? (await spend(), await evaluateCode({
         brief: lab.briefMd,
         config,
         code,
@@ -147,7 +151,7 @@ export async function POST(req: NextRequest) {
         passScore: lab.passScore,
         locale,
         youth: await youthGraderFor(student.id),
-      });
+      }));
     } else if (config.kind === "workbench") {
       // Only the lab's own fields are kept, so a crafted request cannot smuggle
       // extra text into what the grader reads.
@@ -161,7 +165,7 @@ export async function POST(req: NextRequest) {
         );
       }
       submission = { answers: work, lang: locale };
-      evaluation = (await lastGraded(submission)) ?? await evaluateWorkbench(lab.briefMd, lab.scenarioMd, config, work, objectives, lab.passScore, locale, await youthGraderFor(student.id));
+      evaluation = (await lastGraded(submission)) ?? (await spend(), await evaluateWorkbench(lab.briefMd, lab.scenarioMd, config, work, objectives, lab.passScore, locale, await youthGraderFor(student.id)));
     } else {
       // Prompt lab — grade the latest prompt against the response it produced
       const text = (prompt ?? (attempt?.submission as { prompt?: string } | null)?.prompt ?? "").trim();
@@ -176,6 +180,7 @@ export async function POST(req: NextRequest) {
       const lastResponse = matching?.response ?? transcript[transcript.length - 1]?.response ?? "";
 
       submission = { prompt: text };
+      await spend();
       evaluation = await evaluatePrompt(
         lab.briefMd,
         config,
@@ -247,6 +252,7 @@ export async function POST(req: NextRequest) {
       flaws: config.kind === "critique" ? config.flaws : undefined,
     });
   } catch (err) {
+    if (err instanceof DailyAiLimit) return NextResponse.json({ error: t("common.aiDailyLimit") }, { status: 429 });
     console.error("[POST /api/learn/lab/submit]", err);
     return NextResponse.json({ error: t("labs.api.scoreFailed") }, { status: 500 });
   }

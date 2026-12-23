@@ -4,7 +4,12 @@ import { CHOICES, CRON_PLAN_KEY, PLAN, effectiveCadence, setCronOverrides, type 
 // The admin's job schedule (Settings > Hosting usage), stored in AdminSettings.
 
 export async function loadCronPlan(): Promise<Record<string, Choice>> {
-  const row = await prisma.adminSettings.findUnique({ where: { key: CRON_PLAN_KEY } }).catch(() => null);
+  // A failed read throws: treating it as "nothing saved" would replace the
+  // owner's schedule with the defaults. The one already loaded stays in force.
+  const [row, offOnce] = await Promise.all([
+    prisma.adminSettings.findUnique({ where: { key: CRON_PLAN_KEY } }),
+    prisma.adminSettings.findUnique({ where: { key: OFF_ONCE_KEY } }),
+  ]);
   const out: Record<string, Choice> = {};
   try {
     const raw = row ? (JSON.parse(row.value) as Record<string, unknown>) : {};
@@ -19,7 +24,7 @@ export async function loadCronPlan(): Promise<Record<string, Choice>> {
   // (until its first subscriber, lib/monitor/billing.ts) are switched off, even
   // where an older saved schedule had them on. Applied once; later choices
   // are kept.
-  if (!(await prisma.adminSettings.findUnique({ where: { key: OFF_ONCE_KEY } }).catch(() => null))) {
+  if (!offOnce) {
     try {
       // The monitor stays as it is if someone already subscribes.
       const subscribers = await prisma.$queryRawUnsafe<{ n: bigint }[]>(`SELECT count(*) AS n FROM "MonitorSubscription" WHERE "status" IN ('active','past_due')`).then((r) => Number(r[0]?.n ?? 0)).catch(() => 0);

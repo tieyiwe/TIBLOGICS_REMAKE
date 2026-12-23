@@ -37,6 +37,7 @@ const RULES: Array<[string, string, number, string]> = [
   // Send-once markers: Stripe retries a webhook for 3 days, the team digest is weekly.
   ["SaleAlert", "createdAt", 60, ""],
   ["TeamEmailClaim", "createdAt", 120, ""],
+  ["NewsletterSend", "createdAt", 60, ""],
   // Rate-limit windows that ended a day ago.
   ["RateLimit", "resetAt", 1, ""],
   // Anonymous advisor chat transcripts (app/api/sessions/chat) and the free

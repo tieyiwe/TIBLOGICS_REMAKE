@@ -12,9 +12,11 @@ import { adultsOf } from "./youth-portal";
 
 export async function runParentDigests(opts: { now?: Date; force?: boolean; deadline?: number } = {}): Promise<{ sent: number; skipped: number; errors: string[] }> {
   const now = opts.now ?? new Date();
-  if (!opts.force && now.getUTCDay() !== 0) return { sent: 0, skipped: 0, errors: [] };
+  // Sunday, or Monday to Wednesday when Sunday's run was missed or cut short
+  // (each adult gets it once per week, YouthParentDigest).
+  if (!opts.force && now.getUTCDay() > 3) return { sent: 0, skipped: 0, errors: [] };
   await ensureYouthColumns();
-  const week = weekStart(now).toISOString().slice(0, 10);
+  const week = weekStart(new Date(now.getTime() - now.getUTCDay() * 86_400_000)).toISOString().slice(0, 10);
   const rows = await prisma.$queryRawUnsafe<Array<{ id: string }>>(
     `SELECT s."id" FROM "Student" s
       WHERE s."parentEmail" IS NOT NULL AND s."parentToken" IS NOT NULL

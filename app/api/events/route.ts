@@ -1,3 +1,4 @@
+import { SEAT_STATUSES } from "@/lib/events/statuses";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
@@ -33,14 +34,16 @@ export async function GET(req: NextRequest) {
       }),
       prisma.eventRegistration.groupBy({
         by: ["eventSlug"],
-        where: { status: "paid" },
+        where: { status: { in: SEAT_STATUSES } },
         _count: { id: true },
       }).catch(() => [] as { eventSlug: string; _count: { id: number } }[]),
     ]);
 
     const paidBySlug = Object.fromEntries(paidCounts.map(r => [r.eventSlug, r._count.id]));
 
-    const withCovers = events.map((e) => ({
+    // The meeting link is for people who booked: it is emailed to them and
+    // never leaves in this public list.
+    const withCovers = events.map(({ zoomLink: _private, ...e }) => ({
       ...e,
       coverImage: e.coverImage || TYPE_COVER[e.type] || TYPE_COVER.EVENT,
       spotsLeft: e.spots != null ? Math.max(0, e.spots - (paidBySlug[e.slug] ?? 0)) : null,

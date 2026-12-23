@@ -9,7 +9,10 @@ import type { EngageData, ReactionKind } from "@/lib/blog/engage/types";
 // everywhere at once.
 
 export async function postJson(url: string, body: unknown): Promise<{ ok: boolean; status: number; data: Record<string, unknown> }> {
-  const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  // Offline answers like a refusal: callers undo and show their error, instead
+  // of staying on "Posting" forever.
+  const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).catch(() => null);
+  if (!res) return { ok: false, status: 0, data: {} };
   const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
   return { ok: res.ok, status: res.status, data };
 }

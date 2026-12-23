@@ -1,3 +1,4 @@
+import { jsonObject } from "@/lib/http/body";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import prisma from "@/lib/prisma";
@@ -36,7 +37,7 @@ const Body = z.object({
 });
 
 export async function POST(req: NextRequest) {
-  const raw = await req.json().catch(() => ({}));
+  const raw = await jsonObject(req);
   const parsed = Body.safeParse(raw);
   const t = await getT();
   if (!parsed.success) {

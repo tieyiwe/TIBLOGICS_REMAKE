@@ -121,15 +121,18 @@ export function Workspace({
   const bar = useRef<HTMLDivElement>(null);
 
   // The tabs are links too: #contacts in an email opens that tab.
+  // Read on arrival and when the hash changes, not after each save (which
+  // refreshes `tabs` and used to jump back to the tab in the address).
+  const ids = tabs.map((x) => x.id).join(",");
   useEffect(() => {
     const read = () => {
       const h = window.location.hash.slice(1) as TabId;
-      if (tabs.some((x) => x.id === h)) setTab(h);
+      if (ids.split(",").includes(h)) setTab(h);
     };
     read();
     window.addEventListener("hashchange", read);
     return () => window.removeEventListener("hashchange", read);
-  }, [tabs]);
+  }, [ids]);
 
   function move(e: React.KeyboardEvent) {
     const i = tabs.findIndex((x) => x.id === tab);
@@ -219,9 +222,13 @@ function useSave(token: string, s: SettingsValue, setS: SetSettings, saved: Sett
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty]);
 
+  const latest = useRef(s);
+  latest.current = s;
+
   async function save(e: React.FormEvent) {
     e.preventDefault();
     if (busy) return;
+    const sent = s;
     setBusy(true);
     setMsg(null);
     const r = await post(`/api/receptionist/m/${token}/settings`, {
@@ -233,7 +240,8 @@ function useSave(token: string, s: SettingsValue, setS: SetSettings, saved: Sett
     setMsg(r.ok ? { ok: true, text: t("tools.rcp.manage.saved") } : { ok: false, text: String(r.data.error ?? t("tools.rcp.err.network")) });
     if (r.ok) {
       const next = (r.data.settings as SettingsValue | undefined) ?? s;
-      setS(next);
+      // Typed while it was saving: kept, and still marked as unsaved.
+      if (latest.current === sent) setS(next);
       setBase(JSON.stringify(next));
       router.refresh();
     }

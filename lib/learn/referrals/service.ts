@@ -286,12 +286,12 @@ export async function approveReward(id: string, by: string): Promise<{ status: s
       status = "credit_due";
       grant = "manual_credit";
       note = "Pays through Stripe: apply a one-month credit to their subscription in the Stripe dashboard, then mark it applied.";
-    } else if (sub?.status === "comped" && sub.plan !== "referral") {
+    } else if (sub?.status === "comped" && !sub.currentPeriodEnd) {
       status = "applied";
       grant = "none_needed";
       note = "Already has unlimited free access; nothing to extend.";
     } else {
-      const base = sub?.status === "comped" && sub.plan === "referral" && sub.currentPeriodEnd && sub.currentPeriodEnd > now ? sub.currentPeriodEnd : now;
+      const base = sub?.status === "comped" && sub.currentPeriodEnd && sub.currentPeriodEnd > now ? sub.currentPeriodEnd : now;
       const end = new Date(base.getTime() + REWARD_DAYS * 86_400_000);
       await prisma.learnSubscription.upsert({
         where: { studentId: reward.referrerStudentId },

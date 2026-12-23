@@ -1,3 +1,4 @@
+import { jsonObject } from "@/lib/http/body";
 import { clientIp } from "@/lib/client-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { getT } from "@/lib/i18n/server";
@@ -35,7 +36,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: t("pages.api.tooMany") }, { status: 429 });
   }
   try {
-    const { name, email, whatsapp, event, slug } = await req.json();
+    const { name, email, whatsapp, event, slug } = await jsonObject(req);
 
     if (!isValidEmail(email)) {
       return NextResponse.json({ error: t("pages.api.invalidEmail") }, { status: 400 });

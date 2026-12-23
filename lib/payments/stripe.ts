@@ -1,5 +1,6 @@
 // Stripe implementation of PaymentProvider. The only file in the Learn
 // module that talks to Stripe directly.
+import { onlyOpenCheckout } from "@/lib/payments/guard";
 import type Stripe from "stripe";
 import stripe from "@/lib/stripe";
 import {
@@ -93,6 +94,7 @@ export const stripeProvider: PaymentProvider = {
     }, req);
 
     if (!session.url) throw new Error("Stripe did not return a checkout URL");
+    await onlyOpenCheckout(`learn:${req.studentId}`, session.id);
     return { url: session.url };
   },
 
@@ -123,6 +125,7 @@ export const stripeProvider: PaymentProvider = {
       subscription_data: { metadata },
     }, req);
     if (!session.url) throw new Error("Stripe did not return a checkout URL");
+    await onlyOpenCheckout(`track-monthly:${req.studentId}:${req.trackId}`, session.id);
     return { url: session.url };
   },
 
@@ -191,6 +194,7 @@ export const stripeProvider: PaymentProvider = {
       payment_intent_data: { metadata },
     }, req);
     if (!session.url) throw new Error("Stripe did not return a checkout URL");
+    await onlyOpenCheckout(req.scholarship ? `scholarship:${req.scholarship.id}` : `track:${req.studentId}:${req.trackId}`, session.id);
     return { url: session.url };
   },
 

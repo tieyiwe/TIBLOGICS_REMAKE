@@ -1,3 +1,5 @@
+import { isRegistrationStatus } from "@/lib/events/statuses";
+import { readBody } from "@/lib/http/body";
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/require-admin";
 import { listLimit } from "@/lib/admin/list-limit";
@@ -55,8 +57,13 @@ export async function PATCH(req: NextRequest) {
   const authErr = await requireAdmin();
   if (authErr) return authErr;
 
-  const { id, status, notes } = await req.json();
-  if (!id) return NextResponse.json({ error: "id required" }, { status: 400 });
+  const { id, status, notes } = await readBody<{ id?: string; status?: string; notes?: string | null }>(req);
+  if (typeof id !== "string" || !id) return NextResponse.json({ error: "id required" }, { status: 400 });
+  if (status !== undefined && !isRegistrationStatus(status)) return NextResponse.json({ error: "Invalid status" }, { status: 400 });
+  if (notes !== undefined && notes !== null && (typeof notes !== "string" || notes.length > 5000)) {
+    return NextResponse.json({ error: "Invalid notes" }, { status: 400 });
+  }
+  if (!(await prisma.eventRegistration.count({ where: { id } }))) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
   const reg = await prisma.eventRegistration.update({
     where: { id },

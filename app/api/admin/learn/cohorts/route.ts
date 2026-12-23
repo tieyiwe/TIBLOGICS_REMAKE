@@ -1,3 +1,4 @@
+import { jsonObject } from "@/lib/http/body";
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requirePermission } from "@/lib/require-admin";
@@ -8,7 +9,7 @@ import { parseCohortInput } from "@/lib/learn/community/admin-input";
 export async function POST(req: NextRequest) {
   const authErr = await requirePermission("events");
   if (authErr) return authErr;
-  const parsed = parseCohortInput(await req.json().catch(() => ({})));
+  const parsed = parseCohortInput(await jsonObject(req));
   if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
   const track = await prisma.learnTrack.findUnique({ where: { id: parsed.value.trackId }, select: { id: true } });
   if (!track) return NextResponse.json({ error: "Unknown track" }, { status: 400 });

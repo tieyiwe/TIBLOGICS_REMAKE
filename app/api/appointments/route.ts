@@ -1,3 +1,5 @@
+import { jsonObject } from "@/lib/http/body";
+import type { Prisma } from "@prisma/client";
 import { clientIp } from "@/lib/client-ip";
 import { NextResponse } from "next/server";
 import { isPastSlot } from "@/lib/booking/past-slot";
@@ -81,6 +83,17 @@ export async function GET(req: Request) {
   }
 }
 
+/** Books the slot, or null when someone else just took it: one booking at a time per day. */
+async function createIfFree(dayStart: Date, dayEnd: Date, data: Prisma.AppointmentUncheckedCreateInput) {
+  return prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`appointment:${dayStart.toISOString().slice(0, 10)}`}))`;
+    const taken = await tx.appointment.count({
+      where: { date: { gte: dayStart, lte: dayEnd }, timeSlot: data.timeSlot, status: { not: "CANCELLED" } },
+    });
+    return taken ? null : tx.appointment.create({ data });
+  });
+}
+
 export async function POST(req: Request) {
   // The attendance, alert and reminder columns (lib/booking/db.ts) before any booking is written.
   await ensureBookingColumns().catch(() => {});
@@ -113,7 +126,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const body = await req.json();
+    const body = await jsonObject(req);
 
     const {
       serviceType,
@@ -203,8 +216,8 @@ export async function POST(req: Request) {
     // bookings for one slot. PENDING counts as taken, matching how `available`
     // computes bookedSlots.
     //
-    // This closes the realistic cases. Two genuinely simultaneous requests can
-    // still slip through; only a unique index would make that impossible.
+    // The write itself checks again under a lock (createIfFree), so two
+    // simultaneous requests cannot both take the slot.
     const taken = await prisma.appointment.findFirst({
       where: {
         date: { gte: dayStart, lte: dayEnd },
@@ -252,19 +265,9 @@ export async function POST(req: Request) {
       }
       const tz = BOOKING_TIMEZONE;
 
-      // Auto-create meeting link before saving so it's included in the confirmation email
-      const meetingLink = await createMeeting({
-        serviceType: topic.name,
-        date: bookingDate,
-        timeSlot,
-        timezone: tz,
-        serviceDuration,
-        firstName,
-        lastName,
-      });
-
-      const appointment = await prisma.appointment.create({
-        data: {
+      // The slot is taken first, then the meeting is created: the meeting
+      // provider can take seconds, and two people booked the same time then.
+      const reserved = await createIfFree(dayStart, dayEnd, {
           serviceType: topic.name,
           serviceDuration,
           servicePrice,
@@ -284,9 +287,23 @@ export async function POST(req: Request) {
           status: "CONFIRMED",
           paymentStatus: "free",
           confirmedAt: new Date(),
-          zoomLink: meetingLink,
-        },
+        });
+      if (!reserved) return NextResponse.json({ error: t("pages.api.book.slotTaken") }, { status: 409 });
+      const meetingLink = await createMeeting({
+        serviceType: topic.name,
+        date: bookingDate,
+        timeSlot,
+        timezone: tz,
+        serviceDuration,
+        firstName,
+        lastName,
+      }).catch((err) => {
+        console.error("[appointments] meeting link", err instanceof Error ? err.message : err);
+        return null;
       });
+      const appointment = meetingLink
+        ? await prisma.appointment.update({ where: { id: reserved.id }, data: { zoomLink: meetingLink } })
+        : reserved;
 
       await recordAttribution({ kind: "appointment", refId: appointment.id, cookieHeader: req.headers.get("cookie"), headers: req.headers, amountCents: 0 });
 
@@ -330,8 +347,7 @@ export async function POST(req: Request) {
     }
 
     // totalAmount > 0 — create PENDING appointment then Stripe session
-    const appointment = await prisma.appointment.create({
-      data: {
+    const appointment = await createIfFree(dayStart, dayEnd, {
         serviceType: topic.name,
         serviceDuration,
         servicePrice,
@@ -350,8 +366,8 @@ export async function POST(req: Request) {
         totalAmount,
         status: "PENDING",
         paymentStatus: "pending",
-      },
     });
+    if (!appointment) return NextResponse.json({ error: t("pages.api.book.slotTaken") }, { status: 409 });
 
     const appointmentId = appointment.id;
     // Booked from a scanner report: link the scan so the team can open it

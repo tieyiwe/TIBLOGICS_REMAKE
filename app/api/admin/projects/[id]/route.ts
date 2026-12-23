@@ -1,3 +1,4 @@
+import { refusedWrite } from "@/lib/http/db-error";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import prisma from "@/lib/prisma";
@@ -59,7 +60,9 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       include: { tasks: { orderBy: { order: "asc" } } },
     });
     return NextResponse.json(project);
-  } catch {
+  } catch (err) {
+    const refused = refusedWrite(err);
+    if (refused) return refused;
     return NextResponse.json({ error: "Update failed" }, { status: 500 });
   }
 }

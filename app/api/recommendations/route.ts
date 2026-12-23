@@ -1,3 +1,4 @@
+import { jsonObject } from "@/lib/http/body";
 import { clientIp } from "@/lib/client-ip";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { NextRequest, NextResponse } from "next/server";
@@ -13,7 +14,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const { context } = await req.json();
+    const { context } = await jsonObject(req);
     if (!context) {
       return NextResponse.json({ error: "Context required" }, { status: 400 });
     }
@@ -30,7 +31,7 @@ export async function POST(req: NextRequest) {
       reason: t("pages.recs.fallback.reason"),
       recommendations: [
         { type: "tool", name: t("pages.recs.fallback.scanner"), tagline: t("pages.recs.fallback.scannerTagline"), href: "/tools/scanner", priority: 1 },
-        { type: "tool", name: t("pages.recs.fallback.advisor"), tagline: t("pages.recs.fallback.advisorTagline"), href: "/tools/advisor", priority: 2 },
+        { type: "tool", name: t("pages.recs.rule.calculator"), tagline: t("pages.recs.rule.calculatorTagline"), href: "/tools/calculator", priority: 2 },
         { type: "session", name: t("pages.recs.fallback.discovery"), tagline: t("pages.recs.fallback.discoveryTagline"), href: "/book", priority: 3 },
       ],
     });

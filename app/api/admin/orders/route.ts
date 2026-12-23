@@ -1,3 +1,5 @@
+import { refusedWrite } from "@/lib/http/db-error";
+import { jsonObject } from "@/lib/http/body";
 import { auditFromRequest } from "@/lib/admin/audit";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
@@ -27,7 +29,7 @@ export async function PATCH(req: NextRequest) {
   if (authErr) return authErr;
 
   try {
-    const { id, status } = await req.json();
+    const { id, status } = await jsonObject(req);
     const allowed = ["pending", "paid", "fulfilled", "cancelled", "refunded"];
     if (!id || !allowed.includes(status)) {
       return NextResponse.json({ error: "Invalid id or status" }, { status: 400 });
@@ -36,6 +38,8 @@ export async function PATCH(req: NextRequest) {
     await auditFromRequest("order.status", { type: "order", id, label: order.email ?? null }, { status });
     return NextResponse.json({ order });
   } catch (err) {
+    const refused = refusedWrite(err);
+    if (refused) return refused;
     console.error("[admin/orders PATCH]", err);
     return NextResponse.json({ error: "Failed to update order" }, { status: 500 });
   }

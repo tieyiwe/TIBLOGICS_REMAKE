@@ -26,6 +26,7 @@
 //     from first activity in the track to the certificate (or last lesson).
 //   - Paid one-time revenue: Order paid|fulfilled, EventRegistration paid,
 //     Appointment paid, Blueprint paidAt, TrackPurchase: stored amounts.
+import { TOOL_SALES, toolSalesReady } from "@/lib/payments/tool-sales";
 import { can } from "@/lib/admin/permissions";
 import { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
@@ -247,6 +248,7 @@ async function compute(range: RangeDays): Promise<Analytics> {
     COUNT(*) FILTER (WHERE ${col} >= ${cur0})::int AS ncur,
     COUNT(*) FILTER (WHERE ${col} < ${cur0})::int AS nprev`;
   const span = (col: Prisma.Sql) => Prisma.sql`${col} >= ${prev0} AND ${col} < ${now}`;
+  const tools = await toolSalesReady();
   const revenueQ = prisma.$queryRaw<Array<{ src: string; cur: bigint; prev: bigint; ncur: number; nprev: number }>>`
     SELECT 'store' AS src, ${win(Prisma.sql`"createdAt"`, Prisma.sql`"total"`)} FROM "Order"
       WHERE "status" IN (${Prisma.join(PAID_ORDER)}) AND ${span(Prisma.sql`"createdAt"`)}
@@ -254,8 +256,9 @@ async function compute(range: RangeDays): Promise<Analytics> {
       WHERE "status" = 'paid' AND ${span(Prisma.sql`"createdAt"`)}
     UNION ALL SELECT 'bookings', ${win(Prisma.sql`"createdAt"`, Prisma.sql`"totalAmount"`)} FROM "Appointment"
       WHERE "paymentStatus" = 'paid' AND ${span(Prisma.sql`"createdAt"`)}
-    ${has.Blueprint ? Prisma.sql`UNION ALL SELECT 'blueprints', ${win(Prisma.sql`"paidAt"`, Prisma.sql`"amountPaid"`)} FROM "Blueprint" WHERE ${span(Prisma.sql`"paidAt"`)}` : Prisma.empty}
+    ${has.Blueprint ? Prisma.sql`UNION ALL SELECT 'blueprints', ${win(Prisma.sql`"paidAt"`, Prisma.sql`"amountPaid"`)} FROM "Blueprint" WHERE "status" <> 'refunded' AND ${span(Prisma.sql`"paidAt"`)}` : Prisma.empty}
     ${has.TrackPurchase ? Prisma.sql`UNION ALL SELECT 'tracks', ${win(Prisma.sql`"createdAt"`, Prisma.sql`"amountCents"`)} FROM "TrackPurchase" WHERE ${span(Prisma.sql`"createdAt"`)}` : Prisma.empty}
+    ${tools ? Prisma.sql`UNION ALL SELECT 'tools', ${win(Prisma.sql`t.at`, Prisma.sql`t.cents`)} FROM (${TOOL_SALES}) t WHERE ${span(Prisma.sql`t.at`)}` : Prisma.empty}
     UNION ALL SELECT 'learn_new', ${win(Prisma.sql`"createdAt"`, Prisma.sql`0`)} FROM "LearnSubscription"
       WHERE "stripeSubscriptionId" IS NOT NULL AND "status" IN (${Prisma.join(PAID_SUB)}) AND ${span(Prisma.sql`"createdAt"`)}
     UNION ALL SELECT 'learn_cancel', ${win(Prisma.sql`"updatedAt"`, Prisma.sql`0`)} FROM "LearnSubscription"
@@ -272,10 +275,11 @@ async function compute(range: RangeDays): Promise<Analytics> {
   const dailyRevQ = prisma.$queryRaw<Array<{ d: Date; n: bigint }>>`
     SELECT date_trunc('day', at) AS d, SUM(c)::bigint AS n FROM (
       SELECT "createdAt" AS at, "total" AS c FROM "Order" WHERE "status" IN (${Prisma.join(PAID_ORDER)}) AND "createdAt" >= ${cur0}
-      UNION ALL SELECT "createdAt", "price" FROM "EventRegistration" WHERE "status" = 'paid' AND "createdAt" >= ${cur0}
+      UNION ALL SELECT "createdAt", "price" FROM "EventRegistration" WHERE ("status" = 'paid' OR ("status" = 'confirmed' AND "stripeSessionId" IS NOT NULL)) AND "createdAt" >= ${cur0}
       UNION ALL SELECT "createdAt", "totalAmount" FROM "Appointment" WHERE "paymentStatus" = 'paid' AND "createdAt" >= ${cur0}
-      ${has.Blueprint ? Prisma.sql`UNION ALL SELECT "paidAt", "amountPaid" FROM "Blueprint" WHERE "paidAt" >= ${cur0}` : Prisma.empty}
+      ${has.Blueprint ? Prisma.sql`UNION ALL SELECT "paidAt", "amountPaid" FROM "Blueprint" WHERE "status" <> 'refunded' AND "paidAt" >= ${cur0}` : Prisma.empty}
       ${has.TrackPurchase ? Prisma.sql`UNION ALL SELECT "createdAt", "amountCents" FROM "TrackPurchase" WHERE "createdAt" >= ${cur0}` : Prisma.empty}
+      ${tools ? Prisma.sql`UNION ALL SELECT t.at, t.cents FROM (${TOOL_SALES}) t WHERE t.at >= ${cur0}` : Prisma.empty}
     ) x GROUP BY 1`;
 
   // Funnel: learners who signed up in each window, and how far they got (1 query).
@@ -459,6 +463,7 @@ async function compute(range: RangeDays): Promise<Analytics> {
     ["events", "Events & training", true],
     ["bookings", "Paid bookings", true],
     ["blueprints", "Automation Blueprints", has.Blueprint],
+    ["tools", "Paid tools (scanner, calculator, readiness, answers, policy)", tools],
   ];
   const sources: RevenueSource[] = SOURCES.map(([key, label, tracked]) => ({
     key, label, tracked, cents: pairOf(key, "money"), count: pairOf(key, "count"),

@@ -1,3 +1,4 @@
+import { jsonObject } from "@/lib/http/body";
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requireAdmin } from "@/lib/require-admin";
@@ -13,7 +14,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   const denied = await requireAdmin();
   if (denied) return denied;
   const { id } = await params;
-  const { action } = await req.json().catch(() => ({}));
+  const { action } = await jsonObject(req);
   await ensureBlueprintTables();
   const bp = await prisma.blueprint.findUnique({ where: { id } });
   if (!bp) return NextResponse.json({ error: "Not found" }, { status: 404 });

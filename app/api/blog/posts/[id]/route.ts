@@ -1,3 +1,5 @@
+import { refusedWrite } from "@/lib/http/db-error";
+import { jsonObject } from "@/lib/http/body";
 import { sanitizeTranslatedHtml } from "@/lib/i18n/sanitize-html";
 import { translateArticleSoon } from "@/lib/i18n/sources/blog";
 import { applyFeatured, featuredPins, setFeaturedPin } from "@/lib/blog/featured";
@@ -27,7 +29,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
 
   try {
     const { id } = await params;
-    const body = await req.json();
+    const body = await jsonObject(req);
     const post = await prisma.blogPost.update({
       where: { id },
       data: {
@@ -54,7 +56,9 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     // Tell Bing/ChatGPT search and other IndexNow engines (no-op without INDEXNOW_KEY).
     indexNowSoon(INDEXNOW_SECTIONS.article(post.slug));
     return NextResponse.json({ post, ...(featuredIds ? { featuredIds, pins: await featuredPins() } : {}) });
-  } catch {
+  } catch (err) {
+    const refused = refusedWrite(err);
+    if (refused) return refused;
     return NextResponse.json({ error: "Failed to update" }, { status: 500 });
   }
 }
@@ -81,7 +85,9 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
 
     await prisma.blogPost.delete({ where: { id } });
     return NextResponse.json({ success: true });
-  } catch {
+  } catch (err) {
+    const refused = refusedWrite(err);
+    if (refused) return refused;
     return NextResponse.json({ error: "Failed to delete" }, { status: 500 });
   }
 }

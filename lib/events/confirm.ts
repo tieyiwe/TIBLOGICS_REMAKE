@@ -1,5 +1,6 @@
 import prisma from "@/lib/prisma";
-import { sendAdminNewRegistrationAlert, sendEventWelcomeEmail } from "@/lib/resend";
+import { sendAdminNewRegistrationAlert } from "@/lib/resend";
+import { sendEventWelcomeEmail } from "./emails";
 import { groupNotePrefix } from "./seat-pricing";
 
 /**
@@ -22,13 +23,13 @@ export async function confirmEventRegistration(registrationId: string): Promise<
     whatsapp: reg.whatsapp,
   }).catch((err) => console.error("[events] admin alert failed:", err instanceof Error ? err.message : err));
 
+  const event = await prisma.event.findUnique({ where: { slug: reg.eventSlug } });
+  if (!event) {
+    console.error(`[events] no event ${reg.eventSlug}: welcome email not sent (${reg.id})`);
+    return;
+  }
   for (const r of [reg, ...extras]) {
     if (!r.email.includes("@")) continue;
-    await sendEventWelcomeEmail({
-      firstName: r.firstName,
-      email: r.email,
-      eventName: r.eventName,
-      confirmationNumber: r.confirmationNumber,
-    }).catch((err) => console.error(`[events] welcome email failed (${r.id}):`, err instanceof Error ? err.message : err));
+    await sendEventWelcomeEmail(r, event).catch((err) => console.error(`[events] welcome email failed (${r.id}):`, err instanceof Error ? err.message : err));
   }
 }

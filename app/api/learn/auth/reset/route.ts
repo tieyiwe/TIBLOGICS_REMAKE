@@ -1,3 +1,4 @@
+import { jsonObject } from "@/lib/http/body";
 import { clientIp } from "@/lib/client-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { createHash } from "crypto";
@@ -17,7 +18,7 @@ export async function POST(req: NextRequest) {
   if (!(await checkRateLimit(`learn-reset:${ip}`, 10, 3_600_000))) {
     return NextResponse.json({ error: t("learn.api.tooManyAttemptsLater") }, { status: 429 });
   }
-  const { token, password } = await req.json().catch(() => ({}));
+  const { token, password } = await jsonObject(req);
   if (typeof token !== "string" || token.length < 20 || token.length > 200) {
     return NextResponse.json({ error: t("learn.api.resetInvalid") }, { status: 400 });
   }

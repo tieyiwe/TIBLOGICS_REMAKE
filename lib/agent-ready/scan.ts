@@ -1,3 +1,4 @@
+import { tameHtml } from "@/lib/html/tame";
 import { checkTargetUrl, safeFetch, readTextLimited, SsrfBlockedError } from "@/lib/ssrf";
 import { AGENTS, BROWSER_UA, LIVE_TEST_AGENTS, type AgentRole } from "./agents";
 import { isAllowed, parseRobots, type ParsedRobots } from "./robots";
@@ -114,7 +115,8 @@ const defaultFetcher: Fetcher = async (url, ua, signal, maxBytes = 1_500_000) =>
     headers: { "User-Agent": ua, Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,text/plain;q=0.8,*/*;q=0.5", "Accept-Encoding": "gzip, deflate, br" },
   });
   const ms = Math.round(performance.now() - start);
-  const body = await readTextLimited(res, maxBytes);
+  const raw = await readTextLimited(res, maxBytes);
+  const body = /html/i.test(res.headers.get("content-type") ?? "") || /^\s*<(?:!doctype html|html|head|body)/i.test(raw.slice(0, 500)) ? tameHtml(raw) : raw;
   return { status: res.status, headers: res.headers, body, url: res.url || url, ms };
 };
 

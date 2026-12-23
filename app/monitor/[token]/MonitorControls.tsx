@@ -12,7 +12,8 @@ async function post(url: string, body?: unknown) {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
-  });
+  }).catch(() => null);
+  if (!res) return { ok: false, data: {} as Record<string, unknown> }; // offline: the page shows its error
   const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
   return { ok: res.ok, data };
 }

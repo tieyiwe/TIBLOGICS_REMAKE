@@ -5,6 +5,9 @@
 //                      subscription, track purchases) and issued certificate
 //                      verification records are kept, with personal data
 //                      stripped; personal content is removed.
+import { ensureTrackSubscriptionTables } from "@/lib/learn/track-subscriptions";
+import { ensureToolkitTables } from "@/lib/toolkit/db";
+import { ensureTeamTables } from "@/lib/learn/team/db";
 import { randomBytes } from "crypto";
 import bcrypt from "bcryptjs";
 import type { Session } from "next-auth";
@@ -74,7 +77,33 @@ export async function exportLearnerData(id: string) {
   const tutor = await optionalRows("TutorThread", "studentId", id);
   // Reviews they left (lib/reviews), stored by email in lower case.
   const reviews = await optionalRows("Testimonial", "email", student.email.toLowerCase());
+  const mail = student.email.toLowerCase();
+  const [tickets, challenges, games, notifications, comments, newsletter, applications, awards, gifts] = await Promise.all([
+    optionalRows("SupportTicket", "studentId", id),
+    optionalRows("WeeklyChallengeEntry", "studentId", id),
+    optionalRows("GameForgeProject", "studentId", id),
+    optionalRows("LearnerNotification", "studentId", id),
+    optionalRows("ArticleComment", "authorEmail", mail),
+    optionalRows("NewsletterSubscriber", "email", mail),
+    optionalRows("ScholarshipApplication", "email", mail),
+    optionalRows("Scholarship", "email", mail),
+    optionalRows("ScholarshipDonation", "email", mail),
+  ]);
+  type Row = Record<string, unknown>;
+  /** Rows without staff notes, tokens and other fields that are not theirs. */
+  const only = (rows: unknown[], ...keys: string[]) => (rows as Row[]).map((r) => Object.fromEntries(keys.map((k) => [k, r[k]])));
   return {
+    supportRequests: only(tickets, "id", "topic", "subject", "status", "createdAt"),
+    weeklyChallenges: only(challenges, "week", "answer", "score", "feedback", "submittedAt"),
+    games: only(games, "title", "template", "config", "createdAt", "updatedAt"),
+    notifications: only(notifications, "kind", "title", "body", "createdAt", "readAt"),
+    articleComments: only(comments, "postSlug", "body", "status", "createdAt"),
+    newsletter: only(newsletter, "email", "firstName", "active", "source", "subscribedAt"),
+    scholarships: {
+      applications: only(applications, "background", "motivation", "goals", "links", "status", "createdAt"),
+      awards: only(awards, "code", "status", "trackCount", "coveragePct", "approvedAt", "claimedAt"),
+      gifts: only(gifts, "amountCents", "currency", "frequency", "createdAt"),
+    },
     exportedAt: new Date().toISOString(),
     format: "ARFA learner data export, version 1",
     note: "Everything ARFA (AI Readiness For All, the TIBLOGICS AI Academy) holds on this account. Passwords and security tokens are never exported. Tutor conversations are listed by thread only.",
@@ -104,15 +133,33 @@ export async function exportLearnerData(id: string) {
 }
 
 /** Runs one cleanup statement on a table that may not exist. Never throws. */
-async function scrub(table: string, sql: string, id: string, done: string[]) {
+async function scrub(table: string, sql: string, id: string, done: string[], email?: string) {
   try {
     const exists = await prisma.$queryRaw<Array<{ t: string | null }>>`SELECT to_regclass(${`"${table}"`})::text AS t`;
     if (!exists[0]?.t) return;
-    const n = await prisma.$executeRawUnsafe(sql, id);
+    const n = await prisma.$executeRawUnsafe(sql, id, ...(email ? [email] : []));
     if (n) done.push(`${table}: ${n}`);
   } catch (err) {
     console.error(`[privacy] scrub ${table}`, err);
   }
+}
+
+/** Paid subscriptions still running for this learner (names for the refusal). */
+async function liveSubscriptions(studentId: string): Promise<string[]> {
+  await Promise.all([ensureTrackSubscriptionTables(), ensureToolkitTables(), ensureTeamTables()]);
+  const running = { stripeSubscriptionId: { not: null }, status: { in: ["active", "trialing", "past_due"] } };
+  const [learn, tracks, toolkit, teams] = await Promise.all([
+    prisma.learnSubscription.count({ where: { studentId, ...running } }),
+    prisma.trackSubscription.count({ where: { studentId, status: { in: ["active", "trialing", "past_due"] } } }),
+    prisma.toolkitSubscription.count({ where: { studentId, ...running } }),
+    prisma.team.findMany({ where: { ownerStudentId: studentId, ...running }, select: { name: true } }),
+  ]);
+  return [
+    ...(learn ? ["the monthly all-tracks plan"] : []),
+    ...(tracks ? [`${tracks} monthly track plan${tracks > 1 ? "s" : ""}`] : []),
+    ...(toolkit ? ["Toolkit Live"] : []),
+    ...teams.map((t) => `the team plan "${t.name}"`),
+  ];
 }
 
 export async function deleteLearner(
@@ -128,6 +175,13 @@ export async function deleteLearner(
   }
   const state = await readAccountState(id);
   if (state.status === "deleted") throw new ActionError(409, "This account is already deleted.");
+
+  // Deleting the account does not stop Stripe: the card would go on being
+  // charged for something nobody can open. End the payments first.
+  const live = await liveSubscriptions(id);
+  if (live.length) {
+    throw new ActionError(409, `This learner still pays for: ${live.join(", ")}. Cancel it in Stripe first, then delete the account.`);
+  }
 
   const originalHash = emailHash(s.email);
   const anonEmail = `deleted+${id}@deleted.arfa.invalid`;
@@ -174,6 +228,29 @@ export async function deleteLearner(
   // invitation record go (a published one leaves the site at once).
   await scrub("Testimonial", `DELETE FROM "Testimonial" WHERE "email" = $1`, s.email.toLowerCase(), done);
   await scrub("ReviewInvite", `DELETE FROM "ReviewInvite" WHERE "email" = $1`, s.email.toLowerCase(), done);
+  // Everything else they wrote or that names them, by account and by address.
+  const mail = s.email.toLowerCase();
+  await scrub("SupportEntry", `DELETE FROM "SupportEntry" WHERE "ticketId" IN (SELECT "id" FROM "SupportTicket" WHERE "studentId" = $1 OR lower("email") = $2)`, id, done, mail);
+  await scrub("SupportTicket", `DELETE FROM "SupportTicket" WHERE "studentId" = $1 OR lower("email") = $2`, id, done, mail);
+  await scrub("ScholarshipApplication", `DELETE FROM "ScholarshipApplication" WHERE lower("email") = $1`, mail, done);
+  // An award and a gift stay as records of the fund, without the person.
+  await scrub("Scholarship", `UPDATE "Scholarship" SET "name" = 'Removed', "email" = '${anonEmail}', "message" = NULL, "note" = NULL WHERE "studentId" = $1 OR lower("email") = $2`, id, done, mail);
+  await scrub("ScholarshipDonation", `UPDATE "ScholarshipDonation" SET "name" = NULL, "email" = NULL WHERE lower("email") = $1`, mail, done);
+  await scrub("WeeklyChallengeEntry", `DELETE FROM "WeeklyChallengeEntry" WHERE "studentId" = $1`, id, done);
+  for (const table of ["GameForgeShare", "GameForgeVersion", "GameForgeProject", "LearnerNotification", "PendingEnrollment"]) {
+    await scrub(table, `DELETE FROM "${table}" WHERE "studentId" = $1`, id, done);
+  }
+  await scrub("ArticleComment", `UPDATE "ArticleComment" SET "authorName" = 'Removed', "authorEmail" = NULL, "studentId" = NULL, "ipHash" = NULL, "notifyReplies" = false, "body" = '[Removed at the author''s request]' WHERE "studentId" = $1 OR lower("authorEmail") = $2`, id, done, mail);
+  await scrub("ArticleCommenter", `DELETE FROM "ArticleCommenter" WHERE "email" = $1 AND NOT "blocked"`, mail, done);
+  await scrub("NewsletterSubscriber", `DELETE FROM "NewsletterSubscriber" WHERE lower("email") = $1`, mail, done);
+  await scrub("NewsletterSend", `DELETE FROM "NewsletterSend" WHERE lower("email") = $1`, mail, done);
+  await scrub("PaidDelivery", `UPDATE "PaidDelivery" SET "toEmail" = '${anonEmail}', "html" = '', "text" = NULL, "attachments" = '[]'::jsonb WHERE lower("toEmail") = $1`, mail, done);
+  await scrub("PromotionRedemption", `UPDATE "PromotionRedemption" SET "email" = NULL WHERE "studentId" = $1 OR lower("email") = $2`, id, done, mail);
+  await scrub("YouthPortalLogin", `DELETE FROM "YouthPortalLogin" WHERE lower("email") = $1`, mail, done);
+  // Learning records stay (scores, dates), the texts the learner wrote go.
+  await scrub("CapstoneSubmission", `UPDATE "CapstoneSubmission" SET "submissionUrl" = NULL, "submissionMd" = NULL, "reviewerNotes" = NULL, "aiPrereviewMd" = NULL WHERE "studentId" = $1`, id, done);
+  await scrub("LabAttempt", `UPDATE "LabAttempt" SET "submission" = '{}'::jsonb, "transcript" = '[]'::jsonb, "feedbackMd" = NULL WHERE "studentId" = $1`, id, done);
+  await scrub("Student", `UPDATE "Student" SET "birthYear" = NULL WHERE "id" = $1 AND "birthYear" IS NOT NULL`, id, done);
   await scrub("LessonReflection", `DELETE FROM "LessonReflection" WHERE "studentId" = $1`, id, done);
   await scrub("LearnerDraft", `DELETE FROM "LearnerDraft" WHERE "studentId" = $1`, id, done);
   await scrub("PortfolioSettings", `DELETE FROM "PortfolioSettings" WHERE "studentId" = $1`, id, done);

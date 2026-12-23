@@ -69,20 +69,26 @@ function getAvailableDates(blockedSet: Set<string>, locale: Locale, avail: { wee
   return dates;
 }
 
+type ContactForm = { firstName: string; lastName: string; email: string; phone: string };
+
 function BookingForm({
   dateLabel,
   timeSlot,
   onBack,
   onSubmit,
+  form,
+  setForm,
 }: {
   dateLabel: string;
   /** Already localized for display. */
   timeSlot: string;
   onBack: () => void;
-  onSubmit: (data: { firstName: string; lastName: string; email: string; phone: string }) => void;
+  onSubmit: (data: ContactForm) => void;
+  /** Kept by the chat: a failed booking gives the form back as it was typed. */
+  form: ContactForm;
+  setForm: React.Dispatch<React.SetStateAction<ContactForm>>;
 }) {
   const t = useT();
-  const [form, setForm] = useState({ firstName: "", lastName: "", email: "", phone: "" });
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setForm((f) => ({ ...f, [k]: e.target.value }));
   const valid =
@@ -132,6 +138,8 @@ export default function EchelonFloat() {
   const [bookingData, setBookingData] = useState<Partial<BookingData>>({});
   const [availableSlots, setAvailableSlots] = useState<string[]>(ALL_SLOTS);
   const [slotsLoading, setSlotsLoading] = useState(false);
+  const [contactForm, setContactForm] = useState<ContactForm>({ firstName: "", lastName: "", email: "", phone: "" });
+  const wantedDate = useRef("");
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -334,12 +342,14 @@ export default function EchelonFloat() {
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
       let full = "";
+      let rest = ""; // a line cut between two network chunks
 
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
-        const chunk = decoder.decode(value, { stream: true });
-        for (const line of chunk.split("\n")) {
+        const lines = (rest + decoder.decode(value, { stream: true })).split("\n");
+        rest = lines.pop() ?? "";
+        for (const line of lines) {
           if (!line.startsWith("data: ")) continue;
           const payload = line.slice(6).trim();
           if (payload === "[DONE]") break;
@@ -397,9 +407,11 @@ export default function EchelonFloat() {
   async function handleDateSelect(date: string, dateLabel: string) {
     setBookingData((d) => ({ ...d, date, dateLabel }));
     setSlotsLoading(true);
+    wantedDate.current = date;
     try {
       const res = await fetch(`/api/appointments/available?date=${date}`);
       const data = await res.json();
+      if (wantedDate.current !== date) return; // another day was picked meanwhile
       const booked: string[] = data.bookedSlots ?? [];
       // The server lists the times still open that date (the owner's plan).
       setAvailableSlots(Array.isArray(data.slots) ? data.slots : ALL_SLOTS.filter((s) => !booked.includes(s)));
@@ -433,6 +445,13 @@ export default function EchelonFloat() {
           sessionId: sessionIdRef.current || undefined,
         }),
       });
+      if (res.status === 409 && bookingData.date) {
+        // Someone just took it: the same day's remaining times, details kept.
+        const err = await res.json().catch(() => ({}));
+        setMessages((prev) => [...prev, { role: "assistant", content: String(err.error ?? t("site.chat.book.failed")) }]);
+        await handleDateSelect(bookingData.date, bookingData.dateLabel ?? "");
+        return;
+      }
       if (!res.ok) throw new Error("Booking failed");
       setBookingStep("done");
       setMessages((prev) => [
@@ -543,6 +562,8 @@ export default function EchelonFloat() {
           timeSlot={slotLabel(bookingData.timeSlot!, locale)}
           onBack={() => setBookingStep("time")}
           onSubmit={handleBookingSubmit}
+          form={contactForm}
+          setForm={setContactForm}
         />
       );
     }

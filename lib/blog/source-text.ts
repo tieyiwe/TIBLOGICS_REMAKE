@@ -1,3 +1,4 @@
+import { tameHtml } from "@/lib/html/tame";
 import { checkTargetUrl, readTextLimited, safeFetch } from "@/lib/ssrf";
 import { extractPublishedDate } from "./freshness";
 
@@ -30,7 +31,7 @@ export async function fetchSource(url: string): Promise<{ text: string; publishe
     const type = res.headers.get("content-type") ?? "";
     if (!/text\/html|application\/xhtml|text\/plain/i.test(type)) return null;
     // Capped read: the URL comes from a public feed, the body could be endless.
-    const raw = (await readTextLimited(res, 4_000_000)).slice(0, 2_000_000);
+    const raw = tameHtml((await readTextLimited(res, 4_000_000)).slice(0, 2_000_000));
     const text = extractArticleText(raw);
     return text ? { text, publishedAt: extractPublishedDate(raw) } : null;
   } catch {

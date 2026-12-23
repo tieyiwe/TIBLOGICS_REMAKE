@@ -44,6 +44,8 @@ export default function ShopClient(initial: {
   products: Product[];
   collections: Collection[];
   orders: Order[];
+  /** Every order by status, for the totals (the list shows the latest 200). */
+  totals: Array<{ status: string; total: number; count: number }>;
   needsSync: boolean;
   files: DownloadFile[];
 }) {
@@ -128,14 +130,14 @@ export default function ShopClient(initial: {
   }
 
   const stats = useMemo(() => {
-    const paid = orders.filter((o) => o.status === "paid" || o.status === "fulfilled");
+    const paid = initial.totals.filter((o) => o.status === "paid" || o.status === "fulfilled");
     return {
       products: products.length,
       published: products.filter((p) => p.published).length,
-      orders: paid.length,
+      orders: paid.reduce((n, o) => n + o.count, 0),
       revenue: paid.reduce((n, o) => n + o.total, 0),
     };
-  }, [products, orders]);
+  }, [products, initial.totals]);
 
   async function quickToggle(p: Product, key: "published" | "featured" | "onSale") {
     setProducts((prev) => prev.map((x) => (x.id === p.id ? { ...x, [key]: !x[key] } : x)));
@@ -285,8 +287,8 @@ export default function ShopClient(initial: {
                       <IconBtn active={p.featured} activeColor="text-amber-500" onClick={() => quickToggle(p, "featured")} title="Featured"><Star size={15} /></IconBtn>
                       <IconBtn active={p.onSale} activeColor="text-[var(--a-orange)]" onClick={() => quickToggle(p, "onSale")} title="On sale"><Tag size={15} /></IconBtn>
                       <div className="flex-1" />
-                      <button onClick={() => setEditing(p)} className="p-2 rounded-lg hover:bg-[var(--a-surface-2)] text-[var(--a-blue)]"><Pencil size={15} /></button>
-                      <button onClick={() => del(p)} className="p-2 rounded-lg hover:bg-red-50 text-red-400"><Trash2 size={15} /></button>
+                      <button onClick={() => setEditing(p)} aria-label={`Edit ${p.name}`} className="p-2 rounded-lg hover:bg-[var(--a-surface-2)] text-[var(--a-blue)]"><Pencil size={15} /></button>
+                      <button onClick={() => del(p)} aria-label={`Delete ${p.name}`} className="p-2 rounded-lg hover:bg-red-50 text-red-400"><Trash2 size={15} /></button>
                     </div>
                   </div>
                 </div>
@@ -319,8 +321,8 @@ export default function ShopClient(initial: {
                     <IconBtn active={c.published} onClick={() => colToggle(c, "published")} title={c.published ? "Published" : "Hidden"}>{c.published ? <Eye size={15} /> : <EyeOff size={15} />}</IconBtn>
                     <IconBtn active={c.featured} activeColor="text-amber-500" onClick={() => colToggle(c, "featured")} title="Featured on store"><Star size={15} /></IconBtn>
                     <div className="flex-1" />
-                    <button onClick={() => setEditingCol(c)} className="p-2 rounded-lg hover:bg-[var(--a-surface-2)] text-[var(--a-blue)]"><Pencil size={15} /></button>
-                    <button onClick={() => delCol(c)} className="p-2 rounded-lg hover:bg-red-50 text-red-400"><Trash2 size={15} /></button>
+                    <button onClick={() => setEditingCol(c)} aria-label={`Edit ${c.name}`} className="p-2 rounded-lg hover:bg-[var(--a-surface-2)] text-[var(--a-blue)]"><Pencil size={15} /></button>
+                    <button onClick={() => delCol(c)} aria-label={`Delete ${c.name}`} className="p-2 rounded-lg hover:bg-red-50 text-red-400"><Trash2 size={15} /></button>
                   </div>
                 </div>
               </div>

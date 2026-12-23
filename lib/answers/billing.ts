@@ -18,7 +18,7 @@ const ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
  * (/tools/ai-answers/r/<token>?paid=1&session_id=...). Only its hash is
  * stored, and the ready email needs the link itself.
  */
-function tokenFromSession(session: Stripe.Checkout.Session): string | null {
+export function tokenFromSession(session: Stripe.Checkout.Session): string | null {
   const m = /\/tools\/ai-answers\/r\/([A-Za-z0-9_-]{43})(?:[?#/]|$)/.exec(session.success_url ?? "");
   return m && looksLikeToken(m[1]) ? m[1] : null;
 }

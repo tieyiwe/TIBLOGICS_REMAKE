@@ -1,11 +1,8 @@
+import { isRegistrationStatus } from "@/lib/events/statuses";
+import { readBody } from "@/lib/http/body";
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requireAdmin } from "@/lib/require-admin";
-
-// EventRegistration.status is a free-form String column, so the allowed set has
-// to be enforced here — an arbitrary value silently drops a registration out of
-// every status filter (paid counts, reminders, spots left).
-const VALID_STATUSES = ["pending", "paid", "confirmed", "cancelled", "refunded"];
 
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   // Staff only. A bare session check passed here for TIBLOGICS Learn students
@@ -29,12 +26,12 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   if (unauth) return unauth;
 
   const { id: eventId } = await params;
-  const { registrationId, status, notes } = await req.json();
+  const { registrationId, status, notes } = await readBody<{ registrationId?: string; status?: string; notes?: string | null }>(req);
 
   if (!registrationId || typeof registrationId !== "string") {
     return NextResponse.json({ error: "registrationId required" }, { status: 400 });
   }
-  if (status !== undefined && !VALID_STATUSES.includes(status)) {
+  if (status !== undefined && !isRegistrationStatus(status)) {
     return NextResponse.json({ error: "Invalid status" }, { status: 400 });
   }
   if (notes !== undefined && notes !== null && (typeof notes !== "string" || notes.length > 5000)) {

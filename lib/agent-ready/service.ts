@@ -1,3 +1,4 @@
+import { isReversed, onlyOpenCheckout } from "@/lib/payments/guard";
 import { createHash, randomBytes } from "crypto";
 import type Stripe from "stripe";
 import type { AgentReadyScan } from "@prisma/client";
@@ -428,15 +429,17 @@ export async function startCheckout(
   deliverLocale?: Locale,
 ): Promise<{ ok: true; url: string } | { ok: false; error: "notOnSale" | "paymentsOff" | "failed" | "owned" | "nothingToFix" }> {
   const tier = row.tier as Tier;
+  if ((buy === "report" && tier !== "free") || tier === "kit") return { ok: false, error: "owned" };
+  // 100/100: nothing to fix, so the fix kit is not sold for it.
+  if (buy === "kit" && row.score >= 100) return { ok: false, error: "nothingToFix" };
+  // Only when something is being bought: anyone with a shared report link
+  // could otherwise change where its owner's emails go.
   // The delivery address and language, given before payment (Stripe pre-fills the address).
   if (email || deliverLocale) {
     const data = { ...(email ? { email } : {}), ...(deliverLocale ? { locale: deliverLocale } : {}) };
     await prisma.agentReadyScan.update({ where: { id: row.id }, data });
     row = { ...row, ...data };
   }
-  if ((buy === "report" && tier !== "free") || tier === "kit") return { ok: false, error: "owned" };
-  // 100/100: nothing to fix, so the fix kit is not sold for it.
-  if (buy === "kit" && row.score >= 100) return { ok: false, error: "nothingToFix" };
   const price = priceFor(tier, buy);
   if (!price) return { ok: false, error: "notOnSale" };
   if (!process.env.STRIPE_SECRET_KEY) return { ok: false, error: "paymentsOff" };
@@ -474,6 +477,7 @@ export async function startCheckout(
       payment_intent_data: { metadata },
     });
     if (!session.url) throw new Error("Stripe did not return a checkout URL");
+    await onlyOpenCheckout(`agent-ready:${row.id}`, session.id);
     await recordAttribution({ kind: "agent-ready", refId: row.id, cookieHeader, amountCents: price }).catch(() => {});
     return { ok: true, url: session.url };
   } catch (err) {
@@ -493,7 +497,7 @@ export async function markPaid(session: Stripe.Checkout.Session): Promise<boolea
   const buy = session.metadata.buy === "kit" ? "kit" : session.metadata.buy === "report" ? "report" : null;
   if (!id || !/^ar[0-9a-f]{24}$/.test(id) || !buy) return false;
   const paid = session.payment_status === "paid" || (session.status === "complete" && session.payment_status === "no_payment_required");
-  if (!paid) return false;
+  if (!paid || (await isReversed(session.id))) return false;
   await ensureAgentReadyTables();
   const email = normEmail(session.customer_details?.email ?? session.customer_email ?? null);
   const amount = session.amount_total ?? 0;

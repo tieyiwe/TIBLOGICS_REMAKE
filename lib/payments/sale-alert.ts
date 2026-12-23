@@ -78,6 +78,22 @@ async function send(a: { id: string; what: string; amountCents: number; currency
   }
 }
 
+/**
+ * A second payment for something already paid: the buyer is charged twice and
+ * gets nothing for it. Tells sales once per payment, so it can be refunded.
+ */
+export async function alertDuplicatePayment(ref: string, what: string, held: string | null): Promise<void> {
+  try {
+    if (!(await claim(`dup:${ref}`))) return;
+    await sendSalesAlertEmail(
+      `Paid twice: ${what}`,
+      `<p>A customer paid again for something they already have: <strong>${esc(what)}</strong>.</p><p>New payment: ${esc(ref)}${held ? `<br>Already held: ${esc(held)}` : ""}</p><p>Refund or cancel the new one in Stripe.</p>`,
+    );
+  } catch (err) {
+    console.error("[sale-alert] duplicate", err instanceof Error ? err.message : err);
+  }
+}
+
 /** A paid Checkout session (call on checkout.session.completed and async_payment_succeeded). */
 export async function alertCheckoutSale(session: Stripe.Checkout.Session): Promise<void> {
   try {

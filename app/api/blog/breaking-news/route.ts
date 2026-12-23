@@ -1,3 +1,5 @@
+import { refusedWrite } from "@/lib/http/db-error";
+import { jsonObject } from "@/lib/http/body";
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requireAdmin } from "@/lib/require-admin";
@@ -21,7 +23,7 @@ export async function POST(req: NextRequest) {
   if (unauth) return unauth;
 
   try {
-    const body = await req.json();
+    const body = await jsonObject(req);
     if (!body.headline || typeof body.headline !== "string" || body.headline.length > 300) {
       return NextResponse.json({ error: "Invalid headline" }, { status: 400 });
     }
@@ -38,6 +40,8 @@ export async function POST(req: NextRequest) {
     });
     return NextResponse.json({ news }, { status: 201 });
   } catch (err) {
+    const refused = refusedWrite(err);
+    if (refused) return refused;
     console.error("Breaking news error:", err);
     return NextResponse.json({ error: "Failed to set breaking news" }, { status: 500 });
   }
@@ -50,7 +54,9 @@ export async function DELETE() {
   try {
     await prisma.breakingNews.updateMany({ data: { active: false } });
     return NextResponse.json({ success: true });
-  } catch {
+  } catch (err) {
+    const refused = refusedWrite(err);
+    if (refused) return refused;
     return NextResponse.json({ error: "Failed" }, { status: 500 });
   }
 }

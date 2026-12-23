@@ -25,9 +25,10 @@ export async function getToolkitAccess(): Promise<ToolkitAccess | null> {
   await ensureToolkitTables();
   const sub = await prisma.toolkitSubscription.findUnique({ where: { studentId: student.id } });
   const plans = toolkitPlans();
-  // past_due keeps access for a 7-day grace after the period it failed to
-  // renew, as the Academy plans do; it used to last the whole dunning cycle.
-  const graceOver = sub?.status === "past_due" && (!sub.currentPeriodEnd || Date.now() > sub.currentPeriodEnd.getTime() + PAST_DUE_GRACE_MS);
+  // past_due keeps access for a 7-day grace from the first failed renewal, as
+  // the Academy plans do (rows from before graceUntil existed: from the last
+  // time the row changed, which is that failure or later).
+  const graceOver = sub?.status === "past_due" && Date.now() > (sub.graceUntil?.getTime() ?? sub.updatedAt.getTime() + PAST_DUE_GRACE_MS);
   const entitled = !!sub && ENTITLED.has(sub.status) && !graceOver;
   // The site owner's own learner account always has the full plan, for testing.
   const owner = !entitled && student.email.toLowerCase() === OWNER_EMAIL.toLowerCase();

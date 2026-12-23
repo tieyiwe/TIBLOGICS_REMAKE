@@ -17,6 +17,7 @@
 //
 // Reads are per request with a short in-process cache that every save clears,
 // so a publish or pause takes effect at once on this instance.
+import { ensureTrackSubscriptionTables } from "@/lib/learn/track-subscriptions";
 import { randomUUID } from "crypto";
 import type Stripe from "stripe";
 import { Prisma } from "@prisma/client";
@@ -433,8 +434,10 @@ export async function isFirstTimeCustomer(b: Buyer): Promise<boolean | null> {
   const email = b.email?.trim().toLowerCase() || null;
   if (!b.studentId && !email) return null;
   const checks: Promise<number>[] = [];
-  const n = (p: Promise<number>) => p.catch(() => 0);
+  // A failed read must not hand out a first-purchase discount.
+  const n = (p: Promise<number>) => p.catch(() => 1);
   if (b.studentId) {
+    checks.push(n(ensureTrackSubscriptionTables().then(() => prisma.trackSubscription.count({ where: { studentId: b.studentId! } }))));
     checks.push(n(prisma.learnSubscription.count({ where: { studentId: b.studentId, stripeSubscriptionId: { not: null } } })));
     checks.push(n(prisma.trackPurchase.count({ where: { studentId: b.studentId } })));
     checks.push(n(prisma.toolkitSubscription.count({ where: { studentId: b.studentId, stripeSubscriptionId: { not: null } } })));
@@ -538,8 +541,12 @@ export async function resolveCheckoutDiscount(input: CheckoutDiscountInput): Pro
     if (hit.promo.maxRedemptions != null) {
       const used = (await redemptionCounts([hit.promo.id])).get(hit.promo.id) ?? 0;
       const left = Math.max(0, hit.promo.maxRedemptions - used);
+      // The hold counter keeps counting a checkout after it is paid, so uses
+      // recorded in the same day are added back; without this a 100-use code
+      // read "used up" after about 50.
+      const recent = await prisma.promotionRedemption.count({ where: { promotionId: hit.promo.id, createdAt: { gte: new Date(Date.now() - 86_400_000) } } });
       const { checkRateLimit } = await import("@/lib/rate-limit");
-      if (left === 0 || !(await checkRateLimit(`promo-hold:${hit.promo.id}`, left, 86_400_000))) throw new CodeRejected("usedUp");
+      if (left === 0 || !(await checkRateLimit(`promo-hold:${hit.promo.id}`, left + recent, 86_400_000))) throw new CodeRejected("usedUp");
     }
     chosen = { ...hit, source: "code" };
   } else {

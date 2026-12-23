@@ -1,3 +1,4 @@
+import stripeClient from "@/lib/stripe";
 import prisma from "@/lib/prisma";
 import payments from "@/lib/payments";
 import { ensureTeamTables } from "./db";
@@ -105,8 +106,19 @@ export async function updateTeamAdmin(
     data.graceUntil = null;
   } else if (p.comped === false && team.comped) {
     data.comped = false;
-    // Back to Stripe's word, or inactive if there is no subscription.
-    data.status = team.stripeSubscriptionId ? "active" : "canceled";
+    // Back to Stripe's word (the subscription may have ended meanwhile), or
+    // inactive if there is no subscription.
+    let live = "canceled";
+    if (team.stripeSubscriptionId) {
+      try {
+        const st = (await stripeClient.subscriptions.retrieve(team.stripeSubscriptionId)).status;
+        live = st === "active" || st === "trialing" || st === "past_due" ? st : "canceled";
+      } catch (err) {
+        console.error("[learn/team] un-comp", err instanceof Error ? err.message : err);
+        return { error: "Stripe could not be reached to read this team's subscription. Nothing was saved." };
+      }
+    }
+    data.status = live;
   }
   if (p.seats != null) {
     if (!(team.comped || p.comped) && team.stripeSubscriptionId) return { error: "Seats on a paying team follow its Stripe subscription. Ask the owner, or comp the team first." };

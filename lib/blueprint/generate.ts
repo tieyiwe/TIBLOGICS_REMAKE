@@ -1,3 +1,4 @@
+import { isAiBudgetError } from "@/lib/ai-spend-guard";
 import { z } from "zod";
 import prisma from "@/lib/prisma";
 import { ClaudeRefusal, runClaude } from "@/lib/claude";
@@ -165,8 +166,9 @@ export async function generateBlueprint(id: string): Promise<GenerateOutcome> {
     if (stopReason === "max_tokens") throw new Error("The blueprint was cut off before it finished.");
     const result = parse(raw, intake);
 
-    const saved = await prisma.blueprint.update({
-      where: { id },
+    // Refunded while it was being written: it stays closed, and no email goes out.
+    const done = await prisma.blueprint.updateMany({
+      where: { id, status: { not: "refunded" } },
       data: {
         status: "ready",
         result: JSON.parse(JSON.stringify(result)),
@@ -176,15 +178,26 @@ export async function generateBlueprint(id: string): Promise<GenerateOutcome> {
         outputTokens: { increment: msg.usage.output_tokens },
       },
     });
+    if (!done.count) return "failed";
+    const saved = await prisma.blueprint.findUniqueOrThrow({ where: { id } });
     await sendBlueprintReadyEmail({ email: saved.email, name: saved.name, company: saved.company, link: await blueprintLink(saved), locale: intake.locale }).catch((err) =>
       console.error("[blueprint] ready email failed", id, err instanceof Error ? err.message : err),
     );
     return "ready";
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
+    if (isAiBudgetError(err)) {
+      // Today's AI budget is used up: it waits as paid, and the try is given
+      // back. Three hourly tries under the cap used to end a paid order.
+      await prisma.blueprint.updateMany({
+        where: { id, status: "generating" },
+        data: { status: "paid", error: "budget", generationStartedAt: null, attempts: { decrement: 1 } },
+      });
+      return "failed";
+    }
     console.error("[blueprint] generation failed", id, message);
-    await prisma.blueprint.update({
-      where: { id },
+    await prisma.blueprint.updateMany({
+      where: { id, status: { not: "refunded" } },
       data: { status: "failed", error: message.slice(0, 500), generationStartedAt: null },
     });
     return "failed";

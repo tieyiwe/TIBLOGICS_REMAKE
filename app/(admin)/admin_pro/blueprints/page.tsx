@@ -37,7 +37,7 @@ export default async function BlueprintsAdminPage() {
     }),
     prisma.waitlistEntry.count({ where: { product: "automation-blueprint" } }),
   ]);
-  const revenue = rows.reduce((n, r) => n + r.amountPaid, 0);
+  const revenue = rows.reduce((n, r) => n + (r.status === "refunded" ? 0 : r.amountPaid), 0);
   const now = new Date();
 
   const failed = rows.filter((r) => r.status === "failed").length;

@@ -1,7 +1,6 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import type { Metadata } from "next";
-import { getStudent } from "@/lib/learn/session";
+import { requireMemberPage } from "@/lib/learn/session";
 import { isOwnerStudent } from "@/lib/learn/owner";
 import { getLocale, getT } from "@/lib/i18n/server";
 import { ANSWER_MAX, ANSWER_MIN, CHALLENGE_MAX_POINTS, CRITERION_POINTS } from "@/lib/learn/challenge/content";
@@ -25,8 +24,7 @@ const utcDay = (d: Date, locale: string) => d.toLocaleDateString(locale, { timeZ
 // Monday to Sunday UTC), the learner's answer and grade, the week's board
 // and last week's winners.
 export default async function ChallengePage() {
-  const student = await getStudent();
-  if (!student) redirect("/learn/login");
+  const student = await requireMemberPage();
   const [t, locale] = await Promise.all([getT(), getLocale()]);
   const week = currentWeek();
   const last = previousWeek();

@@ -118,3 +118,9 @@ export interface Availability {
    */
   dates: Record<string, string[]>;
 }
+
+/** The sessions with their real prices, for the chat assistants' instructions. */
+export function consultationPriceList(sep = "\n- "): string {
+  const line = (c: ConsultationTopic) => `${c.name}, ${c.duration}, ${c.price ? `$${c.price}` : "free"}`;
+  return (sep.startsWith("\n") ? "- " : "") + CONSULTATION_TOPICS.map(line).join(sep);
+}

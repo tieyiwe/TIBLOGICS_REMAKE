@@ -38,7 +38,7 @@ import {
   youthGate,
 } from "./youth-account";
 import { sendParentEmail } from "./youth-emails";
-import { normEmail } from "./youth-portal";
+import { childrenFor, normEmail } from "./youth-portal";
 export { cleanFreeText, hasBadWords } from "./youth-text";
 
 export const SPONSOR_PRODUCT = "youth-sponsor";
@@ -171,7 +171,16 @@ export async function fulfillSponsorship(session: Stripe.Checkout.Session, getSu
     `UPDATE "YouthSponsorship" SET "status" = 'fulfilling', "stripeSessionId" = $2, "updatedAt" = CURRENT_TIMESTAMP WHERE "id" = $1 AND "status" = 'checkout'`,
     id, session.id,
   );
-  if (!claimed) return getSponsorship(id);
+  if (!claimed) {
+    // Left at "fulfilling" by a process that died: after ten minutes the next
+    // retry takes it back; until then the webhook asks Stripe to come again.
+    const row = await getSponsorship(id);
+    if (row?.status === "fulfilling") {
+      await prisma.$executeRawUnsafe(`UPDATE "YouthSponsorship" SET "status" = 'checkout' WHERE "id" = $1 AND "status" = 'fulfilling' AND "updatedAt" < CURRENT_TIMESTAMP - interval '10 minutes'`, id);
+      throw new Error("sponsorship is being fulfilled; retry");
+    }
+    return row;
+  }
   const s = (await getSponsorship(id))!;
   try {
     const track = await prisma.learnTrack.findUnique({ where: { slug: s.lane }, select: { id: true } });
@@ -295,15 +304,19 @@ async function sendSponsorReceipt(s: SponsorshipRow, waiting: boolean): Promise<
   const t = translator(s.sponsorLocale);
   const child = esc(firstName(s.childFirstName));
   const price = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(s.amountCents / 100);
+  // An account that existed before is not linked to the sponsor (childAccount),
+  // so the portal is only mentioned when it will show this child.
+  const inPortal =
+    !!s.childStudentId && (await childrenFor(s.sponsorEmail).catch(() => [])).some((c) => c.studentId === s.childStudentId);
   const body =
     p(t(waiting ? "learn.email.youth.receipt.waiting" : "learn.email.youth.receipt.p1", { name: child })) +
     p(t(s.plan === "monthly" ? "learn.email.youth.receipt.monthly" : "learn.email.youth.receipt.lifetime", { price })) +
     (s.siblingPct ? p(t("learn.youth.siblingDiscount", { pct: s.siblingPct })) : "") +
-    p(t("learn.email.youth.receipt.portal", { name: child }));
+    (inPortal ? p(t("learn.email.youth.receipt.portal", { name: child })) : "");
   await arfaMailer.emails.send({
     to: s.sponsorEmail,
     subject: t("learn.email.youth.receipt.subject", { name: firstName(s.childFirstName) }),
-    html: shell(t, t("learn.email.youth.receipt.title", { name: esc(firstName(s.sponsorName)) }), body, { href: `${LEARN_SITE}/portal`, label: `${t("learn.email.youth.receipt.cta")} →` }),
+    html: shell(t, t("learn.email.youth.receipt.title", { name: esc(firstName(s.sponsorName)) }), body, inPortal ? { href: `${LEARN_SITE}/portal`, label: `${t("learn.email.youth.receipt.cta")} →` } : undefined),
   });
 }
 
@@ -345,6 +358,9 @@ export async function syncSponsoredSubscription(sub: Stripe.Subscription): Promi
   if (!s?.childStudentId) return;
   const track = await prisma.learnTrack.findUnique({ where: { slug: s.lane }, select: { id: true } });
   if (track) await upsertTrackSubscription(sub, { studentId: s.childStudentId, trackId: track.id });
+  // Ended: the sponsor no longer pays for this child (sibling discount, lists).
+  if (sub.status === "canceled" || sub.status === "unpaid" || sub.status === "incomplete_expired")
+    await prisma.$executeRawUnsafe(`UPDATE "YouthSponsorship" SET "status" = 'canceled', "updatedAt" = CURRENT_TIMESTAMP WHERE "id" = $1 AND "status" IN ('active','awaiting_consent')`, id);
 }
 
 export const laneForChildAge = (age: number) => laneForAge(Math.min(YOUTH_MAX_AGE, Math.max(YOUTH_MIN_AGE, age)));

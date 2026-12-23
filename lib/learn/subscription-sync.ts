@@ -1,3 +1,4 @@
+import { alertDuplicatePayment } from "@/lib/payments/sale-alert";
 import type Stripe from "stripe";
 import prisma from "@/lib/prisma";
 
@@ -37,9 +38,15 @@ export async function upsertLearnSubscription(sub: Stripe.Subscription, studentI
   // never cut off a learner whose newer subscription is paying.
   const RANK: Record<string, number> = { active: 2, trialing: 2, past_due: 1, canceled: 0 };
   const current = await prisma.learnSubscription.findUnique({ where: { studentId }, select: { status: true, stripeSubscriptionId: true } });
+  // Free access given by staff is never ended by an old subscription's event.
+  if (current?.status === "comped" && status === "canceled") return;
   if (current?.stripeSubscriptionId && current.stripeSubscriptionId !== sub.id && (RANK[status] ?? 0) < (RANK[current.status] ?? 0)) {
     console.log(`[stripe/webhook] Learn sub ${sub.id} (${status}) ignored: student keeps ${current.stripeSubscriptionId} (${current.status})`);
     return;
+  }
+
+  if (current?.stripeSubscriptionId && current.stripeSubscriptionId !== sub.id && raw === "active" && current.status === "active") {
+    await alertDuplicatePayment(sub.id, "ARFA monthly plan (all tracks)", current.stripeSubscriptionId);
   }
 
   // Entering past_due starts a 7-day grace; returning to healthy clears it.

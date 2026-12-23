@@ -1,3 +1,4 @@
+import { jsonObject } from "@/lib/http/body";
 import { clientIp } from "@/lib/client-ip";
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
@@ -24,7 +25,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Too many attempts. Try again later." }, { status: 429 });
   }
 
-  const { currentPassword, newPassword } = await req.json().catch(() => ({}));
+  const { currentPassword, newPassword } = await jsonObject(req);
 
   // Capped as well as floored: bcrypt only reads the first 72 bytes, so a
   // multi-megabyte string is pure work for the server and no extra strength.

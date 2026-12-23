@@ -361,6 +361,20 @@ export async function getLearnContext() {
   return { student, entitlement: access.entitlement, access };
 }
 
+/**
+ * Page guard for the member area: signed in, with at least one open track.
+ * The member layout checks the same, but a layout does not run again when
+ * only the page is requested, so each page asks for itself.
+ */
+export async function requireMemberPage(): Promise<StudentSession> {
+  const student = await getStudent();
+  if (!student) redirect("/learn/login");
+  if (student.mustChangePassword) redirect("/learn/change-password");
+  const access = await getAccess(student.id);
+  if (!access.any) redirect(access.youthGate ? "/learn/youth" : "/learn/subscribe");
+  return student;
+}
+
 /** API guard — returns a NextResponse to short-circuit, or null to proceed. */
 export async function requireStudent(): Promise<
   { error: NextResponse; student: null } | { error: null; student: StudentSession }

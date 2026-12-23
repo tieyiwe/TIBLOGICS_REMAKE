@@ -47,6 +47,7 @@ const STATEMENTS = [
     "outputTokens" INTEGER NOT NULL DEFAULT 0,
     CONSTRAINT "ToolkitRun_pkey" PRIMARY KEY ("id")
   )`,
+  `ALTER TABLE "ToolkitSubscription" ADD COLUMN IF NOT EXISTS "graceUntil" TIMESTAMP(3)`,
   `CREATE UNIQUE INDEX IF NOT EXISTS "ToolkitSubscription_studentId_key" ON "ToolkitSubscription"("studentId")`,
   `CREATE UNIQUE INDEX IF NOT EXISTS "ToolkitSubscription_stripeSubscriptionId_key" ON "ToolkitSubscription"("stripeSubscriptionId")`,
   `CREATE INDEX IF NOT EXISTS "ToolkitRun_studentId_createdAt_idx" ON "ToolkitRun"("studentId", "createdAt")`,

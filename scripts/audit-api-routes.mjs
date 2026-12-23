@@ -30,15 +30,16 @@ const ROOT = new URL("..", import.meta.url).pathname;
 const API = join(ROOT, "app/api");
 
 const MARKERS = {
-  staff: /\b(teamApi|requireAdmin|requirePermission|requireGrowth|requireGrowthAdmin|requireSender|requireAcquireAdmin|learnerStaff|requireToolkit|isGrowthAdmin|requireLearnerAdmin|requireStaff|promoAdmin|scholarshipWriter|canViewAnalytics|canSee|reviewsStaff)\s*\(|session\??\.user\??\.(isAdmin|isOwner|collaboratorId)/,
+  staff: /\b(teamApi|requireAdmin|requirePermission|requireGrowth|requireGrowthAdmin|requireSender|requireAcquireAdmin|learnerStaff|requireToolkit|isGrowthAdmin|requireLearnerAdmin|requireStaff|promoAdmin|scholarshipWriter|canViewAnalytics|canSee|reviewsStaff|cyberGuard)\s*\(|session\??\.user\??\.(isAdmin|isOwner|collaboratorId)/,
   learner: /\b(requireStudent|requireEntitledStudent|getStudent|requireTeamMember|requireTeamManager|requireTeamOwner|tutorGuard|getLearnContext|communityGuard|liveGuard|forgeGuard)\s*\(|session\??\.user\??\.studentId/,
   cron: /CRON_SECRET/,
   webhook: /constructEvent|x-hub-signature|createHmac\([^)]*\)[\s\S]{0,400}timingSafeEqual|verifyWebhook|verifySignature/,
-  token: /\b(verifyUnsubscribeToken|verifyJwt|verifyCardSig|verifyDocument|secretEquals|tokenHash|hashToken|verifyToken|verifyInvite|unsubscribeToken|shareToken|findMonitorByToken|parentFromToken|portalAuth|consumeLogin|verifyUnsubscribe)\b/,
+  token: /\b(verifyUnsubscribeToken|verifyJwt|verifyCardSig|verifyDocument|secretEquals|tokenHash|hashToken|verifyToken|verifyInvite|unsubscribeToken|shareToken|findMonitorByToken|parentFromToken|portalAuth|consumeLogin|verifyUnsubscribe|findBotByToken)\b/,
 };
 
-const RATE = /\b(checkRateLimit|limitGrowthAi|teamRateLimit|withinDailyAiBudget|rateLimit[A-Z]\w*)\s*\(/;
-const BODY = /\b(req|request)\.(json|formData|text)\(\)|jsonBody\(/;
+// firstView: one count per address and article; clearCommenterCookie: only drops the caller's own cookie.
+const RATE = /\b(clearCommenterCookie|firstView|checkRateLimit|checkMemoryRateLimit|limitGrowthAi|teamRateLimit|withinDailyAiBudget|rateLimit[A-Z]\w*)\s*\(/;
+const BODY = /\b(req|request)\.(json|formData|text)\(\)|(jsonBody|jsonObject|readBody)(<[^(]*>)?\(/;
 const ZOD = /\bfrom "zod"|\.safeParse\(|\.parse\(/;
 
 // Public on purpose. Prefix match on the route path.
@@ -95,6 +96,11 @@ const PUBLIC_BY_DESIGN = {
   "/api/sessions/chat": "anonymous chat history keyed by an unguessable client session id (rate limited, bounded)",
   "/api/stripe/checkout": "appointment payment (amount must match the stored appointment; rate limited)",
   "/api/learn/checkout": "checkout start (rate limited)",
+  "/api/book/attend": "attendance answer from the emailed signed link (rate limited)",
+  "/api/learn/organizations": "organization inquiry form (rate limited per network and email)",
+  "/api/scholarship/sponsor": "become-a-sponsor form (rate limited per network and email)",
+  "/api/receptionist": "public AI receptionist: build, chat and leads (rate limited, AI budget guarded); /m/[token] needs the owner's unguessable link",
+  "/api/security-report": "shared security report behind an unguessable token (rate limited)",
   "/api/promotions": "public banner / promo code check (rate limited)",
 };
 

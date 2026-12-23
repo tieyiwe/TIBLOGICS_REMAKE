@@ -1,3 +1,5 @@
+import { alertDuplicatePayment } from "@/lib/payments/sale-alert";
+import { isReversed } from "@/lib/payments/guard";
 import { randomUUID } from "crypto";
 import prisma from "@/lib/prisma";
 
@@ -69,6 +71,8 @@ export async function recordTrackPurchase(p: {
   stripePaymentIntent: string | null;
 }): Promise<boolean> {
   await ensureTrackPurchaseTable();
+  // Refunded or disputed: the old success link must not give it back.
+  if (await isReversed(p.stripeSessionId)) return false;
   // ON CONFLICT without a target covers both unique constraints.
   const n = await prisma.$executeRaw`
     INSERT INTO "TrackPurchase" ("id", "studentId", "trackId", "amountCents", "currency", "stripeSessionId", "stripePaymentIntent")
@@ -76,5 +80,9 @@ export async function recordTrackPurchase(p: {
     WHERE EXISTS (SELECT 1 FROM "LearnTrack" WHERE "id" = ${p.trackId})
       AND EXISTS (SELECT 1 FROM "Student" WHERE "id" = ${p.studentId})
     ON CONFLICT DO NOTHING`;
+  if (n === 0 && p.amountCents > 0) {
+    const held = await prisma.trackPurchase.findUnique({ where: { studentId_trackId: { studentId: p.studentId, trackId: p.trackId } }, select: { stripeSessionId: true } });
+    if (held && held.stripeSessionId !== p.stripeSessionId) await alertDuplicatePayment(p.stripeSessionId, "ARFA track (one time)", held.stripeSessionId);
+  }
   return n > 0;
 }

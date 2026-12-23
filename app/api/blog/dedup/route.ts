@@ -20,7 +20,7 @@ export async function POST() {
     const toDelete: string[] = [];
 
     for (const post of allPosts) {
-      const key = post.title.toLowerCase().replace(/[^a-z0-9\s]/g, "").trim().replace(/\s+/g, " ").slice(0, 60);
+      const key = post.title.toLowerCase().replace(/[^a-z0-9\s]/g, "").trim().replace(/\s+/g, " ");
       const existing = seen.get(key);
       if (!existing) {
         seen.set(key, { id: post.id, contentLen: post.content.length, aiGenerated: post.aiGenerated });
@@ -33,6 +33,9 @@ export async function POST() {
         } else if (post.aiGenerated && !existing.aiGenerated) {
           // New post is AI, existing is manual — delete new
           toDelete.push(post.id);
+        } else if (!post.aiGenerated) {
+          // Two articles someone wrote: which one goes is theirs to decide.
+          continue;
         } else {
           // Both same type — keep the one with more content
           if (post.content.length > existing.contentLen) {

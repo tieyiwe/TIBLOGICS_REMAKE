@@ -246,13 +246,16 @@ export default function LearnAdminClient({
                       <Link href={`/admin_pro/learn/tracks/${t.id}`} className="mr-3 text-xs font-semibold text-[var(--blue2)] underline">
                         Edit content
                       </Link>
-                      <Link
-                        href={`/arfa/${t.slug}`}
-                        target="_blank"
-                        className="text-xs font-semibold text-[var(--blue2)] underline"
-                      >
-                        View
-                      </Link>
+                      {/* A track that is not live has no public page. */}
+                      {t.status === "live" && (
+                        <Link
+                          href={`/arfa/${t.slug}`}
+                          target="_blank"
+                          className="text-xs font-semibold text-[var(--blue2)] underline"
+                        >
+                          View
+                        </Link>
+                      )}
                     </td>
                   </tr>
                 ))}

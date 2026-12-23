@@ -229,11 +229,16 @@ export default function LabRunner({
   async function retry() {
     setBusy(true);
     try {
-      await fetch("/api/learn/lab/retry", {
+      const res = await fetch("/api/learn/lab/retry", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ labId: lab.id }),
-      });
+      }).catch(() => null);
+      if (!res?.ok) {
+        const d = await res?.json().catch(() => null);
+        setError(d?.error ?? t("labs.error.generic"));
+        return;
+      }
       setResult(null);
       setTranscript([]);
       setRunsUsed(0);

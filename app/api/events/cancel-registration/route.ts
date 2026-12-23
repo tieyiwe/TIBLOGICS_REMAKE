@@ -1,3 +1,4 @@
+import { jsonObject } from "@/lib/http/body";
 import { clientIp } from "@/lib/client-ip";
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
@@ -11,7 +12,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const { confirmationNumber } = await req.json();
+    const { confirmationNumber } = await jsonObject(req);
     if (!confirmationNumber || typeof confirmationNumber !== "string") {
       return NextResponse.json({ error: "Missing confirmationNumber" }, { status: 400 });
     }

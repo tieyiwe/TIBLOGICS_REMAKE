@@ -1,3 +1,4 @@
+import { jsonObject } from "@/lib/http/body";
 import { checkRateLimit } from "@/lib/rate-limit";
 export const maxDuration = 120;
 import { NextRequest, NextResponse } from "next/server";
@@ -153,7 +154,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const body = await req.json();
+    const body = await jsonObject(req);
     const agent = body?.agent;
     const messages = boundChatMessages(body?.messages, STAFF_CHAT_LIMITS);
     if (!messages || !agent) {

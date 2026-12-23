@@ -1,3 +1,4 @@
+import { jsonObject } from "@/lib/http/body";
 import { clientIp } from "@/lib/client-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { getT } from "@/lib/i18n/server";
@@ -30,7 +31,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const { items, promoCode, email: rawEmail } = await req.json();
+    const { items, promoCode, email: rawEmail } = await jsonObject(req);
     const buyerEmail = typeof rawEmail === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawEmail.trim()) ? rawEmail.trim().slice(0, 320) : null;
     if (!Array.isArray(items) || items.length === 0) {
       return NextResponse.json({ error: t("pages.api.shop.cartEmpty") }, { status: 400 });

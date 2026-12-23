@@ -188,8 +188,9 @@ async function write(id: string, token?: string | null): Promise<WriteOutcome> {
     if (stopReason === "max_tokens") throw new Error("The kit was cut off before it finished.");
     const kit = parse(text);
     const now = new Date();
-    await prisma.aiPolicy.update({
-      where: { id },
+    // Refunded while it was being written: it stays closed.
+    const saved = await prisma.aiPolicy.updateMany({
+      where: { id, status: { not: "refunded" } },
       data: {
         status: "ready",
         document: JSON.parse(JSON.stringify(kit.document)),
@@ -201,7 +202,7 @@ async function write(id: string, token?: string | null): Promise<WriteOutcome> {
         error: null,
       },
     });
-    await emailWhenReady(id, token);
+    if (saved.count) await emailWhenReady(id, token);
     return "ready";
   } catch (err) {
     if (isAiBudgetError(err)) {

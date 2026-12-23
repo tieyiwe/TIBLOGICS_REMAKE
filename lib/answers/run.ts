@@ -55,6 +55,18 @@ async function pool<T>(items: T[], limit: number, fn: (item: T) => Promise<void>
   await Promise.all(workers);
 }
 
+/** Finished by the hourly job: the private link is read back from the Stripe checkout (only its hash is stored here). */
+async function tokenOfPaid(row: { stripeSessionId: string | null }): Promise<string | null> {
+  if (!row.stripeSessionId) return null;
+  try {
+    const [{ default: stripe }, { tokenFromSession }] = await Promise.all([import("@/lib/stripe"), import("./billing")]);
+    return tokenFromSession(await stripe.checkout.sessions.retrieve(row.stripeSessionId));
+  } catch (err) {
+    console.error("[answers] link for the ready email", err instanceof Error ? err.message : err);
+    return null;
+  }
+}
+
 export async function runCheck(id: string, opts: { token?: string } = {}): Promise<RunOutcome> {
   await ensureAnswersTables();
   if (!(await claim(id))) return "busy";
@@ -153,8 +165,9 @@ export async function runCheck(id: string, opts: { token?: string } = {}): Promi
   }
 
   const now = new Date();
-  await prisma.answerCheck.update({
-    where: { id },
+  // Refunded while it was running: it stays closed.
+  const saved = await prisma.answerCheck.updateMany({
+    where: { id, status: { not: "refunded" } },
     data: {
       status: "done",
       error: null,
@@ -165,6 +178,9 @@ export async function runCheck(id: string, opts: { token?: string } = {}): Promi
       updatedAt: now,
     },
   });
-  if (opts.token) await emailIfReady(id, opts.token);
+  if (saved.count && row.kind === "full") {
+    const token = opts.token ?? (await tokenOfPaid(row));
+    if (token) await emailIfReady(id, token);
+  }
   return "done";
 }

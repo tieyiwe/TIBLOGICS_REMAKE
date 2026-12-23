@@ -1,17 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
-import { unsubscribeUrl } from "@/lib/newsletter/unsubscribe";
-import { requireAdmin } from "@/lib/require-admin";
+import { escapeHtml, requireAdmin } from "@/lib/require-admin";
+import { readBody } from "@/lib/http/body";
+import { sendCampaign } from "@/lib/newsletter/send";
 import prisma from "@/lib/prisma";
-import resend from "@/lib/resend";
 
 const SITE_URL = (process.env.NEXTAUTH_URL || "https://tiblogics.com").replace(/\/$/, "");
 
 function buildEmailHtml(
   introText: string,
   articles: Array<{ title: string; slug: string; excerpt: string; category: string }>,
-  subscriberName?: string
 ): string {
-  const greeting = subscriberName ? `Hi ${subscriberName},` : "Hi there,";
+  // The sender puts each subscriber's first name here (escaped).
+  const greeting = "Hi there,";
 
   const articleRows = articles
     .map(
@@ -20,9 +20,9 @@ function buildEmailHtml(
         <td style="padding:16px 0;border-bottom:1px solid #EBF0FA;">
           <a href="${SITE_URL}/ai-times/${a.slug}"
              style="font-family:Arial,sans-serif;font-size:17px;font-weight:700;color:#1B3A6B;text-decoration:none;display:block;margin-bottom:6px;line-height:1.3;">
-            ${a.title}
+            ${escapeHtml(a.title)}
           </a>
-          <p style="margin:0;font-family:Arial,sans-serif;font-size:14px;color:#3A4A5C;line-height:1.6;">${a.excerpt}</p>
+          <p style="margin:0;font-family:Arial,sans-serif;font-size:14px;color:#3A4A5C;line-height:1.6;">${escapeHtml(a.excerpt)}</p>
           <a href="${SITE_URL}/ai-times/${a.slug}"
              style="display:inline-block;margin-top:10px;font-family:Arial,sans-serif;font-size:13px;font-weight:600;color:#F47C20;text-decoration:none;">
             Read article →
@@ -92,9 +92,11 @@ export async function POST(req: NextRequest) {
   const unauth = await requireAdmin();
   if (unauth) return unauth;
 
-  const { articleIds, subject, previewText, introText, sentBy, send: doSend } = await req.json();
+  const { articleIds, subject, previewText, introText, sentBy, send: doSend } = await readBody<{
+    articleIds: string[]; subject: string; previewText: string; introText: string; sentBy: string; send: boolean;
+  }>(req);
 
-  if (!subject || !introText || !Array.isArray(articleIds) || articleIds.length === 0) {
+  if (typeof subject !== "string" || !subject.trim() || subject.length > 300 || typeof introText !== "string" || !introText.trim() || !articleIds?.every?.((x) => typeof x === "string") || !Array.isArray(articleIds) || articleIds.length === 0) {
     return NextResponse.json({ error: "subject, introText, and at least one articleId are required" }, { status: 400 });
   }
 
@@ -114,11 +116,11 @@ export async function POST(req: NextRequest) {
     data: {
       title: subject,
       subject,
-      previewText: previewText ?? "",
+      previewText: typeof previewText === "string" ? previewText.slice(0, 200) : "",
       contentHtml,
       category: "general",
       status: "DRAFT",
-      sentBy: sentBy ?? "Admin",
+      sentBy: typeof sentBy === "string" ? sentBy.slice(0, 100) : "Admin",
     },
   });
 
@@ -126,32 +128,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ campaign }, { status: 201 });
   }
 
-  // Send immediately
-  const subscribers = await prisma.newsletterSubscriber.findMany({
-    where: { active: true },
-    select: { email: true, firstName: true },
-  });
-
-  let sent = 0;
-  for (const sub of subscribers) {
-    try {
-      const personalizedHtml = buildEmailHtml(introText, articles, sub.firstName ?? undefined).replaceAll(
-        "{{unsubscribe}}",
-        unsubscribeUrl(sub.email),
-      );
-      await resend.emails.send({
-        to: sub.email,
-        subject,
-        html: personalizedHtml,
-      });
-      sent++;
-    } catch { /* continue */ }
-  }
-
-  await prisma.newsletterCampaign.update({
-    where: { id: campaign.id },
-    data: { status: "SENT", sentAt: new Date(), recipientCount: sent },
-  });
-
-  return NextResponse.json({ campaign, sent }, { status: 201 });
+  // The same sender as the campaigns list: claimed once, each address once,
+  // so a double click or an interrupted send never mails anyone twice.
+  return sendCampaign(campaign.id);
 }

@@ -1,3 +1,4 @@
+import { ANALYTICS_RETENTION_DAYS } from "@/lib/analytics/db";
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { secretEquals } from "@/lib/require-admin";
@@ -42,6 +43,7 @@ export async function GET(req: NextRequest) {
         recoveredAt: null,
         reminderCount: { lt: MAX_REMINDERS },
         updatedAt: { lt: new Date(now - IDLE_MS) },
+        OR: [{ lastReminderAt: null }, { lastReminderAt: { lt: new Date(now - REMINDER_GAP_MS) } }],
       },
       orderBy: { updatedAt: "asc" },
       take: 100,
@@ -79,6 +81,12 @@ export async function GET(req: NextRequest) {
       results.push(`✅ ${c.email} (reminder ${c.reminderCount + 1})`);
     } catch (err) {
       results.push(`⚠️ ${c.email}: ${err instanceof Error ? err.message : String(err)}`);
+      // Out of the queue for a day, so a hundred bad addresses never hold up
+      // the rest; an address the mail server refuses is not tried again.
+      const refused = (err as { code?: string })?.code === "EENVELOPE";
+      await prisma.abandonedCart
+        .update({ where: { id: c.id }, data: { lastReminderAt: new Date(), ...(refused ? { reminderCount: MAX_REMINDERS } : {}) } })
+        .catch(() => {});
     }
   }
 
@@ -98,7 +106,6 @@ export async function GET(req: NextRequest) {
   return NextResponse.json({ ok: true, checked: candidates.length, sent, results, pruned, enrolments });
 }
 
-const PAGEVIEW_RETENTION_DAYS = 90;
 const ACTIVE_SESSION_STALE_MINUTES = 30;
 
 async function pruneAnalytics() {
@@ -106,7 +113,7 @@ async function pruneAnalytics() {
   try {
     const [pageViews, sessions] = await Promise.all([
       prisma.pageView.deleteMany({
-        where: { createdAt: { lt: new Date(now - PAGEVIEW_RETENTION_DAYS * 86_400_000) } },
+        where: { createdAt: { lt: new Date(now - ANALYTICS_RETENTION_DAYS * 86_400_000) } },
       }),
       // "Active" means seen recently; anything older is a dead row that also
       // makes the live-visitor count wrong.
