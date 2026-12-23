@@ -3,6 +3,7 @@ import { clientIp } from "@/lib/client-ip";
 import { checkMemoryRateLimit } from "@/lib/rate-limit";
 import { findBotByPublicId } from "@/lib/receptionist/access";
 import { effectiveKnowledge, parseKnowledge, parseSettings, publicContact, suggestionsFor } from "@/lib/receptionist/knowledge";
+import { greetingFor } from "@/lib/receptionist/greeting";
 import { getT } from "@/lib/i18n/server";
 
 // GET: a bot's build status, for the page polling while it builds. Only what
@@ -28,7 +29,8 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ publ
       error: bot.status === "failed" ? bot.error : null,
       businessName: bot.businessName ?? bot.domain,
       domain: bot.domain,
-      greeting: eff?.greeting ?? "",
+      assistantName: settings.name,
+      greeting: k ? greetingFor({ site: k, settings, business: bot.businessName ?? bot.domain, lang: bot.locale === "fr" ? "fr" : "en", ownerLang: bot.locale === "fr" ? "fr" : "en" }) : "",
       contact: publicContact(eff),
       color: settings.color,
       suggestions: eff ? suggestionsFor(eff, settings, t) : [],

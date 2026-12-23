@@ -1,8 +1,9 @@
 import prisma from "@/lib/prisma";
 import { ensureReceptionistTables } from "./db";
 import { isLiveBot } from "./config";
-import { chatLangOf, chatMessages, type ChatLang } from "./chat-langs";
-import { effectiveKnowledge, parseKnowledge, parseSettings, siteAllowed, type Settings } from "./knowledge";
+import { chatLangOf, type ChatLang } from "./chat-langs";
+import { greetingFor } from "./greeting";
+import { parseKnowledge, parseSettings, siteAllowed, type Knowledge, type Settings } from "./knowledge";
 import { looksLikePublicId } from "./token";
 
 // What the button on a customer's website needs to know (asked by
@@ -13,7 +14,7 @@ import { looksLikePublicId } from "./token";
 
 interface Entry {
   at: number;
-  bot: { id: string; domain: string; live: boolean; name: string; greeting: string; ownerLang: ChatLang; settings: Settings; seenOn: string | null } | null;
+  bot: { id: string; domain: string; live: boolean; name: string; site: Knowledge | null; ownerLang: ChatLang; settings: Settings; seenOn: string | null } | null;
 }
 const cache = new Map<string, Entry>();
 const TTL_MS = 60_000;
@@ -33,7 +34,7 @@ async function load(publicId: string): Promise<Entry["bot"]> {
     const seen = (b.settings as { seenOn?: unknown } | null)?.seenOn;
     bot = {
       id: b.id, domain: b.domain, live: !!k && isLiveBot(b), name, settings,
-      greeting: k ? effectiveKnowledge(k, settings, name).greeting : "",
+      site: k,
       ownerLang: b.locale === "fr" ? "fr" : "en",
       seenOn: typeof seen === "string" ? seen : null,
     };
@@ -56,11 +57,8 @@ export async function widgetConfig(publicId: string, host: string | null, langRa
   if (host && !siteAllowed(host, bot.domain, bot.settings)) return { show: false, reason: "site" };
   if (host) await rememberSeen(publicId, host);
   const lang = chatLangOf(langRaw);
-  // The owner's greeting is in their language; others get the standard one.
-  const greeting = lang === bot.ownerLang && bot.greeting
-    ? bot.greeting
-    : (chatMessages(lang)["tools.rcp.chat.defaultGreeting"] ?? "").replace("{name}", bot.name);
-  return { show: true, name: bot.name, greeting: greeting.slice(0, 160), color: bot.settings.color, position: bot.settings.position, teaser: bot.settings.teaser };
+  const greeting = greetingFor({ site: bot.site, settings: bot.settings, business: bot.name, lang, ownerLang: bot.ownerLang });
+  return { show: true, name: bot.settings.name || bot.name, greeting: greeting.slice(0, 160), color: bot.settings.color, position: bot.settings.position, teaser: bot.settings.teaser };
 }
 
 /** The button is on the owner's site: the manage page then says so by itself. */

@@ -146,8 +146,16 @@ const FactsInput = z.object({
 });
 export type Facts = z.output<typeof FactsInput>;
 
+/** The assistant's own name, as one plain line (it is shown, and put in its instructions). */
+export const AssistantName = z
+  .string()
+  .max(40)
+  .transform((s) => s.replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e<>{}[\]"`]+/g, " ").replace(/\s+/g, " ").trim());
+
 /** What the manage page posts. Strict: bad input is refused with a message. */
 export const SettingsInput = z.object({
+  /** "" = no name of its own: the chat carries the business's name. */
+  name: AssistantName.optional().default(""),
   greeting: z.string().trim().max(SETTINGS_LIMITS.greeting),
   hoursOverride: z.string().trim().max(SETTINGS_LIMITS.hours),
   leadEmail: z.union([z.literal(""), z.string().trim().toLowerCase().max(SETTINGS_LIMITS.email).email()]),
@@ -179,7 +187,7 @@ export const SettingsInput = z.object({
 });
 export type Settings = z.output<typeof SettingsInput>;
 
-export const EMPTY_SETTINGS: Settings = { greeting: "", hoursOverride: "", leadEmail: "", extraFaqs: [], color: "", position: "right", teaser: true, sites: [], facts: {} };
+export const EMPTY_SETTINGS: Settings = { name: "", greeting: "", hoursOverride: "", leadEmail: "", extraFaqs: [], color: "", position: "right", teaser: true, sites: [], facts: {} };
 
 /** Stored settings, read back leniently. */
 export function parseSettings(raw: unknown): Settings {

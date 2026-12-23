@@ -512,4 +512,12 @@ export default tri({
   "tools.rcp.value.booking.b": e("Shares your booking link or phone number, or takes the request so you can confirm it.", "Donne votre lien de réservation ou votre numéro, ou prend la demande pour que vous la confirmiez."),
   "tools.rcp.value.languages.t": e("Welcomes customers in their language", "Accueille les clients dans leur langue"),
   "tools.rcp.value.languages.b": e("Replies in the language the visitor writes in, so more people feel at ease choosing you.", "Répond dans la langue du visiteur, pour que plus de gens se sentent à l'aise de vous choisir."),
+  "tools.rcp.form.assistant": e("Name your receptionist", "Nommez votre réceptionniste"),
+  "tools.rcp.form.assistantPh": e("Optional, e.g. Sofia", "Facultatif, ex. Sofia"),
+  "tools.rcp.ready.titleNamed": e("Meet {assistant}, {name}'s receptionist", "Voici {assistant}, à l'accueil de {name}"),
+  "tools.rcp.manage.tagNamed": e("{assistant}, your AI receptionist", "{assistant}, votre réceptionniste IA"),
+  "tools.rcp.manage.name": e("Its name", "Son nom"),
+  "tools.rcp.manage.nameHint": e("Shown at the top of the chat and used when it introduces itself. Leave it empty to show your business name. Visitors always see that it is a virtual assistant.", "Affiché en haut de la discussion et utilisé quand il se présente. Laissez vide pour afficher le nom de votre entreprise. Les visiteurs voient toujours qu'il s'agit d'un assistant virtuel."),
+  "tools.rcp.chat.subtitleNamed": e("Virtual assistant at {name}", "Assistant virtuel de {name}"),
+  "tools.rcp.chat.namedGreeting": e("Hi, I'm {assistant}, the virtual assistant at {name}. How can I help you today?", "Bonjour, je suis {assistant}, l'assistant virtuel de {name}. Comment puis-je vous aider ?"),
 });

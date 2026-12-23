@@ -176,6 +176,7 @@ export default function ReceptionistChat({
   manageToken,
   lang,
   businessName,
+  assistantName = "",
   greeting,
   contact,
   site,
@@ -194,6 +195,8 @@ export default function ReceptionistChat({
   /** The chat window's language on a business's site (sent so replies and errors match). */
   lang?: string;
   businessName: string;
+  /** The name the owner gave it, if any. */
+  assistantName?: string;
   greeting: string;
   contact: ChatContact;
   /** The business's domain: its own pages become links in replies. */
@@ -213,6 +216,7 @@ export default function ReceptionistChat({
 }) {
   const t = useT();
   const { bg, ink } = accentOf(color);
+  const shown = assistantName.trim() || businessName;
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [draft, setDraft] = useState<string | null>(null);
   const [input, setInput] = useState("");
@@ -366,12 +370,12 @@ export default function ReceptionistChat({
       <style>{CSS}</style>
       <div className="flex items-center gap-3 px-4 py-3.5 sm:px-5" style={{ background: bg, color: ink }}>
         <span aria-hidden className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white font-syne text-lg font-bold text-[#0D1B2A]">
-          {(businessName.trim()[0] ?? "?").toUpperCase()}
+          {([...shown.trim()][0] ?? "?").toUpperCase()}
           <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 bg-[#22A06B]" style={{ borderColor: bg }} />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="truncate font-syne text-base font-bold leading-tight">{businessName}</p>
-          <p className="mt-0.5 truncate font-dm text-xs opacity-80">{t("tools.rcp.chat.subtitle")}</p>
+          <p className="truncate font-syne text-base font-bold leading-tight" data-testid="rcp-name">{shown}</p>
+          <p className="mt-0.5 truncate font-dm text-xs opacity-80">{shown === businessName ? t("tools.rcp.chat.subtitle") : t("tools.rcp.chat.subtitleNamed", { name: businessName })}</p>
         </div>
         {(msgs.length > 0 || leadDone) && !blocked && (
           <button type="button" onClick={restart} className={headBtn} aria-label={t("tools.rcp.chat.restart")} title={t("tools.rcp.chat.restart")}>
@@ -386,7 +390,7 @@ export default function ReceptionistChat({
       </div>
 
       <div ref={scroller} className="rcp-scroll flex-1 space-y-4 overflow-y-auto overscroll-contain bg-[#F6F8FB] px-4 py-5 sm:px-6" role="log" aria-live="polite" aria-busy={busy}>
-        <Bubble role="assistant" accent={bg} ink={ink} name={businessName}>
+        <Bubble role="assistant" accent={bg} ink={ink} name={shown}>
           {greeting || t("tools.rcp.chat.defaultGreeting", { name: businessName })}
         </Bubble>
 
@@ -406,17 +410,17 @@ export default function ReceptionistChat({
         )}
 
         {msgs.map((m, i) => (
-          <Bubble key={i} role={m.role} accent={bg} ink={ink} name={businessName}>
+          <Bubble key={i} role={m.role} accent={bg} ink={ink} name={shown}>
             {m.role === "assistant" ? <Linked text={m.content} items={items} site={site} /> : m.content}
           </Bubble>
         ))}
         {draft && (
-          <Bubble role="assistant" accent={bg} ink={ink} name={businessName}>
+          <Bubble role="assistant" accent={bg} ink={ink} name={shown}>
             {draft}
           </Bubble>
         )}
         {waiting && (
-          <Bubble role="assistant" accent={bg} ink={ink} name={businessName}>
+          <Bubble role="assistant" accent={bg} ink={ink} name={shown}>
             <span className="flex h-5 items-center gap-1" role="status" aria-label={t("tools.rcp.chat.typing")}>
               {[0, 1, 2].map((i) => (
                 <span key={i} className="rcp-dot h-1.5 w-1.5 rounded-full bg-[#5A6E84]" style={{ animationDelay: `${i * 0.15}s` }} />

@@ -20,11 +20,12 @@ export function EmbedReady() {
 }
 
 export default function EmbedShell({
-  publicId, lang, businessName, greeting, contact, site, color, suggestions, footer,
+  publicId, lang, businessName, assistantName, greeting, contact, site, color, suggestions, footer,
 }: {
   publicId: string;
   lang: string;
   businessName: string;
+  assistantName: string;
   greeting: string;
   contact: ChatContact;
   site: string;
@@ -67,6 +68,7 @@ export default function EmbedShell({
           surface="embed"
           lang={lang}
           businessName={businessName}
+          assistantName={assistantName}
           greeting={greeting}
           contact={contact}
           site={site}

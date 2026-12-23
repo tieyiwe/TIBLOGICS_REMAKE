@@ -1,3 +1,4 @@
+import { parseSettings } from "@/lib/receptionist/knowledge";
 import { Bot, Inbox, Radio, AlertTriangle } from "lucide-react";
 import { Badge, DataTable, EmptyState, PageHeader, StatCard, type BadgeTone } from "@/components/admin/ui";
 import prisma from "@/lib/prisma";
@@ -16,6 +17,12 @@ const SUB: Record<string, BadgeTone> = { active: "success", trialing: "success",
 
 const day = (d: Date) => d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 
+/** " (Sofia)" when the owner named it. */
+const assistantOf = (settings: unknown) => {
+  const { name } = parseSettings(settings);
+  return name ? ` (${name})` : "";
+};
+
 export default async function ReceptionistAdminPage() {
   const session = await requireAdminPage();
   const canIssueLinks = !!(session.user?.isOwner || session.user?.isAdmin);
@@ -24,7 +31,7 @@ export default async function ReceptionistAdminPage() {
     orderBy: { createdAt: "desc" },
     take: 300,
     select: {
-      id: true, createdAt: true, domain: true, website: true, businessName: true, status: true, error: true, plan: true,
+      id: true, createdAt: true, domain: true, website: true, businessName: true, settings: true, status: true, error: true, plan: true,
       subscriptionStatus: true, currentPeriodEnd: true, monthKey: true, monthMessages: true, demoMessages: true, ownerEmail: true,
       _count: { select: { leads: true } },
     },
@@ -58,7 +65,7 @@ export default async function ReceptionistAdminPage() {
             primary: true,
             render: (r) => (
               <div className="min-w-0">
-                <p className="font-medium text-[var(--a-ink)]">{r.businessName || r.domain}</p>
+                <p className="font-medium text-[var(--a-ink)]">{r.businessName || r.domain}{assistantOf(r.settings)}</p>
                 <p className="text-[12px] text-[var(--a-ink-3)]">
                   <a href={r.website} target="_blank" rel="noopener noreferrer" className="text-[var(--a-blue)] hover:underline">
                     {r.domain}

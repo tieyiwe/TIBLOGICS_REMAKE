@@ -90,7 +90,8 @@ export async function POST(req: NextRequest) {
   if (!bot) return NextResponse.json({ error: t("tools.rcp.err.notFound") }, { status: 404 });
   const knowledge = parseKnowledge(bot.knowledge);
   if (!knowledge) return NextResponse.json({ error: t("tools.rcp.err.notReady"), code: "not_ready" }, { status: 409 });
-  const k = effectiveKnowledge(knowledge, parseSettings(bot.settings), bot.businessName ?? bot.domain);
+  const settings = parseSettings(bot.settings);
+  const k = effectiveKnowledge(knowledge, settings, bot.businessName ?? bot.domain);
   const contact = publicContact(k);
 
   const live = isLiveBot(bot);
@@ -146,7 +147,7 @@ export async function POST(req: NextRequest) {
   };
 
   if (parsed.data.stream) {
-    const parts = chatReplyStream(task, k, fallback, history, `receptionist:${bot.id}`, req.signal);
+    const parts = chatReplyStream(task, k, fallback, history, `receptionist:${bot.id}`, req.signal, settings.name);
     // Wait for the first words before answering, so a failure up front is
     // still an ordinary error response the window can retry.
     type Part = IteratorResult<{ delta: string } | { done: ChatReply }>;
@@ -194,7 +195,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const out = await chatReply(task, k, fallback, history, `receptionist:${bot.id}`);
+    const out = await chatReply(task, k, fallback, history, `receptionist:${bot.id}`, settings.name);
     if (!out.reply) throw new Error("empty reply");
     return NextResponse.json({ reply: out.reply, offerLead: out.offerLead, remaining });
   } catch (err) {

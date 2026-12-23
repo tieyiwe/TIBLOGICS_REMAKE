@@ -28,6 +28,7 @@ interface Status {
   status: "building" | "ready" | "failed";
   error: string | null;
   businessName: string;
+  assistantName: string;
   domain: string;
   greeting: string;
   contact: ChatContact;
@@ -50,7 +51,7 @@ function remember(b: Built | null) {
 export default function ReceptionistBuilder({ price, intro }: { price: string; intro: React.ReactNode }) {
   const t = useT();
   const locale = useLocale();
-  const [f, setF] = useState({ url: "", businessName: "", locale: locale === "fr" ? "fr" : "en", ownerEmail: "" });
+  const [f, setF] = useState({ url: "", businessName: "", assistantName: "", locale: locale === "fr" ? "fr" : "en", ownerEmail: "" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [built, setBuilt] = useState<Built | null>(null);
@@ -252,7 +253,7 @@ export default function ReceptionistBuilder({ price, intro }: { price: string; i
             <p className="inline-flex items-center gap-2 rounded-full bg-[#E4F4EE] px-3.5 py-1.5 font-dm text-xs font-semibold text-[#0B5D4D]">
               <span className="h-2 w-2 rounded-full bg-[#22A06B]" aria-hidden /> {t("tools.rcp.ready.badge")}
             </p>
-            <h1 className="mt-4 break-words font-syne text-3xl font-bold leading-tight text-[#0D1B2A] sm:text-4xl lg:text-[44px]">{t("tools.rcp.ready.title", { name: status.businessName })}</h1>
+            <h1 className="mt-4 break-words font-syne text-3xl font-bold leading-tight text-[#0D1B2A] sm:text-4xl lg:text-[44px]">{status.assistantName ? t("tools.rcp.ready.titleNamed", { assistant: status.assistantName, name: status.businessName }) : t("tools.rcp.ready.title", { name: status.businessName })}</h1>
             <p className="mt-2 max-w-2xl font-dm text-base text-[#3A4A5C]">{t("tools.rcp.ready.tryBody")}</p>
           </div>
           <button type="button" onClick={reset} className="btn-ghost shrink-0 self-start text-sm sm:self-end">
@@ -265,6 +266,7 @@ export default function ReceptionistBuilder({ price, intro }: { price: string; i
             publicId={built.publicId}
             surface="demo"
             businessName={status.businessName}
+            assistantName={status.assistantName}
             greeting={status.greeting}
             contact={status.contact}
             site={status.domain}
@@ -338,10 +340,20 @@ export default function ReceptionistBuilder({ price, intro }: { price: string; i
           />
         </div>
       </label>
-      <div className="mt-4 grid gap-4 sm:grid-cols-[minmax(0,1fr)_150px]">
+      <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <label className="block min-w-0">
           <span className={label}>{t("tools.rcp.form.name")}</span>
           <input className={`${input} mt-1`} maxLength={120} value={f.businessName} onChange={(e) => setF({ ...f, businessName: e.target.value })} placeholder={t("tools.rcp.form.optional")} />
+        </label>
+        <label className="block min-w-0">
+          <span className={label}>{t("tools.rcp.form.assistant")}</span>
+          <input className={`${input} mt-1`} maxLength={40} value={f.assistantName} onChange={(e) => setF({ ...f, assistantName: e.target.value })} placeholder={t("tools.rcp.form.assistantPh")} data-testid="rcp-form-assistant" />
+        </label>
+      </div>
+      <div className="mt-4 grid gap-4 sm:grid-cols-[minmax(0,1fr)_150px]">
+        <label className="block min-w-0">
+          <span className={label}>{t("tools.rcp.form.email")}</span>
+          <input className={`${input} mt-1`} type="email" maxLength={200} autoComplete="email" value={f.ownerEmail} onChange={(e) => setF({ ...f, ownerEmail: e.target.value })} placeholder={t("tools.rcp.form.optional")} />
         </label>
         <label className="block min-w-0">
           <span className={label}>{t("tools.rcp.form.language")}</span>
@@ -351,11 +363,7 @@ export default function ReceptionistBuilder({ price, intro }: { price: string; i
           </select>
         </label>
       </div>
-      <label className="mt-4 block">
-        <span className={label}>{t("tools.rcp.form.email")}</span>
-        <input className={`${input} mt-1`} type="email" maxLength={200} autoComplete="email" value={f.ownerEmail} onChange={(e) => setF({ ...f, ownerEmail: e.target.value })} placeholder={t("tools.rcp.form.optional")} />
-        <span className="mt-1 block font-dm text-xs text-[#7A8FA6]">{t("tools.rcp.form.emailHint")}</span>
-      </label>
+      <p className="mt-2 font-dm text-xs text-[#7A8FA6]">{t("tools.rcp.form.emailHint")}</p>
       {error && <p className="mt-4 font-dm text-sm text-red-700" role="alert">{error}</p>}
       <button type="submit" disabled={busy} className="btn-primary mt-6 w-full justify-center py-3.5 disabled:opacity-60">
         {busy ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <Sparkles size={16} aria-hidden />} {t("tools.rcp.form.submit")}

@@ -28,6 +28,8 @@ export function chatLangOf(raw: unknown, fallback: ChatLang = "en"): ChatLang {
 type Dict = Record<string, string>;
 
 const ES: Dict = {
+  "tools.rcp.chat.subtitleNamed": "Asistente virtual de {name}",
+  "tools.rcp.chat.namedGreeting": "Hola, soy {assistant}, asistente virtual de {name}. ¿En qué puedo ayudarle?",
   "tools.rcp.chat.restart": "Empezar de nuevo",
   "tools.rcp.chat.close": "Cerrar el chat",
   "tools.rcp.chat.retry": "Reintentar",
@@ -71,6 +73,8 @@ const ES: Dict = {
 };
 
 const DE: Dict = {
+  "tools.rcp.chat.subtitleNamed": "Virtueller Assistent von {name}",
+  "tools.rcp.chat.namedGreeting": "Hallo, ich bin {assistant}, der virtuelle Assistent von {name}. Wie kann ich Ihnen helfen?",
   "tools.rcp.chat.restart": "Neu beginnen",
   "tools.rcp.chat.close": "Chat schließen",
   "tools.rcp.chat.retry": "Erneut versuchen",
@@ -114,6 +118,8 @@ const DE: Dict = {
 };
 
 const ZH: Dict = {
+  "tools.rcp.chat.subtitleNamed": "{name} 的虚拟助手",
+  "tools.rcp.chat.namedGreeting": "您好，我是{name}的虚拟助手{assistant}。请问有什么可以帮您？",
   "tools.rcp.chat.restart": "重新开始",
   "tools.rcp.chat.close": "关闭聊天",
   "tools.rcp.chat.retry": "重试",

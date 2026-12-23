@@ -9,6 +9,7 @@ import {
   DEMO_MESSAGES_PER_BOT, chatLink, embedCode, inPaymentGrace, isLiveBot, monthKeyOf, monthlyMessageCap, priceCents, REBUILD_COOLDOWN_HOURS,
 } from "@/lib/receptionist/config";
 import { effectiveKnowledge, parseKnowledge, parseSettings, publicContact, suggestionsFor } from "@/lib/receptionist/knowledge";
+import { greetingFor } from "@/lib/receptionist/greeting";
 import { accentOf } from "@/components/receptionist/accent";
 import { BuildingRefresher, InstallCenter, PayButton, PaymentLanding, RebuildButton, Workspace, type TabId } from "./ManageControls";
 
@@ -72,6 +73,9 @@ export default async function ReceptionistManagePage({
   const nextRebuild = new Date((bot.lastRebuiltAt ?? bot.createdAt).getTime() + REBUILD_COOLDOWN_HOURS * 3_600_000);
   const nextLabel = nextRebuild.getTime() > Date.now() ? nextRebuild.toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" }) : null;
   const accent = accentOf(settings.color);
+  // What it says first without a greeting of the owner's, in the assistant's language.
+  const botLang = bot.locale === "fr" ? "fr" : "en";
+  const standard = (assistant: string) => greetingFor({ site: knowledge, settings: { ...settings, greeting: "", name: assistant }, business: name, lang: botLang, ownerLang: botLang });
 
   const [leads, leadCount] = await Promise.all([
     prisma.receptionistLead.findMany({
@@ -120,7 +124,7 @@ export default async function ReceptionistManagePage({
               {(name.trim()[0] ?? "?").toUpperCase()}
             </span>
             <div className="min-w-0">
-              <p className="font-dm text-xs font-semibold uppercase tracking-[0.16em] text-[#B4560F]">{t("tools.rcp.manage.tag")}</p>
+              <p className="font-dm text-xs font-semibold uppercase tracking-[0.16em] text-[#B4560F]">{settings.name ? t("tools.rcp.manage.tagNamed", { assistant: settings.name }) : t("tools.rcp.manage.tag")}</p>
               <h1 className="mt-1 break-words font-syne text-2xl font-bold leading-tight text-[#0D1B2A] sm:text-4xl">{name}</h1>
               <a href={`https://${bot.domain}`} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex max-w-full items-center gap-1.5 font-dm text-sm text-[#5A6E84] hover:text-[#0D1B2A]">
                 <span className="truncate">{bot.domain}</span> <ExternalLink size={13} className="shrink-0" aria-hidden />
@@ -227,7 +231,7 @@ export default async function ReceptionistManagePage({
             token={token}
             publicId={bot.publicId}
             initial={settings}
-            defaults={{ greeting: knowledge?.greeting || t("tools.rcp.chat.defaultGreeting", { name }), email: bot.ownerEmail ?? "", domain: bot.domain }}
+            defaults={{ greeting: standard(""), named: standard("{assistant}"), email: bot.ownerEmail ?? "", domain: bot.domain }}
             businessName={name}
             contact={publicContact(eff)}
             suggestions={suggestionsFor(eff, settings, t)}

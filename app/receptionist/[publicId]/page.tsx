@@ -9,6 +9,7 @@ import { findBotByPublicId } from "@/lib/receptionist/access";
 import { isLiveBot } from "@/lib/receptionist/config";
 import { chatLangOf, chatMessages } from "@/lib/receptionist/chat-langs";
 import { effectiveKnowledge, parseKnowledge, parseSettings, publicContact, siteAllowed, suggestionsFor } from "@/lib/receptionist/knowledge";
+import { greetingFor } from "@/lib/receptionist/greeting";
 import { rememberSeen } from "@/lib/receptionist/widget";
 import EmbedShell, { EmbedReady } from "@/components/receptionist/EmbedShell";
 import { SITE_URL } from "@/lib/seo/site";
@@ -90,16 +91,15 @@ export default async function ReceptionistEmbedPage({
 
   const settings = parseSettings(bot.settings);
   const eff = effectiveKnowledge(knowledge, settings, name);
-  // The owner's greeting is written in their language; a visitor browsing in
-  // another one is greeted in theirs instead.
   const ownerLang = bot.locale === "fr" ? "fr" : "en";
-  const greeting = lang === ownerLang ? eff.greeting : (dict["tools.rcp.chat.defaultGreeting"] ?? "").replace("{name}", name);
+  const greeting = greetingFor({ site: knowledge, settings, business: name, lang, ownerLang });
   return (
     <I18nProvider locale={locale} dict={dict}>
       <EmbedShell
         publicId={bot.publicId}
         lang={lang}
         businessName={name}
+        assistantName={settings.name}
         greeting={greeting}
         contact={contact}
         site={bot.domain}

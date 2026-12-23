@@ -71,6 +71,7 @@ export function PaymentLanding({ token, session }: { token: string; session: str
 }
 
 export interface SettingsValue {
+  name: string;
   greeting: string;
   hoursOverride: string;
   leadEmail: string;
@@ -84,6 +85,10 @@ export interface SettingsValue {
 
 const COLORS = [DEFAULT_ACCENT, "#1D4ED8", "#0E7C66", "#7C3AED", "#BE123C", "#C2611A", "#111827"];
 
+/** `named`: the greeting an assistant with a name uses, with {assistant} in it. */
+interface Defaults { greeting: string; named: string; email: string; domain: string }
+const standardGreeting = (name: string, d: Defaults) => (name.trim() ? d.named.replace("{assistant}", () => name.trim()) : d.greeting);
+
 export type TabId = "knows" | "customise" | "contacts" | "install";
 
 /**
@@ -96,7 +101,7 @@ export function Workspace({
   token: string;
   publicId: string;
   initial: SettingsValue;
-  defaults: { greeting: string; email: string; domain: string };
+  defaults: Defaults;
   businessName: string;
   contact: ChatContact;
   suggestions: string[];
@@ -182,7 +187,8 @@ export function Workspace({
           surface="demo"
           manageToken={token}
           businessName={businessName}
-          greeting={s.greeting.trim() || defaults.greeting}
+          assistantName={s.name}
+          greeting={s.greeting.trim() || standardGreeting(s.name, defaults)}
           contact={contact}
           site={defaults.domain}
           color={s.color}
@@ -254,7 +260,7 @@ function SaveForm({ busy, msg, dirty, save, children }: ReturnType<typeof useSav
   );
 }
 
-function LookFields({ s, setS, defaults }: { s: SettingsValue; setS: SetSettings; defaults: { greeting: string; email: string; domain: string } }) {
+function LookFields({ s, setS, defaults }: { s: SettingsValue; setS: SetSettings; defaults: Defaults }) {
   const t = useT();
   const color = s.color || DEFAULT_ACCENT;
 
@@ -262,8 +268,13 @@ function LookFields({ s, setS, defaults }: { s: SettingsValue; setS: SetSettings
     <div>
       <Group title={t("tools.rcp.manage.gLook")} body={t("tools.rcp.manage.gLookBody")}>
         <label className="block">
+          <span className={label}>{t("tools.rcp.manage.name")}</span>
+          <input className={`${input} mt-2`} maxLength={40} value={s.name} placeholder={t("tools.rcp.form.assistantPh")} onChange={(e) => setS({ ...s, name: e.target.value })} data-testid="rcp-assistant-name" />
+          <span className="mt-1.5 block font-dm text-xs text-[#5A6E84]">{t("tools.rcp.manage.nameHint")}</span>
+        </label>
+        <label className="block">
           <span className={label}>{t("tools.rcp.manage.greeting")}</span>
-          <textarea className={`${input} mt-2 min-h-[84px]`} maxLength={300} value={s.greeting} placeholder={defaults.greeting} onChange={(e) => setS({ ...s, greeting: e.target.value })} />
+          <textarea className={`${input} mt-2 min-h-[84px]`} maxLength={300} value={s.greeting} placeholder={standardGreeting(s.name, defaults)} onChange={(e) => setS({ ...s, greeting: e.target.value })} />
         </label>
         <fieldset>
           <legend className={label}>{t("tools.rcp.manage.color")}</legend>
