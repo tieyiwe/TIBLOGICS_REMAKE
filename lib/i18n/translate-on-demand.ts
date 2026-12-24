@@ -1,3 +1,4 @@
+import { onlyCounters } from "@/lib/cache/public-data";
 import { onTableWrite } from "@/lib/db/write-events";
 
 // Pre-translation runs when there is something new to translate, not on a
@@ -65,7 +66,7 @@ export function startTranslateOnDemand(): void {
   if (g.__tibTranslateOnDemand) return;
   g.__tibTranslateOnDemand = { timer: null, running: false, again: false };
   onTableWrite((table, sql) => {
-    if (!CONTENT_TABLES.has(table) || !/^\s*(INSERT|UPDATE)/i.test(sql)) return;
+    if (!CONTENT_TABLES.has(table) || !/^\s*(INSERT|UPDATE)/i.test(sql) || onlyCounters(table, sql)) return;
     requestTranslation();
   });
 }

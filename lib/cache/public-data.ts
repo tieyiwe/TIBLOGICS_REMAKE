@@ -48,7 +48,7 @@ const TABLE_TAGS: Record<string, CacheTag[]> = {
  */
 const COUNTERS: Record<string, string[]> = { BlogPost: ["viewCount"], ArticleComment: ["helpfulCount"] };
 
-function onlyCounters(table: string, sql: string): boolean {
+export function onlyCounters(table: string, sql: string): boolean {
   const cols = COUNTERS[table];
   if (!cols || !/^\s*UPDATE/i.test(sql)) return false;
   const set = /\bSET\b([\s\S]*?)(?:\bWHERE\b|\bRETURNING\b|$)/i.exec(sql)?.[1] ?? "";
