@@ -13,6 +13,7 @@ import {
   youthGate,
 } from "@/lib/learn/youth-account";
 import { sendParentEmail } from "@/lib/learn/youth-emails";
+import { mailFirstName } from "@/lib/learn/youth-text";
 
 // AI-Empowered Youth onboarding (/learn/youth): the learner's birth year and
 // their parent or guardian's email. Under 13 the parent must confirm by the
@@ -46,6 +47,8 @@ export async function POST(req: NextRequest) {
     const field = String(parsed.error.issues[0]?.path[0] ?? "");
     return NextResponse.json({ error: t(field === "parentEmail" ? "learn.youth.err.parentEmail" : "learn.youth.err.birthYear") }, { status: 400 });
   }
+  // The parent is written to about the learner by first name: it must be a name.
+  if (!mailFirstName(student.name)) return NextResponse.json({ error: t("learn.youth.sponsor.err.name"), code: "name" }, { status: 400 });
   if (!inProgramRange(parsed.data.birthYear)) {
     return NextResponse.json({ error: t("learn.youth.err.range"), code: "range" }, { status: 422 });
   }
@@ -53,7 +56,12 @@ export async function POST(req: NextRequest) {
     const { profile, notifyParent } = await setYouthProfile(student.id, parsed.data);
     let emailed = false;
     // One parent inbox gets at most 10 of these a day, from any account.
-    if (notifyParent && (await checkRateLimit(`youth-parent-mail:${profile.parentEmail}`, 10, 86_400_000))) {
+    // and one learner can have at most 3 addresses written to in a day.
+    if (
+      notifyParent &&
+      (await checkRateLimit(`youth-parent-new:${student.id}`, 3, 86_400_000)) &&
+      (await checkRateLimit(`youth-parent-mail:${profile.parentEmail}`, 10, 86_400_000))
+    ) {
       try {
         await sendParentEmail(profile);
         emailed = true;

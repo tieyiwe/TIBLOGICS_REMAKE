@@ -89,10 +89,20 @@ export async function exportLearnerData(id: string) {
     optionalRows("Scholarship", "email", mail),
     optionalRows("ScholarshipDonation", "email", mail),
   ]);
+  // AI-Empowered Youth: the age and parent details held on the account, and
+  // the messages adults sent (never the parent's dashboard link).
+  const youthRows = (await prisma
+    .$queryRawUnsafe<unknown[]>(
+      `SELECT "birthYear", "parentEmail", "parentConsent", "parentConsentAt", "parentBoardsOptIn", "parentEmailSentAt", "parentDeleteRequestedAt" FROM "Student" WHERE "id" = $1 AND "birthYear" IS NOT NULL`,
+      id,
+    )
+    .catch(() => [])) as unknown[];
+  const encouragements = await optionalRows("YouthEncouragement", "studentId", id);
   type Row = Record<string, unknown>;
   /** Rows without staff notes, tokens and other fields that are not theirs. */
   const only = (rows: unknown[], ...keys: string[]) => (rows as Row[]).map((r) => Object.fromEntries(keys.map((k) => [k, r[k]])));
   return {
+    youth: youthRows[0] ? { ...(youthRows[0] as Row), encouragements: only(encouragements, "fromRole", "preset", "text", "createdAt") } : null,
     supportRequests: only(tickets, "id", "topic", "subject", "status", "createdAt"),
     weeklyChallenges: only(challenges, "week", "answer", "score", "feedback", "submittedAt"),
     games: only(games, "title", "template", "config", "createdAt", "updatedAt"),
@@ -217,6 +227,14 @@ export async function deleteLearner(
 
   // 3. Personal content and personal settings.
   // AI-Empowered Youth: the parent's email and dashboard link go too.
+  // The adults who followed this child (read before their links are removed).
+  const adults = await prisma
+    .$queryRawUnsafe<Array<{ email: string }>>(
+      `SELECT "parentEmail" AS "email" FROM "Student" WHERE "id" = $1 AND "parentEmail" IS NOT NULL
+       UNION SELECT "email" FROM "YouthGuardian" WHERE "studentId" = $1`,
+      id,
+    )
+    .catch(() => [] as Array<{ email: string }>);
   await scrub("Student", `UPDATE "Student" SET "parentEmail" = NULL, "parentToken" = NULL, "parentBoardsOptIn" = false WHERE "id" = $1 AND ("parentEmail" IS NOT NULL OR "parentToken" IS NOT NULL)`, id, done);
   await scrub("YouthParentDigest", `DELETE FROM "YouthParentDigest" WHERE "studentId" = $1`, id, done);
   await scrub("YouthGuardian", `DELETE FROM "YouthGuardian" WHERE "studentId" = $1`, id, done);
@@ -224,6 +242,18 @@ export async function deleteLearner(
   await scrub("YouthPauseAlert", `DELETE FROM "YouthPauseAlert" WHERE "studentId" = $1`, id, done);
   // A sponsorship stays as a payment record, without the child's details.
   await scrub("YouthSponsorship", `UPDATE "YouthSponsorship" SET "childFirstName" = 'Removed', "childEmail" = 'removed', "note" = NULL, "parentEmail" = NULL WHERE "childStudentId" = $1`, id, done);
+  // A sponsor form somebody filled in with this address and never paid for.
+  await scrub("YouthSponsorship", `DELETE FROM "YouthSponsorship" WHERE "childEmail" = $1 AND "status" = 'checkout'`, s.email.toLowerCase(), done);
+  // Portal sign-in links of the parent and sponsors who now follow nobody.
+  for (const a of adults) {
+    await scrub(
+      "YouthPortalLogin",
+      `DELETE FROM "YouthPortalLogin" WHERE "email" = $1
+         AND NOT EXISTS (SELECT 1 FROM "Student" WHERE "parentEmail" = $1)
+         AND NOT EXISTS (SELECT 1 FROM "YouthGuardian" WHERE "email" = $1)`,
+      a.email, done,
+    );
+  }
   // Reviews (lib/reviews), keyed by the original email: the review and the
   // invitation record go (a published one leaves the site at once).
   await scrub("Testimonial", `DELETE FROM "Testimonial" WHERE "email" = $1`, s.email.toLowerCase(), done);

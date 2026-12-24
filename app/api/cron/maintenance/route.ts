@@ -22,6 +22,9 @@ const RULES: Array<[string, string, number, string]> = [
   ["BlogRefreshLog", "createdAt", 180, ""],
   // Sign-in links: useless once expired.
   ["YouthPortalLogin", "expiresAt", 30, ""],
+  // "Sponsor a young person" forms never paid for: a child's first name,
+  // email, age and parent email typed by anybody. Paid ones are kept.
+  ["YouthSponsorship", "createdAt", 30, `AND "status" = 'checkout'`],
   ["CollaboratorActivityLog", "createdAt", 365, ""],
   ["AcquireEvent", "createdAt", 400, ""],
   // AI Agent Readiness checks nobody bought: each holds the site's robots.txt

@@ -14,7 +14,7 @@ import { purchasedTrackIds } from "@/lib/learn/purchases";
 import { getMembership } from "@/lib/learn/team/access";
 import { orgTrackLimit } from "@/lib/learn/orgs/config";
 import { getAccountState, isLockedOut } from "@/lib/learn/account-status";
-import { ensureYouthColumns, getYouthProfile, youthGate, type YouthGate } from "@/lib/learn/youth-account";
+import { ensureYouthColumns, getYouthProfile, isMinor, youthGate, type YouthGate } from "@/lib/learn/youth-account";
 
 export interface StudentSession {
   id: string;
@@ -252,13 +252,21 @@ export interface LearnAccess {
   any: boolean;
   /**
    * AI-Empowered Youth: why the youth lanes this learner holds are locked
-   * (lib/learn/youth-account.ts youthGate), or null. Set only when the
-   * learner holds a youth lane.
+   * (lib/learn/youth-account.ts youthGate), or null. Set when the learner
+   * holds a youth lane, and for any minor whose whole account is locked
+   * (youthLocked below).
    */
   youthGate: YouthGate;
-  /** Youth lane ids held (bought, subscribed or comped) but locked by youthGate. */
+  /** Track ids held (bought, subscribed or comped) but locked by youthGate. */
   youthHeld: string[];
 }
+
+/**
+ * A minor waiting for the parent's OK (under 13), or whose parent turned
+ * access off: the whole account is closed, not only the youth lanes. Routes
+ * and pages that open free-preview lessons without a plan must check this.
+ */
+export const youthLocked = (access: LearnAccess): boolean => access.youthGate === "pending" || access.youthGate === "revoked";
 
 const NO_ACCESS: LearnAccess = { entitlement: NONE, all: false, excluded: [], purchased: [], subscribed: [], any: false, youthGate: null, youthHeld: [] };
 
@@ -288,8 +296,25 @@ export const getAccess = cache(async (studentId: string | null | undefined): Pro
   let gate: YouthGate = null;
   let youthHeld: string[] = [];
   const held = youth.filter((id) => purchased.includes(id) || subscribed.includes(id) || (entitlement.entitled && !excluded.includes(id)));
+  const profile = await getYouthProfile(studentId);
+  const profileGate = youthGate(profile);
+  // A child known to be waiting for the parent's OK, or turned off by the
+  // parent, opens nothing at all: no other track, plan, team seat or free
+  // preview (the tutor, community, live sessions and boards come with those).
+  if (isMinor(profile) && (profileGate === "pending" || profileGate === "revoked") && !(await isOwnerAccount(studentId))) {
+    return {
+      entitlement,
+      all: false,
+      excluded,
+      purchased: [],
+      subscribed: [],
+      any: false,
+      youthGate: profileGate,
+      youthHeld: [...new Set([...held, ...purchased, ...subscribed])],
+    };
+  }
   if (held.length) {
-    gate = youthGate(await getYouthProfile(studentId));
+    gate = profileGate;
     if (gate && (await isOwnerAccount(studentId))) gate = null;
     if (gate) {
       youthHeld = held;

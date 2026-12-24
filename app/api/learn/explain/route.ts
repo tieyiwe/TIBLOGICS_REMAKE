@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import prisma from "@/lib/prisma";
-import { denyTrack, getAccess, requireStudent } from "@/lib/learn/session";
+import { denyTrack, getAccess, requireStudent, youthLocked } from "@/lib/learn/session";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { withinDailyAiBudget } from "@/lib/learn/ai-budget";
 import { isOwnerStudent } from "@/lib/learn/owner";
@@ -44,7 +44,9 @@ export async function POST(req: NextRequest) {
     .catch(() => null);
   if (!lesson) return NextResponse.json({ error: t("learn.api.lessonNotFound") }, { status: 404 });
   // Free-preview lessons open for any member, as on the lesson page.
-  const denied = lesson.isPreview ? null : await denyTrack(await getAccess(student.id), lesson.module.trackId);
+  // Not for a child waiting for the parent's OK or turned off by the parent.
+  const access = await getAccess(student.id);
+  const denied = lesson.isPreview && !youthLocked(access) ? null : await denyTrack(access, lesson.module.trackId);
   if (denied) return denied;
 
   // The same text the lesson page shows (English while a translation is pending).

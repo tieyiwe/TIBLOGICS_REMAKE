@@ -19,7 +19,7 @@ import { arfaMailer } from "@/lib/resend";
 import { createNotification } from "@/lib/learn/inbox/notifications";
 import { learnEmailEsc as esc, learnEmailP as p, learnEmailShell as shell, LEARN_SITE } from "./emails";
 import { translator } from "./i18n";
-import { cleanFreeText } from "./youth-text";
+import { cleanFreeText, mailFirstName } from "./youth-text";
 import { ensureYouthColumns, minorBirthYearAbove, readYouthProfile, youthGate, type YouthProfile } from "./youth-account";
 
 export type GuardianRole = "parent" | "sponsor";
@@ -41,7 +41,8 @@ const SESSION_DAYS = 30;
 const LOGIN_TTL = 60 * 60 * 1000; // sign-in link from the portal: 1 hour
 const ALERT_LINK_TTL = 7 * DAY; // one-tap links in emails: 7 days
 
-const firstName = (name: string) => name.trim().split(/\s+/)[0] || "";
+// The name is the learner's own text and these emails go to other people.
+const firstName = mailFirstName;
 const secret = () => process.env.NEXTAUTH_SECRET ?? "";
 const sign = (v: string) => createHmac("sha256", secret()).update(`youth-portal:${v}`).digest("base64url");
 const safeEq = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
@@ -170,7 +171,10 @@ export async function addSponsor(child: YouthProfile, input: { email: string; na
   const current = await sponsorsOf(child.studentId);
   if (current.some((s) => s.email === email)) throw new PortalError("learn.portal.err.sponsorExists", 409);
   if (current.length >= MAX_SPONSORS) throw new PortalError("learn.portal.err.sponsorMax", 409);
-  const name = input.name?.replace(/[<>"]/g, "").trim().slice(0, 40) || null;
+  // Shown to the child ("A message from ..."): the same filter as a message.
+  const name = (input.name && cleanFreeText(input.name.replace(/"/g, ""), 40)) || null;
+  // One address is invited at most 3 times a day, by anyone (add, remove, add again).
+  if (!(await checkRateLimit(`youth-sponsor-invite:${email}`, 3, DAY))) throw new PortalError("learn.api.tooManyLater", 429);
   const id = randomUUID();
   await prisma.$executeRawUnsafe(
     `INSERT INTO "YouthGuardian" ("id","studentId","email","role","name","invitedBy")
