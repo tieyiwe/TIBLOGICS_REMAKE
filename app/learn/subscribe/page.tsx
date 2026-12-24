@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import PlanPicker from "@/components/learn/PlanPicker";
 import ArfaWordmark from "@/components/learn/ArfaWordmark";
-import { canAccessTrack, getLearnContext } from "@/lib/learn/session";
+import { canAccessTrack, getLearnContext, youthLocked } from "@/lib/learn/session";
 import { trackMonthlyCents } from "@/lib/learn/track-monthly";
 import { getCatalog } from "@/lib/learn/catalog";
 import { PLANS } from "@/lib/payments/provider";
@@ -58,6 +58,10 @@ export default async function SubscribePage({
   const chosen = trackParam ? live.find((c) => c.slug === trackParam) ?? null : null;
   // A youth lane already held but locked (waiting for a parent): nothing to buy.
   if (chosen && access.youthHeld.includes(chosen.id)) redirect(`/learn/youth?lane=${chosen.slug}`);
+  // A child waiting for the parent's OK or turned off by the parent: nothing
+  // else is for sale until the parent opens the account (the checkout refuses
+  // too). The youth lane itself can be bought while waiting.
+  if (youthLocked(access) && !(access.youthGate === "pending" && chosen && isYouthSlug(chosen.slug))) redirect("/learn/youth");
   const owns = (id: string) => access.purchased.includes(id);
   // A track the all-tracks plan leaves out (sold on its own monthly plan),
   // chosen by a subscriber who does not have it yet.

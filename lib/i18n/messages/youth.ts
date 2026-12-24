@@ -50,6 +50,7 @@ const messages: Messages = {
     "learn.youth.err.resendLimit": "You already sent it a few times. Try again later.",
     "learn.youth.err.sendFailed": "We could not send the email right now. Try again in a few minutes.",
     "learn.youth.err.setupFirst": "First tell us your birth year and your parent's email.",
+    "learn.youth.err.waitParent": "Nothing can be bought until your parent opens your account.",
 
     "community.err.youthReadOnly": "You can read the community. Posting opens at 16.",
     "community.youthReadOnlyNotice": "You can read every discussion here. Posting and replying open when you turn 16, to keep everyone safe.",
@@ -374,6 +375,7 @@ const messages: Messages = {
     "learn.youth.err.resendLimit": "Tu l’as déjà envoyé plusieurs fois. Réessaie plus tard.",
     "learn.youth.err.sendFailed": "Impossible d’envoyer l’e-mail pour le moment. Réessaie dans quelques minutes.",
     "learn.youth.err.setupFirst": "Indique d’abord ton année de naissance et l’e-mail de ton parent.",
+    "learn.youth.err.waitParent": "Aucun achat n’est possible tant que ton parent n’a pas ouvert ton compte.",
 
     "community.err.youthReadOnly": "Tu peux lire la communauté. La publication s’ouvre à 16 ans.",
     "community.youthReadOnlyNotice": "Tu peux lire toutes les discussions ici. Publier et répondre s’ouvrent à 16 ans, pour la sécurité de tous.",
@@ -698,6 +700,7 @@ const messages: Messages = {
     "learn.youth.err.resendLimit": "Umeshaituma mara kadhaa. Jaribu tena baadaye.",
     "learn.youth.err.sendFailed": "Hatukuweza kutuma barua pepe sasa. Jaribu tena baada ya dakika chache.",
     "learn.youth.err.setupFirst": "Kwanza tuambie mwaka wako wa kuzaliwa na barua pepe ya mzazi wako.",
+    "learn.youth.err.waitParent": "Hakuna kinachoweza kununuliwa hadi mzazi wako afungue akaunti yako.",
 
     "community.err.youthReadOnly": "Unaweza kusoma jumuiya. Kuandika kunafunguka ukiwa na miaka 16.",
     "community.youthReadOnlyNotice": "Unaweza kusoma mijadala yote hapa. Kuandika na kujibu kunafunguka ukifikisha miaka 16, kwa usalama wa wote.",

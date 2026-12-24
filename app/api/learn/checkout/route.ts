@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import payments from "@/lib/payments";
 import prisma from "@/lib/prisma";
-import { canAccessTrack, getAccess, requireStudent } from "@/lib/learn/session";
+import { canAccessTrack, getAccess, requireStudent, youthLocked } from "@/lib/learn/session";
 import { trackMonthlyCents } from "@/lib/learn/track-monthly";
 import { checkRateLimit } from "@/lib/require-admin";
 import { getT } from "@/lib/i18n/server";
@@ -84,6 +84,18 @@ export async function POST(req: NextRequest) {
 
   if (!process.env.STRIPE_SECRET_KEY) {
     return NextResponse.json({ error: t("learn.api.paymentsOff") }, { status: 503 });
+  }
+
+  // A child waiting for the parent's OK, or turned off by the parent, opens
+  // nothing whatever they hold (lib/learn/session.ts), so nothing is sold to
+  // them: it would be money for no access. The one exception is the youth
+  // lane itself while waiting (bought now, held, opened by the parent's OK).
+  const locked = await getAccess(student.id);
+  if (youthLocked(locked)) {
+    const slug = "trackSlug" in parsed.data ? parsed.data.trackSlug : trackMonthlyCents(parsed.data.track) != null ? parsed.data.track : undefined;
+    if (locked.youthGate !== "pending" || !slug || !isYouthSlug(slug)) {
+      return NextResponse.json({ error: t("learn.youth.err.waitParent"), code: "youth_profile", setup: "/learn/youth" }, { status: 409 });
+    }
   }
 
   try {
