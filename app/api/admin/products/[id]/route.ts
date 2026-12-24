@@ -50,12 +50,28 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
 
     const current = await prisma.product.findUnique({
       where: { id },
-      select: { deliveryType: true, fileKey: true, externalUrl: true, published: true, digital: true },
+      select: {
+        deliveryType: true, fileKey: true, externalUrl: true, published: true, digital: true,
+        price: true, currency: true, downloadDays: true, maxDownloads: true,
+      },
     });
     if (!current) return NextResponse.json({ error: "Product not found" }, { status: 404 });
     const delivery = parseDeliveryFields(body, current);
     if (!delivery.ok) return NextResponse.json({ error: delivery.error }, { status: 400 });
     Object.assign(data, delivery.data);
+
+    // A product on sale, or one people already bought: what buyers pay and
+    // what they receive (the file or link, which past buyers' download links
+    // follow too) is part of what was published, so changing it needs
+    // "store.publish" like publishing does. Name, description, images and
+    // the rest stay open to Store managers.
+    const live = ["price", "currency", "deliveryType", "fileKey", "externalUrl", "downloadDays", "maxDownloads"];
+    if (live.some((k) => data[k] !== undefined && data[k] !== (current as Record<string, unknown>)[k])) {
+      if (current.published || (await prisma.downloadGrant.count({ where: { productId: id } }))) {
+        const denied = await requirePermission("store.publish");
+        if (denied) return denied;
+      }
+    }
 
     const product = await prisma.product.update({ where: { id }, data });
     revalidateShop(product.slug);
