@@ -7,3 +7,5 @@ One report per deep sweep, named by date (add `-<area>` for a focused one). The 
 The 23 December 2026 sweep came before the ledger. Only what its scripts and proofs demonstrably covered is marked. It has no scores, because no bugs were planted and escaped bugs were not counted.
 
 The method is adapted from the owner's SolomonQuest project, last compared at its commit `96ec3cb` (24 December 2026).
+
+Two parts were rewritten for this platform rather than copied: the school and database rules (now "Rules of this platform" and "Database and deploy") and the rule on helpers.

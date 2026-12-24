@@ -26,6 +26,8 @@ description: Deep sweep of the TIBLOGICS platform (site, tools, ARFA AI Academy,
 
 Visitor · learner without a plan · learner with one track · learner with everything · suspended learner · youth learner and parent · organization manager · team member with a single permission · admin · owner. EN and FR, 1440 and 390 px.
 
+Always use **two of each kind that must not see each other**: two learners, two teams with their own managers, two youth learners with different parents, two customers of the same tool. And the people in between: someone in two teams, a manager who also has a personal plan, someone removed from a team, a learner who paid for a track and also belongs to a team, a team member who is also a learner with the same email.
+
 ## 2. The scripts (local test site only; they write and delete)
 
 ```
@@ -49,6 +51,45 @@ Green scripts are the floor. Most serious findings come from reading the code wi
 - **Lifecycle:** what survives deletion? Is it in the export?
 - **Honesty:** does the screen say "saved", "sent", "confirmed" or "nothing found" when it is not true?
 - **Outside pages:** a hostile website given to a scanner (size, nesting, redirects, private addresses).
+
+### Rules of this platform
+
+**Teams and organizations** (`Team`, `TeamMember`, `lib/learn/team/access.ts`)
+- A manager sees and changes only their own team: members, progress, reports, invitations, billing. Try team A's manager with team B's real ids, in the address and in the body.
+- Leaving a team, or the team's plan ending, ends the access that came from the team at once. A track or plan the person paid for stays.
+- Someone in two teams: no page, count, report or email mixes the two.
+- An invitation works once, for its own address, and not after it was withdrawn or the seats ran out.
+- Access is decided by `requireMemberPage()`, `requireEntitledStudent()`, `hasTrackAccess()` and `denyTrack()`, never by reading a plan's status in a page or route.
+
+**Children** (AI-Empowered Youth)
+- A child's name, email, work and progress reach only the child, their linked parent and the staff who need them. Never a leaderboard, share link, public page, sponsor or log.
+- Nothing that needs a parent's consent works before it is given, or after it is withdrawn, on any route.
+- One parent's portal never opens another family's child. A sponsor sees only what the parent allowed.
+
+**Staff** (`lib/admin/access-map.ts`, `requirePermission()`)
+- Each permission alone, against every admin page and API route. A new route has its line in the map.
+- The owner's own decisions stay with the owner: owner account and password, team roles, payment and mailbox settings, referral approval. An admin cannot reach them by a side route.
+
+**Private links** (parent, sponsor, team, scholarship, booking, scanner, policy, receptionist, monitor, blueprint, shop downloads, game shares)
+- Long and random, limited in tries, not in search engines, logs or the `Referer`, and dead when they should be. One link never opens a neighbour's record. Anything that costs money or changes the email asks for more than the link.
+
+**Learning records**
+- Certificates, exam results and points cannot be earned by calling the API out of order, repeating a request or changing an id. A public certificate page shows only what the certificate shows.
+
+**Money:** plans, single tracks, team seats, youth sponsorships, scholarships, donations, shop, events, consultations and each paid tool. For every one: pay, pay twice, fail, refund, dispute, cancel. Then compare Stripe, the access given, the receipt and the finance page.
+
+**Receptionist on other people's websites:** one business's visitors, leads and knowledge never reach another. The chat window cannot be used to run code on the host page or to spend another customer's allowance. Works in its five languages.
+
+**What the owner decided:** the public site is in English and French only; no customer-facing page names our suppliers or stack; no invented clients, numbers or testimonials; jobs the owner switched off stay off.
+
+### Database and deploy
+
+Tables are created while the site runs (`ensure*()` functions), not by migration files.
+- Every runtime table is in `prisma/schema.prisma` **and** in the STEPS list of `app/api/cron/db-prepare/route.ts`, with the same columns, defaults and indexes. A missing one makes Replit's publish try to drop a production table.
+- The database step runs twice without errors, on an empty database and on a copy at the previous version with messy data. It never drops or empties anything.
+- Old code keeps working on the new database, since both run for a moment during a publish.
+- Build exactly as `.replit` does, start with `npm run start`, and check that the published version is the new one. Never remove the top-level `.cache` folder.
+- Each scheduled job: run twice in a row, run late, and run after days off. It must not send or charge twice.
 
 ### Hidden corners
 
@@ -91,7 +132,16 @@ This list only holds what somebody already thought of. Spend **at least a quarte
 2. Fix the cause, and every other place with the same pattern.
 3. Run the check again, then look for what the fix could break.
 4. Ask the owner before a fix that changes how people legitimately work.
-5. Helpers cost the owner money: say how many are planned before starting them. Give each an independent area, and re-check what they report.
+
+### Helpers
+
+Real customers, learners and children use this platform: depth goes where a mistake hurts most.
+
+- **High risk: the strongest model available, at full depth.** Access and private links, payments and refunds, children's data, deletion and export, AI spend, the public receptionist window, and anything that fetches a stranger's website.
+- **Everything else: the session's own model.** Page crawls, wording, translations, layout and admin lists. Scripts do what scripts can.
+- **At most six helpers in one sweep** unless the owner agrees to more. Before starting them, tell the owner how many, on what, and which use the strongest model. A small area needs none.
+- Each helper gets an independent area, its own worktree, database and port. No helper touches the ledger or this file, pushes, or uses real keys.
+- The lead session re-checks every claim, merges, and reruns everything on the merged code itself.
 
 ## 6. Finish
 
@@ -144,7 +194,7 @@ Bugs proven in the owner's other platform, turned into checks to make here. They
 - **A check, then an irreversible act:** what guards a delete or refund runs in the same database step as the act.
 - **A failed count read as zero:** a check that decides whether deleting is safe stops on an error.
 - **Find, else create:** two people arriving together create two. Use a unique key.
-- **A per-process memory used to refuse or allow:** test with two copies of the app running, and with a read that started before the change.
+- **A per-process memory used to refuse or allow:** test with a read that started before the change. The site runs on one machine today; if that changes, or during a publish, two copies run at once, so test with two.
 - **A limit before the filter, or without an order:** test each list with more rows than its limit.
 - **Refused for the wrong reason:** a test that gets 400, 409 or 429 never reached the access check. Count refusals and look at why.
 - **An empty answer counted as a wrong guess:** try every limiter with a missing field.
