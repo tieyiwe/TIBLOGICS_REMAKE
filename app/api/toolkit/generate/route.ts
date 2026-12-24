@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { requireToolkit } from "@/lib/toolkit/guard-request";
-import { runsUsed } from "@/lib/toolkit/access";
+import { releaseRun, reserveRun } from "@/lib/toolkit/access";
 import { getPrompt } from "@/lib/toolkit/library";
 import { getLocale, translatorFor } from "@/lib/i18n/server";
 import { localizedPrompt } from "@/lib/i18n/sources/toolkit";
@@ -28,16 +28,6 @@ export async function POST(req: NextRequest) {
   if (!(await checkRateLimit(`toolkit-run:${student.id}`, 20, 60_000))) {
     return NextResponse.json({ error: t("toolkit.api.slowDown") }, { status: 429 });
   }
-  // One run at a time per subscriber: parallel requests would all pass the
-  // monthly cap below before any of them is recorded.
-  if (!(await checkRateLimit(`toolkit-run-one:${student.id}`, 1, 3_000))) {
-    return NextResponse.json({ error: t("toolkit.api.slowDown") }, { status: 429 });
-  }
-  const used = await runsUsed(student.id);
-  if (used >= plan!.monthlyRuns) {
-    return NextResponse.json({ error: t("toolkit.api.runsLimit", { n: plan!.monthlyRuns }) }, { status: 429 });
-  }
-
   const body = await req.json().catch(() => null);
   const english = typeof body?.promptId === "string" ? getPrompt(body.promptId) : null;
   if (!english) return NextResponse.json({ error: t("toolkit.api.choosePrompt") }, { status: 400 });
@@ -58,11 +48,18 @@ export async function POST(req: NextRequest) {
   const profileRow = await prisma.toolkitProfile.findUnique({ where: { studentId: student.id } });
   const profile: Profile = profileRow ?? EMPTY_PROFILE;
 
+  // The run is taken before the model is called (reserveRun), and given back
+  // if the model fails: overlapping requests cannot pass the monthly cap.
+  // History titles are stored in English and shown translated (app/toolkit/page.tsx).
+  const held = await reserveRun(student.id, plan!.monthlyRuns, { kind: "generate", promptId: prompt.id, title: english.title, input: JSON.stringify({ fields, extra }) });
+  if (!held) return NextResponse.json({ error: t("toolkit.api.runsLimit", { n: plan!.monthlyRuns }) }, { status: 429 });
+
   let result;
   try {
     // The draft is written in the visitor's language whichever prompt version was used.
     result = await generate(prompt, fields, extra, profile, locale);
   } catch (err) {
+    await releaseRun(held.id);
     if (err instanceof ModelDeclinedError) {
       return NextResponse.json({ error: t("toolkit.api.declinedGen") }, { status: 422 });
     }
@@ -74,14 +71,9 @@ export async function POST(req: NextRequest) {
   // realtor prompt is screened for Fair Housing whatever the profile says.
   const findings = scanText(result.text, prompt.vertical as Vertical);
 
-  const run = await prisma.toolkitRun.create({
+  await prisma.toolkitRun.update({
+    where: { id: held.id },
     data: {
-      studentId: student.id,
-      kind: "generate",
-      promptId: prompt.id,
-      // History titles are stored in English and shown translated (app/toolkit/page.tsx).
-      title: english.title,
-      input: JSON.stringify({ fields, extra }),
       output: result.text,
       findings: JSON.parse(JSON.stringify(findings)),
       inputTokens: result.usage.inputTokens,
@@ -89,5 +81,5 @@ export async function POST(req: NextRequest) {
     },
   });
 
-  return NextResponse.json({ id: run.id, output: result.text, findings, runsLeft: Math.max(0, plan!.monthlyRuns - used - 1) });
+  return NextResponse.json({ id: held.id, output: result.text, findings, runsLeft: Math.max(0, plan!.monthlyRuns - held.used) });
 }

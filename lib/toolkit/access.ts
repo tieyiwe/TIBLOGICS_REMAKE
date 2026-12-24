@@ -53,3 +53,32 @@ export async function runsUsed(studentId: string): Promise<number> {
     where: { studentId, kind: { in: ["generate", "deep-check"] }, createdAt: { gte: monthStart() } },
   });
 }
+
+/**
+ * Takes one of this month's runs BEFORE the model is called, so requests sent
+ * at the same time cannot all pass the cap (counting first and recording
+ * after let every one of them through). The count and the insert happen under
+ * a per-subscriber lock. Returns the run's id, or null when none is left. The
+ * caller fills the row in when the model answers, or gives it back with
+ * releaseRun() when it fails.
+ */
+export async function reserveRun(
+  studentId: string,
+  cap: number,
+  run: { kind: "generate" | "deep-check"; title: string; input: string; promptId?: string },
+): Promise<{ id: string; used: number } | null> {
+  return prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`toolkit-run:${studentId}`}))`;
+    const used = await tx.toolkitRun.count({
+      where: { studentId, kind: { in: ["generate", "deep-check"] }, createdAt: { gte: monthStart() } },
+    });
+    if (used >= cap) return null;
+    const row = await tx.toolkitRun.create({ data: { studentId, output: "", ...run }, select: { id: true } });
+    return { id: row.id, used: used + 1 };
+  });
+}
+
+/** A run whose model call failed is not counted. Never throws. */
+export async function releaseRun(id: string): Promise<void> {
+  await prisma.toolkitRun.delete({ where: { id } }).catch(() => {});
+}
