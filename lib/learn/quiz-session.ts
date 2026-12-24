@@ -4,7 +4,8 @@ import prisma from "@/lib/prisma";
 // Instant feedback on module quizzes and micro-checks. Serving a question set
 // opens a session; each answer is checked and LOCKED the first time it is
 // picked, so the answer shown cannot be used to change it. Scoring takes the
-// locked answers (app/api/learn/quiz/submit). Sessions last a few hours.
+// locked answers (app/api/learn/quiz/submit) and uses the session up: a
+// session is scored once. Sessions last a few hours.
 // Table created at runtime; also in prisma/schema.prisma and dbprep.
 
 const MAX_AGE_HOURS = 6;
@@ -31,11 +32,11 @@ export function ensureQuizSessionTable(): Promise<void> {
 
 export type QuizMode = "micro" | "quiz";
 
-/** A new session for the questions just served. Old ones of this learner are cleared. */
+/** A new session for the questions just served. Old ones of this learner are cleared after a month (until then they show that answers were seen: checkedElsewhere). */
 export async function openQuizSession(studentId: string, mode: QuizMode, refId: string, questionIds: string[]): Promise<string | null> {
   try {
     await ensureQuizSessionTable();
-    await prisma.$executeRawUnsafe(`DELETE FROM "QuizSession" WHERE "studentId" = $1 AND "createdAt" < now() - interval '1 day'`, studentId);
+    await prisma.$executeRawUnsafe(`DELETE FROM "QuizSession" WHERE "studentId" = $1 AND "createdAt" < now() - interval '30 days'`, studentId);
     const id = randomUUID();
     await prisma.$executeRawUnsafe(
       `INSERT INTO "QuizSession" ("id","studentId","mode","refId","questionIds") VALUES ($1,$2,$3,$4,$5)`,
@@ -104,5 +105,38 @@ export async function sessionState(sessionId: string, studentId: string, mode: Q
     return { questionIds: rows[0].questionIds ?? [], locks };
   } catch {
     return null;
+  }
+}
+
+/**
+ * Uses a session up, once: true for the one submission that scores it. A
+ * second submission of the same session (a double click, a replay, ten at
+ * once) finds nothing and records no attempt.
+ */
+export async function claimSession(sessionId: string, studentId: string, mode: QuizMode, refId: string): Promise<boolean> {
+  await ensureQuizSessionTable();
+  const n = await prisma.$executeRawUnsafe(
+    `DELETE FROM "QuizSession" WHERE "id" = $1 AND "studentId" = $2 AND "mode" = $3 AND "refId" = $4`,
+    sessionId, studentId, mode, refId,
+  );
+  return n === 1;
+}
+
+/**
+ * True when the learner has another session of this quiz in which answers
+ * were checked (and so shown right or wrong with the correct option) but
+ * never submitted. A score that follows is not a first try.
+ */
+export async function checkedElsewhere(sessionId: string, studentId: string, mode: QuizMode, refId: string): Promise<boolean> {
+  try {
+    await ensureQuizSessionTable();
+    const rows = await prisma.$queryRawUnsafe<Array<{ n: number }>>(
+      `SELECT COUNT(*)::int AS n FROM "QuizSession"
+       WHERE "studentId" = $2 AND "mode" = $3 AND "refId" = $4 AND "id" <> $1 AND "locks" <> '{}'::jsonb`,
+      sessionId, studentId, mode, refId,
+    );
+    return Number(rows[0]?.n ?? 0) > 0;
+  } catch {
+    return false;
   }
 }

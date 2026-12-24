@@ -13,7 +13,7 @@ import { localizeQuestions } from "@/lib/i18n/sources/labs";
 import { gameDelta, gameSnapshot } from "@/lib/learn/badges";
 import { awardSkillBadgesSafe } from "@/lib/learn/skill-badges/engine";
 import { applyTestOut } from "@/lib/learn/mastery/testout";
-import { sessionState } from "@/lib/learn/quiz-session";
+import { checkedElsewhere, claimSession, sessionState } from "@/lib/learn/quiz-session";
 
 // Scores micro-checks (mode: "micro") and module quizzes (mode: "quiz").
 // Correct answers are read here and NOWHERE else — the client never receives
@@ -85,6 +85,11 @@ export async function POST(req: NextRequest) {
       const { score, graded } = scoreAnswers(served.map((q) => presentQuestion(q, student.id)), answers);
       const passed = score >= check.passScore;
 
+      // A session is scored once: sending it again records nothing.
+      if (!(await claimSession(parsed.data.session, student.id, mode, id))) {
+        return NextResponse.json({ error: t("labs.api.invalidSubmission") }, { status: 409 });
+      }
+
       const priorAttempts = await prisma.microCheckAttempt.count({
         where: { studentId: student.id, microCheckId: id },
       });
@@ -129,26 +134,34 @@ export async function POST(req: NextRequest) {
     const { score, graded } = scoreAnswers(served.map((q) => presentQuestion(q, student.id)), answers);
     const passed = score >= quiz.passScore;
 
-    // Both look at attempts made BEFORE this one, so both must precede the
-    // create below — but neither reads the other, so they go out together.
-    const [priorAttempts, alreadyPassed] = await Promise.all([
-      prisma.quizAttempt.count({
-        where: { studentId: student.id, quizId: id },
-      }),
-      prisma.quizAttempt.findFirst({
+    // A session is scored once: sending it again records nothing (it used to
+    // add an attempt row each time).
+    if (!(await claimSession(parsed.data.session, student.id, mode, id))) {
+      return NextResponse.json({ error: t("labs.api.invalidSubmission") }, { status: 409 });
+    }
+
+    // One submission at a time per learner and quiz: the two reads look at
+    // attempts made BEFORE this one, and two sessions scored at the same
+    // moment each saw "no pass yet" and both earned the first-pass points.
+    const [priorAttempts, alreadyPassed, sawAnswers] = await prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`quiz-submit:${student.id}:${id}`}))`;
+      const prior = await tx.quizAttempt.count({ where: { studentId: student.id, quizId: id } });
+      const passedBefore = await tx.quizAttempt.findFirst({
         where: { studentId: student.id, quizId: id, passed: true },
         select: { id: true },
-      }),
-    ]);
-
-    await prisma.quizAttempt.create({
-      data: {
-        studentId: student.id,
-        quizId: id,
-        score,
-        passed,
-        answers: answers as unknown as Prisma.InputJsonValue,
-      },
+      });
+      await tx.quizAttempt.create({
+        data: {
+          studentId: student.id,
+          quizId: id,
+          score,
+          passed,
+          answers: answers as unknown as Prisma.InputJsonValue,
+        },
+      });
+      // Answers checked in an earlier session that was never submitted were
+      // shown with the right option: what follows is not a first try.
+      return [prior, passedBefore, prior === 0 ? await checkedElsewhere(parsed.data.session, student.id, mode, id) : false] as const;
     });
 
     // Only the FIRST pass awards points. Perfect first attempt → +75 instead of +50.
@@ -165,7 +178,7 @@ export async function POST(req: NextRequest) {
           .catch(() => null),
         gameSnapshot(student.id),
       ]);
-      const perfectFirstTry = score === 100 && priorAttempts === 0;
+      const perfectFirstTry = score === 100 && priorAttempts === 0 && !sawAnswers;
       pointsAwarded = perfectFirstTry
         ? await awardPoints(student.id, "quiz_perfect", id)
         : await awardPoints(student.id, "quiz_pass", id);
