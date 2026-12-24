@@ -37,10 +37,10 @@ build() {
 }
 case $CMD in
   make)
-    git -C "$REPO" worktree add -q --detach "$D/code" "$1"; cp -r "$REPO/node_modules" "$D/code/node_modules"
+    git -C "$REPO" worktree add -q --detach "$D/code" "$(git -C "$REPO" rev-parse "$1")"; cp -r "$REPO/node_modules" "$D/code/node_modules"
     psql -qh 127.0.0.1 -p "$PG" -U postgres postgres -c "CREATE DATABASE $DB TEMPLATE $2"
     build; start ;;
-  refresh) git -C "$D/code" checkout -q --detach "$1"; build; start ;;
+  refresh) git -C "$D/code" checkout -q --detach "$(git -C "$REPO" rev-parse "$1")"; build; start ;;
   start) start ;;
   stop) halt || true ;;
   proofs)
