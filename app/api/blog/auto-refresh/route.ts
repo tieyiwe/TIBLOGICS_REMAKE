@@ -957,7 +957,9 @@ async function publishCurated(): Promise<string[]> {
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
-  const checkOnly = searchParams.get("check") === "true";
+  const dryRun = searchParams.get("dryRun") === "true";
+  // A dry run reads every outside source, so it is never the open status check.
+  const checkOnly = searchParams.get("check") === "true" && !dryRun;
   const force = searchParams.get("force") === "true";
   // How many pieces this run should publish. News-led, so in practice this is
   // a cap on how much of the wire gets turned into articles at once.
@@ -1011,7 +1013,7 @@ export async function GET(req: NextRequest) {
       needsRefresh = !lastRefresh || Date.now() - lastRefresh.getTime() > REFRESH_INTERVAL_MS;
     }
     // Alert if the agent is running significantly behind schedule
-    if (!checkOnly && searchParams.get("dryRun") !== "true" && lastRefresh && Date.now() - lastRefresh.getTime() > ALERT_THRESHOLD_MS) {
+    if (!checkOnly && !dryRun && lastRefresh && Date.now() - lastRefresh.getTime() > ALERT_THRESHOLD_MS) {
       await sendOverdueAlert(lastRefresh);
     }
   } catch {
@@ -1020,7 +1022,7 @@ export async function GET(req: NextRequest) {
 
   // ?dryRun=true (admin or cron only, checked above): fetch every source and
   // show what a run would pick, without calling the model or writing anything.
-  if (searchParams.get("dryRun") === "true") {
+  if (dryRun) {
     const [hn, dev, advanced] = await Promise.all([
       fetchHackerNews(),
       fetchDevTo(),

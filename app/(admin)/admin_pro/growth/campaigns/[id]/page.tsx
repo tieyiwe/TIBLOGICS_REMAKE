@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 import prisma from "@/lib/prisma";
 import { requireGrowthAdminPage } from "@/lib/growth/content-auth";
+import { can } from "@/lib/admin/permissions";
+import { GROWTH_PERMISSION } from "@/lib/growth/outreach/auth";
 import { ensureGrowthTables } from "@/lib/growth/db";
 import { acquireAvailable, campaignDTO, campaignProgress, matchLeads } from "@/lib/growth/campaigns";
 import { getCatalogItem } from "@/lib/growth/catalog";
@@ -11,7 +13,9 @@ import CampaignDetail from "./CampaignDetail";
 export const dynamic = "force-dynamic";
 
 export default async function CampaignPage({ params }: { params: Promise<{ id: string }> }) {
-  await requireGrowthAdminPage();
+  const session = await requireGrowthAdminPage();
+  // Lead names and addresses need the Leads permission too.
+  const seesLeads = can(session.user, GROWTH_PERMISSION);
   await ensureGrowthTables();
   const { id } = await params;
   const row = await prisma.growthCampaign.findUnique({ where: { id } });
@@ -20,7 +24,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
   const [progress, products, matches, sequence] = await Promise.all([
     campaignProgress(row),
     Promise.all(c.productKeys.map((k) => getCatalogItem(k))),
-    c.sequenceId ? matchLeads(c.leadFilter, 100).catch(() => ({ count: 0, leads: [] })) : Promise.resolve({ count: 0, leads: [] }),
+    c.sequenceId && seesLeads ? matchLeads(c.leadFilter, 100).catch(() => ({ count: 0, leads: [] })) : Promise.resolve({ count: 0, leads: [] }),
     c.sequenceId ? prisma.outreachSequence.findUnique({ where: { id: c.sequenceId }, select: { id: true, name: true, status: true } }).catch(() => null) : Promise.resolve(null),
   ]);
   const fmt = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
