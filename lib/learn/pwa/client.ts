@@ -113,19 +113,22 @@ export async function queueCompletion(lessonId: string): Promise<boolean> {
   }
   return true;
 }
-let flushing: Promise<string[]> | null = null;
+let flushing: Promise<{ done: string[]; refused: string[] }> | null = null;
 
 /**
  * Send queued completions to /api/learn/progress (idempotent; the server
  * decides). Used when the page comes back online; the worker's Background
- * Sync does the same. Returns the lesson ids the server accepted.
+ * Sync does the same. `me` is the learner signed in now, from the page: what
+ * this device remembers may still be the previous one. The server refuses a
+ * completion made by someone else too. Returns the lesson ids the server
+ * accepted, and those it needs the video watched for.
  */
-export function flushCompletions(): Promise<string[]> {
+export function flushCompletions(me: string): Promise<{ done: string[]; refused: string[] }> {
   flushing ??= (async () => {
-    const me = await owner();
     const done: string[] = [];
+    const refused: string[] = [];
     for (const item of await queuedCompletions()) {
-      if (item.owner && me && item.owner !== me) {
+      if (item.owner && item.owner !== me) {
         await tx("queue", "readwrite", (s) => s.delete(item.lessonId)).catch(() => {});
         continue;
       }
@@ -134,18 +137,19 @@ export function flushCompletions(): Promise<string[]> {
         res = await fetch("/api/learn/progress", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ lessonId: item.lessonId }),
+          body: JSON.stringify({ lessonId: item.lessonId, studentId: item.owner ?? undefined, read: true }),
         });
       } catch {
         break; // still offline
       }
-      if (res.ok || res.status === 400 || res.status === 403 || res.status === 404) {
+      if (res.ok || res.status === 400 || res.status === 403 || res.status === 404 || res.status === 409) {
         await tx("queue", "readwrite", (s) => s.delete(item.lessonId)).catch(() => {});
         if (res.ok) done.push(item.lessonId);
+        else if (res.status === 409) refused.push(item.lessonId);
       }
     }
     announce();
-    return done;
+    return { done, refused };
   })().finally(() => {
     flushing = null;
   });

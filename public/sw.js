@@ -325,13 +325,13 @@ function flushQueue() {
           method: "POST",
           credentials: "same-origin",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ lessonId: item.lessonId }),
+          body: JSON.stringify({ lessonId: item.lessonId, studentId: item.owner ?? undefined, read: true }),
         });
       } catch {
         retry = true;
         break; // still offline
       }
-      if (res.ok || res.status === 400 || res.status === 403 || res.status === 404) {
+      if (res.ok || res.status === 400 || res.status === 403 || res.status === 404 || res.status === 409) {
         // Saved, or refused for good: the server is the authority either way.
         await idbDel("queue", item.lessonId);
         if (res.ok) synced.push(item.lessonId);

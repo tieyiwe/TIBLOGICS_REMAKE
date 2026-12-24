@@ -8,11 +8,17 @@ import { computeStreak, getTotalPoints, levelFor } from "@/lib/learn/points";
 import { checkHalfway, checkLevelUp } from "@/lib/learn/milestones";
 import { getLocale, getT } from "@/lib/i18n/server";
 import { lessonVideoFor } from "@/lib/learn/video/store";
-import { readDraft } from "@/lib/learn/drafts/server";
+import { readDraft, saveDraft } from "@/lib/learn/drafts/server";
 import { isOwnerStudent } from "@/lib/learn/owner";
 import { gameDelta, gameSnapshot } from "@/lib/learn/badges";
 
-const Body = z.object({ lessonId: z.string().min(1) });
+const Body = z.object({
+  lessonId: z.string().min(1).max(64),
+  // Sent with a completion made offline: whose it is, and that the text was
+  // read to the end (the page only offers "complete" after that).
+  studentId: z.string().max(64).optional(),
+  read: z.boolean().optional(),
+});
 
 export async function POST(req: NextRequest) {
   const { error, student, access } = await requireEntitledStudent();
@@ -21,6 +27,11 @@ export async function POST(req: NextRequest) {
 
   const parsed = Body.safeParse(await req.json().catch(() => ({})));
   if (!parsed.success) return NextResponse.json({ error: t("learn.api.invalidRequest") }, { status: 400 });
+
+  // Made offline by another learner on this device: never counted for this one.
+  if (parsed.data.studentId && parsed.data.studentId !== student.id) {
+    return NextResponse.json({ error: t("learn.api.invalidRequest") }, { status: 403 });
+  }
 
   const lt = await trackOfLesson(parsed.data.lessonId);
   if (!lt) return NextResponse.json({ error: t("learn.api.lessonNotFound") }, { status: 404 });
@@ -38,6 +49,7 @@ export async function POST(req: NextRequest) {
   if (lessonRow && !alreadyDone && !(await isOwnerStudent(student.id))) {
     const video = await lessonVideoFor(student.id, lessonRow, await getLocale()).catch(() => null);
     const videoMissing = !!video && video.noSkip && !video.watched;
+    if (parsed.data.read) await saveDraft(student.id, `read:${lessonRow.id}`, { at: new Date().toISOString() });
     const textMissing = !!lessonRow.bodyMd?.trim() && !(await readDraft(student.id, `read:${lessonRow.id}`));
     if (videoMissing || textMissing) {
       const code = videoMissing && textMissing ? "both" : videoMissing ? "video_unwatched" : "text_unread";

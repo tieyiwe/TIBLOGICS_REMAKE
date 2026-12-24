@@ -5,6 +5,7 @@ import SkipLink from "@/components/a11y/SkipLink";
 import GraceBanner from "@/components/learn/GraceBanner";
 import GameCelebrations from "@/components/learn/game/GameCelebrations";
 import PwaShell from "@/components/learn/pwa/PwaShell";
+import { ownerTag } from "@/lib/learn/drafts/server";
 import InstallPrompt from "@/components/learn/pwa/InstallPrompt";
 import { getAccess, getStudent } from "@/lib/learn/session";
 import { getTotalPoints, levelFor } from "@/lib/learn/points";
@@ -59,7 +60,7 @@ export default async function MemberLayout({ children }: { children: React.React
       <main id="main-content" tabIndex={-1} className="mx-auto max-w-6xl px-4 py-8 focus:outline-none">{children}</main>
       <GameCelebrations />
       {/* Offline app: service worker, offline indicator, queued completions */}
-      <PwaShell studentId={student.id} />
+      <PwaShell studentId={student.id} deviceOwner={ownerTag(student.id)} />
       {/* "Install the ARFA app" offer: never when already installed or snoozed */}
       <InstallPrompt />
     </div>

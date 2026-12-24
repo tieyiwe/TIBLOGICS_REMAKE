@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useT } from "@/lib/i18n/client";
 import { QUEUE_EVENT, flushCompletions, queuedCompletions, registerServiceWorker, setOwner } from "@/lib/learn/pwa/client";
+import { claimOwner } from "@/lib/learn/drafts/client";
 
 /**
  * Mounted once in the Learn member layout: registers the service worker
@@ -11,7 +12,7 @@ import { QUEUE_EVENT, flushCompletions, queuedCompletions, registerServiceWorker
  * and the number of completions waiting, and sends them when the connection
  * returns (the fallback where Background Sync is missing).
  */
-export default function PwaShell({ studentId }: { studentId: string }) {
+export default function PwaShell({ studentId, deviceOwner }: { studentId: string; deviceOwner: string }) {
   const t = useT();
   const router = useRouter();
   const [online, setOnline] = useState(true);
@@ -19,12 +20,19 @@ export default function PwaShell({ studentId }: { studentId: string }) {
   const [note, setNote] = useState<string | null>(null);
 
   useEffect(() => {
+    // Another learner used this browser before: their goal, ticks and drafts
+    // are removed and the page reloads once.
+    if (claimOwner(deviceOwner)) return;
     let alive = true;
     setOnline(navigator.onLine);
     const count = () => void queuedCompletions().then((q) => alive && setQueued(q.length));
     const flush = async () => {
-      const done = await flushCompletions().catch(() => [] as string[]);
+      const { done, refused } = await flushCompletions(studentId).catch(() => ({ done: [] as string[], refused: [] as string[] }));
       count();
+      if (refused.length && alive) {
+        setNote(t("learn.lesson.videoFirst"));
+        router.refresh();
+      }
       if (done.length && alive) {
         setNote(t("pwa.offline.synced"));
         router.refresh();

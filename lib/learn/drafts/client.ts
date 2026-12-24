@@ -61,7 +61,7 @@ function removeMirror(key: string) {
  * page reloads once, so tools that read storage on mount start clean.
  * Returns true when that reload is under way.
  */
-function claimOwner(owner: string | undefined): boolean {
+export function claimOwner(owner: string | undefined): boolean {
   if (!owner) return false;
   try {
     const prev = window.localStorage.getItem(OWNER_KEY);
