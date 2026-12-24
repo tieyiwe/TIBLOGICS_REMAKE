@@ -32,3 +32,5 @@ Needs Postgres on port 5433 (`PGPORT`), user `postgres`, no password, and Playwr
 | `blind-look` | the news agent's dry run needs a credential; lead details need the Leads permission |
 
 A proof prints `PASS` or `FAIL` per line. One that stops halfway has not passed. When a proof fails, check first that the site runs the commit you think it runs.
+
+`years-of-data.sh <folder>/h<n>` fills a site with 20,000 learners and 400,000 page views and opens every admin and learner page.

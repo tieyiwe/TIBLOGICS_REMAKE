@@ -1,4 +1,4 @@
-import prisma from "@/lib/prisma";
+import prisma from "@/lib/db/reports";
 import { ensureAnalyticsTables } from "./db";
 import { cached } from "./cache";
 import { areaSql } from "./paths";
@@ -98,6 +98,8 @@ export async function siteEngagement(f: Filters): Promise<SiteEngagement> {
 /** Per track, the lesson where most stalled learners stop (next lesson not done, no activity for 14 days). */
 export async function dropOffLessons(): Promise<Array<{ track: string; lesson: string; stalled: number; total: number }>> {
   return cached("eng:dropoff", async () => {
+    // "Next lesson" asks "LessonProgress" itself, which has an index. Asking the
+    // temporary "done" list re-read it for every learner and never finished.
     const cut = new Date(Date.now() - 14 * 86_400_000);
     try {
       return await prisma.$queryRawUnsafe<Array<{ track: string; lesson: string; stalled: number; total: number }>>(
@@ -110,7 +112,7 @@ export async function dropOffLessons(): Promise<Array<{ track: string; lesson: s
          stalled AS (SELECT p.sid, p.track_id FROM per p JOIN tot t ON t.track_id = p.track_id WHERE p.n < t.n AND p.last_at < $1),
          nxt AS (
            SELECT s.track_id, (SELECT x.lesson_id FROM lessons x WHERE x.track_id = s.track_id
-             AND NOT EXISTS (SELECT 1 FROM done d WHERE d.sid = s.sid AND d.lesson_id = x.lesson_id) ORDER BY x.ms, x.ls LIMIT 1) AS lesson_id
+             AND NOT EXISTS (SELECT 1 FROM "LessonProgress" d WHERE d."studentId" = s.sid AND d."lessonId" = x.lesson_id) ORDER BY x.ms, x.ls LIMIT 1) AS lesson_id
            FROM stalled s),
          agg AS (SELECT track_id, lesson_id, count(*)::int AS n, sum(count(*)) OVER (PARTITION BY track_id)::int AS total FROM nxt WHERE lesson_id IS NOT NULL GROUP BY 1, 2)
          SELECT DISTINCT ON (a.track_id) t."title" AS track, x."title" AS lesson, a.n AS stalled, a.total

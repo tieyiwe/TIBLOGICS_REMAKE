@@ -29,7 +29,7 @@
 import { TOOL_SALES, toolSalesReady } from "@/lib/payments/tool-sales";
 import { can } from "@/lib/admin/permissions";
 import { Prisma } from "@prisma/client";
-import prisma from "@/lib/prisma";
+import prisma from "@/lib/db/reports";
 import { PLANS } from "@/lib/payments/provider";
 import { toolkitPlans } from "@/lib/toolkit/config";
 import { teamMrr } from "@/lib/learn/team/admin";
@@ -342,7 +342,8 @@ async function compute(range: RangeDays): Promise<Analytics> {
     nxt AS (
       SELECT s.track_id, (
         SELECT x.module_id FROM lessons x
-        WHERE x.track_id = s.track_id AND NOT EXISTS (SELECT 1 FROM done d WHERE d.sid = s.sid AND d.lesson_id = x.lesson_id)
+        WHERE x.track_id = s.track_id AND NOT EXISTS (SELECT 1 FROM "LessonProgress" d WHERE d."studentId" = s.sid AND d."lessonId" = x.lesson_id)
+          ${has.LessonMastery ? Prisma.sql`AND NOT EXISTS (SELECT 1 FROM "LessonMastery" d WHERE d."studentId" = s.sid AND d."lessonId" = x.lesson_id)` : Prisma.empty}
         ORDER BY x.ms, x.ls LIMIT 1) AS module_id
       FROM stalled s)
     SELECT nxt.track_id, m."title" AS module, COUNT(*)::int AS n

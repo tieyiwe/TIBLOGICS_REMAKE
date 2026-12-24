@@ -1,5 +1,5 @@
 import { z } from "zod";
-import prisma from "@/lib/prisma";
+import prisma from "@/lib/db/reports";
 import { can, type Viewer } from "@/lib/admin/permissions";
 import type { Filters } from "./filters";
 import { getGoals, getKpis, monthKey, whatChanged } from "./insights";

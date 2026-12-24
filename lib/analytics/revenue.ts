@@ -1,4 +1,4 @@
-import prisma from "@/lib/prisma";
+import prisma from "@/lib/db/reports";
 import { PLANS } from "@/lib/payments/provider";
 import { TRACK_MONTHLY_CENTS } from "@/lib/learn/track-monthly";
 import { ensureAnalyticsTables } from "./db";

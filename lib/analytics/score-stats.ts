@@ -1,4 +1,4 @@
-import prisma from "@/lib/prisma";
+import prisma from "@/lib/db/reports";
 import { isOwnSite } from "@/lib/scanner/own";
 import { ensureAgentReadyTables } from "@/lib/agent-ready/db";
 import { ensureScannerColumns } from "@/lib/scanner/db";

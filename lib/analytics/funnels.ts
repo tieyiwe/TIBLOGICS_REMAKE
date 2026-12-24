@@ -1,4 +1,4 @@
-import prisma from "@/lib/prisma";
+import prisma from "@/lib/db/reports";
 import { ensureAnalyticsTables } from "./db";
 import { cached } from "./cache";
 import type { Filters } from "./filters";
