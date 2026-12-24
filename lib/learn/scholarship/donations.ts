@@ -5,6 +5,7 @@ import prisma from "@/lib/prisma";
 import { isLocale } from "@/lib/i18n/config";
 import { secretEquals } from "@/lib/require-admin";
 import { ensureScholarshipTables } from "./db";
+import { isReversed } from "@/lib/payments/guard";
 import { sendDonationAlert, sendDonationThanks } from "./emails";
 
 // Gifts to the Tilo Vision Scholarship fund, from the donate box (ARFA, the
@@ -91,6 +92,8 @@ export async function recordDonation(session: Stripe.Checkout.Session): Promise<
   if (session.metadata?.product !== DONATION_PRODUCT) return null;
   const paid = session.payment_status === "paid" || (session.status === "complete" && session.payment_status === "no_payment_required");
   if (!paid) return null;
+  // Refunded before it was recorded: it stays off the totals and is not thanked.
+  if (await isReversed(session.id)) return null;
   await ensureScholarshipTables();
   const frequency: Frequency = session.metadata?.frequency === "monthly" ? "monthly" : "once";
   const email = (session.customer_details?.email ?? session.customer_email ?? "").trim().toLowerCase() || null;
