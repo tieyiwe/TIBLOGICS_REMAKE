@@ -1,5 +1,6 @@
 // Weekly XP leaderboard. Opt-in only: a learner appears only after turning
 // it on in Account, and then only as first name plus last initial.
+import { lockedOutIds } from "@/lib/learn/account-status/mailable";
 import prisma from "@/lib/prisma";
 import { hiddenMinorIds } from "@/lib/learn/youth-account";
 
@@ -47,7 +48,8 @@ export async function weeklyLeaderboard(studentId: string, limit = 20) {
   const since = weekStart();
   // Learners under 18 appear only when their parent allowed it (parent
   // dashboard), whatever their own setting says.
-  const hidden = await hiddenMinorIds();
+  // Suspended and blocked accounts are off the board while they are locked.
+  const hidden = [...new Set([...(await hiddenMinorIds()), ...(await lockedOutIds().catch(() => new Set<string>()))])];
 
   const [me, weekly, myXp] = await Promise.all([
     prisma.student.findUnique({ where: { id: studentId }, select: { leaderboardOptIn: true } }),
