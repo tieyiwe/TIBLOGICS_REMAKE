@@ -31,6 +31,7 @@ Needs Postgres on port 5433 (`PGPORT`), user `postgres`, no password, and Playwr
 | `jobs-and-database` | jobs run twice or late, translations, the database step |
 | `protections` | older protections that nothing else tests |
 | `blind-look` | the news agent's dry run needs a credential; lead details need the Leads permission |
+| `news-agent` | the news agent never deletes a published article |
 
 A proof prints `PASS` or `FAIL` per line. One that stops halfway has not passed. When a proof fails, check first that the site runs the commit you think it runs.
 
