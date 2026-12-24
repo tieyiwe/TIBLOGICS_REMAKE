@@ -4,6 +4,7 @@ import { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import stripe from "@/lib/stripe";
 import { resolveCheckoutDiscount } from "@/lib/promotions/service";
+import { onlyOpenCheckout } from "@/lib/payments/guard";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { ensureBlueprintTables } from "@/lib/blueprint/db";
 import { blueprintPrice, BLUEPRINT_PRODUCT } from "@/lib/blueprint/config";
@@ -103,6 +104,8 @@ export async function POST(req: NextRequest) {
       payment_intent_data: { metadata },
     });
     if (!session.url) throw new Error("Stripe did not return a checkout URL");
+    // One open checkout per buyer and company: a second tab closes the first.
+    await onlyOpenCheckout(`blueprint:${intake.email}:${intake.company.toLowerCase()}`, session.id);
     await prisma.blueprint.update({ where: { id: bp.id }, data: { stripeSessionId: session.id } });
     await recordAttribution({ kind: "blueprint", refId: bp.id, cookieHeader: req.headers.get("cookie"), headers: req.headers, amountCents: price });
     return NextResponse.json({ url: session.url });

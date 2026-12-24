@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import stripe from "@/lib/stripe";
 import { stripeCodeBoxAllowed } from "@/lib/promotions/service";
+import { onlyOpenCheckout } from "@/lib/payments/guard";
 import { checkRateLimit, isValidEmail } from "@/lib/require-admin";
 import { ensureMonitorTables } from "@/lib/monitor/db";
 import { monitorPricing, MONITOR_PRODUCT } from "@/lib/monitor/config";
@@ -106,6 +107,8 @@ export async function POST(req: NextRequest) {
       subscription_data: { metadata },
     });
     if (!session.url) throw new Error("Stripe did not return a checkout URL");
+    // One open checkout per buyer and site: a second tab closes the first.
+    await onlyOpenCheckout(`monitor:${email}:${sites.siteUrl}`, session.id);
     return NextResponse.json({ url: session.url });
   } catch (err) {
     console.error("[monitor/checkout]", err instanceof Error ? err.message : err);

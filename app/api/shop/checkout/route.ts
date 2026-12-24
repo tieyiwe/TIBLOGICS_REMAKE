@@ -11,6 +11,7 @@ import { recordAttribution } from "@/lib/growth/attribution";
 import { resolveCheckoutDiscount } from "@/lib/promotions/service";
 import { codeFromBody, promoCheckoutError } from "@/lib/promotions/http";
 import type { CheckoutLine } from "@/lib/promotions/shared";
+import { onlyOpenCheckout } from "@/lib/payments/guard";
 
 function orderNumber() {
   const d = new Date();
@@ -141,6 +142,13 @@ export async function POST(req: NextRequest) {
       cancel_url: `${baseUrl}/store?checkout=cancelled`,
       metadata: { ...discount.metadata, orderId: order.id, orderNumber: order.orderNumber },
     });
+
+    // One open checkout per shopper and cart (when the email is known): the
+    // same cart opened in a second tab closes the first.
+    if (buyerEmail) {
+      const cart = orderItems.map((i) => `${i.productId}x${i.quantity}`).sort().join(",");
+      await onlyOpenCheckout(`shop:${buyerEmail.toLowerCase()}:${cart}`.slice(0, 900), session.id);
+    }
 
     await recordAttribution({ kind: "order", refId: order.id, cookieHeader: req.headers.get("cookie"), headers: req.headers, amountCents: order.total });
     return NextResponse.json({ checkoutUrl: session.url });
