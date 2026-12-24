@@ -36,6 +36,8 @@ node scripts/sweep/crawl.mjs <visitor|learner|owner> <en|fr> <1440|390>
 node --import ./scripts/sweep/ts-hooks.mjs scripts/sweep/hostile-pages.mjs
 ```
 
+Quick checks that also run on every push: `private-links.mjs` and `payment-guards.mjs`.
+
 Accounts and options are described at the top of `scripts/sweep/lib.mjs`. Use a throwaway Postgres and stand-ins for Stripe, email and Claude. Empty the `RateLimit` table between runs. Run independent parts at the same time.
 
 Green scripts are the floor. Most serious findings come from reading the code with these questions.
@@ -130,7 +132,7 @@ This list only holds what somebody already thought of. Spend **at least a quarte
 
 1. Reproduce it: a check that fails.
 2. Fix the cause, and every other place with the same pattern.
-3. Run the check again, then look for what the fix could break.
+3. Run the check again, then look for what the fix could break. A fix is reviewed by someone who did not write it.
 4. Ask the owner before a fix that changes how people legitimately work.
 
 ### Helpers
@@ -177,6 +179,25 @@ Never write that the platform is free of bugs. Write what was checked, how, and 
 - **Email limits per sender only:** also limit per recipient, for every address in the form.
 - **Swallowed failures:** `.catch(() => {})` around a save the person is told succeeded.
 - **An unreadable AI answer treated as "nothing found":** it must be an error.
+- **Marked sent, then it failed:** the mail server was down for a minute and a paying customer never got their link. Emails that hand over something paid for or booked go through `sendOrRetry()` (`lib/mail/retry.ts`). Stop the mail server during a purchase and see what arrives later.
+- **"We've been notified" with nothing behind it:** follow the sentence to the alert it promises. If nobody is told, tell someone.
+- **A new link kills the old one before the email leaves:** replace a private link only after the message was sent, and put the old one back when it fails.
+- **A rule that guards one product while another opens the account:** a child waiting for consent was stopped on one track only. Close an account where access is decided (`getAccess()`), and ask who else is written to (`lockedOutIds()`, `parentLockedIds()`).
+- **"Free preview" before the access check:** try every preview exception as a locked, suspended and unpaid person.
+- **"Nobody to hide" when the question failed:** a list of people to protect that cannot be read is an error, never an empty list.
+- **Publish permission asked only when publishing:** changing the price, the files or deleting something already live needs it too.
+- **A one-time link shown to the person who asked for it:** a secret meant for someone's mailbox never comes back in the answer.
+- **Locked or suspended, but still public:** check portfolios, shared games, boards, badges and certificates, and the page title and link preview as well as the page.
+- **A typed name in an email to a stranger:** strip links from it, cap how many people one account can write to, and count removed ones.
+- **A session scored twice, or answers seen before the "first" try:** replay each quiz and exam step, and abandon one to read its answers.
+- **Something given back when the caller hangs up:** abort the request at every moment. A free try is returned only when we failed.
+- **A shared ceiling anybody can use up:** count towards a site-wide limit only what really happened, after the request proved valid.
+- **Rules on the raw address:** try `%72eceptionist` and other encoded forms on everything `proxy.ts` decides.
+- **A safety check that looks at tables, not columns:** break the thing it guards and see it refuse.
+- **A server rule the offline app cannot meet:** after each new rule, finish something offline and reconnect.
+- **Addresses built from titles:** use `slugify()`; try accents, Arabic, Chinese and emoji.
+- **A link whose `?topic=` nobody reads:** follow each parameter to the code that uses it.
+- **Two proofs on one mail server:** test sites that share a port, a `pkill` or a half-copied build pass and fail for no reason. One of each per site, stop only your own by its number, and check which build is running.
 - **Tests that lie:** a missing test secret, a stale `.next/types`, a script that reuses a deleted account. Check the harness before calling it a bug, and the other way round.
 
 ### Borrowed from SolomonQuest

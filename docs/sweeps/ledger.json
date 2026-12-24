@@ -3955,8 +3955,8 @@
  },
  "lessons": {
   "A guard that lives only in a layout": null,
-  "Stripe keeps `paid` for ever": null,
-  "Two open checkouts for one thing": null,
+  "Stripe keeps `paid` for ever": "scripts/sweep/payment-guards.mjs",
+  "Two open checkouts for one thing": "scripts/sweep/payment-guards.mjs",
   "Public lists built from whole rows": null,
   "Pages made static at build time": null,
   "Regular expressions on a stranger's HTML": "scripts/sweep/hostile-pages.mjs",
@@ -3994,7 +3994,26 @@
   "A field that saves only when you leave it": null,
   "Guides that describe an older app": null,
   "A log with only what somebody chose to log": null,
-  "A test that passes for the wrong reason": null
+  "A test that passes for the wrong reason": null,
+  "Marked sent, then it failed": null,
+  "\"We've been notified\" with nothing behind it": null,
+  "A new link kills the old one before the email leaves": null,
+  "A rule that guards one product while another opens the account": null,
+  "\"Free preview\" before the access check": null,
+  "\"Nobody to hide\" when the question failed": null,
+  "Publish permission asked only when publishing": null,
+  "A one-time link shown to the person who asked for it": null,
+  "Locked or suspended, but still public": null,
+  "A typed name in an email to a stranger": null,
+  "A session scored twice, or answers seen before the \"first\" try": null,
+  "Something given back when the caller hangs up": null,
+  "A shared ceiling anybody can use up": null,
+  "Rules on the raw address": null,
+  "A safety check that looks at tables, not columns": null,
+  "A server rule the offline app cannot meet": null,
+  "Addresses built from titles": null,
+  "A link whose `?topic=` nobody reads": null,
+  "Two proofs on one mail server": null
  },
  "runs": []
 }

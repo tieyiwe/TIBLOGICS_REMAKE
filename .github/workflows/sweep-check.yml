@@ -1,4 +1,4 @@
-# Two fast checks that need no install and no secrets:
+# Fast checks that need no install and no secrets:
 #  - every API route still checks who is calling (scripts/audit-api-routes.mjs)
 #  - the deep sweep's memory is sound and no lesson was lost (scripts/sweep/map.mjs)
 name: Route and sweep checks
@@ -25,3 +25,5 @@ jobs:
         run: node scripts/sweep/map.mjs --check
       - name: Private links stay out of analytics
         run: node scripts/sweep/private-links.mjs
+      - name: Payments close earlier checkouts and respect refunds
+        run: node scripts/sweep/payment-guards.mjs
