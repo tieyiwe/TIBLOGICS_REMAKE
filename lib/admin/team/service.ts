@@ -358,7 +358,11 @@ export async function inviteMembers(actor: Actor, raw: unknown): Promise<InviteR
       expiresInDays: body.expiryDays,
       note: body.note ? true : false,
     });
-    results.push({ email, ok: true, id: c.id, inviteUrl: url });
+    // The link goes to the invited inbox. Only the owner also gets it on
+    // screen (same rule as resendInvite below): with the link in hand, a team
+    // manager could accept an invitation sent to someone else's address and
+    // work under that person's name.
+    results.push({ email, ok: true, id: c.id, ...(actor.isOwner ? { inviteUrl: url } : {}) });
   }
   const sent = results.filter((r) => r.ok);
   if (sent.length) {
