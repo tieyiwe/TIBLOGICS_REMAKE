@@ -72,11 +72,14 @@ export function startOf(a: Pick<Appointment, "date" | "timeSlot">): Date {
   const mm = m ? Number(m[2]) : 0;
   const [y, mo, d] = key.split("-").map(Number);
   const guess = Date.UTC(y, mo - 1, d, hh, mm);
-  // The New York offset at that moment (EST or EDT).
-  const parts = new Intl.DateTimeFormat("en-US", { timeZone: BOOKING_TIMEZONE, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }).formatToParts(new Date(guess));
-  const v = (t: string) => Number(parts.find((p) => p.type === t)?.value ?? 0);
-  const asNy = Date.UTC(v("year"), v("month") - 1, v("day"), v("hour") % 24, v("minute"));
-  return new Date(guess + (guess - asNy));
+  // The New York offset (EST or EDT) at that moment: read once at the guess,
+  // then again at the answer, which differs early on the days clocks change.
+  const offset = (at: number) => {
+    const parts = new Intl.DateTimeFormat("en-US", { timeZone: BOOKING_TIMEZONE, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }).formatToParts(new Date(at));
+    const v = (t: string) => Number(parts.find((p) => p.type === t)?.value ?? 0);
+    return at - Date.UTC(v("year"), v("month") - 1, v("day"), v("hour") % 24, v("minute"));
+  };
+  return new Date(guess + offset(guess + offset(guess)));
 }
 
 const minutesOf = (a: Pick<Appointment, "serviceDuration">) => parseDurationMinutes(a.serviceDuration || "30 min") || 30;

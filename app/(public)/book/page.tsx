@@ -1,5 +1,6 @@
 "use client";
 
+import { linkTopic } from "@/lib/link-topics";
 import { isPastSlot as isPastSlotEt } from "@/lib/booking/past-slot";
 import { slotsForDate } from "@/lib/booking/slots";
 import { useState, useRef, useEffect } from "react";
@@ -92,6 +93,10 @@ export default function BookPage() {
   // pre-filled with the report and the booking unlocks it.
   const [scan, setScan] = useState<{ token: string; domain: string } | null>(null);
   useEffect(() => {
+    // From one of our tools or reports (/book?topic=ai-visibility): said in
+    // the notes, where the visitor can change it.
+    const topic = linkTopic(window.location.search, locale);
+    if (topic) setFormData((p) => ({ ...p, goalNotes: p.goalNotes || topic }));
     const token = new URLSearchParams(window.location.search).get("scan");
     if (!token || !/^[A-Za-z0-9_-]{16,64}$/.test(token)) return;
     let cancelled = false;

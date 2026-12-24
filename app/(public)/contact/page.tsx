@@ -3,9 +3,10 @@
 import Link from "next/link";
 import PageHero from "@/components/public/PageHero";
 import { Mail, Clock, MessageSquare, Handshake, Building2, User, Phone, Globe, MapPin, FileText } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import OpenTiboButton from "@/components/public/OpenTiboButton";
-import { useT } from "@/lib/i18n/client";
+import { useLocale, useT } from "@/lib/i18n/client";
+import { linkTopic } from "@/lib/link-topics";
 import { DonateCallout } from "@/components/donate/DonateBox";
 
 const escapeHtml = (s: string) =>
@@ -252,6 +253,13 @@ function PartnershipModal({ onClose }: { onClose: () => void }) {
 export default function ContactPage() {
   const t = useT();
   const [showPartnership, setShowPartnership] = useState(false);
+  // Sent here from one of our tools (/contact?topic=receptionist): the email
+  // starts with that subject.
+  const locale = useLocale();
+  const [subject, setSubject] = useState("");
+  useEffect(() => {
+    setSubject(linkTopic(window.location.search, locale));
+  }, [locale]);
 
   return (
     <div className="pb-20 min-h-screen">
@@ -269,7 +277,7 @@ export default function ContactPage() {
               </div>
               <div>
                 <p className="font-syne font-bold text-sm text-[#0D1B2A]">{t("pages.contact.email.title")}</p>
-                <a href="mailto:ai@tiblogics.com" className="font-dm text-[#F47C20] text-sm hover:underline">ai@tiblogics.com</a>
+                <a href={`mailto:ai@tiblogics.com${subject ? `?subject=${encodeURIComponent(subject)}` : ""}`} className="font-dm text-[#F47C20] text-sm hover:underline">ai@tiblogics.com</a>
                 <p className="font-dm text-xs text-[#7A8FA6] mt-1">{t("pages.contact.email.note")}</p>
               </div>
             </div>
