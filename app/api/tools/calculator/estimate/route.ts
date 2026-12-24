@@ -2,7 +2,7 @@ import { jsonObject } from "@/lib/http/body";
 import { clientIp } from "@/lib/client-ip";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { isAiBudgetError, streamChat } from "@/lib/claude";
+import { assertAiBudget, isAiBudgetError, streamChat } from "@/lib/claude";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { isLocale, replyInLanguage, DEFAULT_LOCALE } from "@/lib/i18n/config";
 import { translatorFor } from "@/lib/i18n/server";
@@ -41,6 +41,14 @@ export async function POST(req: NextRequest) {
 
   if (!process.env.ANTHROPIC_API_KEY) {
     return NextResponse.json({ error: t("calculator.ai.errorUnavailable"), code: "unavailable" }, { status: 503 });
+  }
+
+  // Paused for the AI budget: said before a try is taken from the visitor.
+  try {
+    await assertAiBudget("estimate");
+  } catch (err) {
+    if (isAiBudgetError(err)) return NextResponse.json({ error: t("calculator.ai.errorUnavailable"), code: "ai_budget" }, { status: 503 });
+    throw err;
   }
 
   // Each estimate is a model call. Free: 3 a day per address. The Full Plan:
