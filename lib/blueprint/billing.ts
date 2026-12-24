@@ -1,3 +1,4 @@
+import { isReversed } from "@/lib/payments/guard";
 import type Stripe from "stripe";
 import prisma from "@/lib/prisma";
 import { ensureBlueprintTables } from "./db";
@@ -23,6 +24,8 @@ export async function markBlueprintPaid(blueprintId: string, session: Stripe.Che
   // Paid, or completed at no charge (a 100% promotion code).
   const paid = session.payment_status === "paid" || (session.status === "complete" && session.payment_status === "no_payment_required");
   if (!paid) return;
+  // Refunded before it was ever delivered: the return link must not open it.
+  if (await isReversed(session.id)) return;
   await ensureBlueprintTables();
   const paidAt = new Date();
   const updated = await prisma.blueprint.updateMany({

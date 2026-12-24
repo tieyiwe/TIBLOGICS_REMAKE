@@ -1,5 +1,5 @@
 import { SEAT_STATUSES } from "@/lib/events/statuses";
-import { markReversed } from "@/lib/payments/guard";
+import { isReversed, markReversed } from "@/lib/payments/guard";
 import { ensureScholarshipTables } from "@/lib/learn/scholarship/db";
 import type Stripe from "stripe";
 import prisma from "@/lib/prisma";
@@ -31,6 +31,13 @@ export async function handleChargeReversal(kind: Kind, charge: Stripe.Charge): P
   if (kind === "refund" && !(charge.refunded || charge.amount_refunded >= charge.amount)) return; // partial refund
   const pi = piOf(charge);
   const done: string[] = [];
+  // A product that could not be closed is named in the alert, never passed over.
+  const failed = (what: string) => (err: unknown) => {
+    console.error(`[refunds] ${what}`, err instanceof Error ? err.message : err);
+    done.push(`NOT CLOSED: ${what} could not be updated. Close it by hand in admin.`);
+    return { count: 0 };
+  };
+  let replay = false;
 
   // A subscription payment (an invoice's charge).
   const invoiceId = (charge as unknown as { invoice?: string | { id: string } | null }).invoice;
@@ -62,31 +69,41 @@ export async function handleChargeReversal(kind: Kind, charge: Stripe.Charge): P
   if (session && session.mode === "payment") {
     const sid = session.id;
     // First, so nothing below can be undone by the buyer reopening the link.
+    replay = await isReversed(sid);
     await markReversed(sid, kind);
     const tracks = await prisma.trackPurchase.deleteMany({ where: { OR: [{ stripeSessionId: sid }, ...(pi ? [{ stripePaymentIntent: pi }] : [])] } });
     if (tracks.count) done.push(`${tracks.count} track purchase(s) removed (lifetime access ended).`);
     // A scholarship track paid in part: the award's slot is free again.
-    await prisma.scholarshipTrack.deleteMany({ where: { stripeSessionId: sid } }).catch(() => ({ count: 0 }));
-    const sponsor = await prisma.youthSponsorship.updateMany({ where: { stripeSessionId: sid }, data: { status: "refunded" } }).catch(() => ({ count: 0 }));
+    await prisma.scholarshipTrack.deleteMany({ where: { stripeSessionId: sid } }).catch(failed("the scholarship's track"));
+    const sponsor = await prisma.youthSponsorship.updateMany({ where: { stripeSessionId: sid, status: { not: "refunded" } }, data: { status: "refunded" } }).catch(failed("the youth sponsorship"));
     if (sponsor.count) done.push("Youth sponsorship marked refunded.");
     const orders = await prisma.order.updateMany({ where: { stripeSessionId: sid, status: { in: ["paid", "fulfilled"] } }, data: { status: "refunded" } });
     if (orders.count) done.push("Store order marked refunded (downloads stop).");
     const regs = await prisma.eventRegistration.updateMany({ where: { stripeSessionId: sid, status: { in: SEAT_STATUSES } }, data: { status: "refunded" } });
     if (regs.count) done.push(`${regs.count} event seat(s) marked refunded.`);
-    const appts = await prisma.appointment.updateMany({ where: { stripeSessionId: sid }, data: { paymentStatus: "refunded", status: "CANCELLED" } });
+    const appts = await prisma.appointment.updateMany({ where: { stripeSessionId: sid, OR: [{ paymentStatus: null }, { paymentStatus: { not: "refunded" } }] }, data: { paymentStatus: "refunded", status: "CANCELLED" } });
     if (appts.count) done.push("Appointment cancelled.");
     const scans = await prisma.scannerLead.updateMany({ where: { stripeSessionId: sid, unlockedAt: { not: null } }, data: { unlockedAt: null, unlockSource: null } });
     if (scans.count) done.push("Website scanner report locked again.");
     const bps = await prisma.blueprint.updateMany({ where: { stripeSessionId: sid, status: { not: "refunded" } }, data: { status: "refunded" } });
     if (bps.count) done.push("Automation Blueprint marked refunded.");
-    const answers = await prisma.answerCheck.updateMany({ where: { stripeSessionId: sid, status: { not: "refunded" } }, data: { status: "refunded", updatedAt: new Date() } }).catch(() => ({ count: 0 }));
+    const answers = await prisma.answerCheck.updateMany({ where: { stripeSessionId: sid, status: { not: "refunded" } }, data: { status: "refunded", updatedAt: new Date() } }).catch(failed("the AI Answer Tracker report"));
     if (answers.count) done.push("AI Answer Tracker report closed.");
-    const kits = await prisma.aiPolicy.updateMany({ where: { stripeSessionId: sid, status: { not: "refunded" } }, data: { status: "refunded", updatedAt: new Date() } }).catch(() => ({ count: 0 }));
+    const kits = await prisma.aiPolicy.updateMany({ where: { stripeSessionId: sid, status: { not: "refunded" } }, data: { status: "refunded", updatedAt: new Date() } }).catch(failed("the AI Policy Kit"));
     if (kits.count) done.push("AI Policy Kit closed.");
-    const plans = await import("@/lib/calculator/plan").then((m) => m.refundPlan(sid)).catch(() => 0);
-    if (plans) done.push("Calculator Full Plan ended.");
+    const plans = await import("@/lib/calculator/plan").then(async (m) => ({ count: await m.refundPlan(sid) })).catch(failed("the calculator Full Plan"));
+    if (plans.count) done.push("Calculator Full Plan ended.");
     const agent = await import("@/lib/agent-ready/service").then((m) => m.refundAgentSession(sid, kind === "dispute" ? charge.amount : charge.amount_refunded));
     if (agent) done.push(agent);
+    // A reward for bringing this learner in is still the owner's to decide,
+    // now knowing the money went back.
+    const learner = session.metadata?.product === "learn-track" ? session.metadata.studentId : null;
+    if (learner) {
+      const rewards = await prisma.learnReferralReward
+        .updateMany({ where: { referredStudentId: learner, status: { in: ["pending", "capped"] } }, data: { note: `The referred learner's payment was ${kind === "dispute" ? "disputed" : "refunded"}.` } })
+        .catch(failed("the referral reward's note"));
+      if (rewards.count) done.push("The referral reward waiting for your approval now says this payment went back.");
+    }
   }
 
   // Scholarship gifts leave the totals (a renewal is found by its invoice).
@@ -103,6 +120,9 @@ export async function handleChargeReversal(kind: Kind, charge: Stripe.Charge): P
       data: { refundedAt: new Date() },
     }));
   if (gifts.count) done.push("Scholarship gift taken off the totals.");
+
+  // Stripe delivered the same refund again and there was nothing left to do.
+  if (replay && !done.length) return;
 
   const amount = `${(charge.amount / 100).toFixed(2)} ${charge.currency.toUpperCase()}`;
   const who = charge.billing_details?.email ?? (session?.customer_details?.email ?? "unknown");

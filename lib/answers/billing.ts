@@ -1,3 +1,4 @@
+import { isReversed } from "@/lib/payments/guard";
 import type Stripe from "stripe";
 import prisma from "@/lib/prisma";
 import { ensureAnswersTables } from "./db";
@@ -34,6 +35,8 @@ export async function markAnswersPaid(session: Stripe.Checkout.Session): Promise
   const id = session.metadata.checkId;
   if (!id || !ID_RE.test(id)) return false;
   if (session.payment_status !== "paid") return false;
+  // Refunded before it was ever delivered: the return link must not open it.
+  if (await isReversed(session.id)) return false;
   await ensureAnswersTables();
 
   const row = await prisma.answerCheck.findUnique({ where: { id } });

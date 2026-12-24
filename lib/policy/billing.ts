@@ -1,3 +1,4 @@
+import { isReversed } from "@/lib/payments/guard";
 import type Stripe from "stripe";
 import prisma from "@/lib/prisma";
 import { ensurePolicyTables } from "./db";
@@ -20,6 +21,8 @@ export async function markPolicyPaid(session: Stripe.Checkout.Session): Promise<
   const policyId = session.metadata?.policyId;
   if (session.metadata?.product !== POLICY_PRODUCT || !policyId || typeof policyId !== "string" || policyId.length > 64) return;
   if (session.mode !== "payment" || session.payment_status !== "paid") return;
+  // Refunded before it was ever delivered: the return link must not open it.
+  if (await isReversed(session.id)) return;
 
   // The price quoted at checkout (metadata set by our server), else today's price.
   const quoted = Number(session.metadata?.priceCents);
