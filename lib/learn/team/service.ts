@@ -232,6 +232,22 @@ async function lockTeamSeats(tx: Tx, teamId: string): Promise<number | null> {
   return rows[0] ? Number(rows[0].seats) : null;
 }
 
+/**
+ * Lowers the seat count, with the team row locked while the seats in use are
+ * counted: an invitation sent at the same moment waits, then sees the new
+ * count. Comparing first and saving later let a team end with more seats in
+ * use than it has. Returns the count before, or the seats in use when refused.
+ */
+export async function lowerTeamSeats(teamId: string, seats: number): Promise<{ ok: true; before: number } | { ok: false; used: number }> {
+  return prisma.$transaction(async (tx) => {
+    const before = await lockTeamSeats(tx, teamId);
+    const used = await seatsUsedTx(tx, teamId);
+    if (before == null || seats < used) return { ok: false as const, used };
+    await tx.team.update({ where: { id: teamId }, data: { seats } });
+    return { ok: true as const, before };
+  });
+}
+
 function seatsUsedTx(tx: Tx, teamId: string): Promise<number> {
   return tx.teamMember.count({
     where: {
