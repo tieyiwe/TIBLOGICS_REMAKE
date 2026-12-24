@@ -156,7 +156,10 @@ export async function POST(req: NextRequest) {
       first = await parts.next();
       if (first.done || ("done" in first.value && !first.value.done.reply)) throw new Error("empty reply");
     } catch (err) {
-      await giveBack();
+      // A visitor who leaves before the first word has still used a reply:
+      // the model was asked. Giving it back would let anyone ask without end
+      // by hanging up early, outside the bot's allowance.
+      if (!req.signal.aborted) await giveBack();
       const f = failure(err);
       return NextResponse.json(f.body, { status: f.status });
     }

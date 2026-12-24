@@ -36,12 +36,15 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: t("tools.rcp.err.slowDown") }, { status: 429 });
   }
   // Over the address's own limit the answer stays the same: nothing to learn.
-  if ((await checkRateLimit(`rcp-open-to:${email}`, 3, 3_600_000)) && (await checkRateLimit("rcp-open:global", 300, 86_400_000))) {
+  if (await checkRateLimit(`rcp-open-to:${email}`, 3, 3_600_000)) {
     // After the response: its timing says nothing either.
     after(async () => {
       try {
         const bots = await openLinksFor(email);
-        if (bots.length) await sendOpenLinksEmail({ to: email, locale: locale === "fr" ? "fr" : "en", bots });
+        // The site-wide ceiling counts emails really sent. Counted per
+        // request, anyone could use it up with made-up addresses and leave
+        // every owner without a way back in for the day.
+        if (bots.length && (await checkRateLimit("rcp-open:global", 300, 86_400_000))) await sendOpenLinksEmail({ to: email, locale: locale === "fr" ? "fr" : "en", bots });
       } catch (err) {
         console.error("[receptionist/open]", err instanceof Error ? err.message : err);
       }

@@ -132,9 +132,11 @@ export async function proxy(req: NextRequest) {
   // The router serves /api/admin/%6frders as /api/admin/orders, but every
   // permission rule below compares the raw path. An encoded character in a
   // gated area would match no rule and slip past the checks, so such paths
-  // are refused outright (no real link to these areas needs one).
+  // are refused outright (no real link to these areas needs one). The same
+  // goes for the receptionist chat page: its framing rule is set further down
+  // from the raw path, and /receptionist/%41bc... would get none at all.
   const rawPath = req.nextUrl.pathname;
-  if (rawPath.includes("%") && /^\/(api|admin_pro|learn|parent|monitor|blueprint|scholarship|sponsor)(\/|$|%)/i.test(rawPath.replace(/%2f/gi, "/"))) {
+  if (rawPath.includes("%") && /^\/(api|admin_pro|learn|parent|monitor|blueprint|scholarship|sponsor|receptionist)(\/|$|%)/i.test(rawPath.replace(/%2f/gi, "/"))) {
     let decoded = rawPath;
     try {
       decoded = decodeURIComponent(rawPath);
