@@ -3,7 +3,7 @@ import prisma from "@/lib/prisma";
 import payments from "@/lib/payments";
 import { ensureTeamTables } from "./db";
 import { getTeamPricing, seatPrice } from "./settings";
-import { seatsUsed } from "./service";
+import { lowerTeamSeats, seatsUsed } from "./service";
 import { TEAM_CURRENCY, TEAM_MAX_SEATS } from "./config";
 
 // Staff-side team tools (Admin > Learn > Teams) and team revenue.
@@ -122,8 +122,12 @@ export async function updateTeamAdmin(
   }
   if (p.seats != null) {
     if (!(team.comped || p.comped) && team.stripeSubscriptionId) return { error: "Seats on a paying team follow its Stripe subscription. Ask the owner, or comp the team first." };
-    const used = await seatsUsed(id);
-    if (p.seats < used) return { error: `${used} seats are in use (members and open invitations).` };
+    // Fewer seats are saved under the team's lock (an invitation sent at
+    // the same moment waits and then sees the new count).
+    if (p.seats < team.seats) {
+      const lowered = await lowerTeamSeats(id, p.seats);
+      if (!lowered.ok) return { error: `${lowered.used} seats are in use (members and open invitations).` };
+    }
     data.seats = p.seats;
   }
   let stripe: string | undefined;

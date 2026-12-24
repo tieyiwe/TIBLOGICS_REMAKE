@@ -4,7 +4,7 @@ import prisma from "@/lib/prisma";
 import payments from "@/lib/payments";
 import { getT } from "@/lib/i18n/server";
 import { requireTeamOwner, teamRateLimit } from "@/lib/learn/team/guard";
-import { seatsUsed } from "@/lib/learn/team/service";
+import { lowerTeamSeats, seatsUsed } from "@/lib/learn/team/service";
 import { getTeamPricing } from "@/lib/learn/team/settings";
 import { TEAM_CURRENCY, TEAM_MAX_SEATS, seatPriceFor } from "@/lib/learn/team/config";
 
@@ -38,12 +38,22 @@ export async function POST(req: NextRequest) {
   const band = locked != null ? pricing.tiers.find((x) => x.seatPriceCents === locked) : undefined;
   const sizePrice = seatPriceFor(pricing, seats);
   const reprice = band && locked != null && seats < band.minSeats && sizePrice > locked ? sizePrice : null;
+  // Fewer seats: saved first, under the team's lock, so an invitation sent
+  // while Stripe is being told cannot take a seat that is being given up.
+  let before: number | null = null;
+  if (seats < team.seats) {
+    const lowered = await lowerTeamSeats(team.id, seats);
+    if (!lowered.ok) return NextResponse.json({ error: t("team.api.belowUsed", { n: lowered.used }) }, { status: 409 });
+    before = lowered.before;
+  }
   try {
     await payments.updateTeamSeats(team.stripeSubscriptionId, seats);
     if (reprice != null) await payments.updateTeamSeatPrice(team.stripeSubscriptionId, reprice, TEAM_CURRENCY);
     await prisma.team.update({ where: { id: team.id }, data: { seats, ...(reprice != null ? { seatPriceCents: reprice } : {}) } });
     return NextResponse.json({ ok: true, seats });
   } catch (err) {
+    // Stripe still bills the earlier count: put it back.
+    if (before != null) await prisma.team.updateMany({ where: { id: team.id, seats }, data: { seats: before } }).catch(() => {});
     console.error("[POST /api/learn/team/seats]", err);
     return NextResponse.json({ error: t("team.api.seatsFailed") }, { status: 500 });
   }
