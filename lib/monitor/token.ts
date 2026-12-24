@@ -52,13 +52,19 @@ export async function monitorLink(sub: { id: string; tokenSalt: string; tokenHas
   return `${siteBase()}/monitor/${token}`;
 }
 
-/** New salt, new link; the previous link stops working. */
-export async function rotateMonitorLink(id: string): Promise<string> {
+/**
+ * A new link that is not in force yet. `commit` saves it, and only then does
+ * the previous link stop working: call it once the email carrying the new
+ * link has been accepted, so a failed email never leaves the subscriber with
+ * no working link.
+ */
+export function freshMonitorLink(id: string): { link: string; commit: () => Promise<void> } {
   const tokenSalt = newTokenSalt();
   const token = monitorToken(id, tokenSalt);
-  await prisma.monitorSubscription.update({
-    where: { id },
-    data: { tokenSalt, tokenHash: hashMonitorToken(token) },
-  });
-  return `${siteBase()}/monitor/${token}`;
+  return {
+    link: `${siteBase()}/monitor/${token}`,
+    commit: async () => {
+      await prisma.monitorSubscription.update({ where: { id }, data: { tokenSalt, tokenHash: hashMonitorToken(token) } });
+    },
+  };
 }

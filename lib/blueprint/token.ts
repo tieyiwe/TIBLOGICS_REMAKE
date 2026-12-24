@@ -26,11 +26,20 @@ export async function blueprintLink(bp: { id: string; tokenSalt: string; tokenHa
   return `${base()}/blueprint/${token}`;
 }
 
-export async function rotateBlueprintLink(id: string): Promise<string> {
+/**
+ * A new link that is not in force yet. `commit` saves it and retires the
+ * previous one: call it once the email carrying the new link has been
+ * accepted, so a failed email never leaves the buyer with no working link.
+ */
+export function freshBlueprintLink(id: string): { link: string; commit: () => Promise<void> } {
   const tokenSalt = newSalt();
   const token = blueprintToken(id, tokenSalt);
-  await prisma.blueprint.update({ where: { id }, data: { tokenSalt, tokenHash: hashToken(token) } });
-  return `${base()}/blueprint/${token}`;
+  return {
+    link: `${base()}/blueprint/${token}`,
+    commit: async () => {
+      await prisma.blueprint.update({ where: { id }, data: { tokenSalt, tokenHash: hashToken(token) } });
+    },
+  };
 }
 
 /** Short, unambiguous, quotable on a call: BP-7KQ2XM. */

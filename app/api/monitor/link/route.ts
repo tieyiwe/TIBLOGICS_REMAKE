@@ -1,18 +1,21 @@
 import { jsonObject } from "@/lib/http/body";
 import { clientIp } from "@/lib/client-ip";
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import prisma from "@/lib/prisma";
 import { checkRateLimit, isValidEmail } from "@/lib/require-admin";
 import { ensureMonitorTables } from "@/lib/monitor/db";
-import { rotateMonitorLink } from "@/lib/monitor/token";
+import { freshMonitorLink } from "@/lib/monitor/token";
 import { sendMonitorLinkEmail } from "@/lib/monitor/email";
 import { getT } from "@/lib/i18n/server";
 
 // "Email me my dashboard link."
 //
 // The answer is the same whether or not the address subscribes, so this
-// cannot be used to find out who the customers are. Each request rotates the
+// cannot be used to find out who the customers are; the work happens after
+// the response, so its timing tells nothing either. Each request replaces the
 // link, which is also how a subscriber revokes one they shared by mistake.
+// The old link only stops working once the email with the new one has gone:
+// if the email fails, the link they have keeps opening the dashboard.
 
 export async function POST(req: NextRequest) {
   const t = await getT();
@@ -39,10 +42,15 @@ export async function POST(req: NextRequest) {
       take: 10,
     });
     if (subs.length > 0) {
-      const links = await Promise.all(subs.map(async (s) => ({ siteUrl: s.siteUrl, link: await rotateMonitorLink(s.id) })));
-      await sendMonitorLinkEmail({ email: clean, links }).catch((err) =>
-        console.error("[monitor/link] email failed", err instanceof Error ? err.message : err),
-      );
+      const fresh = subs.map((s) => ({ siteUrl: s.siteUrl, ...freshMonitorLink(s.id) }));
+      after(async () => {
+        try {
+          await sendMonitorLinkEmail({ email: clean, links: fresh });
+          await Promise.all(fresh.map((f) => f.commit()));
+        } catch (err) {
+          console.error("[monitor/link] email failed", err instanceof Error ? err.message : err);
+        }
+      });
     }
   }
 
