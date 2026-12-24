@@ -165,12 +165,13 @@ for (const name of names) {
       let r = null;
       try { r = JSON.parse(body); } catch { /* not JSON */ }
       if (res.ok && r?.ok) {
-        console.log(`OK    dbprep  in ${secs}s  ${r.steps} steps, every table present. Safe to Republish.`);
+        console.log(`OK    dbprep  in ${secs}s  ${r.steps} steps, every table and column present. Safe to Republish.`);
       } else {
         failed++;
         console.error(`FAIL  dbprep  ${res.status} in ${secs}s`);
         for (const f of r?.failed ?? []) console.error(`      step failed: ${f.step}: ${f.error}`);
-        if (r?.missing?.length) console.error(`      tables missing from this database: ${r.missing.join(", ")}`);
+        if (r?.missing?.length) console.error(`      missing from this database (table, or table.column): ${r.missing.join(", ")}`);
+        if (r?.missing?.some((m) => /^(Event|EventRegistration|Product)\./.test(m))) console.error("      Event and shop columns are added in admin: Events or Shop > Sync Database.");
         if (!r) console.error(`      ${body.slice(0, 300)}`);
         console.error("      DO NOT PUBLISH. Fix the above (or run dbprep again), until it says OK.");
       }
