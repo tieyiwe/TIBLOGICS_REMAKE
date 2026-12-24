@@ -384,33 +384,45 @@ export function boardVisibleSql(alias: string): string {
   return `(${alias}."birthYear" IS NULL OR ${alias}."birthYear" <= ${minorBirthYearAbove()} OR ${alias}."parentBoardsOptIn" = true)`;
 }
 
-/** Minors hidden from boards (no parent opt-in), among the given ids or all. */
+/**
+ * Minors hidden from boards (no parent opt-in). A failed read is an error,
+ * never "nobody to hide": the board is not shown rather than shown with them.
+ */
 export async function hiddenMinorIds(): Promise<string[]> {
-  try {
-    await ensureYouthColumns();
-    const rows = await prisma.$queryRawUnsafe<Array<{ id: string }>>(
-      `SELECT "id" FROM "Student" WHERE "birthYear" > $1 AND "parentBoardsOptIn" = false`,
-      minorBirthYearAbove(),
-    );
-    return rows.map((r) => r.id);
-  } catch {
-    return [];
-  }
+  await ensureYouthColumns();
+  const rows = await prisma.$queryRawUnsafe<Array<{ id: string }>>(
+    `SELECT "id" FROM "Student" WHERE "birthYear" > $1 AND "parentBoardsOptIn" = false`,
+    minorBirthYearAbove(),
+  );
+  return rows.map((r) => r.id);
 }
 
-/** Whether these learners are minors (missing = not known to be). */
+/**
+ * Minors whose account is closed for now (youthGate "pending" or "revoked"):
+ * under 13 and not confirmed by the parent, or turned off by the parent.
+ * They are not written to. Among the given ids, or all.
+ */
+export async function parentLockedIds(ids?: string[]): Promise<string[]> {
+  if (ids && !ids.length) return [];
+  await ensureYouthColumns();
+  const rows = await prisma.$queryRawUnsafe<Array<{ id: string }>>(
+    `SELECT "id" FROM "Student"
+      WHERE "birthYear" > $1 AND ("parentConsent" = 'revoked' OR ("birthYear" > $2 AND "parentConsent" <> 'granted'))
+        AND ($3::text[] IS NULL OR "id" = ANY($3::text[]))`,
+    minorBirthYearAbove(), thisYear() - 1 - CONSENT_AGE, ids ?? null,
+  );
+  return rows.map((r) => r.id);
+}
+
+/** Which of these learners are minors (missing = not known to be). A failed read is an error, never "no minors". */
 export async function minorIds(ids: string[]): Promise<Set<string>> {
   if (!ids.length) return new Set();
-  try {
-    await ensureYouthColumns();
-    const rows = await prisma.$queryRawUnsafe<Array<{ id: string }>>(
-      `SELECT "id" FROM "Student" WHERE "id" = ANY($1::text[]) AND "birthYear" > $2`,
-      ids, minorBirthYearAbove(),
-    );
-    return new Set(rows.map((r) => r.id));
-  } catch {
-    return new Set();
-  }
+  await ensureYouthColumns();
+  const rows = await prisma.$queryRawUnsafe<Array<{ id: string }>>(
+    `SELECT "id" FROM "Student" WHERE "id" = ANY($1::text[]) AND "birthYear" > $2`,
+    ids, minorBirthYearAbove(),
+  );
+  return new Set(rows.map((r) => r.id));
 }
 
 export async function isMinorStudent(studentId: string | null | undefined): Promise<boolean> {

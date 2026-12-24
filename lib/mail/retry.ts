@@ -51,6 +51,8 @@ const MAILS = {
   "blueprint-paid": { label: "Automation Blueprint: link and credit code", admin: "/admin_pro/blueprints", send: (id: string) => import("@/lib/blueprint/billing").then((m) => m.sendPaidEmail(id)) },
   "blueprint-ready": { label: "Automation Blueprint: ready", admin: "/admin_pro/blueprints", send: (id: string) => import("@/lib/blueprint/generate").then((m) => m.sendReadyEmail(id)) },
   plan: { label: "Cost calculator Full Plan: access link", admin: "/admin_pro/scanner-leads", send: (id: string) => import("@/lib/calculator/plan").then((m) => m.sendPlanEmail(id)) },
+  monitor: { label: "Readiness Monitor: dashboard link", admin: "/admin_pro/monitor", send: (id: string) => import("@/lib/monitor/billing").then((m) => m.sendMonitorWelcome(id)) },
+  receptionist: { label: "AI Receptionist: live, with the website code", admin: "/admin_pro/ai-receptionist", send: (id: string) => import("@/lib/receptionist/billing").then((m) => m.sendLive(id)) },
   scanner: { label: "Website scanner: full report", admin: "/admin_pro/scanner-leads/deliveries", send: (id: string) => import("@/lib/scanner/email").then((m) => m.sendReportReadyEmail(id)) },
   "agent-report": { label: "AI Agent Readiness: report", admin: "/admin_pro/scanner-leads/deliveries", send: (id: string) => import("@/lib/agent-ready/service").then((m) => m.sendPurchase(id, "report")) },
   "agent-kit": { label: "AI Agent Readiness: fix kit", admin: "/admin_pro/scanner-leads/deliveries", send: (id: string) => import("@/lib/agent-ready/service").then((m) => m.sendPurchase(id, "kit")) },

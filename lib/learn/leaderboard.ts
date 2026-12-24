@@ -49,7 +49,7 @@ export async function weeklyLeaderboard(studentId: string, limit = 20) {
   // Learners under 18 appear only when their parent allowed it (parent
   // dashboard), whatever their own setting says.
   // Suspended and blocked accounts are off the board while they are locked.
-  const hidden = [...new Set([...(await hiddenMinorIds()), ...(await lockedOutIds().catch(() => new Set<string>()))])];
+  const hidden = [...new Set([...(await hiddenMinorIds()), ...(await lockedOutIds())])];
 
   const [me, weekly, myXp] = await Promise.all([
     prisma.student.findUnique({ where: { id: studentId }, select: { leaderboardOptIn: true } }),

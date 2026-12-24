@@ -19,6 +19,7 @@
 // Rules: marketing messages skip learners who unsubscribed and suspended
 // accounts, and carry an unsubscribe link. Service messages (account and
 // course notices) always deliver, except to blocked or deleted accounts.
+import { parentLockedIds } from "@/lib/learn/youth-account";
 import { randomUUID } from "crypto";
 import type { Session } from "next-auth";
 import { z } from "zod";
@@ -285,6 +286,7 @@ export async function runComms(opts: { campaignId?: string; maxRecipients?: numb
       if (batch.length === 0) break;
       const states = await accountStates(batch.map((b) => b.studentId));
       const merge = await mergeValuesFor(batch.map((b) => b.studentId));
+      const parentLocked = new Set(await parentLockedIds(batch.map((b) => b.studentId)));
       for (const r of batch) {
         if (c.viaEmail && budget <= 0) break;
         // Claim before sending: another run may have taken it.
@@ -295,6 +297,7 @@ export async function runComms(opts: { campaignId?: string; maxRecipients?: numb
         const skip =
           st?.status === "deleted" ? "Account deleted"
           : st?.status === "blocked" ? "Account blocked"
+          : parentLocked.has(r.studentId) ? "Child waiting for the parent's OK"
           : marketing && st?.marketingOptOut ? "Unsubscribed from news"
           : marketing && st?.status === "suspended" ? "Account suspended"
           : null;

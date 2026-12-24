@@ -1,3 +1,4 @@
+import { sendOrRetry } from "@/lib/mail/retry";
 import { alertDuplicatePayment } from "@/lib/payments/sale-alert";
 import type Stripe from "stripe";
 import prisma from "@/lib/prisma";
@@ -73,15 +74,23 @@ async function apply(botId: string, sub: Stripe.Subscription): Promise<void> {
     }
   }
   if (to) {
-    await sendLiveEmail({
-      to,
-      locale: bot.locale === "fr" ? "fr" : "en",
-      business: bot.businessName ?? "",
-      domain: bot.domain,
-      embed: embedCode(bot.publicId),
-      link: chatLink(bot.publicId),
-    }).catch((err) => console.error("[receptionist/billing] live email failed", botId, err instanceof Error ? err.message : err));
+    // Tried again by the hourly job if the mail server is down (lib/mail/retry.ts).
+    await sendOrRetry("receptionist", botId).catch((err) => console.error("[receptionist/billing] live email failed", botId, err instanceof Error ? err.message : err));
   }
+}
+
+/** "Your receptionist is live", with the code for their site, while it is. */
+export async function sendLive(botId: string): Promise<void> {
+  const bot = await prisma.receptionistBot.findUnique({ where: { id: botId } });
+  if (bot?.plan !== "live" || !bot.ownerEmail) return;
+  await sendLiveEmail({
+    to: bot.ownerEmail,
+    locale: bot.locale === "fr" ? "fr" : "en",
+    business: bot.businessName ?? "",
+    domain: bot.domain,
+    embed: embedCode(bot.publicId),
+    link: chatLink(bot.publicId),
+  });
 }
 
 /** checkout.session.completed (mode "subscription"): switch the bot to live. */

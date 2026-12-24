@@ -1,3 +1,4 @@
+import { sendOrRetry } from "@/lib/mail/retry";
 import type Stripe from "stripe";
 import prisma from "@/lib/prisma";
 import { ensureMonitorTables } from "./db";
@@ -16,6 +17,13 @@ function mapStatus(raw: Stripe.Subscription.Status): string {
 function periodEnd(sub: Stripe.Subscription): Date | null {
   const unix = (sub as unknown as { current_period_end?: number }).current_period_end;
   return unix ? new Date(unix * 1000) : null;
+}
+
+/** The welcome email with the dashboard link, while the subscription runs. */
+export async function sendMonitorWelcome(id: string): Promise<void> {
+  const row = await prisma.monitorSubscription.findUnique({ where: { id } });
+  if (!row || !["active", "past_due"].includes(row.status)) return;
+  await sendMonitorWelcomeEmail({ email: row.email, name: row.name, siteUrl: row.siteUrl, link: await monitorLink(row) });
 }
 
 /**
@@ -43,12 +51,8 @@ export async function activateMonitor(monitorId: string, sub: Stripe.Subscriptio
   const row = await prisma.monitorSubscription.findUnique({ where: { id: monitorId } });
   if (!row) return;
 
-  await sendMonitorWelcomeEmail({
-    email: row.email,
-    name: row.name,
-    siteUrl: row.siteUrl,
-    link: await monitorLink(row),
-  }).catch((err) => console.error("[monitor] welcome email failed", monitorId, err instanceof Error ? err.message : err));
+  // Tried again by the hourly job if the mail server is down (lib/mail/retry.ts).
+  await sendOrRetry("monitor", monitorId).catch((err) => console.error("[monitor] welcome email failed", monitorId, err instanceof Error ? err.message : err));
 
   // Not awaited: the webhook has to answer Stripe promptly. If this process
   // dies first, nextRunAt is already due and the hourly cron picks it up.

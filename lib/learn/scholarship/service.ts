@@ -416,6 +416,8 @@ export async function resendScholarship(id: string): Promise<{ emailed: boolean;
     return { emailed: true };
   } catch (err) {
     console.error("[scholarship] award email", id, err instanceof Error ? err.message : err);
+    // The email did not leave: the link they already have must keep working.
+    await prisma.scholarship.updateMany({ where: { id, tokenHash: hashToken(token) }, data: { tokenHash: s.tokenHash } }).catch(() => {});
     return { emailed: false, reason: mailError(err) };
   }
 }
