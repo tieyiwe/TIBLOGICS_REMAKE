@@ -20,7 +20,8 @@ export async function POST() {
     const toDelete: string[] = [];
 
     for (const post of allPosts) {
-      const key = post.title.toLowerCase().replace(/[^a-z0-9\s]/g, "").trim().replace(/\s+/g, " ");
+      const key = post.title.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, "").trim().replace(/\s+/g, " ");
+      if (!key) continue; // nothing to compare
       const existing = seen.get(key);
       if (!existing) {
         seen.set(key, { id: post.id, contentLen: post.content.length, aiGenerated: post.aiGenerated });

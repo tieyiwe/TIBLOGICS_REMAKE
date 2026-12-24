@@ -1,4 +1,5 @@
 "use client";
+import { slugify } from "@/lib/slug";
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Plus, Save, Trash2, X } from "lucide-react";
@@ -12,7 +13,6 @@ interface LabData {
   isPublished: boolean; attempts: number;
 }
 
-const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9\s-]/g, "").trim().replace(/\s+/g, "-").slice(0, 70);
 const keyify = (s: string, i: number) => slugify(s).slice(0, 30) || `item-${i + 1}`;
 
 const CRITIQUE_TEMPLATE = {
@@ -70,7 +70,7 @@ export default function LabEditor(props: {
     const r = await run({
       op: "lab.save", trackId: props.trackId, id: props.lab?.id,
       data: {
-        ...f, slug: f.slug || slugify(f.title), moduleId: f.moduleId || null, lessonId: f.lessonId || null, scenarioMd: f.scenarioMd || null,
+        ...f, slug: f.slug || slugify(f.title, "", 70), moduleId: f.moduleId || null, lessonId: f.lessonId || null, scenarioMd: f.scenarioMd || null,
         objectives: f.objectives.map((o, i) => ({ ...o, id: o.id || keyify(o.label, i), guidance: o.guidance || undefined })), config,
       },
     }, { refresh: !isNew });
@@ -108,7 +108,7 @@ export default function LabEditor(props: {
 
       <section className="bg-[var(--a-surface)] border border-[var(--a-border)] rounded-[var(--a-radius-card)] shadow-[var(--a-shadow-card)] p-5 space-y-4">
         <div className="grid sm:grid-cols-2 gap-3">
-          <div><label className={labelCls}>Title</label><input className={inputCls} value={f.title} onChange={(e) => { set("title", e.target.value); if (isNew) set("slug", slugify(e.target.value)); }} /></div>
+          <div><label className={labelCls}>Title</label><input className={inputCls} value={f.title} onChange={(e) => { set("title", e.target.value); if (isNew) set("slug", slugify(e.target.value, "", 70)); }} /></div>
           <div><label className={labelCls}>Slug (in the lab&apos;s address)</label><input className={inputCls} value={f.slug} onChange={(e) => set("slug", e.target.value)} /></div>
           <div><label className={labelCls}>Type</label>
             <select className={inputCls} value={f.labType} onChange={(e) => changeType(e.target.value)}>

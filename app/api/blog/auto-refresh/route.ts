@@ -1,3 +1,4 @@
+import { slugify } from "@/lib/slug";
 import fs from "fs";
 import nodePath from "path";
 import { isFounderPhoto } from "@/lib/blog/founder-photo";
@@ -1475,7 +1476,7 @@ export async function GET(req: NextRequest) {
         // Tips written with the article; a separate call only if it gave none.
         const tipsHtml = generated.tips && generated.tips.length >= 2 ? buildTipsHtml(generated.tips) : await generateTips(headline, generated.content);
 
-        const baseSlug = headline.toLowerCase().replace(/[^a-z0-9\s]/g, "").trim().replace(/\s+/g, "-").slice(0, 70);
+        const baseSlug = slugify(headline, `article-${Date.now()}`, 70);
         let slug = baseSlug; let si = 1;
         while (takenSlugs.has(slug)) slug = `${baseSlug}-${si++}`;
         takenSlugs.add(slug);

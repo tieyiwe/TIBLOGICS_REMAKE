@@ -1,3 +1,4 @@
+import { slugify } from "@/lib/slug";
 import { jsonObject } from "@/lib/http/body";
 import { staffAiLimit } from "@/lib/rate-limit";
 export const maxDuration = 120;
@@ -102,12 +103,7 @@ Use "advanced-tech" for frontier technology beyond AI software (chips and semico
 
     const meta = CATEGORY_MAP[generated.category] ?? CATEGORY_MAP["industry"];
 
-    const baseSlug = title
-      .toLowerCase()
-      .replace(/[^a-z0-9\s]/g, "")
-      .trim()
-      .replace(/\s+/g, "-")
-      .slice(0, 70);
+    const baseSlug = slugify(title, `article-${Date.now()}`, 70);
 
     // Every candidate (`baseSlug`, `baseSlug-1`, …) shares the prefix, so one
     // query covers them all instead of a findUnique per attempt.

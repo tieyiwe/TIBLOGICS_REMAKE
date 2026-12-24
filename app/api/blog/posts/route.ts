@@ -1,3 +1,4 @@
+import { slugify } from "@/lib/slug";
 import { refusedWrite } from "@/lib/http/db-error";
 import { jsonObject } from "@/lib/http/body";
 import { sanitizeTranslatedHtml } from "@/lib/i18n/sanitize-html";
@@ -8,15 +9,6 @@ import prisma from "@/lib/prisma";
 import { requireAdmin } from "@/lib/require-admin";
 import { isBlogCategory } from "@/lib/blog/categories";
 import { INDEXNOW_SECTIONS, indexNowSoon } from "@/lib/seo/indexnow";
-
-function slugify(title: string): string {
-  return title
-    .toLowerCase()
-    .replace(/[^a-z0-9\s-]/g, "")
-    .trim()
-    .replace(/\s+/g, "-")
-    .slice(0, 80);
-}
 
 const CATEGORY_COVER_POOL: Record<string, string[]> = {
   "breaking":     ["https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=800&q=80","https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=800&q=80","https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=800&q=80","https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=800&q=80"],

@@ -1,3 +1,4 @@
+import { slugify } from "@/lib/slug";
 import { refusedWrite } from "@/lib/http/db-error";
 import { jsonObject } from "@/lib/http/body";
 import { NextRequest, NextResponse } from "next/server";
@@ -8,15 +9,6 @@ import { auditFromRequest } from "@/lib/admin/audit";
 import { revalidateShop } from "@/lib/shop/revalidate";
 import { parseDeliveryFields } from "@/lib/shop/delivery-fields";
 import { INDEXNOW_SECTIONS, indexNowSoon } from "@/lib/seo/indexnow";
-
-function slugify(name: string) {
-  return name
-    .toLowerCase()
-    .replace(/[^a-z0-9\s-]/g, "")
-    .trim()
-    .replace(/\s+/g, "-")
-    .slice(0, 80);
-}
 
 // GET — list all products (admin)
 export async function GET() {

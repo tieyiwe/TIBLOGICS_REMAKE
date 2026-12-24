@@ -1,3 +1,4 @@
+import { slugify } from "@/lib/slug";
 import { refusedWrite } from "@/lib/http/db-error";
 import { jsonObject } from "@/lib/http/body";
 import { NextRequest, NextResponse } from "next/server";
@@ -5,10 +6,6 @@ import { cleanCopy, cleanLine } from "@/lib/text/clean-copy";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin, requirePermission } from "@/lib/require-admin";
 import { revalidateShop } from "@/lib/shop/revalidate";
-
-function slugify(name: string) {
-  return name.toLowerCase().replace(/[^a-z0-9\s-]/g, "").trim().replace(/\s+/g, "-").slice(0, 80);
-}
 
 export async function GET() {
   const authErr = await requireAdmin();

@@ -1,5 +1,6 @@
 "use client";
 
+import { slugify } from "@/lib/slug";
 import { adminSave } from "@/lib/admin/save";
 import Link from "next/link";
 import { Database, Sprout } from "lucide-react";
@@ -650,7 +651,7 @@ function NewTrack() {
   const [title, setTitle] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const slug = title.toLowerCase().replace(/[^a-z0-9\s-]/g, "").trim().replace(/\s+/g, "-").slice(0, 70);
+  const slug = slugify(title, "", 70);
 
   async function create() {
     setBusy(true);

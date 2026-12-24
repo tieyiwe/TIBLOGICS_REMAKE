@@ -1,3 +1,4 @@
+import { slugify } from "@/lib/slug";
 import { eventInputError } from "@/lib/events/input";
 import { readBody } from "@/lib/http/body";
 import { INDEXNOW_SECTIONS, indexNowSoon } from "@/lib/seo/indexnow";
@@ -5,10 +6,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { TRAINING_EVENT_SEED, TRAINING_EVENT_SLUG, PARENTS_EVENT_SLUG } from "@/lib/event-seeds";
 import { requireAdmin } from "@/lib/require-admin";
-
-function slugify(title: string) {
-  return title.toLowerCase().replace(/[^a-z0-9\s]/g, "").trim().replace(/\s+/g, "-").slice(0, 80);
-}
 
 export async function GET() {
   // Staff only. A bare session check passed here for TIBLOGICS Learn students
@@ -75,7 +72,7 @@ export async function POST(req: NextRequest) {
   const body = await readBody<any>(req); // eslint-disable-line @typescript-eslint/no-explicit-any
   const invalid = eventInputError(body, true);
   if (invalid) return NextResponse.json({ error: invalid }, { status: 400 });
-  const base = slugify(body.title ?? "event");
+  const base = slugify(String(body.title ?? ""), `event-${Date.now()}`);
   // Every candidate the loop could try (`base`, `base-1`, `base-2`, …) starts
   // with `base`, so one prefix query replaces a findUnique per attempt.
   const taken = new Set(
