@@ -104,12 +104,36 @@ function decodeEntities(s: string): string {
 }
 
 function tag(block: string, name: string): string | null {
-  const m = block.match(new RegExp(`<${name}(?:\\s[^>]*)?>([\\s\\S]*?)</${name}>`, "i"));
-  return m ? m[1] : null;
+  // Opening tag, then the first closing tag after it: read once each.
+  const open = new RegExp(`<${name}(?:\\s[^<>]*)?>`, "i").exec(block);
+  if (!open) return null;
+  const rest = block.slice(open.index + open[0].length);
+  const end = rest.search(new RegExp(`</${name}>`, "i"));
+  return end < 0 ? null : rest.slice(0, end);
 }
 
 function clean(s: string): string {
-  return decodeEntities(s).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  return decodeEntities(s.slice(0, 5000)).replace(/<[^<>]+>/g, " ").replace(/\s+/g, " ").trim();
+}
+
+/**
+ * The first `max` <item> or <entry> blocks. Each closing tag is looked for
+ * once; one pattern for the whole block re-read the rest of the feed for
+ * every item that is never closed, and froze the server on a broken feed.
+ */
+function itemBlocks(xml: string, max: number): string[] {
+  const out: string[] = [];
+  const open = /<(item|entry)(?=[\s>])/gi;
+  const close = { item: /<\/item>/gi, entry: /<\/entry>/gi };
+  let m: RegExpExecArray | null;
+  while (out.length < max && (m = open.exec(xml))) {
+    const end = close[m[1].toLowerCase() as "item" | "entry"];
+    end.lastIndex = open.lastIndex;
+    if (!end.exec(xml)) break; // nothing after this is closed either
+    out.push(xml.slice(m.index, end.lastIndex));
+    open.lastIndex = end.lastIndex;
+  }
+  return out;
 }
 
 /**
@@ -118,8 +142,7 @@ function clean(s: string): string {
  */
 export function parseFeed(xml: string, source: string): FeedItem[] {
   const items: FeedItem[] = [];
-  const blocks = xml.match(/<(item|entry)(?:\s[^>]*)?>[\s\S]*?<\/\1>/gi) ?? [];
-  for (const block of blocks.slice(0, 100)) {
+  for (const block of itemBlocks(xml, 100)) {
     const rawTitle = tag(block, "title");
     if (!rawTitle) continue;
     const title = clean(rawTitle).slice(0, 300);
@@ -129,10 +152,11 @@ export function parseFeed(xml: string, source: string): FeedItem[] {
     let link = tag(block, "link");
     link = link ? clean(link) : null;
     if (!link) {
+      const head = block.slice(0, 10_000);
       const alt =
-        block.match(/<link\b[^>]*rel=["']alternate["'][^>]*href=["']([^"']+)["']/i) ??
-        block.match(/<link\b[^>]*href=["']([^"']+)["'][^>]*rel=["']alternate["']/i) ??
-        block.match(/<link\b[^>]*href=["']([^"']+)["']/i);
+        head.match(/<link\b[^<>]*rel=["']alternate["'][^<>]*href=["']([^"']+)["']/i) ??
+        head.match(/<link\b[^<>]*href=["']([^"']+)["'][^<>]*rel=["']alternate["']/i) ??
+        head.match(/<link\b[^<>]*href=["']([^"']+)["']/i);
       link = alt ? decodeEntities(alt[1]).trim() : null;
     }
     if (!link) {

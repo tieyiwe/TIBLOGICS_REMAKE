@@ -20,7 +20,7 @@ import { content } from "./checks/content";
 import { exposure } from "./checks/exposure";
 import { pentest } from "./checks/pentest";
 import { ensureCyberTables } from "./db";
-import { newId } from "./engagement";
+import { getEngagement, inScope, isActive, newId } from "./engagement";
 
 /** Requests one scan may send to the site (keeps the load on a client's site small). */
 export const REQUEST_BUDGET = 150;
@@ -43,6 +43,13 @@ export function budgeted(ctx: CyberContext, budget = REQUEST_BUDGET, delay = 0):
 
 export interface RunOptions {
   deep: boolean;
+  /**
+   * The engagement's scope, for a deep scan. The active tests go to the host
+   * the site ANSWERED from: when the address redirects somewhere the owner's
+   * authorisation does not cover (a shop platform, a parked page, another
+   * company), they are skipped and the report says so.
+   */
+  inScope?: (host: string) => boolean;
   osv?: OsvLookup;
   onProgress?: (step: string) => void;
 }
@@ -89,7 +96,9 @@ export async function runCyber(baseCtx: CyberContext, rawUrl: string, opts: RunO
   ]);
   const outputs: ModuleOutput[] = [...passive];
   const notes: string[] = [];
-  if (opts.deep) {
+  if (opts.deep && !opts.inScope?.(page.host)) {
+    notes.push(`Authorised tests were not run: the address answers from ${page.host}, which the engagement does not cover. Add it to an engagement if the owner has authorised it.`);
+  } else if (opts.deep) {
     progress("Authorised tests: exposed files and admin areas");
     const active = budgeted(ctx, REQUEST_BUDGET, ACTIVE_DELAY_MS);
     outputs.push(await exposure(active, page).catch((e) => ({ findings: [], checks: [], notes: [`Exposure checks stopped: ${e instanceof Error ? e.message : e}`] })));
@@ -155,11 +164,13 @@ export async function startScan(o: { url: string; deep: boolean; engagementId: s
     id, o.by, token, url, domain, o.deep, o.engagementId, o.company?.slice(0, 160) || null, o.contactName?.slice(0, 120) || null,
   );
   running++;
+  const eng = o.deep && o.engagementId ? await getEngagement(o.engagementId).catch(() => null) : null;
   // Runs after the answer; the page polls the status.
   void (async () => {
     try {
       const result = await runCyber(ctx, url, {
         deep: o.deep,
+        inScope: (host) => !!eng && isActive(eng) && inScope(host, eng.scope),
         onProgress: (step) => void prisma.$executeRawUnsafe(`UPDATE "CyberScan" SET "progress" = $2 WHERE "id" = $1`, id, step).catch(() => {}),
       });
       await prisma.$executeRawUnsafe(

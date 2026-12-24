@@ -15,12 +15,16 @@ registerHooks({
     const base = spec.startsWith("@/") ? path(ROOT, spec.slice(2)) : spec.startsWith(".") && ctx.parentURL?.startsWith("file:") ? path(dirname(fileURLToPath(ctx.parentURL)), spec) : null;
     const file = base && find(base);
     if (file) return { url: pathToFileURL(file).href, shortCircuit: true };
+    // Sign-in providers are not used by checks, and their CommonJS default does not load this way.
+    if (spec.startsWith("next-auth/providers/")) return { url: "data:text/javascript,export default (o) => o;", shortCircuit: true };
+    // "next/server": Next resolves it without the ".js".
+    if (/^next\/[\w/-]+$/.test(spec) && existsSync(path(ROOT, "node_modules", `${spec}.js`))) return next(`${spec}.js`, ctx);
     return next(spec, ctx);
   },
   load(url, ctx, next) {
     if (!/\.tsx?$/.test(url)) return next(url, ctx);
     const src = readFileSync(fileURLToPath(url), "utf8");
-    const { outputText } = ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } });
+    const { outputText } = ts.transpileModule(src, { fileName: fileURLToPath(url), compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } });
     return { format: "module", source: outputText, shortCircuit: true };
   },
 });
