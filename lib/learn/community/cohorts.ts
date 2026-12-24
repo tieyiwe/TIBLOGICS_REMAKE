@@ -90,8 +90,11 @@ export function cohortEnded(c: Pick<CohortRow, "endDate">, now = new Date()): bo
 export type JoinResult = "joined" | "already" | "full" | "closed" | "ended" | "missing";
 
 /**
- * Join, in one statement so two learners taking the last seat cannot both
- * get it. The caller has already checked track access.
+ * Join. The cohort row is locked while the seats are counted and the member
+ * is added, and the capacity is read under that lock: one statement alone
+ * ("insert where count < capacity") does not see the rows other requests are
+ * adding at the same moment, so several learners used to get the last seat.
+ * The caller has already checked track access.
  */
 export async function joinCohort(cohortId: string, studentId: string): Promise<JoinResult> {
   const c = await getCohort(cohortId);
@@ -99,12 +102,23 @@ export async function joinCohort(cohortId: string, studentId: string): Promise<J
   if (await isMember(cohortId, studentId)) return "already";
   if (cohortEnded(c)) return "ended";
   if (!c.enrolmentOpen) return "closed";
-  const n = await prisma.$executeRaw`
-    INSERT INTO "CohortMember" ("cohortId", "studentId")
-    SELECT ${cohortId}, ${studentId}
-    WHERE (SELECT COUNT(*) FROM "CohortMember" WHERE "cohortId" = ${cohortId}) < ${c.capacity}
-    ON CONFLICT DO NOTHING`;
-  return n > 0 ? "joined" : "full";
+  return prisma.$transaction(async (tx) => {
+    const [row] = await tx.$queryRaw<Array<{ capacity: number; enrolmentOpen: boolean }>>`
+      SELECT "capacity", "enrolmentOpen" FROM "Cohort" WHERE "id" = ${cohortId} FOR UPDATE`;
+    if (!row) return "missing" as const;
+    if (!row.enrolmentOpen) return "closed" as const;
+    const n = await tx.$executeRaw`
+      INSERT INTO "CohortMember" ("cohortId", "studentId")
+      SELECT ${cohortId}, ${studentId}
+      WHERE (SELECT COUNT(*) FROM "CohortMember" WHERE "cohortId" = ${cohortId}) < ${Number(row.capacity)}
+      ON CONFLICT DO NOTHING`;
+    if (n > 0) return "joined" as const;
+    // Nothing added: either the seats are gone, or this learner's own second
+    // request arrived while the first was joining.
+    const [mine] = await tx.$queryRaw<Array<{ x: number }>>`
+      SELECT 1 AS x FROM "CohortMember" WHERE "cohortId" = ${cohortId} AND "studentId" = ${studentId}`;
+    return mine ? ("already" as const) : ("full" as const);
+  });
 }
 
 export async function leaveCohort(cohortId: string, studentId: string): Promise<void> {

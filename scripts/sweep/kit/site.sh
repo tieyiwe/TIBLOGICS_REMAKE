@@ -44,7 +44,7 @@ case $CMD in
   start) start ;;
   stop) halt || true ;;
   proofs)
-    [ $# -gt 0 ] || set -- teams-and-records children payments follow-up learner-locks links-and-receptionist toolkit admin orders-and-mail jobs-and-database protections
+    [ $# -gt 0 ] || set -- teams-and-records children payments follow-up learner-locks links-and-receptionist toolkit cohort-seats admin orders-and-mail jobs-and-database protections
     for p in "$@"; do
       psql -qh 127.0.0.1 -p "$PG" -U postgres "$DB" -c 'DELETE FROM "RateLimit"'; cd "$D/code"
       timeout 280 node --import ./scripts/sweep/ts-hooks.mjs "$D/kit/$p.mjs" > "$D/$p.out" 2>&1 && r=0 || r=$?

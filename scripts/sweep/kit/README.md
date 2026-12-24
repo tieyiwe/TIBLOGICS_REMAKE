@@ -25,6 +25,7 @@ Needs Postgres on port 5433 (`PGPORT`), user `postgres`, no password, and Playwr
 | `learner-locks` | what a locked child can open or buy, quiz races |
 | `links-and-receptionist` | private links, the public chat window, shared ceilings |
 | `toolkit` | the monthly allowance under overlapping requests |
+| `cohort-seats` | a cohort's seats when learners join at the same moment |
 | `admin` | staff permissions, store publishing, invitations |
 | `jobs-and-database` | jobs run twice or late, translations, the database step |
 | `protections` | older protections that nothing else tests |
