@@ -125,7 +125,9 @@ export const stripeProvider: PaymentProvider = {
       subscription_data: { metadata },
     }, req);
     if (!session.url) throw new Error("Stripe did not return a checkout URL");
-    await onlyOpenCheckout(`track-monthly:${req.studentId}:${req.trackId}`, session.id);
+    // Same key as the one-time purchase of this track (createTrackCheckout):
+    // the two ways of buying one track cannot both be open and both be paid.
+    await onlyOpenCheckout(`track:${req.studentId}:${req.trackId}`, session.id);
     return { url: session.url };
   },
 

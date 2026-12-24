@@ -9,6 +9,7 @@ import { sendOrRetry } from "@/lib/mail/retry";
 import { mailTransport, MAIL_FROM } from "@/lib/resend";
 import { normEmail } from "@/lib/growth/outreach/normalize";
 import { resolveCheckoutDiscount } from "@/lib/promotions/service";
+import { isReversed, onlyOpenCheckout } from "@/lib/payments/guard";
 import { formatMoney } from "@/lib/blueprint/config";
 import type { Locale } from "@/lib/i18n/config";
 import { translatorFor } from "@/lib/i18n/server";
@@ -230,6 +231,8 @@ export async function startPlanCheckout(opts: {
       payment_intent_data: { metadata },
     });
     if (!session.url) throw new Error("Stripe did not return a checkout URL");
+    // One open checkout per buyer (known by their email): a second tab closes the first.
+    if (email) await onlyOpenCheckout(`calculator:${email}`, session.id);
     await prisma.$executeRawUnsafe(`UPDATE "CalculatorPass" SET "stripeSessionId" = $2 WHERE "id" = $1`, id, session.id);
     return { ok: true, url: session.url };
   } catch (err) {
@@ -251,6 +254,8 @@ export async function markPlanPaid(session: Stripe.Checkout.Session): Promise<{ 
   // A 100% promotion code completes with "no_payment_required".
   const paid = session.payment_status === "paid" || (session.status === "complete" && session.payment_status === "no_payment_required");
   if (!paid) return null;
+  // Refunded before it was ever delivered: the return link must not open it.
+  if (await isReversed(session.id)) return null;
   await ensureCalculatorTables();
   const expires = new Date(Date.now() + planDays() * 86_400_000);
   const email = normEmail(session.customer_details?.email ?? session.customer_email ?? null);
@@ -325,6 +330,25 @@ export async function sendPlanEmail(id: string): Promise<void> {
 }
 
 /** Refund or chargeback: the plan stops working. Returns how many plans ended. */
+/**
+ * Plans paid in the last week whose email never went out (the mail server was
+ * down when the payment arrived): send it now. Run by the hourly paid-work job.
+ */
+export async function sendPendingPlanEmails(limit = 10): Promise<number> {
+  await ensureCalculatorTables();
+  const rows = await prisma.$queryRawUnsafe<Array<{ id: string }>>(
+    `SELECT "id" FROM "CalculatorPass" WHERE "status" = 'paid' AND "emailedAt" IS NULL AND "email" IS NOT NULL AND "paidAt" > now() - interval '7 days' ORDER BY "paidAt" LIMIT $1`,
+    limit,
+  );
+  let sent = 0;
+  for (const r of rows) {
+    await sendPlanEmail(r.id)
+      .then(() => sent++)
+      .catch((err) => console.error("[calculator/plan] email retry", err instanceof Error ? err.message : err));
+  }
+  return sent;
+}
+
 export async function refundPlan(stripeSessionId: string): Promise<number> {
   await ensureCalculatorTables();
   return prisma.$executeRawUnsafe(`UPDATE "CalculatorPass" SET "status" = 'refunded' WHERE "stripeSessionId" = $1 AND "status" = 'paid'`, stripeSessionId);

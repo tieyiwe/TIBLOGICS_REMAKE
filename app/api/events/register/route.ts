@@ -9,8 +9,9 @@ import { resolveCheckoutDiscount } from "@/lib/promotions/service";
 import { requireAdmin } from "@/lib/require-admin";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { recordAttribution } from "@/lib/growth/attribution";
-import { eventSeatLineItems, groupNote, groupNotePrefix, seatTotal } from "@/lib/events/seat-pricing";
+import { eventSeatLineItems, groupNote, groupNotePrefix, seatPrices, seatTotal } from "@/lib/events/seat-pricing";
 import { confirmEventRegistration } from "@/lib/events/confirm";
+import { onlyOpenCheckout } from "@/lib/payments/guard";
 
 
 function generateConfirmationNumber(): string {
@@ -169,7 +170,9 @@ export async function POST(req: NextRequest) {
               lastName: String(p.lastName ?? "").slice(0, 100),
               email: String(p.email ?? "").toLowerCase().trim().slice(0, 200),
               paymentMethod: paymentMethod.slice(0, 50),
-              price: priceInt,
+              // This seat's own price (group discount included): finance adds
+              // these up, and the full price on every seat overstated a group.
+              price: seatPrices(priceInt, seats)[i + 1] ?? priceInt,
               currency: resolvedCurrency,
               status: "pending",
               confirmationNumber: cn,
@@ -241,6 +244,8 @@ export async function POST(req: NextRequest) {
           seats: String(seats),
         },
       });
+      // One open checkout per person and event: registering again closes the first.
+      await onlyOpenCheckout(`event:${eventSlug}:${cleanEmail}`, session.id);
       return NextResponse.json({ ok: true, id: registration.id, confirmationNumber, checkoutUrl: session.url });
     } catch (stripeErr) {
       // An error, not "ok": the page used to fall back to a one-seat checkout.

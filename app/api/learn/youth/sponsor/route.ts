@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import prisma from "@/lib/prisma";
 import payments from "@/lib/payments";
+import { onlyOpenCheckout } from "@/lib/payments/guard";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { getLocale, getT } from "@/lib/i18n/server";
 import { csrfGuard } from "@/lib/learn/account-status/admin-auth";
@@ -115,6 +116,9 @@ export async function POST(req: NextRequest) {
       cancelUrl: `${SITE}/sponsor-youth?lane=${track.slug}&cancelled=1`,
     });
     await setSponsorshipSession(id, sessionId);
+    // One open checkout per young person and track, whoever the sponsor is:
+    // two relatives (or two tabs) cannot both pay for the same place.
+    await onlyOpenCheckout(`youth-sponsor:${b.childEmail}:${track.id}`, sessionId);
     // Analytics: where the sponsor came from (first and last touch). Never throws.
     await import("@/lib/analytics/touch").then((m) => m.recordTouch({ kind: "youth_sponsor", refId: id, headers: req.headers, amountCents: amount })).catch(() => {});
     return NextResponse.json({ url });

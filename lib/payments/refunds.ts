@@ -35,11 +35,15 @@ export async function handleChargeReversal(kind: Kind, charge: Stripe.Charge): P
   // A subscription payment (an invoice's charge).
   const invoiceId = (charge as unknown as { invoice?: string | { id: string } | null }).invoice;
   const invId = typeof invoiceId === "string" ? invoiceId : invoiceId?.id ?? null;
+  // The subscription whose FIRST payment this was. A monthly gift's first
+  // payment is recorded by its checkout, not by its invoice (see below).
+  let firstPaymentOf: string | null = null;
   if (invId) {
     const invoice = await stripe.invoices.retrieve(invId);
     const raw = invoice as unknown as { subscription?: string | { id: string } | null; parent?: { subscription_details?: { subscription?: string } } } | null;
     const subId =
       (typeof raw?.subscription === "string" ? raw.subscription : raw?.subscription?.id) ?? raw?.parent?.subscription_details?.subscription ?? null;
+    if (subId && (invoice as unknown as { billing_reason?: string }).billing_reason === "subscription_create") firstPaymentOf = subId;
     if (subId && kind === "dispute") {
       // Already ended is fine; any other failure throws, so Stripe sends the
       // event again instead of an alert that says "cancelled" when it is not.
@@ -88,7 +92,14 @@ export async function handleChargeReversal(kind: Kind, charge: Stripe.Charge): P
   // Scholarship gifts leave the totals (a renewal is found by its invoice).
   const gifts = await ensureScholarshipTables()
     .then(() => prisma.scholarshipDonation.updateMany({
-      where: { refundedAt: null, OR: [...(session ? [{ stripeSessionId: session.id }] : []), ...(invId ? [{ stripeInvoiceId: invId }] : [])] },
+      where: {
+        refundedAt: null,
+        OR: [
+          ...(session ? [{ stripeSessionId: session.id }] : []),
+          ...(invId ? [{ stripeInvoiceId: invId }] : []),
+          ...(firstPaymentOf ? [{ stripeSubscriptionId: firstPaymentOf, stage: "first" }] : []),
+        ],
+      },
       data: { refundedAt: new Date() },
     }));
   if (gifts.count) done.push("Scholarship gift taken off the totals.");

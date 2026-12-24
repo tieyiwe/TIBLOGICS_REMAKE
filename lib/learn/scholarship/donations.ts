@@ -5,6 +5,7 @@ import prisma from "@/lib/prisma";
 import { isLocale } from "@/lib/i18n/config";
 import { secretEquals } from "@/lib/require-admin";
 import { ensureScholarshipTables } from "./db";
+import { isReversed } from "@/lib/payments/guard";
 import { sendDonationAlert, sendDonationThanks } from "./emails";
 
 // Gifts to the Tilo Vision Scholarship fund, from the donate box (ARFA, the
@@ -91,6 +92,8 @@ export async function recordDonation(session: Stripe.Checkout.Session): Promise<
   if (session.metadata?.product !== DONATION_PRODUCT) return null;
   const paid = session.payment_status === "paid" || (session.status === "complete" && session.payment_status === "no_payment_required");
   if (!paid) return null;
+  // Refunded before it was recorded: it stays off the totals and is not thanked.
+  if (await isReversed(session.id)) return null;
   await ensureScholarshipTables();
   const frequency: Frequency = session.metadata?.frequency === "monthly" ? "monthly" : "once";
   const email = (session.customer_details?.email ?? session.customer_email ?? "").trim().toLowerCase() || null;
@@ -117,6 +120,34 @@ export async function recordDonation(session: Stripe.Checkout.Session): Promise<
 }
 
 /** A monthly gift renewed (invoice paid after the first). */
+/**
+ * Gifts of the last week whose thank-you never went out (the mail server was
+ * down when the payment arrived): send it now, once. Run by the hourly
+ * paid-work job; gifts under five minutes old are left to the payment itself.
+ */
+export async function thankPendingDonations(limit = 10): Promise<number> {
+  await ensureScholarshipTables();
+  const rows = await prisma.scholarshipDonation.findMany({
+    where: { stage: "first", thankedAt: null, refundedAt: null, email: { not: null }, createdAt: { gt: new Date(Date.now() - 7 * 86_400_000), lt: new Date(Date.now() - 5 * 60_000) } },
+    orderBy: { createdAt: "asc" },
+    take: limit,
+  });
+  let sent = 0;
+  for (const r of rows) {
+    const claimed = await prisma.scholarshipDonation.updateMany({ where: { id: r.id, thankedAt: null }, data: { thankedAt: new Date() } });
+    if (claimed.count === 0 || !r.email) continue;
+    try {
+      const frequency: Frequency = r.frequency === "monthly" ? "monthly" : "once";
+      await sendDonationThanks({ email: r.email, name: r.name, locale: r.locale, amountCents: r.amountCents, frequency, manage: frequency === "monthly" && r.stripeCustomerId ? manageUrl(r.stripeCustomerId) : null });
+      sent++;
+    } catch (err) {
+      await prisma.scholarshipDonation.updateMany({ where: { id: r.id }, data: { thankedAt: null } }).catch(() => {});
+      console.error("[donation] thank-you retry", err instanceof Error ? err.message : err);
+    }
+  }
+  return sent;
+}
+
 export async function recordDonationRenewal(invoice: Stripe.Invoice): Promise<void> {
   const inv = invoice as unknown as {
     id: string;

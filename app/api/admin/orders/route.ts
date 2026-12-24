@@ -1,6 +1,7 @@
 import { refusedWrite } from "@/lib/http/db-error";
 import { jsonObject } from "@/lib/http/body";
 import { auditFromRequest } from "@/lib/admin/audit";
+import { isReversed } from "@/lib/payments/guard";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/require-admin";
@@ -33,6 +34,14 @@ export async function PATCH(req: NextRequest) {
     const allowed = ["pending", "paid", "fulfilled", "cancelled", "refunded"];
     if (!id || !allowed.includes(status)) {
       return NextResponse.json({ error: "Invalid id or status" }, { status: 400 });
+    }
+    // The money went back (refund or lost dispute): the order, and its download
+    // links, cannot be opened again from here. A new sale is a new order.
+    if (status !== "refunded" && status !== "cancelled") {
+      const cur = await prisma.order.findUnique({ where: { id: String(id) }, select: { stripeSessionId: true } });
+      if (cur?.stripeSessionId && (await isReversed(cur.stripeSessionId))) {
+        return NextResponse.json({ error: "This payment was refunded, so the order stays refunded." }, { status: 409 });
+      }
     }
     const order = await prisma.order.update({ where: { id }, data: { status } });
     await auditFromRequest("order.status", { type: "order", id, label: order.email ?? null }, { status });

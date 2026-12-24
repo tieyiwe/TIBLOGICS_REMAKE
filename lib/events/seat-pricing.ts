@@ -29,6 +29,24 @@ export function eventSeatLineItems(title: string, priceCents: number, currency: 
   return items;
 }
 
+/** What each seat of a booking costs, seat 1 first (the same amounts as the line items). */
+export function seatPrices(priceCents: number, seats: number): number[] {
+  return Array.from({ length: seats }, (_, i) => (i >= 1 && i <= 3 ? Math.round(priceCents * GROUP_RATES[i - 1].rate) : priceCents));
+}
+
+/**
+ * Splits what was actually charged across a booking's seats, in proportion to
+ * their listed prices (a promotion lowers every seat alike). The parts add up
+ * to `totalCents` exactly; seat 1 takes the rounding.
+ */
+export function shareCharged(totalCents: number, listed: number[]): number[] {
+  const sum = listed.reduce((n, v) => n + v, 0);
+  if (sum <= 0 || listed.length === 0) return listed.map(() => 0);
+  const parts = listed.map((v) => Math.floor((totalCents * v) / sum));
+  parts[0] += totalCents - parts.reduce((n, v) => n + v, 0);
+  return parts;
+}
+
 export const seatTotal = (items: SeatLineItem[]) => items.reduce((n, i) => n + i.price_data.unit_amount * i.quantity, 0);
 
 /** The note that ties a group's extra seats to the booking that paid for them. */
