@@ -99,8 +99,9 @@ export async function handleChargeReversal(kind: Kind, charge: Stripe.Charge): P
     // now knowing the money went back.
     const learner = session.metadata?.product === "learn-track" ? session.metadata.studentId : null;
     if (learner) {
+      const note = `The referred learner's payment was ${kind === "dispute" ? "disputed" : "refunded"}.`;
       const rewards = await prisma.learnReferralReward
-        .updateMany({ where: { referredStudentId: learner, status: { in: ["pending", "capped"] } }, data: { note: `The referred learner's payment was ${kind === "dispute" ? "disputed" : "refunded"}.` } })
+        .updateMany({ where: { referredStudentId: learner, status: { in: ["pending", "capped"] }, OR: [{ note: null }, { note: { not: note } }] }, data: { note } })
         .catch(failed("the referral reward's note"));
       if (rewards.count) done.push("The referral reward waiting for your approval now says this payment went back.");
     }
