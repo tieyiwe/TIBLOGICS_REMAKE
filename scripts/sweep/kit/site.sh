@@ -19,10 +19,13 @@ KIT=$(cd "$(dirname "$0")" && pwd); REPO=$(cd "$KIT/../../.." && pwd); PG=${PGPO
 D=$HOME_DIR/h$N; DB=h$N; mkdir -p "$D"
 fill() { sed "s#__SITE__#$D#g; s/__PORT__/510$N/g; s/__STRIPE__/122${N}0/g; s/__CLAUDE__/123${N}0/g; s/__SMTP__/121${N}5/g; s/__PGPORT__/$PG/g; s/__DB__/$DB/g" "$1"; }
 kit() { mkdir -p "$D/mocks" "$D/kit"; for f in "$KIT"/mocks/*; do fill "$f" > "$D/mocks/$(basename "$f")"; done; for f in "$KIT"/proofs/*; do fill "$f" > "$D/kit/$(basename "$f")"; done; fill "$KIT/env.sh" > "$D/env.sh"; }
-halt() { for p in app claude smtp stripe; do f=$D/$p.pid; [ $p = app ] || f=$D/mocks/$p.pid; [ -f "$f" ] && kill "$(cat "$f")" 2>/dev/null; rm -f "$f"; done; sleep 1; } 2>/dev/null
+halt() { for p in app claude smtp stripe; do f=$D/$p.pid; [ $p = app ] || f=$D/mocks/$p.pid; [ -f "$f" ] && kill "$(cat "$f")" 2>/dev/null; rm -f "$f"; done
+  # Whatever still holds this site's own ports (a proof restarts the mail server itself).
+  for p in 510$N 122${N}0 123${N}0 121${N}5; do fuser -k "$p/tcp"; done; sleep 1; } > /dev/null 2>&1
 start() {
   kit; halt || true; . "$D/env.sh"
   for m in claude stripe smtp; do setsid nohup node "$D/mocks/$m.cjs" > "$D/mocks/$m.log" 2>&1 & echo $! > "$D/mocks/$m.pid"; done
+  sleep 1; for m in claude stripe smtp; do kill -0 "$(cat "$D/mocks/$m.pid")" || { echo "stand-in $m did not start"; tail -5 "$D/mocks/$m.log"; exit 1; }; done
   touch "$D/mocks/mail.jsonl"; cd "$D/code"
   NODE_OPTIONS="--require $D/mocks/net.cjs" NODE_ENV=production setsid nohup node scripts/serve.mjs > "$D/app.log" 2>&1 & echo $! > "$D/app.pid"
   for _ in $(seq 60); do curl -s -o /dev/null "localhost:510$N/" && break; sleep 1; done

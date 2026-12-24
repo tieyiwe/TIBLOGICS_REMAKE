@@ -203,7 +203,11 @@ Never write that the platform is free of bugs. Write what was checked, how, and 
 - **An allowance counted before and recorded after the work:** ten requests at once all pass. Reserve first, give back on failure.
 - **A new lock, while the shop still sells what it closes:** after closing something to a group, try to buy it as one of them.
 - **A fix too strict for the honest case:** a disputed payment can be won. For each new refusal, name the person it wrongly stops.
-- **Two proofs on one mail server:** test sites that share a port, a `pkill` or a half-copied build pass and fail for no reason. One of each per site, stop only your own by its number, and check which build is running.
+- **A slow report that outlives its page:** the query keeps running, the next runtime `ALTER TABLE` waits behind it, and every reader of that table freezes. Admin reports use `lib/db/reports.ts`; run `kit/years-of-data.sh`.
+- **A clean-up that judges by a pattern:** the news agent deleted true stories because their title named 2025. A job may set aside what it doubts; it never deletes published work.
+- **Permission for one address, used on another:** a security scan followed a redirect and tested a site nobody had approved. Check the approval against the host that answered.
+- **A comment that says it is safe:** "in one statement, so two people cannot both get it" was wrong. Race it.
+- **Two proofs on one mail server:** test sites that share a port, a `pkill`, a mail server left over from an earlier start, or a half-copied build pass and fail for no reason. One of each per site, stop only your own by its number, and check which build is running.
 - **Tests that lie:** a missing test secret, a stale `.next/types`, a script that reuses a deleted account. Check the harness before calling it a bug, and the other way round.
 
 ### Borrowed from SolomonQuest
