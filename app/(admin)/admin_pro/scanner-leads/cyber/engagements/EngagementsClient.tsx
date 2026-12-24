@@ -1,5 +1,6 @@
 "use client";
 
+import { adminSave } from "@/lib/admin/save";
 import { useCallback, useEffect, useState } from "react";
 import { FileSignature, Loader2 } from "lucide-react";
 
@@ -70,7 +71,7 @@ export default function EngagementsClient() {
                 {status(e) === "active" || status(e) === "not started" ? (
                   <button type="button" className="text-xs font-semibold text-red-700 hover:underline" onClick={async () => {
                     if (!window.confirm(`Revoke the engagement with ${e.client}? Active testing stops at once.`)) return;
-                    await fetch(`/api/admin/scanner-leads/cyber/engagements/${e.id}`, { method: "DELETE" });
+                    await adminSave(`/api/admin/scanner-leads/cyber/engagements/${e.id}`, { method: "DELETE" });
                     void load();
                   }}>Revoke</button>
                 ) : null}

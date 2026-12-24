@@ -1,5 +1,6 @@
 "use client";
 
+import { adminSave } from "@/lib/admin/save";
 import { useState, useEffect, useCallback, useMemo, useRef, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -338,7 +339,7 @@ export default function EventsClient({
 
   // ── Registration status updates ───────────────────────────────────────────
   async function updateRegStatus(eventId: string, registrationId: string, status: string) {
-    await fetch(`/api/admin/events/${eventId}/registrations`, {
+    await adminSave(`/api/admin/events/${eventId}/registrations`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ registrationId, status }),
@@ -427,7 +428,7 @@ export default function EventsClient({
   async function togglePublished(event: EventItem) {
     setTogglingId(event.id + "-pub");
     try {
-      await fetch(`/api/admin/events/${event.id}`, {
+      await adminSave(`/api/admin/events/${event.id}`, {
         method: "PATCH", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ published: !event.published }),
       });
@@ -438,7 +439,7 @@ export default function EventsClient({
   async function toggleRegistration(event: EventItem) {
     setTogglingId(event.id + "-reg");
     try {
-      await fetch(`/api/admin/events/${event.id}`, {
+      await adminSave(`/api/admin/events/${event.id}`, {
         method: "PATCH", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ registrationOpen: !event.registrationOpen }),
       });

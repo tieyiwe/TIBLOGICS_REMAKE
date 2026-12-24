@@ -1,5 +1,6 @@
 "use client";
 
+import { adminSave } from "@/lib/admin/save";
 import ArticleTranslations from "./ArticleTranslations";
 import { useState, useEffect, useMemo, useTransition } from "react";
 import Link from "next/link";
@@ -85,9 +86,7 @@ export default function BlogClient(initial: {
 
   async function triggerRefresh() {
     setRefreshing(true);
-    try {
-      await fetch("/api/blog/auto-refresh?force=true");
-    } catch { /* ignore network errors */ }
+    await adminSave("/api/blog/auto-refresh?force=true");
     await loadData();
     setRefreshing(false);
   }
@@ -131,12 +130,12 @@ export default function BlogClient(initial: {
   }
 
   async function togglePublish(id: string, current: boolean) {
-    await fetch(`/api/blog/posts/${id}`, {
+    const ok = await adminSave(`/api/blog/posts/${id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ published: !current }),
     });
-    setPosts((ps) =>
+    if (ok) setPosts((ps) =>
       ps.map((p) => (p.id === id ? { ...p, published: !current } : p))
     );
   }
@@ -162,35 +161,35 @@ export default function BlogClient(initial: {
   }
 
   async function updateCategory(id: string, category: string) {
-    const res = await fetch(`/api/blog/posts/${id}`, {
+    const ok = await adminSave(`/api/blog/posts/${id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ category }),
-    }).catch(() => null);
-    if (res?.ok) setPosts((ps) => ps.map((p) => (p.id === id ? { ...p, category } : p)));
+    });
+    if (ok) setPosts((ps) => ps.map((p) => (p.id === id ? { ...p, category } : p)));
   }
 
   async function updateCoverImage(id: string, currentCover: string | null) {
     const msg = !currentCover ? "This post has no cover. Enter a cover image URL:" : "Enter a new cover image URL:";
     const newUrl = window.prompt(msg, currentCover ?? "");
     if (!newUrl || newUrl === currentCover) return;
-    await fetch(`/api/blog/posts/${id}`, {
+    const ok = await adminSave(`/api/blog/posts/${id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ coverImage: newUrl }),
     });
-    setPosts((ps) => ps.map((p) => (p.id === id ? { ...p, coverImage: newUrl } : p)));
+    if (ok) setPosts((ps) => ps.map((p) => (p.id === id ? { ...p, coverImage: newUrl } : p)));
   }
 
   /** Your portrait (public/tb_cover.png) as this post's cover; the news job never replaces it. */
   async function useFounderPhoto(id: string) {
     if (!window.confirm("Use your photo as this article's cover?")) return;
-    const res = await fetch(`/api/blog/posts/${id}`, {
+    const ok = await adminSave(`/api/blog/posts/${id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ coverImage: FOUNDER_PHOTO }),
-    }).catch(() => null);
-    if (res?.ok) setPosts((ps) => ps.map((p) => (p.id === id ? { ...p, coverImage: FOUNDER_PHOTO } : p)));
+    });
+    if (ok) setPosts((ps) => ps.map((p) => (p.id === id ? { ...p, coverImage: FOUNDER_PHOTO } : p)));
   }
 
   async function deletePost(id: string) {
@@ -202,13 +201,11 @@ export default function BlogClient(initial: {
     if (!confirm(warning)) return;
     const headers: Record<string, string> = {};
     if (isManual) headers["x-confirm-delete"] = "manual-article";
-    await fetch(`/api/blog/posts/${id}`, { method: "DELETE", headers });
-    setPosts((ps) => ps.filter((p) => p.id !== id));
+    if (await adminSave(`/api/blog/posts/${id}`, { method: "DELETE", headers })) setPosts((ps) => ps.filter((p) => p.id !== id));
   }
 
   async function clearBreaking() {
-    await fetch("/api/blog/breaking-news", { method: "DELETE" });
-    setBreaking(null);
+    if (await adminSave("/api/blog/breaking-news", { method: "DELETE" })) setBreaking(null);
   }
 
   return (

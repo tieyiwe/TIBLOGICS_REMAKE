@@ -1,12 +1,17 @@
+"use client";
+
 import Link from "next/link";
+import { useSession } from "next-auth/react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { decide } from "@/lib/admin/access-map";
 
 export type TabItem = { label: ReactNode; count?: number | null; href?: string; id?: string };
 
 /**
  * Underline tabs. Pass `href` items for route tabs, or `id` items plus
  * `onChange` for controlled tabs. `active` is the href or id of the current tab.
+ * A route tab this person's role cannot open is left out (the proxy refuses it anyway).
  */
 export function Tabs({
   items,
@@ -21,9 +26,16 @@ export function Tabs({
   className?: string;
   ariaLabel?: string;
 }) {
+  const { data: session } = useSession();
+  const viewer = {
+    isAdmin: session?.user?.isAdmin ?? false,
+    isOwner: session?.user?.isOwner ?? false,
+    permissions: (session?.user?.permissions as string[] | undefined) ?? [],
+  };
+  const visible = items.filter((t) => !t.href?.startsWith("/admin_pro") || decide(viewer, "page", t.href.split(/[?#]/)[0], "GET").ok);
   return (
     <nav aria-label={ariaLabel} className={cn("-mb-px flex gap-1 overflow-x-auto", className)}>
-      {items.map((t) => {
+      {visible.map((t) => {
         const key = t.href ?? t.id ?? String(t.label);
         const isActive = active === key;
         const cls = cn(

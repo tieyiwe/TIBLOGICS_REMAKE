@@ -1,5 +1,6 @@
 "use client";
 
+import { adminSave } from "@/lib/admin/save";
 import { useState, useEffect, useRef, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -157,41 +158,40 @@ export default function RexClient({
   }
 
   async function markRead(id: string) {
-    await fetch(`/api/admin/agents/messages/${id}`, {
+    const ok = await adminSave(`/api/admin/agents/messages/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ read: true }),
     });
-    setAgentMsgs((prev) => prev.filter((m) => m.id !== id));
+    if (ok) setAgentMsgs((prev) => prev.filter((m) => m.id !== id));
   }
 
   async function triage(leadId: string, status: LeadStatus) {
     setTriageId(leadId);
-    await fetch(`/api/admin/agents/leads/${leadId}`, {
+    const ok = await adminSave(`/api/admin/agents/leads/${leadId}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ status }),
     });
-    setLeads((prev) => prev.map((l) => (l.id === leadId ? { ...l, status } : l)));
+    if (ok) setLeads((prev) => prev.map((l) => (l.id === leadId ? { ...l, status } : l)));
     setTriageId(null);
   }
 
   async function saveNotes(leadId: string) {
     setSavingNotes(leadId);
     const notes = localNotes[leadId] ?? "";
-    await fetch(`/api/admin/agents/leads/${leadId}`, {
+    const ok = await adminSave(`/api/admin/agents/leads/${leadId}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ notes }),
     });
-    setLeads((prev) => prev.map((l) => (l.id === leadId ? { ...l, notes } : l)));
+    if (ok) setLeads((prev) => prev.map((l) => (l.id === leadId ? { ...l, notes } : l)));
     setSavingNotes(null);
   }
 
   async function deleteLead(leadId: string) {
     if (!confirm("Permanently delete this lead?")) return;
-    await fetch(`/api/admin/agents/leads/${leadId}`, { method: "DELETE" });
-    setLeads((prev) => prev.filter((l) => l.id !== leadId));
+    if (await adminSave(`/api/admin/agents/leads/${leadId}`, { method: "DELETE" })) setLeads((prev) => prev.filter((l) => l.id !== leadId));
   }
 
   function filteredLeads() {

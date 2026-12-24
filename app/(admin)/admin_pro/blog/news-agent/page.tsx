@@ -1,5 +1,6 @@
 "use client";
 
+import { adminSave } from "@/lib/admin/save";
 import { useState, useRef, useEffect } from "react";
 import { Send, Loader2, Bot, Zap, RefreshCw, FileText, ArrowLeft, Mail } from "lucide-react";
 import Link from "next/link";
@@ -84,8 +85,8 @@ export default function NewsAgentPage() {
           setActionFeedback("❌ Failed to set breaking news.");
         }
       } else if (action.type === "CLEAR_BREAKING_NEWS") {
-        await fetch("/api/blog/breaking-news", { method: "DELETE" });
-        setActionFeedback("✅ Breaking news cleared.");
+        const ok = await adminSave("/api/blog/breaking-news", { method: "DELETE" });
+        setActionFeedback(ok ? "✅ Breaking news cleared." : "❌ Failed to clear breaking news.");
       } else if (action.type === "DRAFT_NEWSLETTER") {
         const res = await fetch("/api/newsletter/campaigns", {
           method: "POST",

@@ -1,5 +1,6 @@
 "use client";
 
+import { adminSave } from "@/lib/admin/save";
 import Link from "next/link";
 import { Database, Sprout } from "lucide-react";
 import { Button, Notice, PageHeader, StatCard } from "@/components/admin/ui";
@@ -361,6 +362,9 @@ function ReviewPanel({ submission, onDone }: { submission: QueueRow; onDone: () 
       });
       const data = await res.json().catch(() => ({}));
       if (data.aiPrereviewMd) setPrereview(data.aiPrereviewMd);
+      else window.alert(`The review was not written again. ${data.error ?? "Please try again."}`);
+    } catch {
+      window.alert("The review was not written again. Check your connection.");
     } finally {
       setBusy(false);
     }
@@ -522,7 +526,7 @@ function CertificatesPanel({
   }
 
   async function toggleRevoke(id: string, revoked: boolean) {
-    await fetch(`/api/admin/learn/certificate/${id}`, {
+    await adminSave(`/api/admin/learn/certificate/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ revoked }),

@@ -71,6 +71,16 @@ export async function POST(req: Request) {
           })
       : undefined;
 
+    // The same profile sent again (a double click, a retry): the first one stands.
+    const email = str(body.email, 320);
+    if (email) {
+      const same = await prisma.prospect.findFirst({
+        where: { email, mainChallenge, createdAt: { gte: new Date(Date.now() - 24 * 60 * 60_000) } },
+        select: { id: true },
+      });
+      if (same) return NextResponse.json({ id: same.id }, { status: 200 });
+    }
+
     const prospect = await prisma.prospect.create({
       data: {
         name,
@@ -79,7 +89,7 @@ export async function POST(req: Request) {
         mainChallenge,
         budget: str(body.budget, 100) ?? "",
         suggestedSolutions: solutions,
-        email: str(body.email, 320),
+        email,
         phone: str(body.phone, 30),
         source: typeof body.source === "string" && SOURCES.has(body.source) ? (body.source as ProspectSource) : ProspectSource.TIBS_ADVISOR,
         conversationLog: log,

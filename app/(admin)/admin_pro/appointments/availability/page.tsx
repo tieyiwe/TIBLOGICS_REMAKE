@@ -1,4 +1,5 @@
 "use client";
+import { adminSave } from "@/lib/admin/save";
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { ChevronLeft, Plus, Trash2, Check, AlertCircle, Copy, Bell, Send } from "lucide-react";
@@ -181,8 +182,8 @@ export default function AvailabilityPage() {
   }
 
   async function unblockDate(id: string) {
-    await fetch("/api/appointments/blocked-dates", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) });
-    setBlocked((prev) => prev.filter((b) => b.id !== id));
+    const ok = await adminSave("/api/appointments/blocked-dates", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) });
+    if (ok) setBlocked((prev) => prev.filter((b) => b.id !== id));
   }
 
   const alertList = alertTo.split(/[\s,;]+/).map((x) => x.trim()).filter(Boolean);

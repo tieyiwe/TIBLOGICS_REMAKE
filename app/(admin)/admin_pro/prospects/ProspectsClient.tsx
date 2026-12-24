@@ -1,4 +1,5 @@
 "use client";
+import { adminSave } from "@/lib/admin/save";
 import { useState, useEffect, useCallback, useRef } from "react";
 import {
   LayoutGrid, List, Search, Archive, Trash2, ArchiveRestore,
@@ -113,12 +114,12 @@ function ProspectPanel({
     if (activityEntry) {
       payload.conversationLog = [activityEntry, ...activity].slice(0, 50);
     }
-    await fetch(`/api/admin/prospects/${prospect.id}`, {
+    const ok = await adminSave(`/api/admin/prospects/${prospect.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
-    onUpdate(prospect.id, { ...payload });
+    if (ok) onUpdate(prospect.id, { ...payload });
     setSaving(false);
   }
 
@@ -455,20 +456,19 @@ export default function ProspectsClient({
 
   async function patch(id: string, data: Partial<Prospect>) {
     setBusyId(id);
-    updateItem(id, data);
-    await fetch(`/api/admin/prospects/${id}`, {
+    const ok = await adminSave(`/api/admin/prospects/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
     });
+    if (ok) updateItem(id, data);
     setBusyId(null);
   }
 
   async function deleteProspect(id: string, name: string) {
     if (!confirm(`Permanently delete "${name}"? This cannot be undone.`)) return;
     setBusyId(id);
-    setItems(prev => prev.filter(p => p.id !== id));
-    await fetch(`/api/admin/prospects/${id}`, { method: "DELETE" });
+    if (await adminSave(`/api/admin/prospects/${id}`, { method: "DELETE" })) setItems(prev => prev.filter(p => p.id !== id));
     setBusyId(null);
   }
 
