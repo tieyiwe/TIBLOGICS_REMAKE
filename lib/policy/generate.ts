@@ -209,16 +209,16 @@ async function write(id: string, token?: string | null): Promise<WriteOutcome> {
       // Not the customer's fault and not a real attempt: back to "paid",
       // tried again after BUDGET_BACKOFF_MINUTES.
       console.warn("[policy] AI budget refused the kit; will retry", id);
-      await prisma.aiPolicy.update({
-        where: { id },
+      await prisma.aiPolicy.updateMany({
+        where: { id, status: "generating" }, // refunded meanwhile: it stays closed
         data: { status: "paid", error: BUDGET_NOTE, attempts: { decrement: 1 }, generationStartedAt: null, updatedAt: new Date() },
       });
       return "budget";
     }
     const message = err instanceof Error ? err.message : String(err);
     console.error("[policy] generation failed", id, message);
-    await prisma.aiPolicy.update({
-      where: { id },
+    await prisma.aiPolicy.updateMany({
+      where: { id, status: "generating" },
       data: { status: "failed", error: message.slice(0, 500), generationStartedAt: null, updatedAt: new Date() },
     });
     return "failed";
