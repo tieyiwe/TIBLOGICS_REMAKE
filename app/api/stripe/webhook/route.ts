@@ -8,7 +8,7 @@ import { TRACK_MONTHLY_PRODUCT } from "@/lib/learn/track-monthly";
 import { markTrackSubscriptionPastDue, upsertTrackSubscription } from "@/lib/learn/track-subscriptions";
 import { confirmEventRegistration } from "@/lib/events/confirm";
 import { handleChargeReversal } from "@/lib/payments/refunds";
-import { groupNotePrefix } from "@/lib/events/seat-pricing";
+import { groupNotePrefix, shareCharged } from "@/lib/events/seat-pricing";
 import { sendOrderConfirmationEmail, sendAdminOrderAlert, sendSalesAlertEmail } from "@/lib/resend";
 import { sendClientConfirmation, sendOwnerAlert } from "@/lib/booking/notify";
 import { recordScholarshipPayment } from "@/lib/learn/scholarship/service";
@@ -483,6 +483,15 @@ async function fulfillOneTimePurchases(session: Stripe.Checkout.Session) {
           .catch(() => [])
       ).map((p) => [p.id, p.stock]),
     );
+    // Two shoppers can pay for the last item at the same time (stock is
+    // checked before checkout): tell sales when more was sold than was left.
+    const short = items.filter((it) => { const s = stockById.get(it.productId); return s != null && s < it.quantity; });
+    if (short.length) {
+      await sendSalesAlertEmail(
+        `⚠️ Sold more than in stock: order ${order.orderNumber}`,
+        `<p>Order ${order.orderNumber} is paid, but ${short.length === 1 ? "one item was" : "some items were"} no longer in stock when the payment arrived.</p><ul>${short.map((it) => `<li>Product ${String(it.productId).replace(/[^A-Za-z0-9_-]/g, "")}: ${Number(it.quantity) || 0} bought, ${stockById.get(it.productId)} left</li>`).join("")}</ul><p>Restock, or offer a refund.</p>`,
+      ).catch((err) => console.error("[stripe/webhook] oversold alert", err instanceof Error ? err.message : err));
+    }
     await Promise.all(
       items.map((it) => {
         const stock = stockById.get(it.productId) ?? null;
