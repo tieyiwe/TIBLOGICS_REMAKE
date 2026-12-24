@@ -706,22 +706,14 @@ async function repairDeadStockCovers(): Promise<number> {
   }
 }
 
-// Delete AI-generated articles whose titles contain stale year references (2024, 2025).
-// They will be replaced by fresh 2026 content in the same refresh cycle.
-async function patchStaleArticles(): Promise<number> {
-  try {
-    const staleYearPattern = /\b(2024|2025)\b/;
-    const candidates = await prisma.blogPost.findMany({
-      where: { aiGenerated: true },
-      select: { id: true, title: true },
-    });
-    const stale = candidates.filter((p) => staleYearPattern.test(p.title));
-    if (stale.length === 0) return 0;
-    await prisma.blogPost.deleteMany({ where: { id: { in: stale.map((p) => p.id) } } });
-    return stale.length;
-  } catch {
-    return 0;
-  }
+// A headline that names an earlier year ("in 2025") may be the writer taking
+// an old year for the current one, or a true story about that year. The agent
+// cannot tell, so such an article is saved unpublished for staff to read.
+// (A clean-up pass used to DELETE every AI-written article whose title named
+// 2024 or 2025, on every run: true stories vanished with their links and
+// comments, and were written again from the same source on the next run.)
+function namesEarlierYear(title: string): boolean {
+  return [...title.matchAll(/\b(20\d{2})\b/g)].some((m) => Number(m[1]) < CURRENT_YEAR);
 }
 
 // Assign a real cover image to any published article that has none
@@ -1161,7 +1153,6 @@ export async function GET(req: NextRequest) {
     patchBrokenImages(),
     patchAllMissingCovers(),
     patchFeaturedRotation(),
-    patchStaleArticles(),
   ]);
 
   // The 48h cadence is a floor, not a ceiling. If something genuinely big has
@@ -1496,12 +1487,12 @@ export async function GET(req: NextRequest) {
             coverImage: cover.url,
             author: "Echelon by TIBLOGICS",
             readingTime: Math.ceil(generated.content.replace(/<[^>]*>/g, "").split(" ").length / 200),
-            featured: false, published: true, aiGenerated: true,
+            featured: false, published: !namesEarlierYear(headline), aiGenerated: true,
             sourceUrl: item.url,
             sourceTitle: item.category ? undefined : item.sourceLabel,
           },
         });
-        indexNowSoon(INDEXNOW_SECTIONS.article(slug));
+        if (!namesEarlierYear(headline)) indexNowSoon(INDEXNOW_SECTIONS.article(slug));
         postsAdded++;
         const newPost = { title: headline, excerpt: generated.excerpt, content: generated.content + tipsHtml };
       } catch (e) {
