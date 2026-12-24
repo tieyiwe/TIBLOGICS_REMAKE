@@ -578,6 +578,14 @@ async function fulfillOneTimePurchases(session: Stripe.Checkout.Session) {
         data: { status: "paid", stripeSessionId: session.id },
       });
     }
+    // Each seat records its share of what was charged (after any promotion),
+    // so the seats of a booking add up to the payment in finance.
+    if (typeof session.amount_total === "number") {
+      const rows = await prisma.eventRegistration.findMany({ where: { stripeSessionId: session.id }, select: { id: true, price: true }, orderBy: { createdAt: "asc" } });
+      const ordered = [...rows.filter((r) => r.id === registrationId), ...rows.filter((r) => r.id !== registrationId)];
+      const parts = shareCharged(session.amount_total, ordered.map((r) => r.price));
+      await Promise.all(ordered.map((r, i) => (parts[i] === r.price ? null : prisma.eventRegistration.update({ where: { id: r.id }, data: { price: parts[i] } }))));
+    }
     // Admin alert and the welcome email to every seat.
     await confirmEventRegistration(registrationId);
     // Two buyers can pay for the last seats at the same time (capacity is
