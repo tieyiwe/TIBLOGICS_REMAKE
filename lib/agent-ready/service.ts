@@ -517,7 +517,9 @@ export async function markPaid(session: Stripe.Checkout.Session): Promise<boolea
   const row = await prisma.agentReadyScan.findUnique({ where: { id } });
   if (!row) return false;
   if (n.count === 1) {
-    void deliverPurchase(row.id, buy);
+    const { sendOrRetry } = await import("@/lib/mail/retry");
+    void sendOrRetry(buy === "kit" ? "agent-kit" : "agent-report", row.id).catch(() => {}); // logged, and noted on the row
+  
   }
   return buy === "kit" ? row.tier === "kit" : row.tier !== "free";
 }
@@ -544,6 +546,14 @@ export async function deliverPurchase(id: string, buy: Buy): Promise<{ ok: boole
     await prisma.agentReadyScan.update({ where: { id }, data: { emailError: msg } }).catch(() => {});
     return { ok: false, error: msg };
   }
+}
+
+/** The purchase email while what was bought is still theirs; throws when it did not go out (lib/mail/retry.ts). */
+export async function sendPurchase(id: string, buy: Buy): Promise<void> {
+  const row = await prisma.agentReadyScan.findUnique({ where: { id }, select: { tier: true, email: true } });
+  if (!row?.email || row.tier === "free" || (buy === "kit" && row.tier !== "kit")) return;
+  const out = await deliverPurchase(id, buy);
+  if (!out.ok) throw new Error(out.error ?? "Not sent");
 }
 
 /** Staff give a report or the kit without payment (a client, a partner, a correction). */

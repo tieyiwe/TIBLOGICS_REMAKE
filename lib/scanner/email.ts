@@ -364,7 +364,7 @@ export async function sendFollowup(l: ScannerLead, stage: 1 | 2): Promise<boolea
 /** "Your full report is ready", with the PDF. Once per scan (only when an email is known). */
 export async function sendReportReadyEmail(id: string): Promise<void> {
   const l = await prisma.scannerLead.findUnique({ where: { id } });
-  if (!l?.email || !l.token) return;
+  if (!l?.email || !l.token || !l.unlockedAt) return;
   const locale = localeOf(l);
   const t = translatorFor(locale);
   const domain = l.domain ?? l.url;

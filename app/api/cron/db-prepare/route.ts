@@ -35,6 +35,7 @@ const STEPS: Array<[string, () => Promise<unknown>]> = [
   ["lib/calculator/plan", () => import("@/lib/calculator/plan").then((m) => m.ensureCalculatorTables())],
   ["lib/agent-ready/db", () => import("@/lib/agent-ready/db").then((m) => m.ensureAgentReadyTables())],
   ["lib/payments/delivery-copy", () => import("@/lib/payments/delivery-copy").then((m) => m.ensurePaidDeliveryTable())],
+  ["lib/mail/retry", () => import("@/lib/mail/retry").then((m) => m.ensureMailRetryTable())],
   ["lib/blueprint/db", () => import("@/lib/blueprint/db").then((m) => m.ensureBlueprintTables())],
   ["lib/answers/db", () => import("@/lib/answers/db").then((m) => m.ensureAnswersTables())],
   ["lib/receptionist/db", () => import("@/lib/receptionist/db").then((m) => m.ensureReceptionistTables())],
@@ -106,16 +107,22 @@ async function run(req: NextRequest) {
     }
   }
   const failed = results.filter((r) => !r.ok);
-  // The proof that matters before publishing: every table in
-  // prisma/schema.prisma exists in this database. One missing here is a table
-  // Replit would offer to DROP from production.
+  // The proof that matters before publishing: every table and column in
+  // prisma/schema.prisma exists in this database. One missing here is one
+  // Replit would offer to DROP from production, with its data.
   let missing: string[] = [];
   try {
-    const want = Prisma.dmmf.datamodel.models.map((m) => m.dbName ?? m.name);
     const have = new Set(
-      (await prisma.$queryRawUnsafe<Array<{ t: string }>>(`SELECT table_name AS t FROM information_schema.tables WHERE table_schema = current_schema()`)).map((r) => r.t),
+      (await prisma.$queryRawUnsafe<Array<{ c: string }>>(`SELECT table_name || '.' || column_name AS c FROM information_schema.columns WHERE table_schema = current_schema()`)).map((r) => r.c),
     );
-    missing = want.filter((t) => !have.has(t)).sort();
+    const tables = new Set([...have].map((c) => c.slice(0, c.indexOf("."))));
+    missing = Prisma.dmmf.datamodel.models
+      .flatMap((m) => {
+        const t = m.dbName ?? m.name;
+        if (!tables.has(t)) return [t];
+        return m.fields.filter((f) => f.kind !== "object").map((f) => `${t}.${f.dbName ?? f.name}`).filter((c) => !have.has(c));
+      })
+      .sort();
   } catch (err) {
     failed.push({ step: "verify tables", ok: false, error: err instanceof Error ? err.message.slice(0, 300) : String(err) });
   }

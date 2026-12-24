@@ -65,6 +65,8 @@ export interface DeliveryRecord {
 export async function recordDelivery(r: DeliveryRecord): Promise<void> {
   try {
     await ensurePaidDeliveryTable();
+    // One failed copy at most: a later try replaces it.
+    await prisma.paidDelivery.deleteMany({ where: { product: r.product, kind: r.kind, refId: r.refId, toEmail: r.to.slice(0, 254), status: "failed" } });
     await prisma.paidDelivery.create({
       data: {
         id: `pd${randomBytes(12).toString("hex")}`,

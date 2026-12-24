@@ -5,6 +5,7 @@ import prisma from "@/lib/prisma";
 import stripe from "@/lib/stripe";
 import { authOptions } from "@/lib/auth";
 import { secretEquals, escapeHtml } from "@/lib/require-admin";
+import { sendOrRetry } from "@/lib/mail/retry";
 import { mailTransport, MAIL_FROM } from "@/lib/resend";
 import { normEmail } from "@/lib/growth/outreach/normalize";
 import { resolveCheckoutDiscount } from "@/lib/promotions/service";
@@ -264,7 +265,7 @@ export async function markPlanPaid(session: Stripe.Checkout.Session): Promise<{ 
     email,
   );
   if (n === 1) {
-    sendPlanEmail(id).catch((err) => console.error("[calculator/plan] email", err instanceof Error ? err.message : err));
+    sendOrRetry("plan", id).catch((err) => console.error("[calculator/plan] email", err instanceof Error ? err.message : err));
   }
   const rows = await prisma.$queryRawUnsafe<Array<{ expiresAt: Date | null }>>(
     `SELECT "expiresAt" FROM "CalculatorPass" WHERE "id" = $1 AND "status" = 'paid' AND "stripeSessionId" = $2`,
@@ -287,9 +288,9 @@ export async function confirmReturn(sessionId: unknown): Promise<{ id: string; e
 }
 
 /** The confirmation email with the access link, once. */
-async function sendPlanEmail(id: string): Promise<void> {
+export async function sendPlanEmail(id: string): Promise<void> {
   const rows = await prisma.$queryRawUnsafe<Array<{ email: string | null; locale: string; expiresAt: Date | null; amountPaid: number; emailedAt: Date | null }>>(
-    `SELECT "email", "locale", "expiresAt", "amountPaid", "emailedAt" FROM "CalculatorPass" WHERE "id" = $1`,
+    `SELECT "email", "locale", "expiresAt", "amountPaid", "emailedAt" FROM "CalculatorPass" WHERE "id" = $1 AND "status" = 'paid'`,
     id,
   );
   const p = rows[0];

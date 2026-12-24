@@ -5,7 +5,8 @@ import { NextResponse } from "next/server";
 import { isPastSlot } from "@/lib/booking/past-slot";
 import { getT } from "@/lib/i18n/server";
 import prisma from "@/lib/prisma";
-import { sendClientConfirmation, sendOwnerAlert } from "@/lib/booking/notify";
+import { sendOwnerAlert } from "@/lib/booking/notify";
+import { sendOrRetry } from "@/lib/mail/retry";
 import { ensureBookingColumns } from "@/lib/booking/db";
 import { createMeeting } from "@/lib/meeting-providers";
 import { isValidEmail, requireAdmin, checkRateLimit } from "@/lib/require-admin";
@@ -334,7 +335,7 @@ export async function POST(req: Request) {
         // The client's confirmation (with "Will you attend?" and the calendar
         // invite) and the owner's alert, sent at once (lib/booking/notify.ts).
         Promise.allSettled([
-          sendClientConfirmation(appointment).catch((err) => console.error("[booking] client confirmation", err)),
+          sendOrRetry("booking", appointment.id).catch((err) => console.error("[booking] client confirmation", err)),
           sendOwnerAlert(appointment),
         ]),
         EMAIL_TIMEOUT_MS,

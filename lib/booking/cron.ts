@@ -40,7 +40,7 @@ export async function runBookingJobs(now = new Date()): Promise<BookingRun> {
     const claim = await prisma.appointment.updateMany({ where: { id: a.id, [field]: null, status: "CONFIRMED" }, data: { [field]: now } });
     if (claim.count !== 1) continue;
     try {
-      await sendReminder(a, kind);
+      await sendReminder(a, kind, now);
       if (kind === "1h") out.reminders1++;
       else out.reminders24++;
     } catch (err) {
