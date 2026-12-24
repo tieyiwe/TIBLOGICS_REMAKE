@@ -5,8 +5,13 @@ function h(v: string | null | undefined): string {
   return String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 }
 
+// A mail server that hangs is given up in seconds: the library's own limits
+// (2 minutes to connect, 10 minutes of silence) held up requests and jobs.
+const TIMEOUTS = { connectionTimeout: 15_000, greetingTimeout: 15_000, socketTimeout: 60_000 };
+
 function getTransport() {
   return nodemailer.createTransport({
+    ...TIMEOUTS,
     host: process.env.TITAN_SMTP_HOST ?? "smtp.titan.email",
     port: Number(process.env.TITAN_SMTP_PORT ?? 465),
     secure: Number(process.env.TITAN_SMTP_PORT ?? 465) === 465,
@@ -212,7 +217,7 @@ function getArfaTransport() {
   const host = process.env.TITAN_SMTP_HOST ?? "smtp.titan.email";
   const port = Number(process.env.TITAN_SMTP_PORT ?? 465);
   console.log(`[ARFA-SMTP] host=${host} port=${port} user=${user} pass=${pass ? "set" : "MISSING — set ARFA_SMTP_PASS"}`);
-  return nodemailer.createTransport({ host, port, secure: port === 465, auth: { user, pass } });
+  return nodemailer.createTransport({ ...TIMEOUTS, host, port, secure: port === 465, auth: { user, pass } });
 }
 
 export async function sendEventRegistrationConfirmation(reg: {
@@ -400,7 +405,7 @@ function scholarshipConn() {
   const host = process.env.TITAN_SMTP_HOST ?? "smtp.titan.email";
   const port = Number(process.env.TITAN_SMTP_PORT ?? 465);
   const transport = own
-    ? nodemailer.createTransport({ host, port, secure: port === 465, auth: { user: SCHOLARSHIP_ADDRESS, pass } })
+    ? nodemailer.createTransport({ ...TIMEOUTS, host, port, secure: port === 465, auth: { user: SCHOLARSHIP_ADDRESS, pass } })
     : getArfaTransport();
   return {
     transport,
