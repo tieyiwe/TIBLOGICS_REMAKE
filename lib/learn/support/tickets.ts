@@ -215,6 +215,10 @@ async function alertIfDue(ticketId: string): Promise<boolean> {
     messages: msgs.map((m) => ({ body: m.body, at: m.createdAt })),
     context: tk.context,
     studentId: tk.studentId,
+  }).catch(async (err) => {
+    // Not sent: due again, with the same messages, at the next flush.
+    await prisma.$executeRaw`UPDATE "SupportTicket" SET "notifiedAt" = ${tk.prev}, "notifyPending" = true, "pendingSince" = COALESCE("pendingSince", now()) WHERE "id" = ${tk.id}`;
+    throw err;
   });
   return true;
 }

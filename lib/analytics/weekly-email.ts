@@ -108,6 +108,7 @@ export async function buildWeeklyEmail(): Promise<{ subject: string; html: strin
  * 8:00 owner time; `force` sends now (cron ?weekly=force, for a test).
  */
 export async function maybeSendWeeklyEmail(opts: { force?: boolean } = {}): Promise<"sent" | "off" | "not-due" | "already" | "failed"> {
+  let release: (() => Promise<unknown>) | null = null;
   try {
     if (!(await weeklyEmailEnabled())) return "off";
     const clock = ownerClock();
@@ -120,6 +121,7 @@ export async function maybeSendWeeklyEmail(opts: { force?: boolean } = {}): Prom
         ? await prisma.adminSettings.updateMany({ where: { key: SENT_KEY, value: prev.value }, data: { value: clock.week } })
         : await prisma.adminSettings.create({ data: { key: SENT_KEY, value: clock.week } }).then(() => ({ count: 1 })).catch(() => ({ count: 0 }));
       if (claimed.count !== 1) return "already";
+      release = () => prisma.adminSettings.updateMany({ where: { key: SENT_KEY, value: clock.week }, data: { value: prev?.value ?? "" } });
     }
     const mail = await buildWeeklyEmail();
     const { default: mailer } = await import("@/lib/resend");
@@ -127,6 +129,8 @@ export async function maybeSendWeeklyEmail(opts: { force?: boolean } = {}): Prom
     return "sent";
   } catch (err) {
     console.error("[analytics/weekly-email]", err instanceof Error ? err.message : err);
+    // Not sent: the next hourly run (still Monday) tries again.
+    await release?.().catch(() => {});
     return "failed";
   }
 }
