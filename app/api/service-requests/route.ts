@@ -1,7 +1,12 @@
+import { jsonObject } from "@/lib/http/body";
+import { clientIp } from "@/lib/client-ip";
 import { NextRequest, NextResponse } from "next/server";
+import { getT } from "@/lib/i18n/server";
 import prisma from "@/lib/prisma";
 import resend from "@/lib/resend";
-import { requireAdmin, isValidEmail, escapeHtml } from "@/lib/require-admin";
+import { listLimit } from "@/lib/admin/list-limit";
+import { requireAdmin, isValidEmail, escapeHtml, checkRateLimit } from "@/lib/require-admin";
+import { recordTouch } from "@/lib/analytics/touch";
 
 // GET is admin-only — POST is public (client submits request)
 export async function GET(req: NextRequest) {
@@ -10,7 +15,9 @@ export async function GET(req: NextRequest) {
 
   const { searchParams } = new URL(req.url);
   const status = searchParams.get("status");
-  const limit = Math.min(parseInt(searchParams.get("limit") ?? "50"), 200);
+  // parseInt("abc") is NaN, and a NaN take made Prisma throw, which the catch
+  // below turned into an empty list. listLimit falls back instead.
+  const limit = listLimit(req.url, { def: 50, max: 200 });
   try {
     const where: Record<string, unknown> = {};
     if (status && status !== "ALL") where.status = status;
@@ -22,25 +29,34 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  const t = await getT();
+  // Public, and every accepted request emails a confirmation to an address
+  // the caller chooses. Without a cap that is a way to send mail from this
+  // domain to anyone. Same shape as the booking form's limits.
+  const ip = clientIp(req.headers);
+  if (!(await checkRateLimit(`service-request:${ip}`, ip === "unknown" ? 50 : 5, 60 * 60_000))) {
+    return NextResponse.json({ error: t("pages.api.tooManyLater") }, { status: 429 });
+  }
+
   try {
-    const body = await req.json();
+    const body = await jsonObject(req);
     const { firstName, lastName, email, phone, company, service, description, budget, timeline, tiboAssisted, aiSummary } = body;
 
     // Validate required fields
     if (!firstName || typeof firstName !== "string" || firstName.length > 100) {
-      return NextResponse.json({ error: "Invalid first name" }, { status: 400 });
+      return NextResponse.json({ error: t("pages.api.invalidFirstName") }, { status: 400 });
     }
     if (!lastName || typeof lastName !== "string" || lastName.length > 100) {
-      return NextResponse.json({ error: "Invalid last name" }, { status: 400 });
+      return NextResponse.json({ error: t("pages.api.invalidLastName") }, { status: 400 });
     }
     if (!isValidEmail(email)) {
-      return NextResponse.json({ error: "Invalid email address" }, { status: 400 });
+      return NextResponse.json({ error: t("pages.api.invalidEmail") }, { status: 400 });
     }
     if (!service || typeof service !== "string" || service.length > 200) {
-      return NextResponse.json({ error: "Invalid service" }, { status: 400 });
+      return NextResponse.json({ error: t("pages.api.invalidService") }, { status: 400 });
     }
     if (!description || typeof description !== "string" || description.length > 5000) {
-      return NextResponse.json({ error: "Description required (max 5000 chars)" }, { status: 400 });
+      return NextResponse.json({ error: t("pages.api.descriptionRequired") }, { status: 400 });
     }
 
     const request = await prisma.serviceRequest.create({
@@ -59,21 +75,40 @@ export async function POST(req: NextRequest) {
         status: "NEW",
       },
     });
+    // Analytics: where this lead came from (first and last touch). Never throws.
+    await recordTouch({ kind: "service_request", refId: request.id, headers: req.headers });
 
-    await sendClientConfirmation({ firstName: request.firstName, lastName: request.lastName, email: request.email, service: request.service, description: request.description });
-    await sendTeamNotification({ firstName: request.firstName, lastName: request.lastName, email: request.email, phone: request.phone ?? undefined, company: request.company ?? undefined, service: request.service, description: request.description, budget: request.budget ?? undefined, timeline: request.timeline ?? undefined, tiboAssisted: request.tiboAssisted });
+    // The request is saved; the emails are best-effort. They used to be
+    // awaited in sequence, so a mail-provider error returned a 500 for a
+    // request that had in fact been saved, and the visitor would submit it
+    // again. Settled together, never allowed to fail the response, and
+    // The visitor's own confirmation goes once a day per address at most, so
+    // the form can't be used to mail other people repeatedly.
+    const mayConfirm = await checkRateLimit(`service-request-to:${String(request.email).toLowerCase()}`, 2, 86_400_000);
+    // capped at 5 seconds so a slow mail provider cannot leave the visitor on
+    // a spinner (the booking form has the same cap). Sending carries on in
+    // the background; this is a long-lived server, not a frozen function.
+    await Promise.race([
+      new Promise((resolve) => setTimeout(resolve, 5000)),
+      Promise.allSettled([
+      mayConfirm ? sendClientConfirmation({ firstName: request.firstName, lastName: request.lastName, email: request.email, service: request.service, description: request.description }) : Promise.resolve(),
+      sendTeamNotification({ firstName: request.firstName, lastName: request.lastName, email: request.email, phone: request.phone ?? undefined, company: request.company ?? undefined, service: request.service, description: request.description, budget: request.budget ?? undefined, timeline: request.timeline ?? undefined, tiboAssisted: request.tiboAssisted }),
+      ]),
+    ]);
 
-    return NextResponse.json({ request }, { status: 201 });
+    // Only what the form needs; the full row was echoed back before.
+    return NextResponse.json({ id: request.id, ok: true }, { status: 201 });
   } catch (err) {
     console.error("Service request error:", err);
-    return NextResponse.json({ error: "Failed to submit request" }, { status: 500 });
+    return NextResponse.json({ error: t("pages.api.failedRequest") }, { status: 500 });
   }
 }
 
 async function sendClientConfirmation(data: { firstName: string; lastName: string; email: string; service: string; description: string }) {
   const safeFirst = escapeHtml(data.firstName);
   const safeService = escapeHtml(data.service);
-  const safeDesc = escapeHtml(data.description.slice(0, 500));
+  // The visitor's own text is not echoed back: the form can be filled in
+  // with anyone's address, and the confirmation must carry only our words.
   await resend.emails.send({
     from: process.env.FROM_EMAIL ?? "hello@tiblogics.com",
     to: data.email,
@@ -87,11 +122,10 @@ async function sendClientConfirmation(data: { firstName: string; lastName: strin
     </div>
     <div style="padding:40px 32px;">
       <h2 style="color:#0D1B2A;font-size:22px;margin:0 0 8px;">Hey ${safeFirst}! We got it 👋</h2>
-      <p style="color:#3A4A5C;font-size:15px;line-height:1.7;margin:0 0 24px;">Your project details have been received. We'll be in touch within <strong>1–2 business days</strong> with next steps.</p>
+      <p style="color:#3A4A5C;font-size:15px;line-height:1.7;margin:0 0 24px;">Your project details have been received. We'll be in touch within <strong>one business day</strong> with next steps.</p>
       <div style="background:#F4F7FB;border-radius:12px;padding:20px 24px;margin-bottom:28px;border-left:4px solid #F47C20;">
         <p style="margin:0 0 8px;font-size:13px;color:#7A8FA6;text-transform:uppercase;letter-spacing:0.5px;font-weight:600;">Your Request Summary</p>
-        <p style="margin:0 0 6px;font-size:15px;color:#0D1B2A;"><strong>Service:</strong> ${safeService}</p>
-        <p style="margin:0;font-size:14px;color:#3A4A5C;line-height:1.6;">${safeDesc}</p>
+        <p style="margin:0;font-size:14px;color:#3A4A5C;line-height:1.6;">${safeService ? `Service: ${safeService}` : ""}</p>
       </div>
     </div>
     <div style="background:#F4F7FB;padding:20px 32px;text-align:center;">
@@ -120,7 +154,7 @@ async function sendTeamNotification(data: { firstName: string; lastName: string;
         ${data.tiboAssisted ? `<p><strong>Tibo Assisted:</strong> Yes ✨</p>` : ""}
         <p><strong>Description:</strong></p><p style="color:#3A4A5C;">${escapeHtml(data.description)}</p>
       </div>
-      <p><a href="${process.env.NEXT_PUBLIC_APP_URL ?? "https://tiblogics.com"}/admin/service-requests" style="color:#F47C20;">View in Admin →</a></p>
+      <p><a href="${process.env.NEXT_PUBLIC_APP_URL ?? "https://tiblogics.com"}/admin_pro/service-requests" style="color:#F47C20;">View in Admin →</a></p>
     </div>`,
   }).catch(() => {});
 }

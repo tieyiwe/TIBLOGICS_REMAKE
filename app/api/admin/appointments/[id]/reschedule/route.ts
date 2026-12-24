@@ -1,22 +1,31 @@
+import { jsonObject } from "@/lib/http/body";
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import resend from "@/lib/resend";
-import { escapeHtml } from "@/lib/require-admin";
+import { requireAdmin, escapeHtml } from "@/lib/require-admin";
 
 export async function POST(
   req: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const session = await getServerSession(authOptions);
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  // Staff only. A bare session check passed here for TIBLOGICS Learn students
+  // too, since learners share this NextAuth instance — requireAdmin rejects them.
+  const unauth = await requireAdmin();
+  if (unauth) return unauth;
 
   const { id } = await params;
-  const { suggestedDate, suggestedTimeSlot, message } = await req.json();
+  const { suggestedDate, suggestedTimeSlot, message } = await jsonObject(req);
 
-  if (!suggestedDate || !suggestedTimeSlot) {
-    return NextResponse.json({ error: "suggestedDate and suggestedTimeSlot are required" }, { status: 400 });
+  // All three land in an email and in appointment.notes, which the admin UI
+  // parses as JSON elsewhere — so bound the types and lengths here.
+  if (typeof suggestedDate !== "string" || !suggestedDate || suggestedDate.length > 100) {
+    return NextResponse.json({ error: "suggestedDate is required" }, { status: 400 });
+  }
+  if (typeof suggestedTimeSlot !== "string" || !suggestedTimeSlot || suggestedTimeSlot.length > 100) {
+    return NextResponse.json({ error: "suggestedTimeSlot is required" }, { status: 400 });
+  }
+  if (message !== undefined && message !== null && (typeof message !== "string" || message.length > 2000)) {
+    return NextResponse.json({ error: "message must be under 2000 characters" }, { status: 400 });
   }
 
   const appt = await prisma.appointment.findUnique({ where: { id } });
@@ -24,23 +33,28 @@ export async function POST(
 
   const note = `[Reschedule suggested] New time: ${suggestedDate} at ${suggestedTimeSlot}${message ? ` — "${message}"` : ""}`;
 
+  // The email is the point: a failure is said, and nothing is noted as sent.
+  try {
+    await sendRescheduleEmail({
+      firstName: appt.firstName,
+      lastName: appt.lastName,
+      email: appt.email,
+      serviceType: appt.serviceType,
+      serviceDuration: appt.serviceDuration,
+      originalDate: appt.date.toISOString(),
+      originalTimeSlot: appt.timeSlot,
+      timezone: appt.timezone,
+      suggestedDate,
+      suggestedTimeSlot,
+      message: message ?? null,
+    });
+  } catch (err) {
+    console.error("[reschedule email]", err instanceof Error ? err.message : err);
+    return NextResponse.json({ error: "The email could not be sent. Nothing was changed." }, { status: 502 });
+  }
   await prisma.appointment.update({
     where: { id },
     data: { notes: note },
-  });
-
-  await sendRescheduleEmail({
-    firstName: appt.firstName,
-    lastName: appt.lastName,
-    email: appt.email,
-    serviceType: appt.serviceType,
-    serviceDuration: appt.serviceDuration,
-    originalDate: appt.date.toISOString(),
-    originalTimeSlot: appt.timeSlot,
-    timezone: appt.timezone,
-    suggestedDate,
-    suggestedTimeSlot,
-    message: message ?? null,
   });
 
   return NextResponse.json({ success: true });
@@ -74,6 +88,11 @@ async function sendRescheduleEmail(data: {
 
   const safeFirst = escapeHtml(data.firstName);
   const safeMsg = data.message ? escapeHtml(data.message) : null;
+  // Also from the public booking form, so escaped alongside the rest.
+  const safeDuration = escapeHtml(data.serviceDuration);
+  const safeTimezone = escapeHtml(data.timezone);
+  const safeOrigSlot = escapeHtml(data.originalTimeSlot);
+  const safeNewSlot = escapeHtml(data.suggestedTimeSlot);
 
   await resend.emails.send({
     from: process.env.FROM_EMAIL ?? "hello@tiblogics.com",
@@ -99,9 +118,9 @@ async function sendRescheduleEmail(data: {
       <div style="background:#FEF0E3;border-radius:14px;padding:20px 24px;margin-bottom:16px;border-left:4px solid #F47C20;">
         <p style="margin:0 0 10px;font-size:11px;color:#F47C20;text-transform:uppercase;letter-spacing:1px;font-weight:700;">Original Time</p>
         <table style="width:100%;border-collapse:collapse;">
-          <tr><td style="padding:4px 0;color:#7A8FA6;font-size:13px;width:90px;">Service</td><td style="padding:4px 0;color:#0D1B2A;font-size:13px;font-weight:600;">${serviceLabel} (${data.serviceDuration})</td></tr>
+          <tr><td style="padding:4px 0;color:#7A8FA6;font-size:13px;width:90px;">Service</td><td style="padding:4px 0;color:#0D1B2A;font-size:13px;font-weight:600;">${serviceLabel} (${safeDuration})</td></tr>
           <tr><td style="padding:4px 0;color:#7A8FA6;font-size:13px;">Date</td><td style="padding:4px 0;color:#9B7451;font-size:13px;font-weight:600;text-decoration:line-through;">${origDateLabel}</td></tr>
-          <tr><td style="padding:4px 0;color:#7A8FA6;font-size:13px;">Time</td><td style="padding:4px 0;color:#9B7451;font-size:13px;font-weight:600;text-decoration:line-through;">${data.originalTimeSlot} (${data.timezone})</td></tr>
+          <tr><td style="padding:4px 0;color:#7A8FA6;font-size:13px;">Time</td><td style="padding:4px 0;color:#9B7451;font-size:13px;font-weight:600;text-decoration:line-through;">${safeOrigSlot} (${safeTimezone})</td></tr>
         </table>
       </div>
 
@@ -109,9 +128,9 @@ async function sendRescheduleEmail(data: {
       <div style="background:#EBF5FF;border-radius:14px;padding:20px 24px;margin-bottom:24px;border-left:4px solid #2251A3;">
         <p style="margin:0 0 10px;font-size:11px;color:#2251A3;text-transform:uppercase;letter-spacing:1px;font-weight:700;">✅ Suggested New Time</p>
         <table style="width:100%;border-collapse:collapse;">
-          <tr><td style="padding:4px 0;color:#7A8FA6;font-size:13px;width:90px;">Service</td><td style="padding:4px 0;color:#0D1B2A;font-size:13px;font-weight:600;">${serviceLabel} (${data.serviceDuration})</td></tr>
+          <tr><td style="padding:4px 0;color:#7A8FA6;font-size:13px;width:90px;">Service</td><td style="padding:4px 0;color:#0D1B2A;font-size:13px;font-weight:600;">${serviceLabel} (${safeDuration})</td></tr>
           <tr><td style="padding:4px 0;color:#7A8FA6;font-size:13px;">Date</td><td style="padding:4px 0;color:#0D1B2A;font-size:13px;font-weight:700;">${newDateLabel}</td></tr>
-          <tr><td style="padding:4px 0;color:#7A8FA6;font-size:13px;">Time</td><td style="padding:4px 0;color:#0D1B2A;font-size:13px;font-weight:700;">${data.suggestedTimeSlot} (${data.timezone})</td></tr>
+          <tr><td style="padding:4px 0;color:#7A8FA6;font-size:13px;">Time</td><td style="padding:4px 0;color:#0D1B2A;font-size:13px;font-weight:700;">${safeNewSlot} (${safeTimezone})</td></tr>
         </table>
       </div>
 
@@ -136,5 +155,5 @@ async function sendRescheduleEmail(data: {
     </div>
   </div>
 </body></html>`,
-  }).catch((e: unknown) => console.error("[reschedule email]", e));
+  });
 }

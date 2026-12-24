@@ -1,7 +1,7 @@
+import { jsonObject } from "@/lib/http/body";
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { requireAdmin } from "@/lib/require-admin";
 import {
   getMeetingProviderStatus,
   testZoomCredentials,
@@ -10,8 +10,10 @@ import {
 
 /** GET — returns which providers are fully configured (no secrets exposed) */
 export async function GET() {
-  const session = await getServerSession(authOptions);
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  // Staff only. A bare session check passed here for TIBLOGICS Learn students
+  // too, since learners share this NextAuth instance — requireAdmin rejects them.
+  const unauth = await requireAdmin();
+  if (unauth) return unauth;
 
   const status = await getMeetingProviderStatus();
   return NextResponse.json(status);
@@ -19,10 +21,10 @@ export async function GET() {
 
 /** POST — save credentials and optionally test the connection */
 export async function POST(req: Request) {
-  const session = await getServerSession(authOptions);
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const unauth = await requireAdmin();
+  if (unauth) return unauth;
 
-  const body = await req.json() as {
+  const body = await jsonObject(req) as {
     provider: "zoom" | "google";
     test?: boolean;
     zoom?: { accountId: string; clientId: string; clientSecret: string };
@@ -67,11 +69,12 @@ export async function POST(req: Request) {
 
 /** DELETE — remove all credentials for a provider */
 export async function DELETE(req: Request) {
-  const session = await getServerSession(authOptions);
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const unauth = await requireAdmin();
+  if (unauth) return unauth;
 
-  const { provider } = await req.json() as { provider: "zoom" | "google" };
+  const { provider } = await jsonObject(req) as { provider: "zoom" | "google" };
 
+  if (provider !== "zoom" && provider !== "google") return NextResponse.json({ error: "Invalid request" }, { status: 400 });
   const keys =
     provider === "zoom"
       ? ["zoom_account_id", "zoom_client_id", "zoom_client_secret"]

@@ -1,8 +1,13 @@
+import { jsonObject } from "@/lib/http/body";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { requirePermission } from "@/lib/require-admin";
 
 export async function POST(req: NextRequest) {
-  const { leadIds } = await req.json();
+  const unauth = await requirePermission("agents");
+  if (unauth) return unauth;
+
+  const { leadIds } = await jsonObject(req);
   if (!Array.isArray(leadIds) || leadIds.length === 0) {
     return NextResponse.json({ error: "No leads provided" }, { status: 400 });
   }

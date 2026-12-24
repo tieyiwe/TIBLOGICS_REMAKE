@@ -1,7 +1,14 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { requireAdmin } from "@/lib/require-admin";
 
-export async function GET() {
+// POST, staff only. This was a public GET that deletes articles: anyone could
+// trigger it, and so could anything that merely fetches a URL (a crawler, a
+// link preview, a browser prefetch). A destructive action must never be a GET.
+export async function POST() {
+  const unauth = await requireAdmin();
+  if (unauth) return unauth;
+
   try {
     // Find all posts grouped by normalised title (lowercase, stripped punctuation)
     const allPosts = await prisma.blogPost.findMany({
@@ -13,7 +20,8 @@ export async function GET() {
     const toDelete: string[] = [];
 
     for (const post of allPosts) {
-      const key = post.title.toLowerCase().replace(/[^a-z0-9\s]/g, "").trim().replace(/\s+/g, " ").slice(0, 60);
+      const key = post.title.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, "").trim().replace(/\s+/g, " ");
+      if (!key) continue; // nothing to compare
       const existing = seen.get(key);
       if (!existing) {
         seen.set(key, { id: post.id, contentLen: post.content.length, aiGenerated: post.aiGenerated });
@@ -26,6 +34,9 @@ export async function GET() {
         } else if (post.aiGenerated && !existing.aiGenerated) {
           // New post is AI, existing is manual — delete new
           toDelete.push(post.id);
+        } else if (!post.aiGenerated) {
+          // Two articles someone wrote: which one goes is theirs to decide.
+          continue;
         } else {
           // Both same type — keep the one with more content
           if (post.content.length > existing.contentLen) {

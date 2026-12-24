@@ -1,3 +1,4 @@
+import { SEAT_STATUSES } from "@/lib/events/statuses";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
@@ -19,19 +20,33 @@ export async function GET(req: NextRequest) {
 
     const where: Record<string, unknown> = {
       published: true,
-      OR: [{ date: null }, { date: { gte: now } }],
+      // A multi-week cohort stays listed until its last session (registration
+      // stays open until endDate too).
+      OR: [{ date: null }, { date: { gte: now } }, { endDate: { gte: now } }],
     };
     if (type && type !== "all") where.type = type.toUpperCase();
     if (featured === "true") where.featured = true;
 
-    const events = await prisma.event.findMany({
-      where,
-      orderBy: [{ featured: "desc" }, { date: "asc" }],
-    });
+    const [events, paidCounts] = await Promise.all([
+      prisma.event.findMany({
+        where,
+        orderBy: [{ featured: "desc" }, { date: "asc" }],
+      }),
+      prisma.eventRegistration.groupBy({
+        by: ["eventSlug"],
+        where: { status: { in: SEAT_STATUSES } },
+        _count: { id: true },
+      }).catch(() => [] as { eventSlug: string; _count: { id: number } }[]),
+    ]);
 
-    const withCovers = events.map((e) => ({
+    const paidBySlug = Object.fromEntries(paidCounts.map(r => [r.eventSlug, r._count.id]));
+
+    // The meeting link is for people who booked: it is emailed to them and
+    // never leaves in this public list.
+    const withCovers = events.map(({ zoomLink: _private, ...e }) => ({
       ...e,
       coverImage: e.coverImage || TYPE_COVER[e.type] || TYPE_COVER.EVENT,
+      spotsLeft: e.spots != null ? Math.max(0, e.spots - (paidBySlug[e.slug] ?? 0)) : null,
     }));
 
     return NextResponse.json({ events: withCovers });
