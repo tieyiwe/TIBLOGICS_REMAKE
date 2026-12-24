@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import prisma from "@/lib/prisma";
-import { getStudent, hasTrackAccess } from "@/lib/learn/session";
+import { hasTrackAccess, requireMemberPage } from "@/lib/learn/session";
 import { getLocale, getT } from "@/lib/i18n/server";
 import { trackTexts } from "@/lib/learn/community/text";
 import DiscussionSection from "@/components/learn/community/DiscussionSection";
@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
 // recent and unanswered views.
 export default async function TrackCommunity({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const student = await getStudent();
+  const student = await requireMemberPage();
   if (!student) redirect("/learn/login");
   const track = await prisma.learnTrack.findUnique({ where: { slug }, select: { id: true, slug: true, title: true, accentColor: true } }).catch(() => null);
   if (!track) notFound();

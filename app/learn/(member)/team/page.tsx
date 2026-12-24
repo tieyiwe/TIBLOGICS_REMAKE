@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
-import { getStudent } from "@/lib/learn/session";
+import { requireOpenPage } from "@/lib/learn/session";
 import { getLocale, getT } from "@/lib/i18n/server";
 import { getMembership } from "@/lib/learn/team/access";
 import { isManagerRole } from "@/lib/learn/team/config";
@@ -29,7 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
 // plan, who manages them, what is shared, the opt-in team board and a way to
 // leave. All data is for the viewer's own seat's team, resolved on the server.
 export default async function TeamPage({ searchParams }: { searchParams: Promise<{ welcome?: string; tab?: string }> }) {
-  const student = await getStudent();
+  const student = await requireOpenPage();
   if (!student) redirect("/learn/login");
   const [m, t, locale, sp] = await Promise.all([getMembership(student.id), getT(), getLocale(), searchParams]);
 

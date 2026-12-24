@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import prisma from "@/lib/prisma";
-import { getStudent, hasTrackAccess } from "@/lib/learn/session";
+import { hasTrackAccess, requireOpenPage } from "@/lib/learn/session";
 import { getLocale, getT } from "@/lib/i18n/server";
 import { loadTrackSources, localizedTrack, trackText } from "@/lib/i18n/sources/learn";
 import { diagnosticStatus } from "@/lib/learn/mastery/diagnostic";
@@ -19,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 // "Find your starting point": the track's placement diagnostic.
 export default async function DiagnosticPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const student = await getStudent();
+  const student = await requireOpenPage();
   if (!student) redirect("/learn/login");
 
   const track = await prisma.learnTrack

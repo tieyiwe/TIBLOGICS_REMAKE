@@ -400,6 +400,20 @@ export async function requireMemberPage(): Promise<StudentSession> {
   return student;
 }
 
+/**
+ * Page guard for the member pages a learner without a plan may open (free
+ * lessons, track pages, team): the page checks the track or the team itself.
+ * A child waiting for the parent, or turned off by the parent, may not.
+ */
+export async function requireOpenPage(): Promise<StudentSession> {
+  const student = await getStudent();
+  if (!student) redirect("/learn/login");
+  if (student.mustChangePassword) redirect("/learn/change-password");
+  const access = await getAccess(student.id);
+  if (!access.any && access.youthGate) redirect("/learn/youth");
+  return student;
+}
+
 /** API guard — returns a NextResponse to short-circuit, or null to proceed. */
 export async function requireStudent(): Promise<
   { error: NextResponse; student: null } | { error: null; student: StudentSession }

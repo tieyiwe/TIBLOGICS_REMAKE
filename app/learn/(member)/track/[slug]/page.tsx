@@ -2,7 +2,7 @@ import Link from "next/link";
 import { maybeIssueCertificate } from "@/lib/learn/certificates";
 import { notFound, redirect } from "next/navigation";
 import prisma from "@/lib/prisma";
-import { canAccessTrack, getAccess, getStudent } from "@/lib/learn/session";
+import { canAccessTrack, getAccess, requireOpenPage } from "@/lib/learn/session";
 import { enforceYouthGate } from "@/lib/learn/youth-gate";
 import TrackPaywall from "@/components/learn/TrackPaywall";
 import { trackPriceCents } from "@/lib/learn/pricing";
@@ -51,7 +51,7 @@ export default async function TrackHome({
   const { slug } = await params;
   // ?welcome=1: just paid (app/api/learn/checkout/confirm): "You're in".
   const welcome = (await searchParams).welcome === "1";
-  const student = await getStudent();
+  const student = await requireOpenPage();
   if (!student) redirect("/learn/login");
 
   // The track, its sources (for translations), the owner check and access

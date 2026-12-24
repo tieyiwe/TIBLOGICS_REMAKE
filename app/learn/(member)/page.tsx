@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import prisma from "@/lib/prisma";
-import { canAccessTrack, getAccess, getStudent } from "@/lib/learn/session";
+import { canAccessTrack, getAccess, requireMemberPage } from "@/lib/learn/session";
 import { trackPrices } from "@/lib/learn/catalog";
 import { fmtPrice } from "@/lib/learn/format";
 import { getAllTrackProgress } from "@/lib/learn/progress";
@@ -42,7 +42,7 @@ export const dynamic = "force-dynamic";
 export default async function LearnDashboard({ searchParams }: { searchParams: Promise<{ welcome?: string }> }) {
   // ?welcome=1: just paid (app/api/learn/checkout/confirm): "You're in".
   const welcome = (await searchParams).welcome === "1";
-  const student = await getStudent();
+  const student = await requireMemberPage();
   if (!student) redirect("/learn/login");
 
   // Gamification reads are independent of everything else here and of each

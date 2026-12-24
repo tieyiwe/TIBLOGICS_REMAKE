@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { accessibleTrackIds, getStudent } from "@/lib/learn/session";
+import { accessibleTrackIds, requireMemberPage } from "@/lib/learn/session";
 import { getT } from "@/lib/i18n/server";
 import { MIN_FOR_COMPLETE, reviewStatus, type ReviewStatus } from "@/lib/learn/method/review";
 import DailyReview from "@/components/learn/method/DailyReview";
@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ReviewPage({ searchParams }: { searchParams: Promise<{ module?: string }> }) {
-  const student = await getStudent();
+  const student = await requireMemberPage();
   if (!student) redirect("/learn/login");
   const t = await getT();
   // The status only sets the start screen; the session itself is loaded by

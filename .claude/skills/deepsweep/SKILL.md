@@ -36,7 +36,7 @@ node scripts/sweep/crawl.mjs <visitor|learner|owner> <en|fr> <1440|390>
 node --import ./scripts/sweep/ts-hooks.mjs scripts/sweep/hostile-pages.mjs
 ```
 
-Quick checks that also run on every push: `private-links.mjs` and `payment-guards.mjs`.
+Quick checks that also run on every push: `private-links.mjs`, `payment-guards.mjs` and `member-pages.mjs`.
 
 Accounts and options are described at the top of `scripts/sweep/lib.mjs`. Use a throwaway Postgres and stand-ins for Stripe, email and Claude. Empty the `RateLimit` table between runs. Run independent parts at the same time.
 
@@ -167,7 +167,7 @@ Never write that the platform is free of bugs. Write what was checked, how, and 
 
 ## Lessons learned
 
-- **A guard that lives only in a layout:** in-app navigation skips the layout. Each member page calls `requireMemberPage()`.
+- **A guard that lives only in a layout:** in-app navigation skips the layout. Each member page calls `requireMemberPage()` or `requireOpenPage()`. When a lesson is fixed on some pages, list the ones left out and test those too.
 - **Stripe keeps `paid` for ever:** a refunded session still says paid. Ask `isReversed()` before giving access.
 - **Two open checkouts for one thing:** `onlyOpenCheckout()` expires the earlier one.
 - **Public lists built from whole rows:** the public events list returned the private meeting link. Select fields; never return the row.

@@ -1,3 +1,5 @@
+import { isRefunded } from "@/lib/payments/guard";
+import { SEAT_STATUSES } from "@/lib/events/statuses";
 import { isRegistrationStatus } from "@/lib/events/statuses";
 import { readBody } from "@/lib/http/body";
 import { NextRequest, NextResponse } from "next/server";
@@ -63,7 +65,12 @@ export async function PATCH(req: NextRequest) {
   if (notes !== undefined && notes !== null && (typeof notes !== "string" || notes.length > 5000)) {
     return NextResponse.json({ error: "Invalid notes" }, { status: 400 });
   }
-  if (!(await prisma.eventRegistration.count({ where: { id } }))) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  const cur = await prisma.eventRegistration.findUnique({ where: { id }, select: { stripeSessionId: true } });
+  if (!cur) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  // The money went back: the seat cannot be given again on that payment.
+  if (status !== undefined && (SEAT_STATUSES as readonly string[]).includes(status) && (await isRefunded(cur.stripeSessionId))) {
+    return NextResponse.json({ error: "This payment was refunded, so the seat stays refunded." }, { status: 409 });
+  }
 
   const reg = await prisma.eventRegistration.update({
     where: { id },

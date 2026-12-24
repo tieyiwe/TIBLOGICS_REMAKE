@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
-import { getStudent, hasTrackAccess } from "@/lib/learn/session";
+import { hasTrackAccess, requireMemberPage } from "@/lib/learn/session";
 import { getLocale, getT } from "@/lib/i18n/server";
 import { communityTablesReady } from "@/lib/learn/community/db";
 import {
@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 // and can join while enrolment is open; the rest is for members.
 export default async function CohortPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const student = await getStudent();
+  const student = await requireMemberPage();
   if (!student) redirect("/learn/login");
   if (!(await communityTablesReady())) notFound();
   const cohort = await getCohort(id);

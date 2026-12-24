@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import prisma from "@/lib/prisma";
-import { getAccess, getStudent, scopedTrackIds } from "@/lib/learn/session";
+import { getAccess, scopedTrackIds, requireMemberPage } from "@/lib/learn/session";
 import { getLocale, getT } from "@/lib/i18n/server";
 import { communityTablesReady } from "@/lib/learn/community/db";
 import { cohortEnded, listCohorts, myCohorts } from "@/lib/learn/community/cohorts";
@@ -22,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
 // The community hub: your cohorts, cohorts open to join in your tracks, and
 // each track's discussion.
 export default async function CommunityHub() {
-  const student = await getStudent();
+  const student = await requireMemberPage();
   if (!student) redirect("/learn/login");
   const [t, locale, access] = await Promise.all([getT(), getLocale(), getAccess(student.id)]);
 

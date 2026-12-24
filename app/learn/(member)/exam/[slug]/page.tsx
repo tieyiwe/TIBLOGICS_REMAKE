@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import prisma from "@/lib/prisma";
-import { canAccessTrack, getAccess, getStudent } from "@/lib/learn/session";
+import { canAccessTrack, getAccess, requireMemberPage } from "@/lib/learn/session";
 import TrackPaywall from "@/components/learn/TrackPaywall";
 import { allModuleQuizzesPassed } from "@/lib/learn/assessments";
 import ExamRunner from "@/components/learn/ExamRunner";
@@ -22,7 +22,7 @@ function minutes(t: T, mins: number): string {
 
 export default async function ExamPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const student = await getStudent();
+  const student = await requireMemberPage();
   if (!student) redirect("/learn/login");
 
   const track = await prisma.learnTrack

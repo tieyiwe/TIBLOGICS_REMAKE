@@ -53,6 +53,17 @@ export async function isReversed(sessionId: string): Promise<boolean> {
 }
 
 /**
+ * Refunded for good: staff cannot reopen what it paid for. A dispute is
+ * different: it can be won or withdrawn, and then the customer has paid.
+ */
+export async function isRefunded(sessionId: string | null | undefined): Promise<boolean> {
+  if (!sessionId) return false;
+  await ensurePaymentGuardTables();
+  const mark = await prisma.reversedPayment.findUnique({ where: { sessionId }, select: { kind: true } });
+  return !!mark && mark.kind !== "dispute";
+}
+
+/**
  * Remembers the checkout just opened for `key` and expires the one before it.
  * Never throws: a checkout that could not be registered still works.
  */

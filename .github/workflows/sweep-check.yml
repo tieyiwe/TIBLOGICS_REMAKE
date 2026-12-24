@@ -27,3 +27,5 @@ jobs:
         run: node scripts/sweep/private-links.mjs
       - name: Payments close earlier checkouts and respect refunds
         run: node scripts/sweep/payment-guards.mjs
+      - name: Every learner page checks access itself
+        run: node scripts/sweep/member-pages.mjs

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import prisma from "@/lib/prisma";
-import { accessibleTrackIds, getStudent } from "@/lib/learn/session";
+import { accessibleTrackIds, requireMemberPage } from "@/lib/learn/session";
 import { getT } from "@/lib/i18n/server";
 import { communityTablesReady } from "@/lib/learn/community/db";
 import { visibleThread } from "@/lib/learn/community/discussion";
@@ -18,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
 // One thread on its own page (the link in reply digests).
 export default async function ThreadPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const student = await getStudent();
+  const student = await requireMemberPage();
   if (!student) redirect("/learn/login");
   if (!(await communityTablesReady())) notFound();
   const tracks = await accessibleTrackIds(student.id);

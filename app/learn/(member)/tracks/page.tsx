@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { trackMonthlyCents } from "@/lib/learn/track-monthly";
 import { redirect } from "next/navigation";
-import { canAccessTrack, getAccess, getStudent } from "@/lib/learn/session";
+import { canAccessTrack, getAccess, requireOpenPage } from "@/lib/learn/session";
 import { PLANS } from "@/lib/payments/provider";
 import { fmtPrice } from "@/lib/learn/format";
 import { getAllTrackProgress } from "@/lib/learn/progress";
@@ -24,7 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function MyTracksPage() {
-  const student = await getStudent();
+  const student = await requireOpenPage();
   if (!student) redirect("/learn/login");
 
   const [access, rawTracks, certs, catalog, t, locale] = await Promise.all([

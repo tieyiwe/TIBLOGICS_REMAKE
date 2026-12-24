@@ -1,6 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import prisma from "@/lib/prisma";
-import { canAccessTrack, getAccess, getStudent } from "@/lib/learn/session";
+import { canAccessTrack, getAccess, requireMemberPage } from "@/lib/learn/session";
 import TrackPaywall from "@/components/learn/TrackPaywall";
 import LabRunner, { type LabView } from "@/components/learn/LabRunner";
 import { type LabType } from "@/lib/learn/labs/types";
@@ -23,7 +23,7 @@ interface BreakdownRow {
 
 export default async function LabPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const student = await getStudent();
+  const student = await requireMemberPage();
   if (!student) redirect("/learn/login");
 
   const lab = await prisma.lab

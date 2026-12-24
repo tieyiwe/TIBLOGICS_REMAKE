@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
-import { getStudent } from "@/lib/learn/session";
+import { requireOpenPage } from "@/lib/learn/session";
 import { getLocale, getT } from "@/lib/i18n/server";
 import { fmtDate } from "@/lib/learn/format";
 import { myTeamPlan } from "@/lib/learn/team/next";
@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
 // First stop after accepting a team invitation: which team, what the manager
 // assigned, and the first lesson, then on to the dashboard.
 export default async function TeamWelcomePage() {
-  const student = await getStudent();
+  const student = await requireOpenPage();
   if (!student) redirect("/learn/login");
   const plan = await myTeamPlan(student.id);
   if (!plan) redirect("/learn");

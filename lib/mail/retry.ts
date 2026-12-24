@@ -75,7 +75,7 @@ export async function sendOrRetry(kind: MailKind, ref: string): Promise<void> {
     try {
       await ensureMailRetryTable();
       const nextAt = new Date(Date.now() + 5 * 60_000);
-      await prisma.mailRetry.upsert({ where: { id }, create: { id, kind, ref, nextAt, error: text(err) }, update: { nextAt, error: text(err), closedAt: null } });
+      await prisma.mailRetry.upsert({ where: { id }, create: { id, kind, ref, nextAt, error: text(err) }, update: { nextAt, error: text(err), closedAt: null, createdAt: new Date() } });
     } catch (e) {
       console.error("[mail-retry] not noted", id, text(e));
     }

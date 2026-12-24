@@ -3954,7 +3954,7 @@
   }
  },
  "lessons": {
-  "A guard that lives only in a layout": null,
+  "A guard that lives only in a layout": "scripts/sweep/member-pages.mjs",
   "Stripe keeps `paid` for ever": "scripts/sweep/payment-guards.mjs",
   "Two open checkouts for one thing": "scripts/sweep/payment-guards.mjs",
   "Public lists built from whole rows": null,

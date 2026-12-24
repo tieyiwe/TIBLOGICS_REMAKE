@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
-import { getAccess, getStudent } from "@/lib/learn/session";
+import { getAccess, requireMemberPage } from "@/lib/learn/session";
 import { getLocale, getT } from "@/lib/i18n/server";
 import { liveTablesReady } from "@/lib/learn/live/db";
 import { canAttend, getSession, listQuestions, myQuestionCount, myRsvps } from "@/lib/learn/live/sessions";
@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 // recording in the lesson video player.
 export default async function LiveSessionPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const student = await getStudent();
+  const student = await requireMemberPage();
   if (!student) redirect("/learn/login");
   const access = await getAccess(student.id);
   if (!canAttend(access)) redirect("/learn/subscribe");

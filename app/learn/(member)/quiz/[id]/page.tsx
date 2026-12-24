@@ -4,7 +4,7 @@ import { translatorFor } from "@/lib/i18n/server";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import prisma from "@/lib/prisma";
-import { canAccessTrack, getAccess, getStudent } from "@/lib/learn/session";
+import { canAccessTrack, getAccess, requireMemberPage } from "@/lib/learn/session";
 import TrackPaywall from "@/components/learn/TrackPaywall";
 import QuizRunner from "@/components/learn/QuizRunner";
 import TestOutNotice from "@/components/learn/mastery/TestOutNotice";
@@ -17,7 +17,7 @@ export const dynamic = "force-dynamic";
 
 export default async function QuizPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const student = await getStudent();
+  const student = await requireMemberPage();
   if (!student) redirect("/learn/login");
 
   const quiz = await prisma.quiz

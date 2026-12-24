@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import prisma from "@/lib/prisma";
-import { canAccessTrack, getAccess, getStudent } from "@/lib/learn/session";
+import { canAccessTrack, getAccess, requireOpenPage } from "@/lib/learn/session";
 import { enforceYouthGate } from "@/lib/learn/youth-gate";
 import TrackPaywall from "@/components/learn/TrackPaywall";
 import LessonPlayer from "@/components/learn/LessonPlayer";
@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
 export default async function LessonPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const student = await getStudent();
+  const student = await requireOpenPage();
   if (!student) redirect("/learn/login");
 
   const lesson = await prisma.lesson

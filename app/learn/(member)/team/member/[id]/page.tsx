@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
-import { getStudent } from "@/lib/learn/session";
+import { requireOpenPage } from "@/lib/learn/session";
 import { getLocale, getT } from "@/lib/i18n/server";
 import { getMembership } from "@/lib/learn/team/access";
 import { isManagerRole } from "@/lib/learn/team/config";
@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
 // dashboard (lib/learn/team/report.ts): no drafts, reflections, Tutor chats
 // or practice content. Another team's member id is simply not found.
 export default async function TeamMemberPage({ params }: { params: Promise<{ id: string }> }) {
-  const student = await getStudent();
+  const student = await requireOpenPage();
   if (!student) redirect("/learn/login");
   const m = await getMembership(student.id);
   if (!m || !isManagerRole(m.role)) redirect("/learn/team");
