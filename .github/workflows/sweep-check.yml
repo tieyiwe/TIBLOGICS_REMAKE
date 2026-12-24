@@ -29,3 +29,5 @@ jobs:
         run: node scripts/sweep/payment-guards.mjs
       - name: Every learner page checks access itself
         run: node scripts/sweep/member-pages.mjs
+      - name: Runtime tables are in the schema
+        run: node scripts/sweep/runtime-tables.mjs

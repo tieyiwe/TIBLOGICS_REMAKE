@@ -1,6 +1,7 @@
-// Two money rules, checked on every push:
+// Three money rules, checked on every push:
 //  - code that opens a checkout closes the buyer's earlier one (onlyOpenCheckout)
 //  - code that acts on "paid" asks whether the money went back (isReversed)
+//  - code that gives a track asks the same, whoever called it
 // Stripe keeps saying "paid" after a refund. A file that needs neither is
 // listed here with the reason, so a new one cannot slip in unseen.
 //   node scripts/sweep/payment-guards.mjs     (exit 1 when one is missing)
@@ -20,6 +21,7 @@ const RULES = [
     "lib/learn/youth-sponsor.ts": "the refund marks the sponsorship, and a marked one is never fulfilled",
     "lib/payments/sale-alert.ts": "an email to the team, no access",
   } },
+  { when: /INSERT INTO "TrackPurchase"|trackPurchase\.(create|upsert)/, needs: /isReversed\(/, what: "gives a track without isReversed()", except: {} },
 ];
 const files = ["app", "lib"].flatMap((d) => readdirSync(join(root, d), { recursive: true }).map((f) => `${d}/${f}`)).filter((f) => /\.tsx?$/.test(f));
 const bad = [];

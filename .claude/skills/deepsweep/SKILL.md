@@ -36,7 +36,9 @@ node scripts/sweep/crawl.mjs <visitor|learner|owner> <en|fr> <1440|390>
 node --import ./scripts/sweep/ts-hooks.mjs scripts/sweep/hostile-pages.mjs
 ```
 
-Quick checks that also run on every push: `private-links.mjs`, `payment-guards.mjs` and `member-pages.mjs`.
+Quick checks that also run on every push: `private-links.mjs`, `payment-guards.mjs`, `runtime-tables.mjs` and `member-pages.mjs`.
+
+**Rerun the earlier proofs on every sweep:** `kit/site.sh` makes a throwaway site and `kit/README.md` lists the proofs. New proofs join the kit; they never stay in a temporary folder.
 
 Accounts and options are described at the top of `scripts/sweep/lib.mjs`. Use a throwaway Postgres and stand-ins for Stripe, email and Claude. Empty the `RateLimit` table between runs. Run independent parts at the same time.
 
@@ -153,7 +155,7 @@ Never write that the platform is free of bugs. Write what was checked, how, and 
 
 ## 7. Improve deepsweep itself
 
-1. **Test the sweep.** In a throwaway copy, plant at least ten realistic bugs (remove a permission check, drop a refund, break a phone layout), chosen by a helper who has not told you which. Count how many the checks catch. Every miss is a gap to close. Never commit a planted bug.
+1. **Test the sweep.** In a throwaway copy, plant at least ten realistic bugs (remove a permission check, drop a refund, break a phone layout), chosen by a helper who has not told you which. Count how many the checks catch. Every miss is a gap to close, with a check in `kit/proofs/protections.mjs` or a static script. Record the blind score, not the one after closing the gaps. Never commit a planted bug.
 2. **Count what escaped:** bugs found since the last sweep by the owner, by customers or by chance. For each, change the part of this method that should have found it.
 3. **Update the method:** add what was missing, sharpen what was vague, merge lessons that say the same thing.
 4. **Update the memory** (`node scripts/sweep/map.mjs ...`):
@@ -197,6 +199,10 @@ Never write that the platform is free of bugs. Write what was checked, how, and 
 - **A server rule the offline app cannot meet:** after each new rule, finish something offline and reconnect.
 - **Addresses built from titles:** use `slugify()`; try accents, Arabic, Chinese and emoji.
 - **A link whose `?topic=` nobody reads:** follow each parameter to the code that uses it.
+- **Proofs that only guard the last fixes:** most planted bugs removed an old, working protection and nothing noticed. For each protection a feature relies on, ask which check fails when it is taken away.
+- **An allowance counted before and recorded after the work:** ten requests at once all pass. Reserve first, give back on failure.
+- **A new lock, while the shop still sells what it closes:** after closing something to a group, try to buy it as one of them.
+- **A fix too strict for the honest case:** a disputed payment can be won. For each new refusal, name the person it wrongly stops.
 - **Two proofs on one mail server:** test sites that share a port, a `pkill` or a half-copied build pass and fail for no reason. One of each per site, stop only your own by its number, and check which build is running.
 - **Tests that lie:** a missing test secret, a stale `.next/types`, a script that reuses a deleted account. Check the harness before calling it a bug, and the other way round.
 

@@ -4013,7 +4013,11 @@
   "A server rule the offline app cannot meet": null,
   "Addresses built from titles": null,
   "A link whose `?topic=` nobody reads": null,
-  "Two proofs on one mail server": null
+  "Two proofs on one mail server": null,
+  "Proofs that only guard the last fixes": null,
+  "An allowance counted before and recorded after the work": null,
+  "A new lock, while the shop still sells what it closes": null,
+  "A fix too strict for the honest case": null
  },
  "runs": []
 }
