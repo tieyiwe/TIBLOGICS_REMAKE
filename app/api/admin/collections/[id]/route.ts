@@ -42,7 +42,13 @@ export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ 
   const { id } = await params;
   try {
     // Remove this collection's slug from any products referencing it
-    const col = await prisma.collection.findUnique({ where: { id }, select: { slug: true } });
+    const col = await prisma.collection.findUnique({ where: { id }, select: { slug: true, published: true } });
+    // Deleting a collection that is on the store takes it off: "store.publish"
+    // (as for unpublishing it, and for deleting a product on sale).
+    if (col?.published) {
+      const denied = await requirePermission("store.publish");
+      if (denied) return denied;
+    }
     if (col) {
       const affected = await prisma.product.findMany({ where: { collections: { has: col.slug } }, select: { id: true, collections: true } });
       // Each product gets a different resulting array, so this cannot collapse
