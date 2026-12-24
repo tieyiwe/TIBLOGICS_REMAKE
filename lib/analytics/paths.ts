@@ -27,6 +27,7 @@ const PATTERNS: Array<[RegExp, string]> = [
   [/^\/blueprint\/[^/]+/, "/blueprint/:token"],
   [/^\/monitor\/[^/]+/, "/monitor/:token"],
   [/^\/join-team\/[^/]+/, "/join-team/:token"],
+  [/^\/sponsor\/[^/]+/, "/sponsor/:token"],
   [/^\/scholarship\/[^/]+/, "/scholarship/:token"],
   [/^\/parent\/[^/]+/, "/parent/:token"],
   [/^\/play\/[^/]+/, "/play/:token"],

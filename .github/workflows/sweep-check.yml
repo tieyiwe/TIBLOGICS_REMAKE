@@ -23,3 +23,5 @@ jobs:
         run: node scripts/audit-api-routes.mjs --strict
       - name: Sweep memory
         run: node scripts/sweep/map.mjs --check
+      - name: Private links stay out of analytics
+        run: node scripts/sweep/private-links.mjs
