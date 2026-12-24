@@ -12,7 +12,7 @@ import { readDraft } from "@/lib/learn/drafts/server";
 import { isOwnerStudent } from "@/lib/learn/owner";
 import { gameDelta, gameSnapshot } from "@/lib/learn/badges";
 
-const Body = z.object({ lessonId: z.string().min(1) });
+const Body = z.object({ lessonId: z.string().min(1), owner: z.string().max(64).optional() });
 
 export async function POST(req: NextRequest) {
   const { error, student, access } = await requireEntitledStudent();
@@ -21,6 +21,8 @@ export async function POST(req: NextRequest) {
 
   const parsed = Body.safeParse(await req.json().catch(() => ({})));
   if (!parsed.success) return NextResponse.json({ error: t("learn.api.invalidRequest") }, { status: 400 });
+  // Completed offline by another learner on this device (lib/learn/pwa/client.ts).
+  if (parsed.data.owner && parsed.data.owner !== student.id) return NextResponse.json({ error: t("learn.api.invalidRequest") }, { status: 403 });
 
   const lt = await trackOfLesson(parsed.data.lessonId);
   if (!lt) return NextResponse.json({ error: t("learn.api.lessonNotFound") }, { status: 404 });

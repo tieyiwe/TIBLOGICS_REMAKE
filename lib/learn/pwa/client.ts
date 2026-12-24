@@ -82,6 +82,11 @@ export async function setOwner(studentId: string): Promise<void> {
   reg.active?.postMessage({ type: "owner", owner: studentId });
 }
 
+/** The sign-in page is showing: whoever was signed in no longer is, so their saved pages go. */
+export function forgetSavedPages(): void {
+  if (pwaEnabled()) navigator.serviceWorker.controller?.postMessage({ type: "signed-out" });
+}
+
 export async function queuedCompletions(): Promise<QueuedCompletion[]> {
   if (typeof indexedDB === "undefined") return [];
   return ((await tx<QueuedCompletion[]>("queue", "readonly", (s) => s.getAll()).catch(() => [])) ?? []) as QueuedCompletion[];
@@ -131,15 +136,20 @@ export function flushCompletions(): Promise<string[]> {
       }
       let res: Response;
       try {
-        res = await fetch("/api/learn/progress", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ lessonId: item.lessonId }),
-        });
+        const post = (path: string) =>
+          fetch(path, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ lessonId: item.lessonId, owner: item.owner ?? undefined }),
+          });
+        res = await post("/api/learn/progress");
+        // "Read to the end" was reached offline too, so the server never heard
+        // of it: say so, then complete.
+        if (res.status === 409 && (await post("/api/learn/lesson-read")).ok) res = await post("/api/learn/progress");
       } catch {
         break; // still offline
       }
-      if (res.ok || res.status === 400 || res.status === 403 || res.status === 404) {
+      if (res.ok || [400, 403, 404, 409].includes(res.status)) {
         await tx("queue", "readwrite", (s) => s.delete(item.lessonId)).catch(() => {});
         if (res.ok) done.push(item.lessonId);
       }
