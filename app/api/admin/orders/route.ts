@@ -39,8 +39,13 @@ export async function PATCH(req: NextRequest) {
     // links, cannot be opened again from here. A new sale is a new order.
     if (status !== "refunded" && status !== "cancelled") {
       const cur = await prisma.order.findUnique({ where: { id: String(id) }, select: { stripeSessionId: true } });
+      // A dispute is different: it can be won or withdrawn, and then the
+      // customer has paid. Only a refund locks the order for good.
       if (cur?.stripeSessionId && (await isReversed(cur.stripeSessionId))) {
-        return NextResponse.json({ error: "This payment was refunded, so the order stays refunded." }, { status: 409 });
+        const mark = await prisma.reversedPayment.findUnique({ where: { sessionId: cur.stripeSessionId }, select: { kind: true } });
+        if (mark?.kind !== "dispute") {
+          return NextResponse.json({ error: "This payment was refunded, so the order stays refunded." }, { status: 409 });
+        }
       }
     }
     const order = await prisma.order.update({ where: { id }, data: { status } });
