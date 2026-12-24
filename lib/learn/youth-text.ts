@@ -28,3 +28,15 @@ export function cleanFreeText(raw: string, max: number, min = 1): string | null 
   if (hasBadWords(s)) return null;
   return s;
 }
+
+/**
+ * A learner's first name as printed in emails to other people (a parent, a
+ * sponsor): the learner typed it, so it could carry a link or other words
+ * to a stranger's inbox. Letters, apostrophes and hyphens only, at most 40
+ * characters; "" when nothing usable is left.
+ */
+export function mailFirstName(name: string): string {
+  const first = name.normalize("NFC").trim().split(/\s+/)[0] ?? "";
+  const s = first.replace(/[^\p{L}\p{M}'’-]/gu, "").slice(0, 40);
+  return /\p{L}/u.test(s) && !hasBadWords(s) ? s : "";
+}

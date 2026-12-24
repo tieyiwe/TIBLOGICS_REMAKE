@@ -8,10 +8,12 @@ import { ARFA_EMAIL, learnEmailEsc as esc, learnEmailP as p, learnEmailShell as 
 import { translator } from "./i18n";
 import { needsParentConsent, markParentEmailSent, type YouthProfile } from "./youth-account";
 import type { ParentSummary } from "./youth-dashboard";
+import { mailFirstName } from "./youth-text";
 
 export const parentDashboardUrl = (token: string) => `${LEARN_SITE}/parent/${encodeURIComponent(token)}`;
 
-const firstName = (name: string) => name.trim().split(/\s+/)[0] || name;
+// The name is the learner's own text and these emails go to other people.
+const firstName = mailFirstName;
 
 const list = (items: string[]) =>
   `<ul style="font-size:14px;color:#5b6b72;line-height:1.7;margin:0 0 14px;padding-left:20px;">${items.map((i) => `<li>${i}</li>`).join("")}</ul>`;

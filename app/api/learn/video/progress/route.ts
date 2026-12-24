@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { getAccess, denyTrack, requireStudent } from "@/lib/learn/session";
+import { getAccess, denyTrack, requireStudent, youthLocked } from "@/lib/learn/session";
 import { trackOfLesson } from "@/lib/learn/track-of";
 import { checkRateLimit } from "@/lib/require-admin";
 import { saveVideoProgress } from "@/lib/learn/video/store";
@@ -38,8 +38,9 @@ export async function POST(req: NextRequest) {
 
   const lesson = await trackOfLesson(lessonId);
   if (!lesson) return NextResponse.json({ error: t("learn.api.lessonNotFound") }, { status: 404 });
-  if (!lesson.isPreview) {
-    const denied = await denyTrack(await getAccess(student.id), lesson.trackId);
+  const access = await getAccess(student.id);
+  if (!lesson.isPreview || youthLocked(access)) {
+    const denied = await denyTrack(access, lesson.trackId);
     if (denied) return denied;
   }
 

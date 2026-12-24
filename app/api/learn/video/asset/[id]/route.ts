@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requireAdmin } from "@/lib/require-admin";
-import { canAccessTrack, getAccess, getStudent } from "@/lib/learn/session";
+import { canAccessTrack, getAccess, getStudent, youthLocked } from "@/lib/learn/session";
 import { getAsset, readRange, type AssetRow } from "@/lib/learn/video/storage";
 
 // A generated lesson video file (lib/learn/video/storage.ts), streamed with
@@ -22,7 +22,8 @@ async function allowed(asset: AssetRow): Promise<{ ok: true } | { ok: false; sta
   if (student) {
     const lesson = await prisma.lesson.findUnique({ where: { id: asset.lessonId }, select: { isPreview: true, module: { select: { trackId: true } } } });
     if (!lesson) return { ok: false, status: 404 };
-    if (lesson.isPreview || canAccessTrack(await getAccess(student.id), lesson.module.trackId)) return { ok: true };
+    const access = await getAccess(student.id);
+    if ((lesson.isPreview && !youthLocked(access)) || canAccessTrack(access, lesson.module.trackId)) return { ok: true };
     return { ok: false, status: 403 };
   }
   const denied = await requireAdmin();
