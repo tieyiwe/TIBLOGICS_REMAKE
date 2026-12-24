@@ -1,3 +1,4 @@
+import { lockedOutIds } from "@/lib/learn/account-status/mailable";
 import { clientIp } from "@/lib/client-ip";
 import type { NextRequest } from "next/server";
 import { getLocale, getT } from "@/lib/i18n/server";
@@ -67,6 +68,8 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ toke
   // and end with a deleted or deletion-requested account.
   const profile = await getYouthProfile(row.studentId);
   if (!profile || profile.email.endsWith("@deleted.arfa.invalid") || profile.parentDeleteRequestedAt) return unavailable();
+  // So does a suspended or blocked account's, while it is locked.
+  if ((await lockedOutIds([row.studentId]).catch(() => new Set<string>())).has(row.studentId)) return unavailable();
   if (isMinor(profile) && youthGate(profile)) return unavailable();
   const parsed = parseConfig(row.config);
   if (!parsed.ok) return unavailable();

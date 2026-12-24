@@ -19,6 +19,10 @@ export async function generateMetadata({
 
   const t = await getT();
   if (!cert) return { title: t("learn.verify.notFoundMeta"), robots: { index: false, follow: false } };
+  // A revoked certificate's page stays reachable for verifiers, but its
+  // title and link preview must not read like a valid certificate with the
+  // holder's name on it.
+  if (cert.revoked) return { title: t("learn.cert.revoked"), robots: { index: false, follow: false } };
   const vars = { cert: cert.certificateName, name: cert.recipientName };
   return pageMetadata({
     path: `/certificates/${cert.reference}`,
@@ -26,9 +30,6 @@ export async function generateMetadata({
     image: { url: `/certificates/${cert.reference}/image`, width: 2000, height: 1414 },
     title: t("learn.verify.metaTitle", vars),
     description: t("learn.verify.metaDescription", vars),
-    // A revoked certificate's page stays reachable for verifiers, but out
-    // of search results.
-    noindex: cert.revoked,
   });
 }
 

@@ -7,6 +7,7 @@
 // is never read into the page: reflections and raw work text only with
 // "include my work samples", hidden sections not at all, and the name cut to
 // first name and last initial. Email is never selected.
+import { lockedOutIds } from "@/lib/learn/account-status/mailable";
 import { randomBytes } from "crypto";
 import prisma from "@/lib/prisma";
 import type { Locale } from "@/lib/i18n/config";
@@ -119,6 +120,8 @@ export async function publicPortfolioOwner(slug: string): Promise<{ studentId: s
   if (!row || !row.isPublic) return null;
   // Learners under 18 never have a public portfolio (AI-Empowered Youth).
   if (await isMinorStudent(row.studentId)) return null;
+  // A suspended or blocked account's page is off while the account is.
+  if ((await lockedOutIds([row.studentId])).has(row.studentId)) return null;
   return {
     studentId: row.studentId,
     settings: { isPublic: true, slug: row.slug, includeWork: row.includeWork, hidden: cleanHidden(row.hidden) },
