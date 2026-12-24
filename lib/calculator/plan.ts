@@ -329,6 +329,25 @@ async function sendPlanEmail(id: string): Promise<void> {
 }
 
 /** Refund or chargeback: the plan stops working. Returns how many plans ended. */
+/**
+ * Plans paid in the last week whose email never went out (the mail server was
+ * down when the payment arrived): send it now. Run by the hourly paid-work job.
+ */
+export async function sendPendingPlanEmails(limit = 10): Promise<number> {
+  await ensureCalculatorTables();
+  const rows = await prisma.$queryRawUnsafe<Array<{ id: string }>>(
+    `SELECT "id" FROM "CalculatorPass" WHERE "status" = 'paid' AND "emailedAt" IS NULL AND "email" IS NOT NULL AND "paidAt" > now() - interval '7 days' ORDER BY "paidAt" LIMIT $1`,
+    limit,
+  );
+  let sent = 0;
+  for (const r of rows) {
+    await sendPlanEmail(r.id)
+      .then(() => sent++)
+      .catch((err) => console.error("[calculator/plan] email retry", err instanceof Error ? err.message : err));
+  }
+  return sent;
+}
+
 export async function refundPlan(stripeSessionId: string): Promise<number> {
   await ensureCalculatorTables();
   return prisma.$executeRawUnsafe(`UPDATE "CalculatorPass" SET "status" = 'refunded' WHERE "stripeSessionId" = $1 AND "status" = 'paid'`, stripeSessionId);

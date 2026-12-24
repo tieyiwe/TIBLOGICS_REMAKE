@@ -4,6 +4,8 @@ import { generateBlueprint, pendingBlueprints } from "@/lib/blueprint/generate";
 import { emailPending, generatePolicy, pendingPolicies } from "@/lib/policy/generate";
 import { pendingPaidChecks } from "@/lib/answers/service";
 import { runCheck } from "@/lib/answers/run";
+import { sendPendingPlanEmails } from "@/lib/calculator/plan";
+import { thankPendingDonations } from "@/lib/learn/scholarship/donations";
 
 // Safety net for paid products whose first run did not finish (a restart
 // mid-generation, a model outage, the AI budget saying "later"): Automation
@@ -33,5 +35,9 @@ export async function GET(req: NextRequest) {
   const checks = await pendingPaidChecks(3).catch(() => [] as string[]);
   for (const id of checks) count(`answers:${await runCheck(id).catch(() => "failed" as const)}`);
 
-  return NextResponse.json({ pending: ids.length + policies.write.length + checks.length, policyEmails: policies.email.length, ...outcomes });
+  // Receipts that could not be sent when the payment arrived (mail server down).
+  const planEmails = await sendPendingPlanEmails().catch(() => 0);
+  const giftThanks = await thankPendingDonations().catch(() => 0);
+
+  return NextResponse.json({ pending: ids.length + policies.write.length + checks.length, policyEmails: policies.email.length, planEmails, giftThanks, ...outcomes });
 }
