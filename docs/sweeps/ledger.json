@@ -1,0 +1,4000 @@
+{
+ "areas": {
+  "app/(admin)/admin_pro/accept-invite/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "10251c5313b8",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/agents/aria/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "d6225ab43704",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/agents/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "d9071d3cebee",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/agents/rex/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "cab1e9c3cbbd",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/ai-answers/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "c19536f2149c",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/ai-policy/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "cee61b6e7c09",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/ai-receptionist/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "203ae86ea9fe",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/ai-usage/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "b70f6e83b1e6",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/alerts/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "6804593f4cdb",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/analytics/acquisition/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "5bab2d51b38a",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/analytics/engagement/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "dcb909473b97",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/analytics/funnels/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "137c5bd0ccc2",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/analytics/insights/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "55e93a093121",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/analytics/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "7f60985d9cf5",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/analytics/report/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "0d5d30077f8b",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/analytics/revenue/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "b96943e78869",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/analytics/scans/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "b14aeff37eea",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/analytics/usage/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "7585539f7840",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/analytics/visitors/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "120224e3f83a",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/appointments/availability/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "39da24648eee",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/appointments/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "2175bf369aaf",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/audit/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "b51b62e98aa3",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/blog/ai-traffic/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "23f790caecd6",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/blog/comments/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "c7d2a4828a2d",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/blog/news-agent/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "96178e229943",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/blog/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "34bfa36de234",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/blueprints/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "4ad26395d06e",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/command-center/calendar/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "0f49cbb68620",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/command-center/finance/budgets/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "c9d72149dfa5",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/command-center/finance/expenses/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "3337af3b4595",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/command-center/finance/income/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "2badb065eb6f",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/command-center/finance/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "1243153e1d61",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/command-center/finance/reports/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "bb7c18658a47",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/command-center/kanban/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "2a1af2727ee2",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/command-center/list/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "f648a012da07",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/command-center/my-work/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "c5e60e6ef9e8",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/command-center/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "a7fc3c120119",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/command-center/sync/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "8278534077cc",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/command-center/timeline/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "e0a26ba6ca4e",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/command-center/updates/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "d1f4d00c353a",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/communications/new/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "1073fa674ca0",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/communications/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "cbb77e754f5c",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/communications/support/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "2ab96b379857",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/contacts/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "9ed4c37c51d9",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/events/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "db77ef73d6f3",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/growth/acquire/magnets/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "876e387876c8",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/growth/acquire/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "585fcd460042",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/growth/acquire/pages/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "87174f1b31dc",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/growth/acquire/referrals/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "1546fc2fdb7a",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/growth/campaigns/new/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "0b6eac10b279",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/growth/campaigns/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "e7615e53e687",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/growth/content/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "7dcc14200348",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/growth/leads/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "f955ae9d20cd",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/growth/links/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "d1c8f7d58075",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/growth/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "37d81a48b826",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/growth/settings/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "e62332922500",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/learn/certificates/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "3a1e060810df",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/learn/cohorts/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "3c696920b8f1",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/learn/community/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "9e311564d8aa",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/learn/exams/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "6439f7956f41",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/learn/learners/[id]/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "703675a85b6c",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/learn/learners/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "906c8643d346",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/learn/lessons/[id]/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "7c927cf6b5cc",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/learn/live/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "cee83498aa3d",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/learn/organizations/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "351a50ddad89",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/learn/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "9ceb8e638b9d",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/learn/progress/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "1e88d57bf1a7",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/learn/scholarships/impact/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "d4bf4212e744",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/learn/scholarships/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "3489fb6edecd",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/learn/teams/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "2637af7c8165",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/learn/tracks/[id]/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "f2aa5e1aebb3",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/learn/tutor/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "a6f91a65c746",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/learn/videos/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "855a3d56d35a",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/learn/youth/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "fdfa406b3cf9",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/login/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "8dc90973836d",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/monitor/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "6f05443a1052",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/newsletter/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "a942c5661417",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/no-access/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "8ac3b2e57236",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "bfac4ea7cbe3",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/partnerships/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "f31a8c5b322a",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/promotions/new/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "4c1a88d3bd9b",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/promotions/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "af094d316d8f",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/prospects/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "8f06edbe4ee3",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/revenue/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "6e25d407102f",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/reviews/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "2d9f9e546553",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/scanner-leads/agent-ready/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "00193304d7c7",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/scanner-leads/cyber/engagements/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "2f4314e8970c",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/scanner-leads/cyber/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "bece09ce1d81",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/scanner-leads/cyber/tools/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "d84767e835c5",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/scanner-leads/deliveries/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "3f39fd423716",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/scanner-leads/new/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "5c67763df096",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/scanner-leads/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "64d61a797713",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/scanner-leads/scan-log/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "995899d44cae",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/service-requests/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "618f8ce2b6e3",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/settings/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "efa062091ebf",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/settings/usage/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "168133c7ce10",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/shop/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "b5055337ee8c",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/sops/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "0e2ce574b158",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/team/activity/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "e99747e58940",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/team/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "5785d3d92065",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/team/roles/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "34aa0306144e",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/test-access/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "b11970f52382",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/toolkit/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "41c67e3eaffb",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/tools/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "5ce6feedcb80",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(admin)/admin_pro/waitlist/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "01e9d5dca369",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(fullpage)/portal/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "7f2b2d0e9740",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(fullpage)/portal/signin/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "9118513842a3",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(fullpage)/portal/unsubscribe/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "d660a55cd558",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(fullpage)/review/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "999905d9fc05",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(fullpage)/scholarship/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "96b1e1783341",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(fullpage)/sponsor-youth/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "c6824e3a462d",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(fullpage)/sponsor-youth/thanks/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "65e6ef83ae48",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(fullpage)/training-terms/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "b7b0ad8951d0",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(fullpage)/video/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "fdf019ae88ad",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(public)/about/facts/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "a884a53ed01c",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(public)/about/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "9acd22276f6a",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(public)/accessibility/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "5ccb9eb2904a",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(public)/agr/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "6b61da1fab25",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(public)/ai-times/[slug]/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "8f4eed15e953",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(public)/ai-times/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "f802cfa41404",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(public)/ai-visibility/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "cc7ae76addfe",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(public)/ai-vs-humans/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "568cc712b2b8",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(public)/arfa/[slug]/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "9c9433c1a7fe",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(public)/arfa/about/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "0556ca32f8d7",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(public)/arfa/glossary/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "aa1147c9fa00",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(public)/arfa/join/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "b3c7d519ce08",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(public)/arfa/organizations/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "f77ab9bf6ffd",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(public)/arfa/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "2833eb5cf155",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(public)/book/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "847c655a11b9",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(public)/book/success/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "2cff5a309754",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(public)/contact/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "7945c4890597",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(public)/events/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "552a1091f0c0",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(public)/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "8fc9d7d8e4bf",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(public)/privacy/agr/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "425319a03744",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(public)/privacy/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "4d776a027eff",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(public)/products/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "7adc2929815b",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(public)/services/get-started/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "98307651c8d6",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(public)/services/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "8216d7f46fa0",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(public)/store/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "db1930f13fac",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(public)/store/success/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "5015d70f24c2",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(public)/support/agr/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "8c1a1af48c88",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(public)/terms/agr/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "087711c527b2",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(public)/terms/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "dea43e15e4fc",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(public)/tilo-vision-scholarship/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "cce06bc76e5c",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(public)/tilo-vision-scholarship/thank-you/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "bd6e20134ef0",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(public)/tools/advisor/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "9691e82f59ea",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(public)/tools/ai-agent-ready/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "c5125a62022a",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(public)/tools/ai-agent-ready/paid/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "c40239730bb2",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(public)/tools/ai-answers/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "811954bb6d52",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(public)/tools/ai-policy/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "2faa07a93841",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(public)/tools/ai-receptionist/open/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "33f0e70fed8a",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(public)/tools/ai-receptionist/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "b7531cbba06f",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(public)/tools/automation-blueprint/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "b7b2323675dd",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(public)/tools/calculator/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "e352f0cb6c03",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(public)/tools/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "07172dfcc6b4",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(public)/tools/readiness-monitor/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "b182ec2312d1",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(public)/tools/scanner/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "aa9f83d73060",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(public)/tools/toolkit-live/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "ac0f6d1c3064",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/(public)/unsubscribe/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "2fff93588a7f",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/api/acquire/capture/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "a40ddf88cd3f",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/acquire/event/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "5d4c6c126e94",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/acquire/unsubscribe/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "86f4e946552d",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/agents/leads/[id]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "83fa3551943d",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/agents/leads/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "4ad65259d686",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/agents/leads/transfer/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "63c0585563e4",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/agents/messages/[id]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "38afb32835f4",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/agents/messages/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "d109f03a1599",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/agents/rex/scrape/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "184e328f9c05",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/agents/search/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "fc97935cdf71",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/ai-policy/[id]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "4638ace6c809",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/ai-receptionist/[id]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "7543dfbca46f",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/analytics/dashboard/layout/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "a3c10b5aa11e",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/analytics/dashboard/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "8dd2821eb641",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/analytics/data/export/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "9a554750a8b3",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/analytics/explain/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "007ae32191c7",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/analytics/export/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "6472e150c0ff",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/analytics/goals/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "5e5e5493fd40",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/analytics/usage/export/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "586ca9a27412",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/analytics/weekly-email/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "c78b595abc58",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/appointments/[id]/brief/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "8e5bbc5e486e",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/appointments/[id]/cancel/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "850b64ae0423",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/appointments/[id]/confirm/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "c3a7b29b7992",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/appointments/[id]/remind/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "eee4ca6bac05",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/appointments/[id]/reschedule/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "bcad214d2b59",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/appointments/[id]/voice/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "740bbed92027",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/audit/export/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "beba046ea28d",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/blog/ai-traffic/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "268d4f3ba8c5",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/blog/backfill-images/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "53eec490d13d",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/blog/comments/[id]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "279fb3170412",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/blog/translations/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "5cdc4f2361b1",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/blueprints/[id]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "f603dac72a29",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/booking-settings/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "ef49ea0ae5d2",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/cc-webhook/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "0fcb9c4010ca",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/client-ip/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "f656c9544452",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/collaborators/accept/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "71b4dbf425e5",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/collaborators/activity/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "1d7654688de6",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/collections/[id]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "b8d0f936101f",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/collections/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "3d369ee0ceca",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/communications/campaigns/[id]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "5609fd0c3e37",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/communications/campaigns/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "cddbd0223a7b",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/communications/preview/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "b982ed9a5ca6",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/communications/support/[id]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "93109ef76352",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/communications/support/canned/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "afd6af309139",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/communications/support/count/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "605892ba9d6e",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/communications/templates/[id]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "64bcf746d852",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/communications/templates/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "b007bd0cf227",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/communications/test/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "793198871ce0",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/communications/threads/[id]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "27cd3ddd8421",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/communications/translate/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "80c986f180f8",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/events/[id]/message/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "a099d1280042",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/events/[id]/registrations/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "5a372de836da",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/events/[id]/reminder/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "269dd6bae885",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/events/[id]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "3d8a1f0aa9b0",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/events/email-test/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "dfda18cf4bf3",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/events/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "0cd0845c10c7",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/events/stripe-test/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "6405d4840331",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/finance/budgets/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "95e8f1650d0a",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/finance/expenses/[id]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "f548fb465bda",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/finance/expenses/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "c41ac4c0da6f",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/finance/export/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "5524135e5abe",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/finance/income/[id]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "fdb61101daab",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/finance/income/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "a9af892ad067",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/finance/receipts/[id]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "1c84741caf19",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/finance/receipts/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "518fc2cce1b7",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/finance/recurring/[id]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "a4a8be61c796",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/finance/recurring/generate/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "06e0ba3562e5",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/finance/recurring/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "109764c1c6b3",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/finance/settings/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "4d1def9ad100",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/growth/acquire/magnets/[id]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "91a85ba75e7b",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/growth/acquire/magnets/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "fb91f075082a",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/growth/acquire/pages/[id]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "10ef7f08577a",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/growth/acquire/pages/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "a2a505305a91",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/growth/acquire/referrals/[id]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "fa55be7b3c31",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/growth/campaigns/[id]/leads/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "b703bef973c4",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/growth/campaigns/[id]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "e4e7b7e6c11e",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/growth/campaigns/plan/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "487b1d9f0ed5",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/growth/campaigns/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "8df265affb3c",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/growth/catalog/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "d887a9337069",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/growth/kits/[id]/newsletter/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "8e022713ac16",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/growth/kits/[id]/rewrite/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "3eeb92bfd04c",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/growth/kits/[id]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "50aa5f0037c8",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/growth/kits/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "b61e115ab59a",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/growth/leads/[id]/action/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "8f496aa6382b",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/growth/leads/[id]/manual-message/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "6f896a045d34",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/growth/leads/[id]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "7fc16bd2e469",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/growth/leads/bulk/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "1ee89cecbd23",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/growth/leads/enrich/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "3041631f15da",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/growth/leads/enrich/run/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "1a685f2d2597",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/growth/leads/import/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "33e091a90e00",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/growth/leads/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "11634446ff8e",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/growth/leads/sync/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "b9bfe1a4362e",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/growth/links/export/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "810d257a32f3",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/growth/links/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "dba9b44da9a9",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/growth/mission/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "dcc2b4c37f43",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/growth/mission/summary/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "21a2124e0bc0",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/growth/settings/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "dce86821eec2",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/learn/capstone/[id]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "54bd27070e24",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/learn/certificate-design/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "2a3a162c7f84",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/learn/certificate/[id]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "9b1c8342fbd0",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/learn/certificate/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "29cf82acfac6",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/learn/cohorts/[id]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "2b80bfadad3c",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/learn/cohorts/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "de0692b8a868",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/learn/community/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "5570fcf2f585",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/learn/content/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "6a0d493ea2f4",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/learn/learners/[id]/actions/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "c74877c16751",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/learn/learners/[id]/export/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "664b1d3cc767",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/learn/learners/bulk/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "164009ec8f06",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/learn/learners/exams/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "2d47dbf2572f",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/learn/learners/export/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "f0733a6b5f5f",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/learn/learners/search/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "fab6ced3c51d",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/learn/live/[id]/export/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "0a3960b063d5",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/learn/live/[id]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "8b268cf2ff12",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/learn/live/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "26e86f80926e",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/learn/nudges/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "96fc5f520a62",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/learn/organizations/[id]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "55c613f2f4b9",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/learn/organizations/inquiries/[id]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "7903e4f4a098",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/learn/organizations/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "548117fdd7a4",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/learn/recaps/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "e6027a778a45",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/learn/scholarships/[id]/letter/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "4098c46118e3",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/learn/scholarships/[id]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "f7aea6a12d1a",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/learn/scholarships/applications/[id]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "5a243349cee2",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/learn/scholarships/applications/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "7d97a86eb2d8",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/learn/scholarships/export/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "7a74996eb59d",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/learn/scholarships/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "368d98c5d77d",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/learn/scholarships/sponsor-leads/[id]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "7eef62c69808",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/learn/scholarships/sponsors/dashboard/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "e480b5c11835",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/learn/scholarships/sponsors/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "e230f354593f",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/learn/scholarships/test-email/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "f9623cccb0a2",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/learn/seed/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "f209e5556753",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/learn/teams/[id]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "73ed36786ed9",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/learn/teams/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "94c594cd8de1",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/learn/youth-sponsorships/[id]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "c2a743ab4c85",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/meeting-settings/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "7c85096e254e",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/notifications/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "04f2573528d7",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/orders/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "b637392ac6eb",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/pm/milestones/[id]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "6db88f54bded",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/pm/milestones/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "ce0a1cb6e7e6",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/pm/notes/[id]/action-item/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "9de54f82a8bf",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/pm/notes/[id]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "9c920163af51",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/pm/notes/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "8f9c59a7cf17",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/pm/notifications/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "cae4e01bd653",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/pm/prefs/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "edae3e0cedd0",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/pm/projects/[id]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "8161b0dd48b9",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/pm/projects/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "70c04f925e6d",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/pm/search/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "110d8a6f4701",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/pm/tasks/[id]/comments/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "a98cb14f07cd",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/pm/tasks/[id]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "1dad02a8575a",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/pm/tasks/bulk/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "5581e0a0f12a",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/pm/tasks/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "33a6b179f88e",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/pm/time/[id]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "f67ed4b85440",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/pm/time/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "6ce18b483d83",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/pm/updates/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "75910593eedb",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/pm/views/[id]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "710b2553565b",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/pm/views/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "bdace605df93",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/products/[id]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "6c3ce2ccaff4",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/products/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "1158b84630eb",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/projects/[id]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "c572f592d7f6",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/projects/[id]/tasks/[tid]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "97e8e0e177cd",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/projects/[id]/tasks/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "13f0e8f92595",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/projects/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "fec0401ed0ee",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/promotions/[id]/action/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "28f0eaf74a96",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/promotions/[id]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "c260aa07bb86",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/promotions/referral/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "b6a2a6bfd9e6",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/promotions/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "42ef2ddbddb2",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/promotions/translate/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "91953abdfbc1",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/prospects/[id]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "ceb4f1d75e53",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/prospects/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "abe75b8006b4",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/push/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "c26fddeaa684",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/push/test/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "8b6d675c0edf",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/registrations/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "ebf25c560432",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/reviews/[id]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "8a527dbd09af",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/reviews/invite/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "e546a6b1d2e3",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/reviews/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "9817fb91065c",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/scanner-leads/[id]/fix-plan/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "778409a2dfa0",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/scanner-leads/[id]/send/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "3f40298f8752",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/scanner-leads/[id]/unlock/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "791074e61d11",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/scanner-leads/agent-ready/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "55632dae3d91",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/scanner-leads/cyber/[id]/fix/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "20af9c392647",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/scanner-leads/cyber/[id]/pdf/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "6a23059d44f6",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/scanner-leads/cyber/[id]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "f310ecbae716",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/scanner-leads/cyber/[id]/send/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "274223da7d5b",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/scanner-leads/cyber/[id]/share/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "42ec425728ea",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/scanner-leads/cyber/engagements/[id]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "e21e00f5ace8",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/scanner-leads/cyber/engagements/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "af6b989d5e7d",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/scanner-leads/cyber/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "6b45a3eacb73",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/scanner-leads/cyber/tools/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "fbdf4fa67d59",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/scanner-leads/deliveries/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "b196ef74ee63",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/scanner-leads/mail-check/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "bbab7e1e20ee",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/scanner-leads/scan-log/export/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "e777dde70ebd",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/scanner-leads/scan/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "4832bf03e764",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/search/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "9d81037f0197",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/setup/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "45c1dceb2604",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/shop/seed-digital/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "09bf38b7b9b8",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/shop/seed-prompt-packs/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "303125376161",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/sync-history/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "21dfd65d4097",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/team/activity/export/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "1fba33454daf",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/team/activity/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "3bdb07755335",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/team/members/[id]/invite/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "955be7149e8c",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/team/members/[id]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "ef83bb0f8b98",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/team/members/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "b6d85f5c7742",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/team/pageview/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "85dbf13e5c8f",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/team/roles/[id]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "191b56bf949d",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/team/roles/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "7a8d1e95a73e",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/team/settings/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "7a15487f88e8",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/admin/test-access/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "488370a7242e",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/analytics/clicks/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "ed1a8becb693",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/analytics/event/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "f22f5f2876ab",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/analytics/realtime/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "459f9ae24aff",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/analytics/track/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "a36e8f34db94",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/appointments/[id]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "f8eec0571892",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/appointments/[id]/status/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "375201892af7",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/appointments/availability/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "b4b3a0ca83d3",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/appointments/available/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "869c30ed6e8d",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/appointments/blocked-dates/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "7b920ff2c25d",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/appointments/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "61e9666cc2b1",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/badges/verify/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "f58523980b74",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/blog/auto-refresh/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "35140242792c",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/blog/breaking-news/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "31f99545e7ae",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/blog/cover/[slug]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "e8ac2d19ab5c",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/blog/dedup/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "dca414df6438",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/blog/engage/comment/[id]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "61d02c6810f4",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/blog/engage/confirm/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "95d8c3d3433d",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/blog/engage/forget/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "560803b5a435",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/blog/engage/post/[slug]/comments/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "295a4ab62b45",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/blog/engage/post/[slug]/react/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "a2afc211cc12",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/blog/engage/post/[slug]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "85bb114c149b",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/blog/engage/unsubscribe/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "96823b5c289e",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/blog/generate-post/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "05d9cea2a217",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/blog/news-agent/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "fd3febb209ed",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/blog/posts/[id]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "8fb4942276ec",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/blog/posts/[id]/view/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "3087bc417f56",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/blog/posts/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "6f84a6ebd073",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/blog/repair-posts/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "f4aac2dfb8e7",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/blog/seed/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "639dc43546c2",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/blueprint/[token]/retry/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "01ed62f6e4ef",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/blueprint/link/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "5a650afb87d3",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/blueprint/start/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "7d0ed8843828",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/book/attend/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "827d2e8ed8d4",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/claude/advisor/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "643568195dd1",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/claude/agents/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "c5ac3a6c5237",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/claude/float/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "1b224d9ca244",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/contacts/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "f9345aa57eee",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/events/cancel-registration/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "3713c35b2e6c",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/events/notify/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "1c4c685dc31d",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/events/register/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "8315ad066f17",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/events/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "092abd148aca",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/i18n/locale/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "3447cd21db38",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/i18n/messages/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "6ca8c5e1f91f",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/account/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "36af36380600",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/badges/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "5471b73d9d3e",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/badges/unseen/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "a145e6654e40",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/billing-portal/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "85e59eb90dfe",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/capstone/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "78ba9b85f9ce",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/certificates/[ref]/confirm/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "1aa92fa72e63",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/certificates/[ref]/preview/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "ac24c8a8b9ef",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/challenge/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "339cc4d3982d",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/cheatsheet/[moduleId]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "4c260d2b497d",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/checkout/confirm/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "e4325f2c6377",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/checkout/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "ca104418b95b",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/comms/unsubscribe/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "748aef981df7",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/community/actions/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "41722501c7fd",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/community/cohorts/[id]/ics/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "8facb7d32ccd",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/community/cohorts/[id]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "2ea98418266a",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/community/peer/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "7d6741b4cb5f",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/community/posts/[id]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "76d86588321b",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/community/settings/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "22cf307ffaef",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/community/threads/[id]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "87ab3a67f7fe",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/community/threads/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "cabd215d3c15",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/drafts/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "89af9880a3bd",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/exam/answer/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "360185ee1467",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/exam/start/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "0dbff0920721",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/exam/submit/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "a3e9bfc535dd",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/explain/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "77831dfd98b6",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/game-forge/ai/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "2124f756efc4",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/game-forge/projects/[id]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "f0b29c825625",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/game-forge/projects/[id]/versions/[n]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "113bebf97fae",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/game-forge/projects/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "22d9a978a07b",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/game-forge/share/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "e70363d88cf4",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/glossary/seen/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "42c3956744cf",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/inbox/[threadId]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "6ee4ace4e094",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/inbox/unread/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "368fb61a9c02",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/join/account/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "8b58507477e6",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/join/choice/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "6cef22a85d92",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/lab/assist/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "a07c826ff042",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/lab/retry/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "633a533d4d01",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/lab/run/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "c646f900940a",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/lab/submit/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "866e4c65a8bb",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/lesson-read/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "c80bf6092d67",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/live/[id]/ics/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "bfb9c683c14b",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/live/[id]/questions/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "8b4c4106a147",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/live/[id]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "35f20f895e45",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/mastery/diagnostic/answer/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "89314078c38d",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/mastery/diagnostic/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "7b992dc9dda0",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/notifications/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "59a817ff52c4",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/organizations/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "2082cd69d149",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/portfolio/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "4f57b92661e9",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/practice/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "a07214552354",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/progress/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "8b97bdcf5ec3",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/quiz/check/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "45b8acc4e631",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/quiz/serve/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "afb90328581a",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/quiz/submit/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "b3177e139e45",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/referrals/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "8edf8e32c358",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/reflection/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "19f28e5ab0f4",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/reminders/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "b0a9088728bf",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/review/answer/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "a0862f619586",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/review/complete/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "1db21119c2f8",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/review/glossary/answer/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "209ebede997a",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/review/glossary/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "81df4f7f2b63",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/review/session/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "903d2ec403c7",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/scholarship/accept/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "89a12d108db8",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/scholarship/apply/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "6e0b78de514b",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/scholarship/letter/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "7c2e9214017d",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/scholarship/pick/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "0377d586c543",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/studio/complete/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "0ce4f13bab49",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/studio/progress/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "eafe83699eb2",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/studio/vibe/build/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "44f694ec38b5",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/studio/vibe/explain/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "62f8ce6eab57",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/support/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "f1a64832808c",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/team/accept/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "e446b31c935e",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/team/assignments/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "dcad0c9f217f",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/team/billing-portal/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "72d1e79bf6ef",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/team/checkout/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "9d250c4b5048",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/team/confirm/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "25024ed305a3",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/team/export/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "b39392d0326e",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/team/invites/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "d19d55ed12cc",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/team/leave/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "4dc07e19c4c5",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/team/link/join/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "2bb9fd2d5da6",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/team/link/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "dfce5a15313d",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/team/members/[id]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "268e8811c58e",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/team/nudge/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "4fbda9994852",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/team/pricing/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "94a0e3c6a7fd",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/team/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "46d2bd46fd57",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/team/seats/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "597796b3e94c",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/team/settings/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "7f60c1fcaf20",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/tutor/chat/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "5b09acc85b62",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/tutor/new/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "6b3cff3e99cf",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/tutor/profile/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "3649a10f19fb",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/tutor/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "fb86ccfe6039",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/waitlist/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "05dfca684434",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/youth/profile/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "d021618a5e70",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/youth/resend/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "38d8367ef4ef",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/youth/sponsor/confirm/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "c63f47fd0df0",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/learn/youth/sponsor/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "09b790b4437a",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/monitor/[token]/billing/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "ff62fdd70ccd",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/monitor/[token]/run/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "d7ac10fd7214",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/monitor/[token]/settings/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "c83a5acd9452",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/monitor/checkout/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "cfc8e210e280",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/monitor/link/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "f538161be43b",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/newsletter/campaigns/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "b7fce0becb48",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/newsletter/compose/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "5c95db587181",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/newsletter/resubscribe/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "95119f431f3b",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/newsletter/send/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "8763dabf43d9",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/newsletter/subscribe/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "a952dec09ef8",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/newsletter/subscribers/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "47ed2a8f6458",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/newsletter/unsubscribe/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "97e730bdb859",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/openai-apps-challenge/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "96d656dfa190",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/outreach/unsubscribe/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "0f3b609eab46",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/parent/[token]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "818b0ea76bed",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/partnerships/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "b6b30b1b8699",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/portal/encourage/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "70bd8078a2b0",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/portal/from-token/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "51e3d043f8f8",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/portal/login/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "41d9e7732947",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/portal/sponsors/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "bc4911c54228",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/portal/unsubscribe/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "df656e384aea",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/portal/verify/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "187d45164652",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/portal/weekly/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "7dc90fe07095",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/promotions/banner/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "4328d0629c4b",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/promotions/validate/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "41599b6a302d",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/prospects/[id]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "f6b8dcf85130",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/prospects/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "502fc8d9cd58",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/public/courses/[slug]/markdown/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "2bbebd123c1c",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/public/courses/[slug]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "336e1ff8ad01",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/public/courses/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "5e6a767e0544",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/receptionist/build/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "73fd60f76bdb",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/receptionist/chat/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "ac01a8dd94b5",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/receptionist/embed.js/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "794977823c07",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/receptionist/lead/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "98875ee93e5d",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/receptionist/m/[token]/billing/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "d4e079744a96",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/receptionist/m/[token]/check/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "469b82d45c80",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/receptionist/m/[token]/checkout/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "2fe9f935d312",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/receptionist/m/[token]/confirm/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "137479171874",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/receptionist/m/[token]/install/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "1f729ba1ba8e",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/receptionist/m/[token]/rebuild/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "4b5284da5afa",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/receptionist/m/[token]/settings/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "79ddca62f8d4",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/receptionist/open/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "104d7c379595",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/receptionist/status/[publicId]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "9fa0cea28120",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/receptionist/widget/[publicId]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "0b8f9ae2e3ee",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/recommendations/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "6e5f08f686e6",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/reviews/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "5eabc6e6c0af",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/scanner-leads/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "4f8b8d57856b",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/scanner/audit/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "c46a9882efdb",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/scanner/report/[token]/checkout/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "252c3f32eacb",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/scanner/report/[token]/compare/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "bf2b48c39c47",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/scanner/report/[token]/email/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "1d3466fb5874",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/scanner/report/[token]/fix/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "95f39fd7d280",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/scanner/report/[token]/pdf/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "6b9f8a2986c3",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/scanner/report/[token]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "d02fb1dd6cb0",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/scholarship/donate/manage/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "e249ee00aa05",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/scholarship/donate/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "c5e861985d7c",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/scholarship/sponsor/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "57484a5ab933",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/security-report/[token]/pdf/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "fc90a16c9771",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/service-requests/[id]/reply/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "cf869f73f56b",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/service-requests/[id]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "87617566ff85",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/service-requests/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "41da39d4e1ec",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/shop/cart/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "612336de201f",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/shop/checkout/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "f86e324415c1",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/shop/download/[token]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "be56af114ed3",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/stripe/webhook/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "ff5ae99344e2",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/tool-usage/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "bfd76da4fa97",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/toolkit/billing/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "d81bb3d8acec",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/toolkit/check/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "17d2ebff1b9e",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/toolkit/checkout/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "1801c8cb5312",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/toolkit/generate/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "63de0bc1a599",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/toolkit/profile/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "c072f5d3f886",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/toolkit/prompt/[id]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "0f371ae7f77a",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/toolkit/search/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "79739a9d6e21",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/tools/agent-ready/[token]/checkout/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "9513644c8d53",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/tools/agent-ready/[token]/file/[name]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "90ddea2c4538",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/tools/agent-ready/[token]/pdf/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "b2e3ee6fc2bf",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/tools/agent-ready/[token]/rescan/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "21db5ef9d7a6",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/tools/agent-ready/[token]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "acc0acfd1614",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/tools/agent-ready/[token]/share/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "55da23ffed31",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/tools/agent-ready/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "49ff6d03e440",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/tools/agent-ready/scan-checkout/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "0860e438584a",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/tools/agent-ready/share/[id]/image/route.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "b1fa2faea327",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/tools/ai-answers/[token]/checkout/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "ddb19a8a665f",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/tools/ai-answers/[token]/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "74bec1e0734f",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/tools/ai-answers/check/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "e6ccd8c56ef6",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/tools/ai-policy/[token]/checkout/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "e3f01c5ee395",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/tools/ai-policy/[token]/retry/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "ef77573b4d9a",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/tools/ai-policy/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "6d03d437ac77",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/tools/calculator/checkout/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "f49a611cd0a7",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/tools/calculator/estimate/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "f362cc14041e",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/tools/calculator/full/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "f665adce6518",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/tools/calculator/plan/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "a4cbe96395b6",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/version/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "e767314097bf",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/waitlist/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "6d9600d9ca28",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/api/whatsapp/webhook/route.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "c0f26ca89725",
+   "evidence": "api-matrix.mjs: malformed input and sign-in refusal as 5 roles; not other people's real ids"
+  },
+  "app/learn/(member)/account/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "bb367ec5e76f",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/learn/(member)/badges/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "254acc3494d4",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/learn/(member)/cases/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "4bff4b3a4b4b",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/learn/(member)/challenge/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "8cc3ccf0dcf4",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/learn/(member)/community/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "faa006283836",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/learn/(member)/leaderboard/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "4897eb521b46",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/learn/(member)/live/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "17f67cecc858",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/learn/(member)/mastery/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "fefd662f0035",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/learn/(member)/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "fafb0e258290",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/learn/(member)/portfolio/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "e5446bd83a5c",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/learn/(member)/referrals/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "73f6572efe95",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/learn/(member)/review/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "b41a7a40b8be",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/learn/(member)/studio/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "b184f0971257",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/learn/(member)/team/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "83d6b724950a",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/learn/(member)/team/welcome/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "7991d244466e",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/learn/(member)/track/[slug]/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "53588e989a47",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/learn/(member)/tracks/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "776db4bc3bce",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/learn/(records)/certificates/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "b13dc89008c4",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/learn/account-status/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "c26b2f2a9684",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/learn/change-password/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "bd6e688d16ad",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/learn/forgot/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "9342b572a47e",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/learn/inbox/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "c4dd31120f46",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/learn/install/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "b47654502d40",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/learn/login/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "026ea63d5983",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/learn/reset/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "fc4b51a9cb91",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/learn/signup/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "28c7b1a6a7d1",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/learn/subscribe/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "0ee34f05e03a",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/learn/unsubscribe/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "4af4adeafe49",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/learn/youth/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "fbed55b2d091",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "app/toolkit/page.tsx": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "34c8d3b2849a",
+   "evidence": "crawl.mjs: opened in a browser at 1440 and 390 px; buttons and forms not used"
+  },
+  "lib/events/confirm.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "d496ef15f5df",
+   "evidence": "docs/sweeps/2026-12-23.md, Proof section"
+  },
+  "lib/events/emails.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "57cb8bb36604",
+   "evidence": "docs/sweeps/2026-12-23.md, Proof section"
+  },
+  "lib/events/input.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "8138c35374fe",
+   "evidence": "docs/sweeps/2026-12-23.md, Proof section"
+  },
+  "lib/events/seat-pricing.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "053b3019b259",
+   "evidence": "docs/sweeps/2026-12-23.md, Proof section"
+  },
+  "lib/events/statuses.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "1afe6491ef8c",
+   "evidence": "docs/sweeps/2026-12-23.md, Proof section"
+  },
+  "lib/html/tame.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "46407ad020f0",
+   "evidence": "hostile-pages.mjs: 170 pages x 9 readers"
+  },
+  "lib/learn/account-status/privacy.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "c8beb36075a5",
+   "evidence": "docs/sweeps/2026-12-23.md, Proof section"
+  },
+  "lib/newsletter/db.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "1c2c4eee09ba",
+   "evidence": "docs/sweeps/2026-12-23.md, Proof section"
+  },
+  "lib/newsletter/reconfirm.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "f6823fe7159b",
+   "evidence": "docs/sweeps/2026-12-23.md, Proof section"
+  },
+  "lib/newsletter/send.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "05f49b17f1a6",
+   "evidence": "docs/sweeps/2026-12-23.md, Proof section"
+  },
+  "lib/newsletter/unsubscribe.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "7d9653fbea1b",
+   "evidence": "docs/sweeps/2026-12-23.md, Proof section"
+  },
+  "lib/payments/guard.ts": {
+   "date": "2026-12-23",
+   "how": "tested",
+   "hash": "98db5735a713",
+   "evidence": "docs/sweeps/2026-12-23.md, Proof section"
+  }
+ },
+ "angles": {
+  "abuse-cost": {
+   "what": "What a hostile visitor or learner can make TIBLOGICS pay for (AI, email) or be blamed for",
+   "last": null,
+   "result": null
+  },
+  "blind-review": {
+   "what": "A helper reads code with no checklist and no hints, and says what looks wrong",
+   "last": null,
+   "result": null
+  },
+  "browser-journeys": {
+   "what": "Walk the main journeys as each role in a real browser, phone and desktop",
+   "last": "2026-12-23",
+   "result": "docs/sweeps/2026-12-23.md: every page opened, plus receptionist, admin and member suites; most learner and buying journeys not walked end to end"
+  },
+  "concurrency": {
+   "what": "The same action many times at once",
+   "last": "2026-12-23",
+   "result": "docs/sweeps/2026-12-23.md: 8 bookings for one slot; other actions not raced"
+  },
+  "docs-vs-app": {
+   "what": "Do literally what each SOP, guide and email says and see if it happens",
+   "last": null,
+   "result": null
+  },
+  "failure-injection": {
+   "what": "Database, email, Stripe, Google or Claude slow, down or answering nonsense mid-action",
+   "last": "2026-12-23",
+   "result": "docs/sweeps/2026-12-23.md: mail server down for newsletter and reschedule only"
+  },
+  "fuzzing": {
+   "what": "Malformed input on every write route; no 500, no odd write",
+   "last": "2026-12-23",
+   "result": "docs/sweeps/2026-12-23.md: api-matrix with 5 bodies on every handler; signed-in roles skip sign-in, cron and video routes"
+  },
+  "hostile-pages": {
+   "what": "Websites built to break the scanners: size, nesting, redirects, private addresses",
+   "last": "2026-12-23",
+   "result": "docs/sweeps/2026-12-23.md: 170 pages x 9 readers, none too slow"
+  },
+  "load": {
+   "what": "Hundreds of people at once, and years of data",
+   "last": null,
+   "result": null
+  },
+  "old-client": {
+   "what": "Yesterday's open tab or installed app against today's server, and the reverse during a deploy",
+   "last": null,
+   "result": null
+  },
+  "other-persons-ids": {
+   "what": "Every route called with real ids that belong to another learner, customer or organization",
+   "last": null,
+   "result": null
+  },
+  "outside-catalogue": {
+   "what": "Compare with public lists of weaknesses (OWASP, CWE) and recent incidents at similar platforms",
+   "last": null,
+   "result": null
+  },
+  "planted-bugs": {
+   "what": "Break checks on purpose in a throwaway copy and count how many the tests catch",
+   "last": null,
+   "result": null
+  },
+  "privacy-trace": {
+   "what": "Follow one person's data everywhere it is stored, logged, mailed, exported and cached, then delete them",
+   "last": null,
+   "result": null
+  },
+  "random-walk": {
+   "what": "Random valid actions by many people for a long time, checking that money, access and counts still agree",
+   "last": null,
+   "result": null
+  },
+  "real-safari": {
+   "what": "WebKit (iPhone) and Firefox instead of Chromium only",
+   "last": null,
+   "result": null
+  },
+  "restore-drill": {
+   "what": "Rebuild from a backup and check nothing is missing or resurrected",
+   "last": null,
+   "result": null
+  },
+  "role-differential": {
+   "what": "The same request as every role, answers compared side by side, every difference explained",
+   "last": null,
+   "result": null
+  },
+  "screen-reader": {
+   "what": "Use the site with keyboard and screen reader only",
+   "last": null,
+   "result": null
+  },
+  "supply-chain": {
+   "what": "What each dependency, build step and workflow can reach; install scripts",
+   "last": null,
+   "result": null
+  },
+  "time-travel": {
+   "what": "Clock moved across month end, year end, daylight saving and expiry",
+   "last": null,
+   "result": null
+  },
+  "upgrade-rehearsal": {
+   "what": "Run the database step on a copy at the previous version with messy data in it",
+   "last": null,
+   "result": null
+  }
+ },
+ "lessons": {
+  "A guard that lives only in a layout": null,
+  "Stripe keeps `paid` for ever": null,
+  "Two open checkouts for one thing": null,
+  "Public lists built from whole rows": null,
+  "Pages made static at build time": null,
+  "Regular expressions on a stranger's HTML": "scripts/sweep/hostile-pages.mjs",
+  "`req.json()` on an empty, broken or `null` body": "scripts/sweep/api-matrix.mjs",
+  "Check then write": null,
+  "Long sends that stop halfway": null,
+  "Email limits per sender only": null,
+  "Swallowed failures": null,
+  "An unreadable AI answer treated as \"nothing found\"": null,
+  "Tests that lie": null,
+  "A second door to a feature": null,
+  "A rule on one branch of a route": null,
+  "The owner's account open through side routes": null,
+  "A route that lets in a role no screen offers": null,
+  "Settings that redirect money or access, changed in silence": null,
+  "A grant that outlives the role": null,
+  "Access rows written once and never removed": null,
+  "\"Who is told\" outliving the relationship": null,
+  "A check, then an irreversible act": null,
+  "A failed count read as zero": null,
+  "Find, else create": null,
+  "A per-process memory used to refuse or allow": null,
+  "A limit before the filter, or without an order": null,
+  "Refused for the wrong reason": null,
+  "An empty answer counted as a wrong guess": null,
+  "A privacy switch only one screen obeys": null,
+  "A setting nothing reads, a field the server drops, a value saved in one place and read from another": null,
+  "Giving away control on the session alone": null,
+  "\"No signal\" treated as \"signed out\"": null,
+  "Device data without the account in its key": null,
+  "A damaged saved value": null,
+  "A link built for the usual role, or a button that loses which item was clicked": null,
+  "A floating button or fixed bar over something else": null,
+  "Text at 125% and 150% on a 320 px screen, in French": null,
+  "A field that saves only when you leave it": null,
+  "Guides that describe an older app": null,
+  "A log with only what somebody chose to log": null,
+  "A test that passes for the wrong reason": null
+ },
+ "runs": []
+}
