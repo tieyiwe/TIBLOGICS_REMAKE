@@ -9,8 +9,9 @@ import { markTrackSubscriptionPastDue, upsertTrackSubscription } from "@/lib/lea
 import { confirmEventRegistration } from "@/lib/events/confirm";
 import { handleChargeReversal } from "@/lib/payments/refunds";
 import { groupNotePrefix } from "@/lib/events/seat-pricing";
-import { sendOrderConfirmationEmail, sendAdminOrderAlert, sendSalesAlertEmail } from "@/lib/resend";
-import { sendClientConfirmation, sendOwnerAlert } from "@/lib/booking/notify";
+import { sendOrRetry } from "@/lib/mail/retry";
+import { sendAdminOrderAlert, sendSalesAlertEmail } from "@/lib/resend";
+import { sendOwnerAlert } from "@/lib/booking/notify";
 import { recordScholarshipPayment } from "@/lib/learn/scholarship/service";
 import { DONATION_PRODUCT, markDonationCanceled, recordDonation, recordDonationRenewal } from "@/lib/learn/scholarship/donations";
 import Stripe from "stripe";
@@ -508,10 +509,9 @@ async function fulfillOneTimePurchases(session: Stripe.Checkout.Session) {
       // Retried a few times: the order is already claimed, so a Stripe retry
       // of this event would not come back here. If it still fails, the sales
       // inbox is told so the links can be sent by hand.
-      let grants: Awaited<ReturnType<typeof grantDownloadsForOrder>> = [];
       for (let attempt = 1; attempt <= 3; attempt++) {
         try {
-          grants = await grantDownloadsForOrder(order.id, email);
+          await grantDownloadsForOrder(order.id, email);
           break;
         } catch (err) {
           console.error(`[stripe/webhook] download grants FAILED (attempt ${attempt}):`, err);
@@ -524,20 +524,8 @@ async function fulfillOneTimePurchases(session: Stripe.Checkout.Session) {
         }
       }
 
-      sendOrderConfirmationEmail({
-        email,
-        customerName: name,
-        orderNumber: order.orderNumber,
-        items,
-        total: order.total,
-        currency: order.currency,
-        downloads: grants.map((g) => ({
-          name: g.productName,
-          url: `${SITE_URL}/api/shop/download/${g.token}`,
-          format: g.fileFormat,
-          expiresAt: g.expiresAt,
-        })),
-      }).catch((err) => console.error("[stripe/webhook] order email FAILED:", err instanceof Error ? err.message : err));
+      // Tried again by the hourly job if the mail server is down (lib/mail/retry.ts).
+      sendOrRetry("order", order.id).catch((err) => console.error("[stripe/webhook] order email FAILED:", err instanceof Error ? err.message : err));
     }
     sendAdminOrderAlert({
       orderNumber: order.orderNumber,
@@ -632,7 +620,7 @@ async function fulfillOneTimePurchases(session: Stripe.Checkout.Session) {
     // The client's confirmation (with "Will you attend?" and the calendar
     // invite) and the owner's alert, at once (lib/booking/notify.ts).
     await Promise.allSettled([
-      sendClientConfirmation(updated).catch((err) => console.error("[booking] client confirmation", err)),
+      sendOrRetry("booking", updated.id).catch((err) => console.error("[booking] client confirmation", err)),
       sendOwnerAlert(updated),
     ]);
   }

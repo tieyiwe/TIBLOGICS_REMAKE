@@ -4290,3 +4290,16 @@ model AiPolicy {
   @@index([status])
   @@index([ipHash, createdAt])
 }
+
+/// Customer emails that failed to send, tried again hourly (lib/mail/retry.ts).
+/// kind "stuck": the owner was told about a paid order that cannot finish.
+model MailRetry {
+  id        String    @id
+  kind      String
+  ref       String
+  attempts  Int       @default(1)
+  nextAt    DateTime
+  error     String?
+  createdAt DateTime  @default(now())
+  closedAt  DateTime?
+}

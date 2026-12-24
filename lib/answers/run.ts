@@ -184,3 +184,19 @@ export async function runCheck(id: string, opts: { token?: string } = {}): Promi
   }
   return "done";
 }
+
+/** Finished paid reports whose "ready" email never went out: sent again by the hourly job. */
+export async function emailFinishedChecks(limit = 10): Promise<number> {
+  await ensureAnswersTables();
+  const rows = await prisma.answerCheck.findMany({
+    where: { kind: "full", status: "done", emailedAt: null, email: { not: null }, paidAt: { not: null }, stripeSessionId: { not: null }, completedAt: { gt: new Date(Date.now() - 7 * 86_400_000), lt: new Date(Date.now() - 5 * 60_000) } },
+    orderBy: { completedAt: "desc" },
+    take: limit,
+    select: { id: true, stripeSessionId: true },
+  });
+  for (const r of rows) {
+    const token = await tokenOfPaid(r);
+    if (token) await emailIfReady(r.id, token);
+  }
+  return rows.length;
+}

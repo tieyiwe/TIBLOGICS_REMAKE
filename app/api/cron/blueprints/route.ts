@@ -3,13 +3,15 @@ import { secretEquals } from "@/lib/require-admin";
 import { generateBlueprint, pendingBlueprints } from "@/lib/blueprint/generate";
 import { emailPending, generatePolicy, pendingPolicies } from "@/lib/policy/generate";
 import { pendingPaidChecks } from "@/lib/answers/service";
-import { runCheck } from "@/lib/answers/run";
+import { alertStuckOrders, retryMails } from "@/lib/mail/retry";
+import { emailFinishedChecks, runCheck } from "@/lib/answers/run";
 
 // Safety net for paid products whose first run did not finish (a restart
 // mid-generation, a model outage, the AI budget saying "later"): Automation
 // Blueprints, AI Policy Kits (and their "ready" emails) and AI Answer Tracker
 // full reports. Each normally runs right after payment; this only catches
-// the stragglers, so one hourly job covers all three:
+// the stragglers, so one hourly job covers all three. It also sends again the
+// customer emails that failed (lib/mail/retry.ts):
 //   npm run cron blueprints
 export const maxDuration = 300;
 
@@ -33,5 +35,12 @@ export async function GET(req: NextRequest) {
   const checks = await pendingPaidChecks(3).catch(() => [] as string[]);
   for (const id of checks) count(`answers:${await runCheck(id).catch(() => "failed" as const)}`);
 
-  return NextResponse.json({ pending: ids.length + policies.write.length + checks.length, policyEmails: policies.email.length, ...outcomes });
+  const answerEmails = await emailFinishedChecks().catch(() => 0);
+
+  // Customer emails the mail server refused, and paid orders only a person can finish now.
+  const log = (what: string) => (err: unknown) => (console.error(`[cron/blueprints] ${what}`, err instanceof Error ? err.message : err), null);
+  const mails = await retryMails().catch(log("mail retries"));
+  const stuckAlerts = await alertStuckOrders().catch(log("stuck orders"));
+
+  return NextResponse.json({ pending: ids.length + policies.write.length + checks.length, policyEmails: policies.email.length, answerEmails, mails, stuckAlerts, ...outcomes });
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { signIn } from "next-auth/react";
 import GoogleSignIn from "@/components/learn/GoogleSignIn";
@@ -8,6 +8,7 @@ import ArfaWordmark from "@/components/learn/ArfaWordmark";
 import { useRouter, useSearchParams } from "next/navigation";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { useT } from "@/lib/i18n/client";
+import { forgetSavedPages } from "@/lib/learn/pwa/client";
 
 /**
  * Only same-site paths are allowed as a post-login destination. A bare
@@ -40,6 +41,13 @@ function LoginForm() {
   const [error, setError] = useState("");
   const [statusLink, setStatusLink] = useState("");
   const [busy, setBusy] = useState(false);
+  // Nobody is signed in any more (the session ran out): the pages saved for
+  // the last learner go. Someone who is still signed in keeps theirs.
+  useEffect(() => {
+    void fetch("/api/auth/session")
+      .then(async (r) => (r.ok && !(await r.json())?.user ? forgetSavedPages() : undefined))
+      .catch(() => {});
+  }, []);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();

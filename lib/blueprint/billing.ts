@@ -5,6 +5,7 @@ import { creditDays, formatMoney } from "./config";
 import { blueprintLink } from "./token";
 import { sendBlueprintPaidEmail } from "./email";
 import { generateBlueprint } from "./generate";
+import { sendOrRetry } from "@/lib/mail/retry";
 import { isLocale } from "@/lib/i18n/config";
 
 /** The language saved with the intake at purchase, if any. */
@@ -38,7 +39,17 @@ export async function markBlueprintPaid(blueprintId: string, session: Stripe.Che
   });
   if (updated.count === 0) return;
 
-  const bp = await prisma.blueprint.findUniqueOrThrow({ where: { id: blueprintId } });
+  await sendOrRetry("blueprint-paid", blueprintId).catch((err) => console.error("[blueprint] paid email failed", blueprintId, err instanceof Error ? err.message : err));
+
+  // Not awaited: Stripe needs a prompt answer. If this process dies first, the
+  // blueprints cron job picks it up.
+  generateBlueprint(blueprintId).catch((err) => console.error("[blueprint] first generation", blueprintId, err));
+}
+
+/** The private link and the credit code, while the order stands (lib/mail/retry.ts). */
+export async function sendPaidEmail(id: string): Promise<void> {
+  const bp = await prisma.blueprint.findUnique({ where: { id } });
+  if (!bp?.creditExpiresAt || ["draft", "refunded"].includes(bp.status)) return;
   await sendBlueprintPaidEmail({
     email: bp.email,
     name: bp.name,
@@ -46,11 +57,7 @@ export async function markBlueprintPaid(blueprintId: string, session: Stripe.Che
     link: await blueprintLink(bp),
     creditCode: bp.creditCode,
     credit: formatMoney(bp.amountPaid),
-    creditUntil: bp.creditExpiresAt!.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }),
+    creditUntil: bp.creditExpiresAt.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }),
     locale: localeOf(bp.intake),
-  }).catch((err) => console.error("[blueprint] paid email failed", blueprintId, err instanceof Error ? err.message : err));
-
-  // Not awaited: Stripe needs a prompt answer. If this process dies first, the
-  // blueprints cron job picks it up.
-  generateBlueprint(blueprintId).catch((err) => console.error("[blueprint] first generation", blueprintId, err));
+  });
 }

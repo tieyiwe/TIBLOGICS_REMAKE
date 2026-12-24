@@ -239,6 +239,12 @@ export async function sendClientConfirmation(a: Appointment): Promise<void> {
   });
 }
 
+/** The confirmation of a booking by id, while the meeting is still on and ahead (lib/mail/retry.ts). */
+export async function sendConfirmationFor(id: string): Promise<void> {
+  const a = await prisma.appointment.findUnique({ where: { id } });
+  if (a && a.status === "CONFIRMED" && startOf(a).getTime() > Date.now()) await sendClientConfirmation(a);
+}
+
 /**
  * The owner's new-booking alert, sent at once to every address in the alert
  * list. The outcome is recorded on the booking (alertSentAt / alertError), and
@@ -281,13 +287,16 @@ export async function sendOwnerAlert(a: Appointment): Promise<boolean> {
 }
 
 /** The client's reminder (24 hours or 1 hour before), with the join link and the attendance question. */
-export async function sendReminder(a: Appointment, kind: "24h" | "1h" | "manual"): Promise<void> {
-  const when = kind === "1h" ? "in about an hour" : kind === "24h" ? "tomorrow" : `on ${dateLabel(a)}`;
+export async function sendReminder(a: Appointment, kind: "24h" | "1h" | "manual", now = new Date()): Promise<void> {
+  // Booked for later the same day, the "24h" reminder goes out that day.
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: BOOKING_TIMEZONE }).format(now) === a.date.toISOString().slice(0, 10);
+  const day = today ? "today" : "tomorrow";
+  const when = kind === "1h" ? "in about an hour" : kind === "24h" ? day : `on ${dateLabel(a)}`;
   const answered = a.attendance === "yes" ? "" : attendButtons(a, a.attendance === "pending" ? "Please confirm: will you attend?" : "Still planning to attend?");
   const body = p(`Hello ${h(a.firstName)}, this is a reminder that your TIBLOGICS meeting is ${when}.`) + detailsBox(a) + joinButton(a) + answered + p("Need another time? Just reply to this email.");
   await mailer().send({
     to: a.email,
-    subject: kind === "1h" ? `⏰ Starting soon: your TIBLOGICS meeting at ${a.timeSlot} ET` : `🔔 Reminder: your TIBLOGICS meeting ${kind === "24h" ? "tomorrow" : `on ${dateLabel(a)}`} at ${a.timeSlot} ET`,
+    subject: kind === "1h" ? `⏰ Starting soon: your TIBLOGICS meeting at ${a.timeSlot} ET` : `🔔 Reminder: your TIBLOGICS meeting ${kind === "24h" ? day : `on ${dateLabel(a)}`} at ${a.timeSlot} ET`,
     html: shell(kind === "1h" ? "Your meeting starts soon" : "A friendly reminder", "Meeting reminder", body),
     attachments: [icsAttachment(a)],
   });

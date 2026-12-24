@@ -128,6 +128,13 @@ export class CronRunInProgressError extends Error {
 export async function runDueJobs(hourUtc: number, base: string, secret: string, fetchImpl: typeof fetch = fetch): Promise<string[]> {
   const state = (g.__tibCron ??= { started: false, running: false, last: null });
   if (state.running) throw new CronRunInProgressError();
+  // The owner's schedule could not be read at start (database busy): read it
+  // now. Without it nothing runs: the defaults may be jobs they switched off.
+  if (!gc.__tibCronPlan) {
+    const { loadCronPlan } = await import("./plan-store");
+    await loadCronPlan();
+    if (state.running) throw new CronRunInProgressError();
+  }
   const hourKey = `${new Date().toISOString().slice(0, 11)}${String(hourUtc).padStart(2, "0")}`;
   if (state.lastHour === hourKey) return [`already ran at ${hourKey}Z`];
   state.running = true;

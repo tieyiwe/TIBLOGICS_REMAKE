@@ -47,8 +47,8 @@ export async function finishReport(id: string): Promise<"ready" | "skipped" | "f
       );
     }
     await prisma.scannerLead.update({ where: { id }, data: { reportStatus: "ready" } });
-    const { sendReportReadyEmail } = await import("./email");
-    await sendReportReadyEmail(id).catch((err) => console.error("[scanner] report email", id, err instanceof Error ? err.message : err));
+    const { sendOrRetry } = await import("@/lib/mail/retry");
+    await sendOrRetry("scanner", id).catch((err) => console.error("[scanner] report email", id, err instanceof Error ? err.message : err));
     return "ready";
   } catch (err) {
     console.error("[scanner] report", id, err instanceof Error ? err.message : err);

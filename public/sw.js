@@ -22,7 +22,8 @@
  * responses out of the cache.
  *
  * Sign-out (POST /api/auth/signout from a Learn page) or a different learner
- * signing in on this device clears every cache and the queue.
+ * signing in on this device clears every cache and the queue. A session that
+ * ran out clears the saved pages (message "signed-out", from the sign-in page).
  *
  * Bump VERSION when the caching rules change: old caches are deleted on
  * activate. lib/learn/pwa/idb.ts opens the same IndexedDB; keep in step.
@@ -191,11 +192,6 @@ async function networkFirstPage(req) {
         .then((c) => c.put(pageKey(req.url), copy))
         .then(trimBrowsedPages)
         .catch(() => {});
-    } else if (res && (res.status === 401 || (res.redirected && /^\/(learn|admin_pro)\/login\/?$/.test(new URL(res.url).pathname)))) {
-      // Signed out without the sign-out button (session expired, cookies
-      // cleared): nobody is signed in now, so the last learner's saved pages
-      // must not be served to whoever uses this device offline next.
-      clearEverything().catch(() => {});
     }
     return res;
   } catch {
@@ -321,17 +317,22 @@ function flushQueue() {
       }
       let res;
       try {
-        res = await fetch("/api/learn/progress", {
-          method: "POST",
-          credentials: "same-origin",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ lessonId: item.lessonId, studentId: item.owner ?? undefined, read: true }),
-        });
+        const post = (path) =>
+          fetch(path, {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ lessonId: item.lessonId, owner: item.owner || undefined }),
+          });
+        res = await post("/api/learn/progress");
+        // "Read to the end" was reached offline too, so the server never heard
+        // of it: say so, then complete.
+        if (res.status === 409 && (await post("/api/learn/lesson-read")).ok) res = await post("/api/learn/progress");
       } catch {
         retry = true;
         break; // still offline
       }
-      if (res.ok || res.status === 400 || res.status === 403 || res.status === 404 || res.status === 409) {
+      if (res.ok || [400, 403, 404, 409].includes(res.status)) {
         // Saved, or refused for good: the server is the authority either way.
         await idbDel("queue", item.lessonId);
         if (res.ok) synced.push(item.lessonId);
@@ -361,6 +362,16 @@ async function clearEverything() {
   await caches.open(STATIC).then((c) => c.addAll(PRECACHE)).catch(() => {});
 }
 
+/**
+ * Signed out without the sign-out button (session expired, cookies cleared):
+ * the last learner's saved pages must not be served to whoever uses this
+ * device offline next. Their waiting completions stay: they carry their
+ * owner, and the server refuses them for anyone else.
+ */
+async function clearSavedPages() {
+  await Promise.all([caches.delete(PAGES), caches.delete(IMAGES), idbClear("downloads").catch(() => {})]);
+}
+
 // ── Messages from Learn pages ───────────────────────────────────────────────
 self.addEventListener("message", (event) => {
   const msg = event.data || {};
@@ -371,6 +382,8 @@ self.addEventListener("message", (event) => {
     event.waitUntil(removeDownloads(msg.urls).then(() => client && client.postMessage({ type: "removed", id: msg.id })));
   } else if (msg.type === "flush") {
     event.waitUntil(flushQueue().catch(() => {}));
+  } else if (msg.type === "signed-out") {
+    event.waitUntil(clearSavedPages());
   } else if (msg.type === "clear") {
     event.waitUntil(clearEverything().then(() => client && client.postMessage({ type: "cleared", id: msg.id })));
   } else if (msg.type === "owner" && typeof msg.owner === "string") {

@@ -1,6 +1,8 @@
 import prisma from "@/lib/prisma";
 import { sendAdminNewRegistrationAlert } from "@/lib/resend";
+import { sendOrRetry } from "@/lib/mail/retry";
 import { sendEventWelcomeEmail } from "./emails";
+import { SEAT_STATUSES } from "./statuses";
 import { groupNotePrefix } from "./seat-pricing";
 
 /**
@@ -30,6 +32,14 @@ export async function confirmEventRegistration(registrationId: string): Promise<
   }
   for (const r of [reg, ...extras]) {
     if (!r.email.includes("@")) continue;
-    await sendEventWelcomeEmail(r, event).catch((err) => console.error(`[events] welcome email failed (${r.id}):`, err instanceof Error ? err.message : err));
+    await sendOrRetry("event", r.id).catch((err) => console.error(`[events] welcome email failed (${r.id}):`, err instanceof Error ? err.message : err));
   }
+}
+
+/** The welcome email of one seat, while it is held (lib/mail/retry.ts). */
+export async function sendWelcome(registrationId: string): Promise<void> {
+  const reg = await prisma.eventRegistration.findUnique({ where: { id: registrationId } });
+  if (!reg || !SEAT_STATUSES.includes(reg.status)) return;
+  const event = await prisma.event.findUnique({ where: { slug: reg.eventSlug } });
+  if (event) await sendEventWelcomeEmail(reg, event);
 }

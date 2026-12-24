@@ -7,6 +7,7 @@ import { MAX_ATTEMPTS, STALE_GENERATION_MINUTES } from "./config";
 import { BUDGET_LABELS, currentHours, IntakeSchema, type Intake } from "./intake";
 import { blueprintLink } from "./token";
 import { sendBlueprintReadyEmail } from "./email";
+import { sendOrRetry } from "@/lib/mail/retry";
 import { LANGUAGE_FOR_AI, replyInLanguage, type Locale } from "@/lib/i18n/config";
 
 // Writes the blueprint.
@@ -179,10 +180,7 @@ export async function generateBlueprint(id: string): Promise<GenerateOutcome> {
       },
     });
     if (!done.count) return "failed";
-    const saved = await prisma.blueprint.findUniqueOrThrow({ where: { id } });
-    await sendBlueprintReadyEmail({ email: saved.email, name: saved.name, company: saved.company, link: await blueprintLink(saved), locale: intake.locale }).catch((err) =>
-      console.error("[blueprint] ready email failed", id, err instanceof Error ? err.message : err),
-    );
+    await sendOrRetry("blueprint-ready", id).catch((err) => console.error("[blueprint] ready email failed", id, err instanceof Error ? err.message : err));
     return "ready";
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
@@ -218,4 +216,12 @@ export async function pendingBlueprints(limit: number): Promise<string[]> {
     select: { id: true },
   });
   return rows.map((r) => r.id);
+}
+
+/** "Your blueprint is ready", while it is (lib/mail/retry.ts). */
+export async function sendReadyEmail(id: string): Promise<void> {
+  const bp = await prisma.blueprint.findUnique({ where: { id } });
+  if (bp?.status !== "ready") return;
+  const { locale } = IntakeSchema.parse(bp.intake);
+  await sendBlueprintReadyEmail({ email: bp.email, name: bp.name, company: bp.company, link: await blueprintLink(bp), locale });
 }

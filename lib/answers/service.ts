@@ -145,7 +145,7 @@ export async function createFreeCheck(input: CheckInputT, opts: { locale: string
 export async function pendingPaidChecks(limit = 3): Promise<string[]> {
   await ensureAnswersTables();
   const rows = await prisma.answerCheck.findMany({
-    where: { kind: "full", paidAt: { not: null }, status: { in: ["queued", "paid", "running", "failed"] } },
+    where: { kind: "full", paidAt: { not: null }, attempts: { lt: MAX_ATTEMPTS }, status: { in: ["queued", "paid", "running", "failed"] } },
     orderBy: { paidAt: "asc" },
     take: 25,
   });
